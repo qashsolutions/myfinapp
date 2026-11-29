@@ -25,9 +25,12 @@ export function InsightCard({
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
-  const tone = { good: " insight-card__word--good", bad: " insight-card__word--bad", plain: "" }[
-    wordTone(word)
-  ];
+  const tone = {
+    good: " insight-card__word--good",
+    bad: " insight-card__word--bad",
+    warn: " insight-card__word--warn",
+    plain: "",
+  }[wordTone(word)];
   return (
     <Card
       as="div"

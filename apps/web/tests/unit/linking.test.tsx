@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { openDb } from "../../src/data/db.ts";
 import { billingState } from "../../src/features/billing/billing.ts";
+import { FIRST_LOOK_SEEN } from "../../src/features/firstlook/seen.ts";
 import { attachAccounts } from "../../src/features/linking/linking.ts";
 import { installFakeApi, privateBilling, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
@@ -31,8 +32,14 @@ const PLATYPUS = {
 };
 
 describe("linked banks & cards (chunk 3.2)", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     billingState.lastUrl = null;
+    // These are about the link page itself; a first link's First look has its own tests.
+    await openDb("u1").settings.put({
+      key: FIRST_LOOK_SEEN,
+      value: "2026-01-01",
+      updated_at: "2026-01-01T00:00:00Z",
+    });
   });
 
   it("asks for the passkey, then sends the browser to the provider's page", async () => {

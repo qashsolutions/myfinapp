@@ -129,6 +129,9 @@
 .zb-line__word--bad {
   color: var(--c-danger);
 }
+.zb-line__word--warn {
+  color: var(--c-warning);
+}
 .zb-line__cover {
   align-self: flex-start;
   font-size: var(--fs-small);

@@ -117,6 +117,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/net-worth", "Net worth"],
   ["/tags", "Tags"],
   ["/setup", "Make Qash yours"],
+  ["/first-look", "Your first look"],
   ["/me/plan", "Your plan"],
   ["/me/household", "Couples & household"],
   ["/me/notifications", "Alerts"],

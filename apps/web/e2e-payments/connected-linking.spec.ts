@@ -74,9 +74,12 @@ async function linkBank(page: Page) {
   await page.getByRole("button", { name: "Connect a bank or card" }).click();
   await confirmIfAsked(page);
   await page.getByRole("link", { name: "Continue to Qash" }).click();
-  await expect(page.getByText(`${BANK} is linked.`)).toBeVisible();
-  await expect(page.getByText(/^Transactions: 3 new\./)).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Done" }).click();
+  // A first link opens First look; a later one stays on the link page (November 29, 2026).
+  const firstLook = page.getByRole("button", { name: "See my Home" });
+  const done = page.getByRole("button", { name: "Done" });
+  await expect(firstLook.or(done)).toBeVisible({ timeout: 20_000 });
+  await ((await firstLook.isVisible()) ? firstLook : done).click();
+  await page.goto("/me/linking");
   await expect(page.getByText(BANK)).toBeVisible();
 }
 

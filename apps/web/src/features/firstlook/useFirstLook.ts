@@ -1,0 +1,271 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { useEffect, useMemo, useState } from "react";
+import { useDb } from "../../data/DbProvider.tsx";
+import { counted, entriesBetween, ignoreClosed, type PaySettings } from "../../data/db.ts";
+import {
+  addDays,
+  EngineError,
+  type MonthTotals,
+  monthInterest,
+  periodTotals,
+  type YearlyCost,
+  yearlyCost,
+} from "../../engine/bridge.ts";
+import { type LinkedCardView, useLinkedCards } from "../bills/useLinkedCards.ts";
+import { useLookups } from "../entries/useEntries.ts";
+import { useForecast } from "../forecast/useForecast.ts";
+import {
+  inConfirmAll,
+  type Suggestion,
+  useRecurringSuggestions,
+} from "../forecast/useRecurring.ts";
+import { useMoreThanUsual } from "../insights/useInsights.ts";
+import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
+import { toRuleEntry } from "../money/ruleEntries.ts";
+import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
+
+/** Pay frequencies Budget understands, for the paycheck the recurring rule found. */
+export const PAY_FREQUENCY: Record<string, PaySettings["frequency"] | undefined> = {
+  weekly: "weekly",
+  biweekly: "biweekly",
+  semimonthly: "semimonthly",
+  monthly: "monthly",
+};
+
+export interface FoundView {
+  /** Bills found and not confirmed yet, subscriptions left out. */
+  bills: Suggestion[];
+  /** Subscriptions found, not confirmed yet. */
+  newSubs: Suggestion[];
+  /** Monthly-or-longer bills, the ones Confirm all takes (invariant 52). */
+  bulk: Suggestion[];
+  /** The paycheck found, when Budget has no pay yet. */
+  paycheck: Suggestion | null;
+  /** Every subscription, found or confirmed: the yearly and monthly cost, highest first. */
+  cost: YearlyCost | null;
+  /** How many subscriptions in all, found and confirmed. */
+  subscriptionCount: number;
+}
+
+export interface CardLook {
+  view: LinkedCardView;
+  /** One month's interest if the statement is carried (`credit.month_interest`); null unknown. */
+  interestCents: number | null;
+}
+
+export type HeadsUp =
+  | { kind: "price"; label: string; toCents: number; to: string }
+  | { kind: "duplicate"; label: string; count: number; monthlyCents: number; to: string }
+  | { kind: "usual"; categoryId: string; increaseCents: number; to: string }
+  | { kind: "card_due"; label: string; days: number; to: string };
+
+/**
+ * Everything First look shows, from the hooks the other screens already use: the forecast and
+ * safe to spend, the last 30 days through `cashflow.period_totals`, what the recurring rule
+ * found plus the subscriptions already confirmed through `recurring.yearly_cost`, each linked
+ * card with `credit.month_interest`, and the heads-up facts (at most 3, chosen by `pickHeadsUp`).
+ * Every number comes from the engine.
+ */
+export function useFirstLook(today: string) {
+  const { db } = useDb();
+  const lookups = useLookups();
+  const forecast = useForecast(today);
+  const safe = useSafeToSpend(forecast, today);
+  const suggestions = useRecurringSuggestions(today);
+  const subscriptions = useSubscriptions(today);
+  const cards = useLinkedCards(today);
+  const usual = useMoreThanUsual(today);
+  const pay = useLiveQuery(
+    async () => (await db.settings.get("pay"))?.value as PaySettings | undefined,
+    [db],
+  );
+
+  // The last 30 days, today included.
+  const [start, setStart] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void addDays(today, -29)
+      .then((d) => {
+        if (alive) setStart(d);
+      })
+      .catch(ignoreClosed);
+    return () => {
+      alive = false;
+    };
+  }, [today]);
+  const recent = useLiveQuery(
+    () => (start ? entriesBetween(db, start, today) : Promise.resolve(undefined)),
+    [db, start, today],
+  );
+  const [last30, setLast30] = useState<MonthTotals | null>(null);
+  useEffect(() => {
+    if (!start || !recent || !lookups) return;
+    let alive = true;
+    void periodTotals(
+      start,
+      today,
+      counted(recent).map((e) => toRuleEntry(e, lookups.categories)),
+    )
+      .then((t) => {
+        if (alive) setLast30(t);
+      })
+      .catch((err) => {
+        if (!(err instanceof EngineError)) ignoreClosed(err);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [start, recent, lookups, today]);
+
+  // Which suggested bills are subscriptions: their latest charge is in Subscriptions.
+  const subPayees = useLiveQuery(async () => {
+    const ids = new Set<string>();
+    for (const s of suggestions ?? []) {
+      if (s.kind !== "bill") continue;
+      const latest = await db.entries.get(s.entry_ids[s.entry_ids.length - 1] ?? "");
+      if (latest?.category_id === "cat-subscriptions") ids.add(s.payee);
+    }
+    return ids;
+  }, [db, suggestions]);
+
+  const [cost, setCost] = useState<YearlyCost | null>(null);
+  const found = useMemo(() => {
+    if (!suggestions || !subPayees) return null;
+    const billsAll = suggestions.filter((s) => s.kind === "bill");
+    const newSubs = billsAll.filter((s) => subPayees.has(s.payee));
+    const bills = billsAll.filter((s) => !subPayees.has(s.payee));
+    const paycheck = pay
+      ? null
+      : (suggestions
+          .filter((s) => s.kind === "income" && PAY_FREQUENCY[s.interval])
+          .sort((a, b) => b.expected_cents - a.expected_cents)[0] ?? null);
+    return { bills, newSubs, bulk: billsAll.filter(inConfirmAll), paycheck };
+  }, [suggestions, subPayees, pay]);
+
+  useEffect(() => {
+    if (!found || !subscriptions) return;
+    let alive = true;
+    const series = [
+      ...found.newSubs.map((s) => ({
+        id: `new:${s.payee}`,
+        label: s.label,
+        interval: s.interval,
+        expected_cents: s.expected_cents,
+      })),
+      ...subscriptions.subscriptions.map((s) => ({
+        id: s.series.id,
+        label: s.series.label,
+        interval: s.series.interval,
+        expected_cents: s.series.expected_cents,
+      })),
+    ];
+    void yearlyCost(series)
+      .then((c) => {
+        if (alive) setCost(c);
+      })
+      .catch((err) => {
+        if (!(err instanceof EngineError)) ignoreClosed(err);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [found, subscriptions]);
+
+  // The card to show: the soonest due date with something left to pay, else the first card.
+  const [card, setCard] = useState<CardLook | null>(null);
+  useEffect(() => {
+    if (!cards || cards.length === 0) {
+      setCard(null);
+      return;
+    }
+    const owing = cards
+      .filter((c) => c.plan && c.plan.remaining_cents > 0 && c.plan.days_left !== null)
+      .sort((a, b) => (a.plan?.days_left ?? 0) - (b.plan?.days_left ?? 0));
+    const view = owing[0] ?? cards[0];
+    if (!view) return;
+    let alive = true;
+    void monthInterest(view.detail.statement_balance_cents, view.detail.apr_bps)
+      .then((r) => {
+        if (alive) setCard({ view, interestCents: r.interest_cents });
+      })
+      .catch((err) => {
+        if (alive) setCard({ view, interestCents: null });
+        if (!(err instanceof EngineError)) ignoreClosed(err);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [cards]);
+
+  const foundView: FoundView | null =
+    found && cost
+      ? {
+          ...found,
+          cost,
+          subscriptionCount: found.newSubs.length + (subscriptions?.subscriptions.length ?? 0),
+        }
+      : null;
+
+  const headsUp = pickHeadsUp({
+    check: subscriptions?.check ?? null,
+    flags: usual?.flagged ?? [],
+    cards: cards ?? [],
+    shown: card?.view.account.id ?? null,
+  });
+
+  return { forecast, safe, last30, found: foundView, card, headsUp, cards };
+}
+
+/**
+ * The heads-up rows (owner, November 29, 2026): at most 3, only facts that are true now, most
+ * urgent first: another card due within a week, a price rise, two or more of a kind, then the
+ * category furthest above usual. The card shown in its own card is never repeated here.
+ */
+export function pickHeadsUp(input: {
+  check: {
+    items: Array<{ label: string; price_rise: { to_cents: number } | null }>;
+    duplicates: Array<{ kind: string; count: number; monthly_total_cents: number }>;
+  } | null;
+  flags: Array<{ category_id: string; increase_cents: number }>;
+  cards: LinkedCardView[];
+  shown: string | null;
+}): HeadsUp[] {
+  const rows: HeadsUp[] = [];
+  for (const c of input.cards) {
+    const days = c.plan?.days_left;
+    if (c.account.id === input.shown || days === null || days === undefined) continue;
+    if (days <= 7 && (c.plan?.remaining_cents ?? 0) > 0) {
+      const label = c.account.last4 ? `Card ••${c.account.last4}` : c.account.label;
+      rows.push({ kind: "card_due", label, days, to: "/bills?tab=debt" });
+    }
+  }
+  for (const item of input.check?.items ?? []) {
+    if (item.price_rise) {
+      rows.push({
+        kind: "price",
+        label: item.label,
+        toCents: item.price_rise.to_cents,
+        to: "/subscriptions",
+      });
+    }
+  }
+  for (const d of input.check?.duplicates ?? []) {
+    rows.push({
+      kind: "duplicate",
+      label: d.kind,
+      count: d.count,
+      monthlyCents: d.monthly_total_cents,
+      to: "/subscriptions",
+    });
+  }
+  const top = [...input.flags].sort((a, b) => b.increase_cents - a.increase_cents)[0];
+  if (top) {
+    rows.push({
+      kind: "usual",
+      categoryId: top.category_id,
+      increaseCents: top.increase_cents,
+      to: "/money",
+    });
+  }
+  return rows.slice(0, 3);
+}

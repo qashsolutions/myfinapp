@@ -1670,6 +1670,17 @@ export async function cardUtilization(
   });
 }
 
+/** One month's interest if a card's statement balance is carried (`credit.month_interest`). */
+export async function monthInterest(
+  balanceCents: number | null,
+  aprBps: number | null,
+): Promise<{ interest_cents: number | null }> {
+  return engine.call<{ interest_cents: number | null }>("credit.month_interest", {
+    balance_cents: balanceCents,
+    apr_bps: aprBps,
+  });
+}
+
 /** Chunk 3.5: what is left of the statement and how it splits across paydays before the due date. */
 export interface PayInFull {
   status: "plan" | "paid" | "no_balance" | "no_due_date" | "past_due" | "no_payday";

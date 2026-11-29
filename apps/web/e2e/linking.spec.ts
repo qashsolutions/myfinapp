@@ -40,12 +40,23 @@ test("@phone linking: connect through Hosted Link, transactions and card details
   await expect(page.getByText("It can never move money.")).toBeVisible();
   await page.getByRole("button", { name: "Connect a bank or card" }).click();
   await page.getByRole("link", { name: "Continue to Qash" }).click();
-  await expect(page.getByText(`${BANK} is linked.`)).toBeVisible();
-  await expect(page.getByText(/^Transactions: 3 new\./)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("Plaid Checking ••0000")).toBeVisible();
-  await expect(page.getByText("Plaid Credit Card ••3333")).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
+
+  // The first link opens First look (owner, November 29, 2026): a word, a line, a picture.
+  await expect(page.getByRole("heading", { level: 1, name: "Your first look" })).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByText(`${BANK} linked`)).toBeVisible();
+  const last30 = page.getByRole("region", { name: "Last 30 days" });
+  await expect(last30.getByText("Kept")).toBeVisible();
+  const due = page.getByRole("region", { name: "Card ••3333" });
+  await expect(due.getByText("Due")).toBeVisible();
+  // $412.00 carried at 24.99% for a month: $8.58, from credit.month_interest.
+  await expect(due.getByText(/pay it all, skip \$8\.58 interest/)).toBeVisible();
+  await page.getByRole("button", { name: "See my Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/me/linking");
   await expect(page.getByText(BANK)).toBeVisible();
+  await expect(page.getByText(/Plaid Checking ••0000/)).toBeVisible();
 
   // The transactions are entries on this device.
   await page.goto("/money?view=transactions");
@@ -99,8 +110,8 @@ test("@phone a bank's new card is offered, added through Plaid on the same bank,
   await page.goto("/me/linking");
   await page.getByRole("button", { name: "Connect a bank or card" }).click();
   await page.getByRole("link", { name: "Continue to Qash" }).click();
-  await expect(page.getByText(`${BANK} is linked.`)).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "See my Home" }).click(); // the first link's First look
+  await page.goto("/me/linking");
   const offer = page.getByRole("group", { name: `New accounts at ${BANK}` });
   await expect(page.getByText(BANK)).toBeVisible();
   await expect(offer).toBeHidden(); // nothing new yet

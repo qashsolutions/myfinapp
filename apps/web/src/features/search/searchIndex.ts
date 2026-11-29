@@ -442,6 +442,7 @@ export const NOT_SEARCHABLE: Readonly<Record<string, string>> = {
   "/signup/passkey": "part of signing up",
   "/deleted": "shown once, after deleting the account",
   "/kept": "shown only when a plan has ended",
+  "/first-look": "shown once, after the first bank is linked",
   "/install": "the website's link; Install Qash in Me is the way from inside",
   "/start": "picking a trial, once",
   "/goals/:id": "one jar: found by searching the person's own data (dataSearch.ts)",

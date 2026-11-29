@@ -44,6 +44,11 @@ export function FoundCard({ asOf }: { asOf: string }) {
     }
     return ids;
   }, [db, suggestions]);
+  // Linked accounts, not uploaded statements, when any account is linked (November 29, 2026).
+  const anyLinked = useLiveQuery(
+    async () => (await db.accounts.toArray()).some((a) => Boolean(a.linked)),
+    [db],
+  );
   const [busy, setBusy] = useState(false);
   if (!suggestions || suggestions.length === 0) return null;
   const bills = suggestions.filter((s) => s.kind === "bill");
@@ -98,7 +103,9 @@ export function FoundCard({ asOf }: { asOf: string }) {
   ];
   return (
     <Card as="section" aria-labelledby="home-found" className="found">
-      <p className="sk-card__eyebrow">Found in your statements</p>
+      <p className="sk-card__eyebrow">
+        {anyLinked ? "Found in your accounts" : "Found in your statements"}
+      </p>
       <Word>Found</Word>
       <h2 className="found__title" id="home-found">
         {bills.length > 0 ? "Confirm to see what's coming" : "Your paycheck, spotted"}

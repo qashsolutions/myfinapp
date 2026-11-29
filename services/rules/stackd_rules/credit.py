@@ -13,7 +13,7 @@ from __future__ import annotations
 from . import forecast
 from .dates import add_months, days_in_month, days_until, parse_date
 from .errors import RuleError
-from .money import _int, ratio_bps
+from .money import _int, ratio_bps, round_div
 
 
 def _opt_int(value: object) -> int | None:
@@ -37,6 +37,22 @@ def utilization_bps(
         return {"utilization_bps": None, "balance_cents": balance}
     used = max(0, balance)
     return {"utilization_bps": ratio_bps(used, limit), "balance_cents": used}
+
+
+def month_interest(balance_cents: object, apr_bps: object) -> dict:
+    """One month's interest on a balance carried past its due date at the card's APR:
+    round_div(balance × apr_bps, 120000), the payoff plan's own monthly accrual (November 29,
+    2026, First look's "pay it all, skip $X interest"). Null when either is unknown; a balance at
+    or below 0 owes nothing; a negative APR is `invalid_amount`."""
+    balance = _opt_int(balance_cents)
+    apr = _opt_int(apr_bps)
+    if apr is not None and apr < 0:
+        raise RuleError("invalid_amount")
+    if balance is None or apr is None:
+        return {"interest_cents": None}
+    if balance <= 0:
+        return {"interest_cents": 0}
+    return {"interest_cents": round_div(balance * apr, 120000)}
 
 
 def pay_in_full(
