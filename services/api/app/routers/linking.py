@@ -35,9 +35,10 @@ from app.config import get_settings
 from app.db import get_db
 from app.linking import plaid, token_vault
 from app.linking.status import set_status
+from app.models.audit_log import AuditLog
 from app.models.linking import BankConnection, LinkSession
 from app.models.user import User
-from app.rules_server.entitlements import check_limit, entitlements, load_plans
+from app.rules_server.entitlements import check_limit, entitlements, ever_paid, load_plans
 from app.security.audit import AuditAction, record
 from app.security.authz import get_owned, owned_by
 from app.security.client import client_ip
@@ -530,6 +531,7 @@ def finish(
             device_label=caller.session.device_label,
             at=now,
         )
+        _watch_unpaid_links(db, caller.user.id, now)
     if last_error is not None and not linked and not already:
         raise _bad_gateway(last_error)
     if over_cap and not linked and not already:
@@ -658,6 +660,40 @@ def disconnect(
         device_label=caller.session.device_label,
         at=datetime.now(UTC),
     )
+
+
+def _watch_unpaid_links(db: DbSession, user_id: uuid.UUID, now: datetime) -> None:
+    """Accounts that never paid linking more than plans.yaml `linking_alerts` banks in a day
+    emails the admins (owner decision, November 28, 2026): throwaway trials running up Plaid's
+    monthly fee per bank. Counted from the audit log, so a link revoked since still counts;
+    the email carries the count and the limit only."""
+    if ever_paid(db, user_id):
+        return
+    limit = int(load_plans()["linking_alerts"]["unpaid_links_per_day"])
+    linked = (
+        db.execute(
+            select(AuditLog.actor_id).where(
+                AuditLog.action == AuditAction.BANK_CONNECTED.value,
+                AuditLog.at >= now - timedelta(days=1),
+                AuditLog.actor_id.is_not(None),
+            )
+        )
+        .scalars()
+        .all()
+    )
+    paid: dict[uuid.UUID, bool] = {}
+    count = 0
+    for actor in linked:
+        if actor not in paid:
+            paid[actor] = ever_paid(db, actor)
+        count += 0 if paid[actor] else 1
+    if count > limit:
+        ops_alerts.notice(
+            "unpaid_links",
+            "POST /api/linking/finish",
+            f"Accounts that never paid linked {count} banks in the last 24 hours (the limit "
+            f"is {limit}). Each costs Plaid's monthly fee; check for throwaway trials.",
+        )
 
 
 def disconnect_for_plan(

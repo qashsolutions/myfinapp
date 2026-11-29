@@ -87,6 +87,36 @@ def report(kind: str, where: str, exc: BaseException | None, *, clock=time.monot
         return False
 
 
+def notice(kind: str, where: str, detail: str, *, clock=time.monotonic) -> bool:
+    """Email the admins something worth a look that isn't an error (a count crossing a line the
+    owner set), at most once per kind and place an hour like `report`. `detail` is one plain
+    line: counts and limits only, never who or what. Never raises."""
+    try:
+        key = (kind, where)
+        now = clock()
+        with _lock:
+            last = _last_sent.get(key)
+            if last is not None and now - last < EVERY_SECONDS:
+                return False
+            _last_sent[key] = now
+        admins = [a.strip() for a in get_settings().admin_emails if a.strip()]
+        for admin in admins:
+            get_sender().send(
+                Message(
+                    to=admin,
+                    subject=f"Qash notice: {kind}",
+                    text=(
+                        f"{detail}\n\nWhere: {where}\n\nAt most one of these goes an hour. "
+                        "This email never carries anyone's details.\n"
+                    ),
+                )
+            )
+        return bool(admins)
+    except Exception:  # noqa: BLE001 - see the module docstring
+        log.exception("could not send an ops notice")
+        return False
+
+
 def _message(to: str, r: Report, count: int) -> Message:
     times = "once" if count == 1 else f"{count} times"
     return Message(

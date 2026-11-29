@@ -60,7 +60,8 @@ def test_a_new_account_picks_one_trial_with_no_card() -> None:
     r = client.post("/api/billing/trial", json={"plan": "connected"})
     assert r.status_code == 200, r.text
     got = r.json()
-    assert got["plan"] == "connected" and got["bank_links_max"] == 3
+    # A Connected trial links 1 bank; paid Connected links 3 (invariant 99).
+    assert got["plan"] == "connected" and got["bank_links_max"] == 1
     state = got["access"]
     ends = datetime.fromisoformat(state["trial_ends_at"])
     card = datetime.fromisoformat(state["card_from"])

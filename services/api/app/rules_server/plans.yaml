@@ -58,11 +58,25 @@ plans:
 # an email goes `reminder_days_before` the end. With no subscription when a trial or a paid
 # period ends, the app locks to subscribe-or-export for `grace_days`, then the account is
 # deleted. `free` below is only what an account without a plan may do during that time.
+# A Connected trial links `bank_links_max` banks instead of the plan's 3 (owner decision,
+# November 28, 2026; invariant 99): Plaid bills every linked bank by the month, so a throwaway
+# inbox costs at most one. A trial that ends with nothing ever paid has its banks revoked then.
 trials:
   private: { days: 3, card_from_day: 2 }
-  connected: { days: 3, card_from_day: 2 }
+  connected: { days: 3, card_from_day: 2, bank_links_max: 1 }
   reminder_days_before: 1
   grace_days: 7
+
+# A renewal whose payment failed keeps the plan while it is retried, for at most `days` after
+# the first failed payment (owner decision, November 28, 2026; invariant 100), whatever the
+# payment provider's retry settings say; then a Stripe subscription is cancelled.
+past_due:
+  days: 14
+
+# Accounts that never paid linking more than this many banks in a day emails the admins
+# (owner decision, November 28, 2026): a sign of throwaway trials running up Plaid's fees.
+linking_alerts:
+  unpaid_links_per_day: 20
 
 # Changing plans (owner decision, October 17, 2026): every switch happens at once. Up is charged
 # the difference for the time left; down leaves the unused part as credit for the next bills.

@@ -79,7 +79,8 @@ function currentLine(billing: BillingOut, access: Access | null): string {
   );
   if (cancel_at_period_end && renews_at)
     return `${price} ${per} · ends ${formatDate(renews_at)}; renew to keep your data`;
-  if (billing.status === "past_due") return `${price} ${per} · payment failed, update your card`;
+  if (billing.status === "past_due")
+    return `${price} ${per} · payment failed, update your card${billing.past_due_until ? ` by ${formatDate(billing.past_due_until)}` : ""}`;
   return `${price} ${per}${renews_at ? ` · renews ${formatDate(renews_at)}` : ""}`;
 }
 

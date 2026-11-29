@@ -32,7 +32,7 @@ from sqlalchemy import select
 from app.db import get_session_factory
 from app.models.billing import Subscription
 from app.models.user import User
-from app.rules_server.entitlements import limits_for
+from app.rules_server.entitlements import limits_for, load_plans
 from app.services import stripe_billing
 from tests.auth_flow import outbox
 from tests.billing_helpers import PLACEHOLDER_CONSENT, grant_plan
@@ -336,7 +336,9 @@ def _access(client) -> dict:
     return client.get("/api/billing/entitlements").json()
 
 
-def _check(client, who: Who) -> dict:
+def _check(client, who: Who, *, trial_held: bool = False) -> dict:
+    """`trial_held`: the household's plan is the holder's free trial, whose own limits apply to
+    both (a Connected trial links 1 bank, invariant 99)."""
     got = _access(client)
     access = got["access"]
     assert (access["state"], access["plan"], access.get("shared")) == (
@@ -347,7 +349,10 @@ def _check(client, who: Who) -> dict:
     # The limits applied are the plan shown while it is live, else Free (invariant 67).
     applies = who.plan if who.state in ("subscribed", "trial") else "free"
     assert got["plan"] == applies
-    assert {k: got[k] for k in limits_for(applies)} == limits_for(applies)
+    expected = limits_for(applies)
+    if trial_held and applies != "free":
+        expected["bank_links_max"] = int(load_plans()["trials"][applies]["bank_links_max"])
+    assert {k: got[k] for k in expected} == expected
     return access
 
 
@@ -375,8 +380,9 @@ def test_both_people_in_every_plan_state(case: Case) -> None:
     if case.plan_state == "lapsed":
         run(now - timedelta(days=3) + timedelta(hours=1), asha_id, ben_id)  # told the day it ended
 
-    h = _check(hc, case.holder_is)
-    o = _check(oc, case.other_is)
+    trial_held = case.holder_is.state == "trial"
+    h = _check(hc, case.holder_is, trial_held=trial_held)
+    o = _check(oc, case.other_is, trial_held=trial_held)
     if case.same_delete_at:
         assert h["delete_at"] == o["delete_at"] and h["ended_at"] == o["ended_at"]
 

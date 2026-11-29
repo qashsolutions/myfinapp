@@ -512,6 +512,18 @@
             ],
             "title": "Own Plan"
           },
+          "past_due_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Past Due Until"
+          },
           "payment_pending": {
             "default": false,
             "title": "Payment Pending",

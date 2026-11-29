@@ -35,17 +35,20 @@ from sqlalchemy.orm import Session as DbSession
 
 from app.models.billing import Subscription
 from app.models.household import HouseholdMember
+from app.models.linking import BankConnection
 from app.models.user import User
 from app.rules_server.entitlements import (
     access,
     active_subscription,
+    ever_paid,
     household_pair,
     household_plan,
     load_plans,
+    past_due_days,
     trial_settings,
 )
 from app.security.audit import AuditAction, record
-from app.services import email, ops_alerts
+from app.services import email, ops_alerts, stripe_billing
 from app.services.alerts import (
     FOUNDING_ENDED_LABEL,
     FOUNDING_ENDS_SOON_LABEL,
@@ -98,6 +101,7 @@ def run(
     now = now or datetime.now(UTC)
     before = timedelta(days=int(trial_settings()["reminder_days_before"]))
     counts = {"ending_soon": 0, "ended": 0, "reminded": 0, "deleted": 0}
+    _end_long_past_due(db, now, only)
     candidates = {
         *db.scalars(select(User.id).where(User.deleted_at.is_(None), User.trial_plan.is_not(None))),
         *db.scalars(select(Subscription.user_id).distinct()),
@@ -118,6 +122,78 @@ def run(
             db.rollback()
             ops_alerts.report("plan_lifecycle_failed", "plan_lifecycle.run", exc)
     return counts
+
+
+def _end_long_past_due(db: DbSession, now: datetime, only: set[uuid.UUID] | None) -> int:
+    """A Stripe renewal still failing `past_due.days` after its first failed payment is
+    cancelled at Stripe (invariant 100): the plan already stopped counting then, and this makes
+    Stripe agree, so its retries can't charge later and a new plan can be bought. Store plans
+    are left to their store; the limit still applies to them."""
+    ended = 0
+    since = now - timedelta(days=past_due_days())
+    rows = db.scalars(
+        select(Subscription).where(
+            Subscription.source == "stripe",
+            Subscription.status == "past_due",
+            Subscription.past_due_since.is_not(None),
+            Subscription.past_due_since <= since,
+        )
+    ).all()
+    for row in rows:
+        if only is not None and row.user_id not in only:
+            continue
+        try:
+            with db.begin_nested():
+                if row.external_id:
+                    stripe_billing.cancel_now(row.external_id)
+                row.status = "canceled"
+                row.ends_at = now
+                row.renews_at = None
+                row.cancel_at_period_end = False
+            db.commit()
+            ended += 1
+        except Exception as exc:  # noqa: BLE001 - reported; tried again next hour
+            db.rollback()
+            ops_alerts.report("past_due_cancel_failed", "plan_lifecycle.past_due", exc)
+    return ended
+
+
+def _holds_bank(db: DbSession, user_id: uuid.UUID) -> bool:
+    return (
+        db.scalar(
+            select(BankConnection.id).where(
+                BankConnection.user_id == user_id, BankConnection.status != "revoke_pending"
+            )
+        )
+        is not None
+    )
+
+
+def _trial_banks_go(db: DbSession, user: User) -> bool:
+    """A trial with nothing ever paid links banks only while it runs (invariant 99)."""
+    return not ever_paid(db, user.id) and _holds_bank(db, user.id)
+
+
+def _drop_trial_banks(db: DbSession, user: User) -> bool:
+    """Revoke a never-paid trial's banks once it has ended (invariant 99): each audited, revoked
+    at Plaid now or marked for `stackd-api revoke-links`. True when something went."""
+    if not _trial_banks_go(db, user):
+        return False
+    from app.routers.linking import revoke_all  # noqa: PLC0415 - router import cycle
+
+    for row in db.scalars(
+        select(BankConnection).where(
+            BankConnection.user_id == user.id, BankConnection.status != "revoke_pending"
+        )
+    ):
+        record(
+            db,
+            actor_id=user.id,
+            action=AuditAction.BANK_AUTO_REVOKED,
+            target=f"bank_connection:{row.id}",
+        )
+    revoke_all(db, user.id)
+    return True
 
 
 def _one(
@@ -147,7 +223,14 @@ def _one(
         end, trial = ending
         if end - now <= before and user.ending_notice_for != end:
             sender.send(
-                email.plan_ending_message(user.email, _day(end), plan_link(), trial, shared=shared)
+                email.plan_ending_message(
+                    user.email,
+                    _day(end),
+                    plan_link(),
+                    trial,
+                    shared=shared,
+                    banks=trial and _trial_banks_go(db, user),
+                )
             )
             if trial:
                 # Beside the email, once (owner, October 28, 2026); nothing daily in a trial.
@@ -157,6 +240,7 @@ def _one(
         return
     if state["state"] != "lapsed":
         return
+    dropped = end_reason(db, user, state) == "trial" and _drop_trial_banks(db, user)
     if state.get("split_guest"):
         # In a split group: a guest now, never deleted for it (owner decision, November 8,
         # 2026). One note per end; leaving every group starts the usual 7 days and notes.
@@ -243,6 +327,7 @@ def _one(
                     plan_link(),
                     trial=reason == "trial",
                     shared=shared,
+                    banks_disconnected=dropped,
                 )
             )
         user.lapsed_notice_for = ended
@@ -333,7 +418,14 @@ def _covered_notices(
     end, trial = ending
     if end - now <= before and user.ending_notice_for != end:
         sender.send(
-            email.plan_ending_message(user.email, _day(end), plan_link(), trial, shared=True)
+            email.plan_ending_message(
+                user.email,
+                _day(end),
+                plan_link(),
+                trial,
+                shared=True,
+                banks=trial and _trial_banks_go(db, user),
+            )
         )
         if trial:
             _push(db, user.id, now, body=TRIAL_ENDS_TOMORROW_LABEL, tag="trial-ends")

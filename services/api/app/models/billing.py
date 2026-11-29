@@ -4,7 +4,7 @@ model). A plan row per purchase; the limits derived from it live in `entitlement
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     CheckConstraint,
@@ -14,6 +14,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    event,
     false,
     text,
 )
@@ -70,6 +71,10 @@ class Subscription(Base, StackdRow):
     # status is kept too, since a subscription Stripe has canceled never comes back.
     last_event_at: Mapped[datetime | None]
     stripe_status: Mapped[str | None] = mapped_column(String(32))
+    # The first failed payment of a renewal still being retried (invariant 100): set when the
+    # status becomes past_due, cleared when it leaves it, by the listener below, so no path
+    # that writes a status can forget it.
+    past_due_since: Mapped[datetime | None]
     # A payment on this plan is disputed with the bank (owner decision, October 24, 2026): the
     # plan pauses until the dispute is won or withdrawn. Nothing is deleted for it.
     disputed_at: Mapped[datetime | None]
@@ -82,6 +87,16 @@ class Subscription(Base, StackdRow):
     # "refused" (October 29, 2026): a second plan paid beside a live one, ended at once and
     # refunded in full; like "failed", it never started.
     first_payment: Mapped[str | None] = mapped_column(String(16))
+
+
+@event.listens_for(Subscription.status, "set")
+def _past_due_clock(target: Subscription, value: str, _old: object, _initiator: object) -> None:
+    """The past-due clock (invariant 100): starts at the first failed payment, never restarts
+    while retries go on, and clears once the subscription leaves past_due."""
+    if value != "past_due":
+        target.past_due_since = None
+    elif target.past_due_since is None:
+        target.past_due_since = datetime.now(UTC)
 
 
 class Entitlement(Base, StackdRow):
