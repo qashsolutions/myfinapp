@@ -7,7 +7,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import { ignoreClosed, type PaySettings } from "../../data/db.ts";
+import { ignoreClosed, type PaySettings, type StackdDb } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { formatCents, formatDay, formatMonth, todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
@@ -16,6 +16,7 @@ import { useLookups } from "../entries/useEntries.ts";
 import {
   confirmSuggestion,
   dismissSuggestion,
+  type Suggestion,
   suggestionInterval,
 } from "../forecast/useRecurring.ts";
 import { HeroBars } from "../home/HomeVisuals.tsx";
@@ -51,7 +52,10 @@ export function FirstLook() {
   }, [db, today]);
 
   const projection = look.forecast.projection;
-  const short = Boolean(projection?.shortfall) && !look.forecast.needsBalance;
+  // A paycheck was found but isn't Budget's pay yet: the forecast has no income, so it would
+  // say Short to someone paid every two weeks (found by the timeline evaluation). Ask instead.
+  const askPay = look.found?.paycheck ?? null;
+  const short = !askPay && Boolean(projection?.shortfall) && !look.forecast.needsBalance;
 
   const payday = (
     <Card
@@ -62,7 +66,20 @@ export function FirstLook() {
       <p className="fl-eyebrow" id="fl-payday">
         {look.safe?.payday ? "Until payday" : "Next 30 days"}
       </p>
-      {look.forecast.loading || !projection ? (
+      {askPay ? (
+        <>
+          <Word>Pay</Word>
+          <p className="fl-line">
+            Found <strong>{formatCents(askPay.expected_cents)}</strong>{" "}
+            {suggestionInterval(askPay.interval).toLowerCase()}
+          </p>
+          <div className="fl-actions">
+            <Button size="sm" onClick={() => void setPayFrom(db, askPay)}>
+              Use it as my pay
+            </Button>
+          </div>
+        </>
+      ) : look.forecast.loading || !projection ? (
         <p className="fl-line">Working it out…</p>
       ) : short && projection ? (
         <>
@@ -90,7 +107,7 @@ export function FirstLook() {
           </p>
         </>
       )}
-      {projection && !look.forecast.needsBalance ? (
+      {!askPay && projection && !look.forecast.needsBalance ? (
         <BalanceRunway
           days={projection.days.filter((d) => d.date >= today)}
           cushionCents={look.forecast.bufferCents}
@@ -253,6 +270,23 @@ export function FirstLook() {
   );
 }
 
+/** Budget's pay from the paycheck the recurring rule found (as Home's Found card does). */
+async function setPayFrom(db: StackdDb, p: Suggestion): Promise<void> {
+  const frequency = PAY_FREQUENCY[p.interval] as PaySettings["frequency"];
+  const days =
+    frequency === "semimonthly" ? p.days : frequency === "monthly" && p.day ? [p.day] : null;
+  const settings: PaySettings = {
+    amount_cents: p.expected_cents,
+    frequency,
+    next_payday: p.next_date,
+    monthly_cents: await monthlyTakeHome(p.expected_cents, frequency),
+    ...(days ? { days } : {}),
+  };
+  await db.settings.put({ key: "pay", value: settings, updated_at: new Date().toISOString() });
+  // The pay settings carry the paycheck into the forecast; a series would count it twice.
+  await dismissSuggestion(db, p);
+}
+
 function FoundCard({ found }: { found: FoundView }) {
   const { db } = useDb();
   const [busy, setBusy] = useState(false);
@@ -274,27 +308,9 @@ function FoundCard({ found }: { found: FoundView }) {
   async function confirmAll() {
     setBusy(true);
     try {
+      // Pay first: it is what Until payday needs (November 29, 2026).
+      if (found.paycheck) await setPayFrom(db, found.paycheck);
       for (const s of found.bulk) await confirmSuggestion(db, s);
-      const p = found.paycheck;
-      if (p) {
-        const frequency = PAY_FREQUENCY[p.interval] as PaySettings["frequency"];
-        const days =
-          frequency === "semimonthly" ? p.days : frequency === "monthly" && p.day ? [p.day] : null;
-        const settings: PaySettings = {
-          amount_cents: p.expected_cents,
-          frequency,
-          next_payday: p.next_date,
-          monthly_cents: await monthlyTakeHome(p.expected_cents, frequency),
-          ...(days ? { days } : {}),
-        };
-        await db.settings.put({
-          key: "pay",
-          value: settings,
-          updated_at: new Date().toISOString(),
-        });
-        // The pay settings carry the paycheck into the forecast; a series would count it twice.
-        await dismissSuggestion(db, p);
-      }
     } finally {
       setBusy(false);
     }

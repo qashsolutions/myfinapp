@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "id": "b0",
+      "date": "2026-02-10",
+      "amount_cents": 12000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "BOOKNOOK"
+    },
+    {
+      "id": "b1",
+      "date": "2026-05-12",
+      "amount_cents": 7797,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "BOOKNOOK"
+    },
+    {
+      "id": "b2",
+      "date": "2026-08-15",
+      "amount_cents": 7800,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "BOOKNOOK"
+    }
+  ],
+  "as_of": "2026-09-01"
+}

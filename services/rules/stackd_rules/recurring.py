@@ -233,10 +233,12 @@ def _current_price(run: list[dict], min_run: int) -> int | None:
     price = median_cents([e["cents"] for e in stretch])
     if not before:
         return price
+    # A price change: the steady run before it is a whole run itself; a new price alone needs
+    # three charges (two look-alike purchases a quarter apart are not a bill; November 29, 2026).
     usual = median_cents([e["cents"] for e in before])
-    if all(within_ten_percent(e["cents"], usual) for e in before):
+    if len(before) >= min_run and all(within_ten_percent(e["cents"], usual) for e in before):
         return price
-    return price if len(stretch) >= min_run else None
+    return price if len(stretch) >= max(3, min_run) else None
 
 
 def detect(entries_in: list, as_of: str) -> dict:

@@ -81,6 +81,20 @@ function entry(
   } as Entry;
 }
 
+/** Budget's pay, as if the person had already said: every 2 weeks, next on Oct 23. */
+async function payIsSet(next = "2026-10-23") {
+  await openDb("u1").settings.put({
+    key: "pay",
+    value: {
+      amount_cents: 180000,
+      frequency: "biweekly",
+      next_payday: next,
+      monthly_cents: 390000,
+    },
+    updated_at: NOW.toISOString(),
+  });
+}
+
 /** Three months of a linked bank: pay every 2 weeks, two subscriptions, rent, groceries. */
 async function seed(balanceCents: number) {
   const db = openDb("u1");
@@ -199,6 +213,7 @@ describe("First look (owner, November 29, 2026)", () => {
 
   it("covered: a word, one line and a picture per card; the card's interest from the engine", async () => {
     await seed(450000);
+    await payIsSet();
     linkedApi();
     renderApp("/first-look");
     const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
@@ -240,6 +255,7 @@ describe("First look (owner, November 29, 2026)", () => {
 
   it("short: Until payday leads in red with the heads-up under it", async () => {
     await seed(20000);
+    await payIsSet("2026-11-13"); // three weeks to the next payday on $200
     linkedApi();
     renderApp("/first-look");
     const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
@@ -316,5 +332,26 @@ describe("First look (owner, November 29, 2026)", () => {
     expect(rows.every((e) => e.is_transfer)).toBe(true);
     await user.click(screen.getByRole("button", { name: "Undo" }));
     await waitFor(async () => expect((await db.entries.get("sv0"))?.is_transfer).toBe(false));
+  });
+
+  it("never says Short without the pay: it asks for the paycheck it found first", async () => {
+    const db = await seed(20000); // little money, and no pay set yet
+    linkedApi();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderApp("/first-look");
+    const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
+    const use = await within(payday).findByRole("button", { name: "Use it as my pay" });
+    expect(within(payday).getByText(/\$1,800\.00/)).toBeTruthy();
+    expect(within(payday).queryByText("Short")).toBeNull();
+    await user.click(use);
+    await waitFor(async () => expect(await db.settings.get("pay")).toBeTruthy());
+    expect(await screen.findByRole("region", { name: "Until payday" })).toBeTruthy();
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("region", { name: "Until payday" })).queryByRole("button", {
+          name: "Use it as my pay",
+        }),
+      ).toBeNull(),
+    );
   });
 });

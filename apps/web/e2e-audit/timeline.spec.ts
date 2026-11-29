@@ -175,7 +175,10 @@ for (const cp of CHECKPOINTS) {
     const confirm = page.getByRole("button", { name: "Confirm all" });
     if (await confirm.isVisible()) {
       await confirm.click();
-      await expect(confirm).toBeHidden({ timeout: 60_000 });
+      // Done when the button has gone, not merely turned into "Confirming…".
+      await expect(page.getByRole("button", { name: /Confirm all|Confirming/ })).toHaveCount(0, {
+        timeout: 120_000,
+      });
       if (cp.name === "d000")
         await page.screenshot({
           path: join(OUT, cp.name, "firstlook-confirmed.jpg"),

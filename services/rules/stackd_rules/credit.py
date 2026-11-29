@@ -144,7 +144,9 @@ def carried(as_of: str, statement_date: object, owed_cents: object, entries: obj
     paid in full isn't debt). p = the latest payment (money in) on or before as_of; S = the
     statement date, stepped back a month at a time until it is on or before p. What was owed
     at the end of p's day = owed now − charges after p + money in after p (entries on or
-    before as_of). carried = max(0, that − charges after S up to p's day). 0 = paid_in_full,
+    before as_of). carried = max(0, that − charges from S's day up to p's day; a charge on the
+    statement day is on the next statement at some issuers, so it never counts as carried).
+    0 = paid_in_full,
     else carried; no payment or no statement date = unknown."""
     today = parse_date(as_of)
     owed = _int(owed_cents, "invalid_amount")
@@ -168,7 +170,7 @@ def carried(as_of: str, statement_date: object, owed_cents: object, entries: obj
     )
     owed_then = owed - after
     charged = sum(
-        r["cents"] for r in rows if r["direction"] == "out" and statement < r["date"] <= last
+        r["cents"] for r in rows if r["direction"] == "out" and statement <= r["date"] <= last
     )
     left = max(0, owed_then - charged)
     return {
