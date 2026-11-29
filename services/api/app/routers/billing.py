@@ -49,6 +49,7 @@ from app.rules_server.entitlements import (
     is_tester,
     limits_for,
     load_plans,
+    past_due_until,
     payment_pending,
     purchase_conflict,
     renewing,
@@ -130,6 +131,9 @@ class BillingOut(BaseModel):
     own_plan: Literal["private", "connected", "founding"] | None = None
     # Lapsed only: why the plan ended, read by the same rule as the ended email (invariant 73).
     ended: EndReason | None = None
+    # A renewal whose payment failed: the plan stays on until then unless the card is updated
+    # (plans.yaml `past_due.days` after the first failed payment, invariant 100).
+    past_due_until: datetime | None = None
 
 
 class ConsentIn(BaseModel):
@@ -294,6 +298,7 @@ def _out(db: DbSession, caller: Caller) -> BillingOut:
         store_products=native_billing.store_products(),
         trials={k: int(trial_settings()[k]["days"]) for k in TRIAL_PLANS},
         payment_pending=payment_pending(db, caller.user.id),
+        past_due_until=past_due_until(sub) if sub else None,
         foreign_card_refused=foreign_card_refused(db, caller.user.id),
         downgrade_from=_downgrade_from(sub, caller),
         downgrade_after_days=int(plans["changes"]["downgrade_after_days"]),

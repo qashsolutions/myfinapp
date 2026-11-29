@@ -82,6 +82,8 @@ def active_subscription(
             continue  # paused while a payment on it is disputed
         if row.first_payment in ("pending", "failed", "refund_all"):
             continue  # a first bank payment that hasn't cleared (or never did)
+        if row.status == "past_due" and past_due_over(row, now):
+            continue  # a failed renewal keeps the plan 14 days at most (invariant 100)
         if row.status in ("active", "past_due"):
             if row.plan == "founding" and row.ends_at is not None and row.ends_at <= now:
                 continue  # Founding is one payment for a fixed term: it ends with the term
@@ -96,6 +98,35 @@ def active_subscription(
 # the US (`foreign_card`, October 30, 2026; invariant 75). Kept in `first_payment`.
 FOREIGN_CARD = "foreign_card"
 REFUSED = ("refused", FOREIGN_CARD)
+
+
+def past_due_days() -> int:
+    return int(load_plans()["past_due"]["days"])
+
+
+def past_due_until(row: Subscription) -> datetime | None:
+    """When a renewal whose payment failed stops keeping the plan (invariant 100): the first
+    failed payment plus plans.yaml `past_due.days`, whatever the provider's retries say."""
+    if row.status != "past_due" or row.past_due_since is None:
+        return None
+    since = row.past_due_since
+    if since.tzinfo is None:
+        since = since.replace(tzinfo=UTC)
+    return since + timedelta(days=past_due_days())
+
+
+def past_due_over(row: Subscription, now: datetime) -> bool:
+    until = past_due_until(row)
+    return until is not None and now >= until
+
+
+def ever_paid(db: DbSession, user_id: uuid.UUID) -> bool:
+    """Whether this account ever bought a plan whose money arrived or may still arrive (a US
+    bank payment clearing counts): every purchase but one that never started (invariant 99)."""
+    return any(
+        not never_started(row)
+        for row in db.scalars(select(Subscription).where(Subscription.user_id == user_id))
+    )
 
 
 def never_started(row: Subscription) -> bool:
@@ -160,6 +191,22 @@ def renewing(sub: Subscription | None) -> bool:
     )
 
 
+def _stripe_still_retrying(
+    db: DbSession, user_id: uuid.UUID, *, exclude: str | None = None
+) -> bool:
+    return (
+        db.scalar(
+            select(Subscription.id).where(
+                Subscription.user_id == user_id,
+                Subscription.source == "stripe",
+                Subscription.status == "past_due",
+                Subscription.external_id != (exclude or ""),
+            )
+        )
+        is not None
+    )
+
+
 def purchase_conflict(
     db: DbSession, user_id: uuid.UUID, plan: str, *, exclude: str | None = None
 ) -> str | None:
@@ -175,6 +222,10 @@ def purchase_conflict(
         # pays a second time, whether at checkout or for a page paid after joining.
         return "household_covered"
     sub = active_subscription(db, user_id, exclude=exclude)
+    if sub is None and _stripe_still_retrying(db, user_id, exclude=exclude):
+        # Past its 14 days but not yet cancelled at Stripe (the plan job does that within the
+        # hour): a second subscription now could be charged beside it (invariant 100).
+        return "already_subscribed"
     if sub is not None and sub.plan == "founding":
         return "already_founding"
     if payment_pending(db, user_id, exclude=exclude):
@@ -209,6 +260,8 @@ def _ended_at(db: DbSession, user: User, now: datetime) -> datetime | None:
         if never_started(row):
             continue  # a plan whose first payment never arrived never ended either
         end = row.ends_at or (row.updated_at if row.status in ("canceled", "expired") else None)
+        if row.status == "past_due":
+            end = past_due_until(row)  # a failed renewal's 14 days (invariant 100)
         if end is not None and end <= now:
             ends.append(end)
     return max(ends) if ends else None
@@ -773,6 +826,28 @@ def _iso(value: Any) -> Any:
     return value.isoformat() if isinstance(value, datetime) else value
 
 
+def limits_for_access(plan: str, access_state: dict[str, Any]) -> dict[str, Any]:
+    """The plan's limits, with a trial's own where plans.yaml `trials` sets one (a Connected
+    trial links 1 bank, invariant 99)."""
+    limits = limits_for(plan)
+    if access_state.get("state") == "trial":
+        own = trial_settings().get(str(access_state.get("plan")), {})
+        if "bank_links_max" in own:
+            limits["bank_links_max"] = int(own["bank_links_max"])
+    return limits
+
+
+def _limits(db: DbSession, found: HouseholdPlan) -> dict[str, Any]:
+    """The limits this person has now: the plan's, or a trial's own, the household's one plan
+    counted as the holder's (a partner covered by a Connected trial links 1 bank too)."""
+    shown = found.access
+    if found.covered and found.holder_id is not None:
+        holder = db.get(User, found.holder_id)
+        if holder is not None:
+            shown = _own_access(db, holder)
+    return limits_for_access(found.plan, shown)
+
+
 def entitlements(db: DbSession, user_id: uuid.UUID) -> dict[str, Any]:
     user = db.get(User, user_id)
     if user is None:
@@ -780,7 +855,7 @@ def entitlements(db: DbSession, user_id: uuid.UUID) -> dict[str, Any]:
     found = household_plan(db, user)
     return {
         "plan": found.plan,
-        **limits_for(found.plan),
+        **_limits(db, found),
         "access": {k: _iso(v) for k, v in found.access.items()},
     }
 
@@ -796,10 +871,12 @@ def store_entitlements(db: DbSession, user_id: uuid.UUID) -> None:
 
 def _store_one(db: DbSession, user_id: uuid.UUID) -> None:
     plan, sub = effective_plan(db, user_id)
+    user = db.get(User, user_id)
+    limits = _limits(db, household_plan(db, user)) if user is not None else limits_for(plan)
     current = {
         e.key: e for e in db.scalars(select(Entitlement).where(Entitlement.user_id == user_id))
     }
-    for key, value in {"plan": plan, **limits_for(plan)}.items():
+    for key, value in {"plan": plan, **limits}.items():
         text = "unlimited" if value is None else str(value).lower()
         row = current.get(key)
         if row is None:

@@ -2491,6 +2491,8 @@ export interface components {
             label: string;
             /** Own Plan */
             own_plan?: ("private" | "connected" | "founding") | null;
+            /** Past Due Until */
+            past_due_until?: string | null;
             /**
              * Payment Pending
              * @default false

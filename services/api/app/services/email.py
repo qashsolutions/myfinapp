@@ -289,10 +289,11 @@ SHARED_NOTE = (
 
 
 def plan_ending_message(
-    to: str, end: str, link: str, trial: bool, *, shared: bool = False
+    to: str, end: str, link: str, trial: bool, *, shared: bool = False, banks: bool = False
 ) -> Message:
     """The day before a free trial or a cancelled plan ends (owner decision, October 14, 2026;
-    friendly, not a warning: October 20, 2026)."""
+    friendly, not a warning: October 20, 2026). `banks`: a trial with nothing ever paid that
+    holds a linked bank, which goes when it ends (invariant 99)."""
     what = "Your free trial" if trial else "Your Qash plan"
     if shared:
         what = "Your shared free trial" if trial else "Your shared Qash plan"
@@ -305,6 +306,12 @@ def plan_ending_message(
             + f"Want to keep going? Pick a plan here:\n{link}\n\n"
             "No pressure. If you don't, you'll have 7 more days to choose a plan or download "
             "your data, and what's on your device stays there until you decide.\n"
+            + (
+                "\nIf you don't pick a plan, your linked bank is disconnected when it ends. The "
+                "accounts and entries on your device stay, and linking it again takes a minute.\n"
+                if banks
+                else ""
+            )
         ),
     )
 
@@ -329,7 +336,13 @@ def plan_ended_guest_message(to: str, link: str, *, trial: bool = True) -> Messa
 
 
 def plan_ended_message(
-    to: str, delete_on: str, link: str, *, trial: bool = True, shared: bool = False
+    to: str,
+    delete_on: str,
+    link: str,
+    *,
+    trial: bool = True,
+    shared: bool = False,
+    banks_disconnected: bool = False,
 ) -> Message:
     """The trial or paid period has ended with no subscription: the first of the daily notes.
     A paid plan's note never says "trial" (October 28, 2026)."""
@@ -347,6 +360,12 @@ def plan_ended_message(
             "Or take your data with you: open the app, then Me → Download all my data.\n\n"
             f"Your account stays open until {delete_on}. After that we close it, and what's on "
             "your device stays there until you choose to download it or erase it.\n"
+            + (
+                "\nYour linked bank was disconnected, as a trial's bank link ends with it. The "
+                "accounts and entries on your device stay.\n"
+                if banks_disconnected
+                else ""
+            )
         ),
     )
 

@@ -857,6 +857,30 @@ written against both.
     Disconnect open).
     `test_billing_private_links.py` · `test_billing_change.py` ·
     `e2e-payments/connected-linking.spec.ts` L3, L4
+99. **A trial costs at most one bank connection, and only while it runs** (November 28, 2026;
+    owner decision the same day; found when asked whether a plan can be gamed: a fresh inbox
+    gets a fresh 3-day Connected trial with no card, linked up to 3 banks, and kept them until
+    the account closed 7 days later, each one a monthly Plaid fee). A Connected trial links
+    `trials.connected.bank_links_max` (1) banks (`entitlements.limits_for_access`; a partner a
+    household's trial covers reads the holder's trial, `_limits`). When a trial ends and the
+    account never paid (`entitlements.ever_paid`: every purchase but one that never started; a
+    bank payment still clearing counts), `stackd-api plan-lifecycle` revokes its banks
+    (`_drop_trial_banks`: audited `bank_auto_revoked`, revoked at Plaid or `revoke_pending`),
+    said the day before and in the ended email; an account that once paid keeps its banks
+    unread for a return. Accounts that never paid linking more than
+    `linking_alerts.unpaid_links_per_day` (20) banks in a day sends the admins one notice an
+    hour (`ops_alerts.notice`, counts only). Linked banks says the trial's one bank and its end.
+    `test_trial_links_past_due.py` · `linking.test.tsx` invariant 99
+100. **A failed renewal keeps the plan 14 days at most** (November 28, 2026; owner decision the
+    same day). `subscriptions.past_due_since` is the first failed payment, set and cleared in one
+    place (a listener on `Subscription.status`), never restarted by a retry; past
+    `past_due.days` (14) the row stops counting (`entitlements.past_due_over` in
+    `active_subscription`, the end in `_ended_at`, so the 7 days and their emails follow), a new
+    plan can't be bought beside it while Stripe still holds it (`already_subscribed`), and
+    `plan-lifecycle` cancels it at Stripe (`_end_long_past_due`), whatever the Dashboard's retry
+    settings say. Store plans get the same limit; their store ends them. The Plan screen says
+    "payment failed, update your card by <date>" (`BillingOut.past_due_until`).
+    `test_trial_links_past_due.py` · `billing.test.tsx` invariant 100
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

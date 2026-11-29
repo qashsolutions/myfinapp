@@ -219,6 +219,47 @@ describe("disconnecting with no plan that links (invariant 97)", () => {
   );
 });
 
+// Invariant 99: a Connected trial links one bank, and the screen says what happens to it.
+describe("linking on a trial (invariant 99)", () => {
+  it("says one bank on the trial and that it goes when the trial ends unless a plan is picked", async () => {
+    const api = installFakeApi({ session: readySession(), billing: connectedBilling() });
+    api.access = { state: "trial", plan: "connected", trial_ends_at: "2099-01-01T00:00:00Z" };
+    renderApp("/me/linking");
+    expect(
+      await screen.findByText(
+        "Your trial links 1 bank. If you don't pick a plan, it's disconnected when the trial ends.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("a full trial says one connection, never '1 connections'", async () => {
+    const api = installFakeApi({ session: readySession(), billing: connectedBilling() });
+    api.access = { state: "trial", plan: "connected", trial_ends_at: "2099-01-01T00:00:00Z" };
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2026-11-01T00:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: null,
+    });
+    renderApp("/me/linking");
+    expect(
+      await screen.findByText(
+        "Your trial links 1 bank. Pick Connected to link more, or disconnect this one to link another.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/1 connections/)).toBeNull();
+  });
+
+  it("paid Connected says nothing about a trial", async () => {
+    installFakeApi({ session: readySession(), billing: connectedBilling() });
+    renderApp("/me/linking");
+    await screen.findByRole("button", { name: "Connect a bank or card" });
+    expect(screen.queryByText(/Your trial links/)).toBeNull();
+  });
+});
+
 describe("new accounts at a linked bank (invariant 96)", () => {
   beforeEach(() => {
     billingState.lastUrl = null;

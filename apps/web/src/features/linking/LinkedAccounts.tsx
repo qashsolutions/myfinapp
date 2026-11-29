@@ -8,6 +8,7 @@ import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { shortDate, shortTime } from "../../lib/dates.ts";
 import { formatDate } from "../../lib/format.ts";
+import { useEntitlements } from "../billing/entitlements.ts";
 import { PlanLimit } from "../billing/PlanLimit.tsx";
 import { useStepUp } from "../security/StepUpPrompt.tsx";
 import {
@@ -38,6 +39,8 @@ export function LinkedAccounts() {
   const connections = status?.connections ?? [];
   const cap = status?.max_connections;
   const full = cap !== null && cap !== undefined && connections.length >= cap;
+  // Invariant 99: a trial links one bank, which goes when it ends unless a plan is picked.
+  const onTrial = useEntitlements().entitlements.access?.state === "trial";
 
   async function connect() {
     setNote(null);
@@ -216,9 +219,13 @@ export function LinkedAccounts() {
             {busy ? "Opening…" : "Connect a bank or card"}
           </Button>
           <p className="auth__fineprint">
-            {full
-              ? `Your plan includes ${cap} connections. Disconnect one to add another.`
-              : "Linked accounts update when you open the app, and again every 15 minutes while it's open."}
+            {onTrial
+              ? full
+                ? `Your trial links ${cap} bank. Pick Connected to link more, or disconnect this one to link another.`
+                : `Your trial links ${cap} bank. If you don't pick a plan, it's disconnected when the trial ends.`
+              : full
+                ? `Your plan includes ${cap} connection${cap === 1 ? "" : "s"}. Disconnect one to add another.`
+                : "Linked accounts update when you open the app, and again every 15 minutes while it's open."}
           </p>
         </>
       ) : null}

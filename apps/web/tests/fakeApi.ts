@@ -197,6 +197,8 @@ export interface FakeBilling {
   payment_pending?: boolean;
   /** The latest purchase was paid with a card from outside the US and refunded (invariant 75). */
   foreign_card_refused?: boolean;
+  /** Invariant 100: a failed renewal keeps the plan until then. */
+  past_due_until?: string | null;
   /** The plan was paid from a US bank account: refunds name the bank fee. */
   paid_by_bank?: boolean;
   /** GET /api/billing/credit: credit on the account, and what deleting it would refund. */
@@ -990,8 +992,13 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     );
     if (split) return split;
     // Linking (Phase 3, chunk 3.2): Hosted Link URLs, finish once, disconnect.
+    // Invariant 99: a Connected trial links 1 bank (plans.yaml trials.connected).
+    const linkCap =
+      state.access?.state === "trial" && state.access.plan === "connected"
+        ? 1
+        : limits?.bank_links_max;
     if (method === "GET" && path === "/api/linking") {
-      const cap = limits?.bank_links_max;
+      const cap = linkCap;
       return json({
         available: state.linking.available,
         max_connections: cap === null || cap === undefined ? null : Number(cap),
@@ -1001,7 +1008,7 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     if (method === "POST" && path === "/api/linking/start") {
       if (state.stepUpStale) return json({ detail: "step_up_required" }, 403);
       if (!state.linking.available) return json({ detail: "linking_unavailable" }, 503);
-      if (state.linking.connections.length >= Number(limits?.bank_links_max ?? 0))
+      if (state.linking.connections.length >= Number(linkCap ?? 0))
         return json({ detail: "plan_limit" }, 403);
       state.linking.seq += 1;
       const id = `ls${state.linking.seq}`;

@@ -66,7 +66,7 @@ describe("Plans & billing", () => {
     const api = installFakeApi({ session: readySession(), billing: freeBilling() });
     const fake = globalThis.fetch;
     const words = {
-      version: "2026-11-28",
+      version: "2026-11-28.2",
       points: [
         { icon: "price", text: "Words only the server wrote." },
         { icon: null, text: "A second line, also the server's." },
@@ -135,6 +135,17 @@ describe("Plans & billing", () => {
     expect(value("import_batch_mb")).toBe(String(FREE_ENTITLEMENTS.import_batch_mb));
   });
 
+  // Invariant 100: a failed renewal keeps the plan for 14 days at most; the screen says until when.
+  it("a failed renewal says to update the card and the date the plan stops", async () => {
+    installFakeApi({
+      session: readySession(),
+      billing: { ...privateBilling(), status: "past_due", past_due_until: "2026-12-12T15:00:00Z" },
+    });
+    renderApp("/me/plan");
+    const current = await screen.findByRole("region", { name: "Current plan" });
+    expect(current).toHaveTextContent("payment failed, update your card by Dec 12, 2026");
+  });
+
   it("Free: prices, the period picker and Checkout for Private after a passkey check", async () => {
     const user = userEvent.setup();
     const api = installFakeApi({ session: readySession(), billing: freeBilling() });
@@ -189,7 +200,7 @@ describe("Plans & billing", () => {
       plan: "private",
       interval: "yearly",
       consent: {
-        version: "2026-11-28",
+        version: "2026-11-28.2",
         lines: [
           "$20.00 today, then every year.",
           "Renews automatically each year until you cancel.",
