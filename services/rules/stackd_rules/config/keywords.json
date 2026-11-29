@@ -511,6 +511,361 @@
       "match": "NELNET",
       "category_id": "cat-debt-payoff",
       "direction": "out"
+    },
+    {
+      "match": "CHICK-FIL-A",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "DUNKIN",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "DUNKIN'",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "CAVA",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "POPEYES",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "KFC",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "PANERA",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "PANERA BREAD",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "OLIVE GARDEN",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "DENNY'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "DENNYS",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "BOJANGLES",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "KRISPY KREME",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "TACO BELL",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "SUBWAY",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "WENDY'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "WENDYS",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "BURGER KING",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "DOMINO'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "DOMINOS",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "PAPA JOHN'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "PANDA EXPRESS",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "FIVE GUYS",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "SHAKE SHACK",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "ARBY'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "IHOP",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "APPLEBEE'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "CHILI'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "BUFFALO WILD WINGS",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "JIMMY JOHN'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "SONIC DRIVE",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "LIDL",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "WEGMANS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "ALBERTSONS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "FOOD LION",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "STOP & SHOP",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SMART & FINAL",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "MEIJER",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "HY-VEE",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SPROUTS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "GIANT EAGLE",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "HARRIS TEETER",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SAVE A LOT",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "WINCO",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "EXXONMOBIL",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "CITGO",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "SUNOCO",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "VALERO",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "SPEEDWAY",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "CIRCLE K",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "PAYBYPHONE",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "AMTRAK",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "OPENAI",
+      "category_id": "cat-subscriptions",
+      "direction": "out"
+    },
+    {
+      "match": "CHATGPT",
+      "category_id": "cat-subscriptions",
+      "direction": "out"
+    },
+    {
+      "match": "PLANET FITNESS",
+      "category_id": "cat-subscriptions",
+      "direction": "out"
+    },
+    {
+      "match": "PELOTON",
+      "category_id": "cat-subscriptions",
+      "direction": "out"
+    },
+    {
+      "match": "DOLLAR GENERAL",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "DOLLAR TREE",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "FAMILY DOLLAR",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "HOME DEPOT",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "LOWE'S",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "LOWES",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "MACY'S",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "TJ MAXX",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "MARSHALLS",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "KOHL'S",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "ETSY",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "EBAY",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "TOPGOLF",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "XBOX",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "DAVE & BUSTER'S",
+      "category_id": "cat-fun",
+      "direction": "out"
     }
   ],
   "subscription_kind_names": [

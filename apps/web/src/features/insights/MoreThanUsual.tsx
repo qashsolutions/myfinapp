@@ -29,9 +29,11 @@ export function MoreThanUsual({
           <li key={f.category_id} className="insight__row">
             <span>
               {categories.get(f.category_id)?.name ?? "A category"}
+              {/* Nothing here before: new, not higher (M1, November 29, 2026). */}
               <span className="insight__sub">
-                {formatCents(f.current_cents)} so far, usually about {formatCents(f.usual_cents)} by
-                now
+                {f.usual_cents === 0
+                  ? "New this month"
+                  : `${formatCents(f.current_cents)} so far, usually about ${formatCents(f.usual_cents)} by now`}
               </span>
             </span>
             <strong>+{formatCents(f.increase_cents)}</strong>

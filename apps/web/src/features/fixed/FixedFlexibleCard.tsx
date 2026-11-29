@@ -15,7 +15,8 @@ export const FIXED_PATH = "/insights/fixed-flexible";
 
 /** "11% kept": the kept rate as a whole percent (display only; the engine gives bps). */
 export function keptRateText(result: FixedFlexible): string {
-  if (result.kept_rate_bps === null)
+  // Over says the amount, never a negative percent ("-56% kept", M2, November 29, 2026).
+  if (result.kept_rate_bps === null || result.kept_cents < 0)
     return result.kept_cents < 0
       ? `${formatCents(-result.kept_cents)} over`
       : `${formatCents(result.kept_cents)} kept`;
@@ -74,7 +75,13 @@ function splitText(result: FixedFlexible, fixed = "fixed"): string {
   return `${fixed} ${formatCents(result.fixed_cents)} · flexible ${formatCents(result.flexible_cents)}`;
 }
 
+/** No confirmed bills yet: everything reads flexible, so the card says how to see fixed (M2). */
+function noBills(result: FixedFlexible): boolean {
+  return result.fixed_cents === 0;
+}
+
 function line(result: FixedFlexible): string {
+  if (noBills(result)) return `${keptRateText(result)} · confirm bills to see what's fixed`;
   return `${keptRateText(result)} · ${splitText(result)}`;
 }
 
@@ -162,6 +169,13 @@ export function FixedFlexibleMonthCard({
         {inReview ? splitText(view.current, "Fixed") : line(view.current)}
       </p>
       <FixedVisual view={view} categories={lookups?.categories} linkRoom />
+      {noBills(view.current) ? (
+        <p className="fixed-more">
+          <Link to="/bills" className="auth__link">
+            Confirm your bills
+          </Link>
+        </p>
+      ) : null}
       <p className="fixed-more">
         <Link to={`${FIXED_PATH}?month=${asOf}`} className="auth__link">
           Each category, fixed and flexible

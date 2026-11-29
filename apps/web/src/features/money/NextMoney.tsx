@@ -2,6 +2,7 @@ import { buttonClass, Card } from "@stackd/ui";
 import { Link } from "react-router";
 import { formatCents } from "../../lib/format.ts";
 import { FORECAST_DAYS, useForecast } from "../forecast/useForecast.ts";
+import { KeptStat } from "./KeptStat.tsx";
 
 /**
  * Money in & out's forward view (owner decision, October 25, 2026): the next 30 days from the
@@ -52,10 +53,7 @@ export function NextMoney({ today }: { today: string }) {
           <span className="stat__l">Out</span>
           <span className="stat__n stat__n--out">{formatCents(out, "out")}</span>
         </div>
-        <div className="stat stat--kept">
-          <span className="stat__l">Kept</span>
-          <span className={`stat__n${kept < 0 ? " stat__n--bad" : ""}`}>{formatCents(kept)}</span>
-        </div>
+        <KeptStat net={kept} />
       </fieldset>
       <p className="range-note">
         Bills are {formatCents(bills)}. Usual spending is {formatCents(usual)}, about{" "}

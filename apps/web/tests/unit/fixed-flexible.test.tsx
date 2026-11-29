@@ -89,6 +89,25 @@ describe("Fixed vs flexible", () => {
     expect(stored?.rules_version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  // M2 (November 29, 2026; found testing Connected in the browser): with no bills confirmed
+  // everything is flexible, so the card says how to see fixed, and Over is an amount, never a
+  // negative percent.
+  it("with no bills confirmed it asks for them, and Over is an amount", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.bulkAdd([
+      entry("pay", "2026-10-01", 100000, "in", "cat-paycheck"),
+      entry("shop", "2026-10-05", 150000, "out", "cat-shopping"),
+    ]);
+    installFakeApi({ session: readySession() });
+    renderApp("/insights");
+    const card = await screen.findByRole("link", { name: "Fixed vs flexible" });
+    await waitFor(() =>
+      expect(card).toHaveTextContent("$500.00 over · confirm bills to see what's fixed"),
+    );
+    expect(card).not.toHaveTextContent("%");
+  });
+
   it("lists each category and the kept rate by month on the detail screen", async () => {
     await seed();
     installFakeApi({ session: readySession() });

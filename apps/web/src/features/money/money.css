@@ -15,8 +15,8 @@
 .stat__n--out {
   color: var(--c-danger);
 }
-.stat--kept .stat__n--bad {
-  color: inherit;
+.stat--over {
+  border: 1px solid var(--c-danger);
 }
 .compare {
   font-size: var(--fs-small);

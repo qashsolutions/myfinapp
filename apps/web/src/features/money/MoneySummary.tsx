@@ -1,5 +1,6 @@
 import type { MonthTotals } from "../../engine/bridge.ts";
 import { formatCents, formatMonth } from "../../lib/format.ts";
+import { KeptStat } from "./KeptStat.tsx";
 
 /** In · Out · Kept, and the line under them (mockup F3Money). */
 export function MoneySummary({
@@ -31,10 +32,7 @@ export function MoneySummary({
           <span className="stat__l">Out</span>
           <span className="stat__n stat__n--out">{formatCents(totals?.out_cents ?? 0, "out")}</span>
         </div>
-        <div className="stat stat--kept">
-          <span className="stat__l">Kept</span>
-          <span className={`stat__n${net < 0 ? " stat__n--bad" : ""}`}>{formatCents(net)}</span>
-        </div>
+        <KeptStat net={net} />
       </fieldset>
       <p className="compare">
         {previous && previousStart && previous.count > 0 && delta !== null ? (
