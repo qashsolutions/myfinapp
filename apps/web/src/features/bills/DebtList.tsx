@@ -54,6 +54,7 @@ export function DebtList({
   const byId = new Map((debts ?? []).map((d) => [d.id, d]));
   const cards = settings?.cards ?? [];
   const needs = cards.filter((c) => c.status === "needs");
+  const paidInFull = cards.filter((c) => c.status === "paid_in_full");
   const twice =
     (settings?.unpaired.length ?? 0) > 0 && cards.some((c) => c.status === "in_plan" && !c.paired);
   return (
@@ -70,7 +71,21 @@ export function DebtList({
           </p>
         </Card>
       ) : null}
-      {order && order.order.length === 0 && needs.length === 0 ? (
+      {paidInFull.map((c) => (
+        <button
+          key={c.account.id}
+          type="button"
+          className="card-link debt-paid"
+          onClick={() => onCard(c.account.id)}
+          aria-label={`${cardName(c.account)}, paid in full, not a debt`}
+        >
+          <Card as="div">
+            <Word>Paid</Word>
+            <p>{cardName(c.account)} · paid in full each month, not a debt</p>
+          </Card>
+        </button>
+      ))}
+      {order && order.order.length === 0 && needs.length === 0 && paidInFull.length === 0 ? (
         <Card>
           <Illustration name="card" tone="a3" />
           <p>

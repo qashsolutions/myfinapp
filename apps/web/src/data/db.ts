@@ -546,6 +546,9 @@ export interface CardDetail {
   limit_cents: number | null;
   apr_bps: number | null;
   is_overdue: boolean;
+  /** Whether the last payment cleared its statement (`credit.carried`, November 29, 2026): a
+   * card paid in full isn't debt. Worked out after each sync; unindexed, so no Dexie version. */
+  carried?: "paid_in_full" | "carried" | "unknown" | null;
   updated_at: string;
 }
 

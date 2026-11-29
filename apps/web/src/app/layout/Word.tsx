@@ -14,6 +14,7 @@ export const BAD_WORDS: ReadonlySet<string> = new Set([
   "Reported",
 ]);
 export const GOOD_WORDS: ReadonlySet<string> = new Set([
+  "Paid",
   "Kept",
   "Room",
   "Up",

@@ -28,7 +28,7 @@ import type {
   StackdDb,
 } from "../../data/db.ts";
 import { deleteReceiptsOf } from "../../data/receipts.ts";
-import { engine, matchTransfers, type RuleEntry } from "../../engine/bridge.ts";
+import { cardCarried, engine, matchTransfers, type RuleEntry } from "../../engine/bridge.ts";
 import { maskNumbers } from "../../importers/masking.ts";
 import { addDaysIso } from "../../lib/dates.ts";
 import { todayIso } from "../../lib/format.ts";
@@ -146,6 +146,25 @@ export async function pullCards(
     if (!accountId) continue; // a card the user didn't add to this device
     const { account_id: _provider, ...facts } = c;
     rows.push({ ...facts, account_id: accountId, updated_at: stamp });
+  }
+  // Paid in full or carried (credit.carried): a card paid in full isn't debt (November 29,
+  // 2026). From the card's own entries and its latest balance, which this sync just wrote.
+  for (const row of rows) {
+    const [entries, anchors] = await Promise.all([
+      db.entries.where("account_id").equals(row.account_id).toArray(),
+      db.balance_anchors.where("account_id").equals(row.account_id).toArray(),
+    ]);
+    const latest = anchors.sort(
+      (a, b) => compareText(b.as_of, a.as_of) || compareText(b.created_at, a.created_at),
+    )[0];
+    if (!latest) continue;
+    const result = await cardCarried(
+      todayIso(now),
+      row.statement_date,
+      -latest.balance_cents, // a card's anchor is negative: what is owed
+      entries.map((e) => ({ date: e.date, direction: e.direction, amount_cents: e.amount_cents })),
+    ).catch(() => null);
+    row.carried = result?.status ?? null;
   }
   if (rows.length) await db.card_details.bulkPut(rows);
   const dues = rows.flatMap((row) => {

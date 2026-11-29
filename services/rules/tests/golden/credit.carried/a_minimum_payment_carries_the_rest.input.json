@@ -1,0 +1,22 @@
+{
+  "as_of": "2026-11-28",
+  "statement_date": "2026-11-01",
+  "owed_cents": 305000,
+  "entries": [
+    {
+      "date": "2026-10-10",
+      "direction": "out",
+      "amount_cents": 300000
+    },
+    {
+      "date": "2026-11-12",
+      "direction": "out",
+      "amount_cents": 10000
+    },
+    {
+      "date": "2026-11-20",
+      "direction": "in",
+      "amount_cents": 5000
+    }
+  ]
+}
