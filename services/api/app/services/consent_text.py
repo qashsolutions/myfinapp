@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # The "Before you subscribe" wording. Bump it whenever any line below changes; an app holding
 # an older version gets 409 consent_outdated and loads the terms again.
-CONSENT_VERSION = "2026-11-26.2"
+CONSENT_VERSION = "2026-11-28"
 
 # During a trial the first charge is on the trial-end day (owner decision, October 28, 2026),
 # through Stripe's trial or, closer than 49 hours, a billing cycle anchored on the trial end.

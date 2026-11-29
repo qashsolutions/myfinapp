@@ -37,7 +37,7 @@ export const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: "Can I switch plans?",
-    a: "Yes, in the app: Me → Plan. Switching up starts at once and you pay only the difference for the time left. Switching down starts at once too, from 30 days after you start or last switch, and the unused part becomes credit for your next bills. Switching down to Private disconnects linked banks, because Private never links.",
+    a: "Yes, in the app: Me → Plan. Switching up starts at once and you pay only the difference for the time left. Switching down starts at once too, from 30 days after you start or last switch, and the unused part becomes credit for your next bills. Switching down to Private, or buying Private after a Connected trial, disconnects linked banks, because Private never links.",
   },
   {
     q: "Do my partner and I each need a plan?",

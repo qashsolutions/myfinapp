@@ -852,7 +852,7 @@ written against both.
     connection is audited and revoked at Plaid, or marked `revoke_pending` when Plaid is down.
     "Before you subscribe" carries the switch-down sheet's line ("Private doesn't link banks:
     yours are disconnected now. Accounts and entries stay.") only when the person holds a
-    connection (`CONSENT_VERSION` 2026-11-26.2). A plan that ends is not a plan that starts: a
+    connection (`CONSENT_VERSION` 2026-11-28). A plan that ends is not a plan that starts: a
     lapsed or paused account keeps its banks unread for a return (invariant 97 keeps
     Disconnect open).
     `test_billing_private_links.py` · `test_billing_change.py` ·
