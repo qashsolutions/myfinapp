@@ -90,7 +90,9 @@ describe("Sign-in & security: devices, status and recent activity (October 13, 2
     });
     renderApp("/me/security");
     expect(
-      await screen.findByText(/Add a second passkey to stay safe\. Use another device or a security key/),
+      await screen.findByText(
+        /Add a second passkey to stay safe\. Use another device or a security key/,
+      ),
     ).toBeTruthy();
   });
 });

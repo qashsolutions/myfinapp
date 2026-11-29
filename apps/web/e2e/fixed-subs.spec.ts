@@ -146,7 +146,7 @@ test("@phone the subscription check asks, shows the price rise and two video ser
   const own = sheet.getByRole("textbox", { name: "Your own number of days before a renewal" });
   await own.fill("200");
   await sheet.getByRole("button", { name: "Use" }).nth(1).click();
-  await expect(sheet.getByRole("alert")).toContainText("from 1 to 90");
+  await expect(sheet.getByRole("alert")).toContainText("1 to 90 days");
   await own.fill("21");
   await sheet.getByRole("button", { name: "Use" }).nth(1).click();
   await shoot(page, "H-subscriptions-adjust");

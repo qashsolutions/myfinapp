@@ -798,9 +798,7 @@ describe("Plans & billing", () => {
     renderApp("/import");
     await screen.findByRole("heading", { level: 1, name: "Import a statement" });
     const limit = await screen.findByRole("status", { name: "Plan limit" });
-    expect(limit).toHaveTextContent(
-      "Your plan reads 1 account. You use 1.",
-    );
+    expect(limit).toHaveTextContent("Your plan reads 1 account. You use 1.");
     expect(screen.queryByRole("button", { name: "+ New account" })).not.toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Cash/ })).toBeEnabled();
 
