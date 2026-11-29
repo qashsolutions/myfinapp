@@ -152,6 +152,31 @@ describe("Upcoming + forecast", () => {
     expect(within(upcoming).getByText("Rent")).toBeInTheDocument();
   });
 
+  // Invariant 105 (November 29, 2026; found testing Connected in the browser): paying your own
+  // card is moving money, so it's never offered as a bill, even when its rows were sorted.
+  it("a monthly payment to my own card is never offered as a bill", async () => {
+    const db = await seedHistory(true);
+    await db.accounts.add({
+      id: "acct-card",
+      label: "Card",
+      type: "credit_card",
+      last4: "3333",
+      institution: null,
+      currency: "USD",
+      created_at: "2026-07-01T00:00:00Z",
+    });
+    await db.entries.bulkAdd(
+      ["2026-07-11", "2026-08-11", "2026-09-11"].map((date, i) => ({
+        ...entry(`cc${i}`, date, 2500, "CREDIT CARD 3333 PAYMENT *//"),
+        category_id: "cat-debt-payoff",
+      })),
+    );
+    installFakeApi({ session: readySession() });
+    renderApp("/bills");
+    await screen.findByRole("region", { name: "Suggestion: Rent" });
+    expect(screen.queryByRole("region", { name: /Suggestion: CREDIT CARD 3333/ })).toBeNull();
+  });
+
   it("suggests recurring payees, confirms bills and income, adds one by hand, then forecasts 30 days", async () => {
     const user = userEvent.setup();
     const db = await seedHistory(true);
