@@ -51,7 +51,7 @@ const more = [
   { icon: "insight", t: "Insights from your history", d: "What's higher than usual, and safe to spend." },
   { icon: "camera", t: "Receipts", d: "Snap it. Location and camera details removed." },
   { icon: "tag", t: "Tags and notes", d: "Tag a trip. See it across categories." },
-  { icon: "layout", t: "Your Home, your way", d: "Drag the cards you care about to the top." },
+  { icon: "layout", t: "Your Home, your way", d: "Drag your favorite cards to the top." },
   { icon: "couple", t: "Couples", d: "Share jars with your partner. One Connected plan covers you both." },
 ] as const;
 
@@ -68,8 +68,8 @@ const neverKept = ["Bank passwords", "Ads or trackers", "Selling your data", "AI
 const promises = [
   { icon: "noai", t: "No AI services", d: "Your money is never sent to an AI. Not to chat, not to train." },
   { icon: "bank", t: "Read-only", d: "Qash can't move money. Not a cent, ever." },
-  { icon: "cancel", t: "Cancel in the app", d: "No calls, no forms. Your plan runs to the end of what you paid." },
-  { icon: "refund", t: "Unused months back", d: "Delete your account and we refund what you didn't use, less the card fee." },
+  { icon: "cancel", t: "Cancel in the app", d: "No calls, no forms. Your plan runs until your paid time ends." },
+  { icon: "refund", t: "Unused months back", d: "Delete your account, get unused months refunded. Less the card fee." },
 ] as const;
 
 const trust = [
@@ -95,7 +95,7 @@ const always = [
     <div class="lp-hero__copy">
       <p class="lp-pill">Private or connected. Your choice.</p>
       <h1 class="lp-title">Keep more of <span class="lp-grad">what you earn.</span></h1>
-      <p class="lp-lede">See it. Plan it. Keep it. Upload a statement, or link your bank and cards.</p>
+      <p class="lp-lede">See it, plan it, keep it. Upload a statement or link bank and cards.</p>
       <p class="lp-actions">
         {APP_LIVE ? <a class="button button--lg" href={APP_URL}>Start your free trial</a> : <a class="button button--lg" href={INSTALL_URL}>Install the app</a>}
         <a class="button button--secondary button--lg" href="/how-it-works">How it works</a>
@@ -209,11 +209,11 @@ const always = [
       </div>
     </div>
     <p class="lp-where__connected">
-      On Connected, new bank transactions pass through us to your device. We don't keep them.
+      On Connected, bank data passes through us. It reaches your device. We don't keep it.
     </p>
     <p class="lp-where__proof">
       <span class="lp-where__proof-icon"><Icon name="check" /></span>
-      Automated tests check this every time the app changes.
+      Automated tests check this on every app change.
     </p>
   </section>
 
