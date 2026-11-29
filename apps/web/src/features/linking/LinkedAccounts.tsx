@@ -1,6 +1,6 @@
 import "../auth/auth.css";
 
-import { Button, Card, List, ListRow, Sheet } from "@stackd/ui";
+import { Button, Card, Sheet } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
@@ -10,6 +10,7 @@ import { shortDate, shortTime } from "../../lib/dates.ts";
 import { formatDate } from "../../lib/format.ts";
 import { useEntitlements } from "../billing/entitlements.ts";
 import { PlanLimit } from "../billing/PlanLimit.tsx";
+import { accountLabel } from "../entries/useEntries.ts";
 import { useStepUp } from "../security/StepUpPrompt.tsx";
 import {
   disconnect,
@@ -31,7 +32,8 @@ export function LinkedAccounts() {
   const { db } = useDb();
   const stepUp = useStepUp();
   const { status, error, refresh } = useLinking();
-  const [busy, setBusy] = useState(false);
+  // Which button is working (fix list item 5, November 29, 2026): only that one says so.
+  const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<{ id: string; name: string } | null>(null);
   const accounts = useLiveQuery(() => db.accounts.toArray(), [db]) ?? [];
@@ -45,17 +47,17 @@ export function LinkedAccounts() {
   async function connect() {
     setNote(null);
     if (!(await stepUp.confirm("Linking a bank or card"))) return;
-    setBusy(true);
+    setBusy("connect");
     const failure = await startLink();
-    setBusy(false);
+    setBusy(null);
     if (failure) setNote(linkErrorText(failure.code));
   }
 
   async function syncNow() {
     setNote(null);
-    setBusy(true);
+    setBusy("sync");
     const { report, failures } = await syncAll(db, connections);
-    setBusy(false);
+    setBusy(null);
     await refresh();
     if (failures.length) {
       setNote(linkErrorText(failures[0]?.code ?? ""));
@@ -67,35 +69,35 @@ export function LinkedAccounts() {
 
   async function signInAgain(id: string) {
     setNote(null);
-    setBusy(true);
+    setBusy(`relink:${id}`);
     const failure = await startRelink(id);
-    setBusy(false);
+    setBusy(null);
     if (failure) setNote(linkErrorText(failure.code));
   }
 
   async function addAccounts(id: string) {
     setNote(null);
     if (!(await stepUp.confirm("Sharing more accounts"))) return;
-    setBusy(true);
+    setBusy(`add:${id}`);
     const failure = await startAddAccounts(id);
-    setBusy(false);
+    setBusy(null);
     if (failure) setNote(linkErrorText(failure.code));
   }
 
   async function notNow(id: string) {
     setNote(null);
-    setBusy(true);
+    setBusy(`notnow:${id}`);
     const failure = await dismissNewAccounts(id);
-    setBusy(false);
+    setBusy(null);
     if (failure && failure.status !== 404) setNote(linkErrorText(failure.code));
     await refresh();
   }
 
   async function confirmDisconnect() {
     if (!leaving) return;
-    setBusy(true);
+    setBusy("disconnect");
     const failure = await disconnect(db, leaving.id);
-    setBusy(false);
+    setBusy(null);
     if (failure) {
       setNote(linkErrorText(failure.code));
       return;
@@ -164,10 +166,15 @@ export function LinkedAccounts() {
             <Word>Found</Word>
             <p>New accounts at {c.institution_name}. Pick which ones Qash can read.</p>
             <span className="link-actions">
-              <Button size="sm" onClick={() => addAccounts(c.id)} disabled={busy}>
-                Add them
+              <Button size="sm" onClick={() => addAccounts(c.id)} disabled={busy !== null}>
+                {busy === `add:${c.id}` ? "Opening…" : "Add them"}
               </Button>
-              <Button size="sm" variant="secondary" onClick={() => notNow(c.id)} disabled={busy}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => notNow(c.id)}
+                disabled={busy !== null}
+              >
                 Not now
               </Button>
             </span>
@@ -179,40 +186,43 @@ export function LinkedAccounts() {
           <h2 className="section-title" id="link-list-h">
             Connected
           </h2>
-          <List card>
+          <div className="link-banks">
             {connections.map((c) => {
               const here = accounts.filter((a) => a.linked?.connection_id === c.id);
-              const names = here
-                .map((a) => (a.last4 ? `${a.label} ••${a.last4}` : a.label))
-                .join(", ");
+              const state = connectionState(c);
               return (
-                <ListRow
-                  key={c.id}
-                  label={c.institution_name}
-                  sublabel={`${connectionState(c)}${names ? ` · ${names}` : ""}`}
-                  value={
-                    <span className="link-actions">
-                      {c.status === "login_required" ? (
-                        <Button size="sm" onClick={() => signInAgain(c.id)} disabled={busy}>
-                          Sign in again
-                        </Button>
-                      ) : null}
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setLeaving({ id: c.id, name: c.institution_name })}
-                      >
-                        Disconnect
+                <Card as="div" key={c.id} role="group" aria-label={c.institution_name}>
+                  {state.word ? <Word>{state.word}</Word> : null}
+                  <p className="link-bank__name">{c.institution_name}</p>
+                  <p className="link-bank__state">{state.line}</p>
+                  {here.length > 0 ? (
+                    <ul className="link-bank__accounts" aria-label="Accounts">
+                      {here.map((a) => (
+                        <li key={a.id}>{accountLabel(a)}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <span className="link-actions">
+                    {c.status === "login_required" ? (
+                      <Button size="sm" onClick={() => signInAgain(c.id)} disabled={busy !== null}>
+                        {busy === `relink:${c.id}` ? "Opening…" : "Sign in again"}
                       </Button>
-                    </span>
-                  }
-                />
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setLeaving({ id: c.id, name: c.institution_name })}
+                    >
+                      Disconnect
+                    </Button>
+                  </span>
+                </Card>
               );
             })}
-          </List>
+          </div>
           {cap !== 0 ? (
-            <Button block variant="secondary" onClick={syncNow} disabled={busy}>
-              {busy ? "Checking…" : "Check for new transactions"}
+            <Button block variant="secondary" onClick={syncNow} disabled={busy !== null}>
+              {busy === "sync" ? "Checking…" : "Check for new transactions"}
             </Button>
           ) : null}
         </section>
@@ -220,8 +230,8 @@ export function LinkedAccounts() {
 
       {status?.available && cap !== 0 ? (
         <>
-          <Button block onClick={connect} disabled={busy || full}>
-            {busy ? "Opening…" : "Connect a bank or card"}
+          <Button block onClick={connect} disabled={busy !== null || full}>
+            {busy === "connect" ? "Opening…" : "Connect a bank or card"}
           </Button>
           <p className="auth__fineprint">
             {onTrial
@@ -230,7 +240,9 @@ export function LinkedAccounts() {
                 : `Your trial links ${cap} bank. Pick a plan to keep it. Otherwise it's disconnected when the trial ends.`
               : full
                 ? `Your plan includes ${cap} connection${cap === 1 ? "" : "s"}. Disconnect one to add another.`
-                : "Linked accounts update when you open the app. They update again every 15 minutes while open."}
+                : connections.some((c) => c.status === "login_required")
+                  ? "Updates pause until you sign in again."
+                  : "Linked accounts update when you open the app. They update again every 15 minutes while open."}
           </p>
         </>
       ) : null}
@@ -244,8 +256,8 @@ export function LinkedAccounts() {
           We'll end Plaid's access and delete our copy. Your accounts and entries stay on this
           device. You can still upload statements.
         </p>
-        <Button block onClick={confirmDisconnect} disabled={busy}>
-          {busy ? "Disconnecting…" : "Disconnect"}
+        <Button block onClick={confirmDisconnect} disabled={busy !== null}>
+          {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
         </Button>
         <Button block variant="secondary" onClick={() => setLeaving(null)}>
           Keep it
@@ -259,11 +271,15 @@ function connectionState(c: {
   status: string;
   created_at: string;
   last_synced_at?: string | null;
-}): string {
-  if (c.status === "login_required") return "Your bank needs you to sign in again";
+}): { word: string | null; line: string } {
+  if (c.status === "login_required")
+    return { word: "Sign in", line: "Your bank asks you to sign in again." };
   if (c.status === "revoked")
-    return "Access was withdrawn at the bank. Disconnect, then link again";
+    return { word: "Review", line: "The bank ended access. Disconnect, then link again." };
   if (c.last_synced_at)
-    return `Updated ${shortDate(c.last_synced_at)}, ${shortTime(c.last_synced_at)}`;
-  return `Linked ${formatDate(c.created_at)}`;
+    return {
+      word: null,
+      line: `Updated ${shortDate(c.last_synced_at)}, ${shortTime(c.last_synced_at)}`,
+    };
+  return { word: null, line: `Linked ${formatDate(c.created_at)}` };
 }

@@ -54,7 +54,7 @@ function linkNotes(already: string[], failed: string[], skipped: LinkedAccount[]
     );
   if (skipped.length > 0)
     notes.push(
-      `Not used: ${skipped.map((a) => a.name).join(", ")}. ${APP_NAME} reads checking, savings and credit cards only.`,
+      `${skipped.length} ${skipped.length === 1 ? "account" : "accounts"} not shown. ${APP_NAME} reads checking, savings and cards.`,
     );
   return notes;
 }
@@ -110,7 +110,11 @@ export function LinkDone() {
         const notes = linkNotes(already, failed, skipped);
         navigate("/first-look", {
           replace: true,
-          state: { banks: joinNames(result.connections.map((c) => c.institution_name)), notes },
+          state: {
+            banks: joinNames(result.connections.map((c) => c.institution_name)),
+            notes,
+            skipped: skipped.map((a) => a.name),
+          },
         });
         return;
       }

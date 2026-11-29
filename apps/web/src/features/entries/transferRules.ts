@@ -55,3 +55,58 @@ export async function undoAlwaysTransfer(db: StackdDb, key: string, ids: string[
     for (const id of ids) await db.entries.update(id, { is_transfer: false, updated_at: stamp });
   });
 }
+
+/**
+ * Paying your own card (invariant 105, November 29, 2026): money out whose words say transfer
+ * ("CREDIT CARD 3333 PAYMENT") and name the last four of one of the person's own cards is
+ * moving money, not spending. The card's side often never shows a matching payment, so the
+ * pairing can't catch it; the last four can. Whole digits only: 3333 never matches 33334.
+ */
+export function paysOwnCard(text: string, cardLast4: ReadonlySet<string>): boolean {
+  for (const four of cardLast4)
+    if (new RegExp(`(^|[^0-9])${four}([^0-9]|$)`).test(text)) return true;
+  return false;
+}
+
+/** The last four of the person's cards, leaving out the account the money left from. */
+export async function ownCardLast4(db: StackdDb, except?: string): Promise<Set<string>> {
+  const cards = (await db.accounts.toArray()).filter(
+    (a) => a.type === "credit_card" && a.last4 && a.id !== except,
+  );
+  return new Set(cards.map((a) => a.last4 as string));
+}
+
+/** Set once the rows synced before invariant 105 were put right on this device. */
+export const OWN_CARDS_CHECKED = "transfer.own_cards_checked";
+
+/**
+ * Puts right, once, rows synced before invariant 105: money out, not sorted by the person, not
+ * already a transfer, whose words the rules call a transfer and that name one of their own cards.
+ * A person's later undo stands: this never runs twice. The ids it changed.
+ */
+export async function markOwnCardPayments(db: StackdDb): Promise<string[]> {
+  if (await db.settings.get(OWN_CARDS_CHECKED)) return [];
+  const { loadCategorizer } = await import("../imports/importFlow.ts");
+  const categorize = await loadCategorizer(db);
+  const rows = await db.entries
+    .filter((e) => e.direction === "out" && !e.is_transfer && !e.category_id && !e.split_parent_id)
+    .toArray();
+  const changed: string[] = [];
+  for (const e of rows) {
+    const text = e.raw_description || bankText(e);
+    if (!paysOwnCard(text, await ownCardLast4(db, e.account_id))) continue;
+    if ((await categorize(text, "out")).is_transfer_hint) changed.push(e.id);
+  }
+  const stamp = new Date().toISOString();
+  await db.transaction("rw", db.entries, db.settings, async () => {
+    for (const id of changed)
+      await db.entries.update(id, {
+        is_transfer: true,
+        transfer_pair_id: null,
+        transfer_hint: undefined,
+        updated_at: stamp,
+      });
+    await db.settings.put({ key: OWN_CARDS_CHECKED, value: true, updated_at: stamp });
+  });
+  return changed;
+}

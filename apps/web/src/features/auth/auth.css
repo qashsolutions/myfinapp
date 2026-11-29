@@ -236,6 +236,31 @@
   justify-content: flex-end;
 }
 
+/* Linked banks: one card per bank with its word, its state and one account per line
+   (November 29, 2026). */
+.link-banks {
+  display: grid;
+  gap: 12px;
+}
+.link-bank__name {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+.link-bank__state {
+  margin: 0;
+  color: var(--c-sub);
+}
+.link-bank__accounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+
 /* Wordmark (a link to the website in a browser tab) and the slim footer (October 13, 2026) */
 .auth__brand {
   display: inline-flex;

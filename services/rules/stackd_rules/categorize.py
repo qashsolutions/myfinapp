@@ -74,7 +74,12 @@ def match(description: str, direction: str, user_rules: list[dict], keywords: di
         if wanted == "any" or wanted == direction:
             wanted_table.append((entry["match"], entry["category_id"]))
 
-    is_transfer_hint = any(clean_description(w) in clean for w in transfer_words)
+    # The merchant key too: a reference number between the words ("CREDIT CARD 3333 PAYMENT")
+    # hid "CARD PAYMENT" from the cleaned text (timeline evaluation, November 29, 2026).
+    is_transfer_hint = any(
+        clean_description(w) in clean or (merchant_key(w) != "" and merchant_key(w) in key)
+        for w in transfer_words
+    )
 
     own = _longest(clean, key, [(r["match"], r["category_id"]) for r in rules])
     if own is not None:

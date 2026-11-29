@@ -35,7 +35,12 @@ import { todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { savedNames } from "../entries/entryActions.ts";
 import { splitTree } from "../entries/splits.ts";
-import { readTransferKeys } from "../entries/transferRules.ts";
+import {
+  markOwnCardPayments,
+  ownCardLast4,
+  paysOwnCard,
+  readTransferKeys,
+} from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
 import { unlinkAccounts } from "./linking.ts";
@@ -285,6 +290,8 @@ async function applyOnce(
   };
   const names = await savedNames(db);
   const transferKeys = await readTransferKeys(db);
+  const cardsOf = new Map<string, Set<string>>(); // account id -> the person's other cards
+  const ownCardPayments = new Set<string>(); // entry ids that pay one of the person's cards
 
   // Removed rows (including a pending row the bank has now posted).
   const removedParents = new Map<string, Entry>(); // provider id -> the removed entry
@@ -378,7 +385,17 @@ async function applyOnce(
     const id = linkedEntryId(txn.transaction_id);
     const fingerprint = await freeFingerprint(db, account, fp.fingerprint, id, fingerprints);
     const cat = await categorize(description, direction);
+    if (!cardsOf.has(account.id)) cardsOf.set(account.id, await ownCardLast4(db, account.id));
+    // Money out the person said is always a transfer (transferRules.ts) is one, unpaired.
     const alwaysTransfer = direction === "out" && transferKeys.has(fp.merchant_key);
+    // A payment to one of their own cards (invariant 105) is one too, once pairing below finds
+    // no other side.
+    if (
+      direction === "out" &&
+      cat.is_transfer_hint &&
+      paysOwnCard(description, cardsOf.get(account.id) as Set<string>)
+    )
+      ownCardPayments.add(id);
     const entry: Entry = {
       id,
       date: txn.date,
@@ -397,7 +414,6 @@ async function applyOnce(
       fingerprint,
       provider_txn_id: txn.transaction_id,
       pending: txn.pending,
-      // Money out the person said is always a transfer (transferRules.ts) is one, unpaired.
       is_transfer: alwaysTransfer,
       transfer_pair_id: null,
       split_parent_id: null,
@@ -435,6 +451,11 @@ async function applyOnce(
 
   const { others: paired, count } = await pairTransfers(db, hinted, plan);
   plan.report.transfers = count;
+  for (const e of plan.put)
+    if (ownCardPayments.has(e.id) && !e.is_transfer) {
+      e.is_transfer = true;
+      delete e.transfer_hint;
+    }
 
   for (const b of out.balances) {
     const account = byProviderAccount.get(b.account_id);
@@ -642,7 +663,9 @@ async function uploadedTwin(
   txn: SyncTxn,
   claimed: Set<string>,
 ): Promise<Entry | undefined> {
-  const free = (e: Entry) => !e.provider_txn_id && e.source !== "linked" && !claimed.has(e.id);
+  // Uploaded rows, and rows from a link since disconnected (no bank id left, invariant 106);
+  // never a split part, which carries no bank id by design.
+  const free = (e: Entry) => !e.provider_txn_id && !e.split_parent_id && !claimed.has(e.id);
   const same = await db.entries
     .where("[account_id+fingerprint]")
     .equals([account.id, fingerprint])
@@ -748,6 +771,8 @@ export async function syncAll(
     }
     for (const k of Object.keys(total) as Array<keyof SyncReport>) total[k] += result[k];
   }
+  // Rows synced before invariant 105 that paid one of the person's own cards: put right once.
+  total.transfers += (await markOwnCardPayments(db)).length;
   return { report: total, failures };
 }
 

@@ -191,16 +191,20 @@ export function BalanceRunway({
           cy={lowY}
           r="4"
         />
-        <text
-          className={below ? "runway__label runway__label--short" : "runway__label"}
-          x={lowTextX}
-          y={lowTextY}
-          textAnchor={lowAnchor}
-        >
-          Low {formatCents(low?.balance_cents ?? 0)} · {formatDay(low?.date ?? "")}
-        </text>
+        {/* Lowest today: said under the axis, never squeezed onto the cushion line (November 29,
+            2026). */}
+        {atStart ? null : (
+          <text
+            className={below ? "runway__label runway__label--short" : "runway__label"}
+            x={lowTextX}
+            y={lowTextY}
+            textAnchor={lowAnchor}
+          >
+            Low {formatCents(low?.balance_cents ?? 0)} · {formatDay(low?.date ?? "")}
+          </text>
+        )}
         <text className="runway__axis" x={left} y="126">
-          Today
+          {atStart ? `Today · lowest ${formatCents(low?.balance_cents ?? 0)}` : "Today"}
         </text>
         <text className="runway__axis" x={right} y="126" textAnchor="end">
           {endLabel}

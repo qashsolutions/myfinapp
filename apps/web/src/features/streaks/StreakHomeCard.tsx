@@ -48,7 +48,14 @@ function shownStreaks(v: StreaksView): Shown[] {
   if (v.onTime) {
     out.push({
       id: "on_time",
-      word: v.onTime.current > 0 ? payments(v.onTime.current) : "Start",
+      // After a miss with on-time payments before it: Fresh start, as the weekly streaks say
+      // (November 29, 2026: "Start" sat over three green dots).
+      word:
+        v.onTime.current > 0
+          ? payments(v.onTime.current)
+          : v.onTime.best > 0
+            ? "Fresh start"
+            : "Start",
       current: v.onTime.current,
       weekly: null,
     });

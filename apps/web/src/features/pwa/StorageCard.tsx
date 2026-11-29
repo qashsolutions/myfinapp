@@ -76,7 +76,8 @@ export function StorageCard() {
   if (!risk) return null;
   return (
     <Card as="section" aria-labelledby="storage-card" className="storage-card">
-      <Word>Review</Word>
+      {/* A tip, not a warning: plain, never red (November 29, 2026). */}
+      <Word>Backup</Word>
       <h2 className="storage-card__title" id="storage-card">
         Keep your data safe
       </h2>

@@ -83,7 +83,13 @@ export function match(
     if (wanted === "any" || wanted === direction)
       wantedTable.push([entry.match, entry.category_id]);
   }
-  const isTransferHint = transferWords.some((w) => clean.includes(cleanDescription(w)));
+  // The merchant key too: a reference number between the words ("CREDIT CARD 3333 PAYMENT")
+  // hid "CARD PAYMENT" from the cleaned text (timeline evaluation, November 29, 2026).
+  const isTransferHint = transferWords.some(
+    (w) =>
+      clean.includes(cleanDescription(w)) ||
+      (merchantKey(w) !== "" && key.includes(merchantKey(w))),
+  );
 
   const own = longest(
     clean,

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
 import { type Account, type Category, type Entry, entriesBetween } from "../../data/db.ts";
 import { monthBounds } from "../../engine/bridge.ts";
+import { shortAccountName } from "../../lib/accountName.ts";
 import { compareText } from "../../lib/order.ts";
 
 /** The month that contains `asOf`, from the engine (dates.month_bounds). */
@@ -66,5 +67,6 @@ export function useLookups(): Lookups | undefined {
 
 export function accountLabel(a: Account | undefined): string {
   if (!a) return "";
-  return a.last4 ? `${a.label} ••${a.last4}` : a.label;
+  const name = shortAccountName(a);
+  return a.last4 ? `${name} ••${a.last4}` : name;
 }

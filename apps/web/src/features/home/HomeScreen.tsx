@@ -276,7 +276,7 @@ export function HomeScreen() {
                 : projection?.shortfall
                   ? shortfallLine(projection)
                   : projection
-                    ? `Lowest ${formatCents(projection.lowest_cents)} around ${formatDay(projection.lowest_date)} · no shortfall expected`
+                    ? `Lowest ${formatCents(projection.lowest_cents)} ${projection.lowest_date === today ? "today" : `around ${formatDay(projection.lowest_date)}`} · no shortfall expected`
                     : ""}
             {home.forecast.upcoming && home.forecast.upcoming.items.length > 0
               ? ` · ${home.forecast.upcoming.items.length} upcoming`
@@ -292,7 +292,14 @@ export function HomeScreen() {
             Make {APP_NAME} yours · {setupState.steps.length - setupState.left} of{" "}
             {setupState.steps.length}
           </h2>
-          <Word>Start</Word>
+          {/* "Start" read wrong with 4 of 6 done (November 29, 2026). */}
+          <Word>
+            {setupState.left === setupState.steps.length
+              ? "Start"
+              : setupState.left <= 2
+                ? "Almost"
+                : "Next"}
+          </Word>
           <span className="setup__dots" aria-hidden="true">
             {setupState.steps.map((st) => (
               <span key={st.id} className={`setup__dot${st.done ? " setup__dot--done" : ""}`} />
@@ -346,8 +353,10 @@ export function HomeScreen() {
         <div className="pane pane--main">
           <TrialCard />
           <RestoreOffer />
+          {homeCards[0]}
+          {/* The backup tip waits under the first card, never above the month (November 29, 2026). */}
           <StorageCard />
-          {homeCards}
+          {homeCards.slice(1)}
           <Button
             variant="ghost"
             size="sm"
