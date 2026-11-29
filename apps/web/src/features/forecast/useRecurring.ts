@@ -25,6 +25,7 @@ import {
 } from "../../engine/bridge.ts";
 import { byLabel, compareText } from "../../lib/order.ts";
 import { bankRows } from "../entries/splits.ts";
+import { ownCardLast4, paysOwnCard } from "../entries/transferRules.ts";
 
 export const INTERVAL_LABELS: Record<RecurringInterval, string> = {
   weekly: "Weekly",
@@ -236,8 +237,11 @@ export function useFoundRuns(
       const keys = await merchantKeys(known.map((s) => s.payee));
       const seen = new Set(known.map((s) => `${keys.get(s.payee)}\u0000${s.kind}`));
       const byId = new Map(entries.map((e) => [e.id, e]));
+      const ownCard = await paysOwnCardRows(db, detected, byId);
       const fresh = detected
         .filter((s) => !seen.has(`${s.payee}\u0000${s.kind}`))
+        // Paying your own card is moving money, never a bill (invariant 105).
+        .filter((s) => !ownCard.has(s.payee))
         .map((s) => {
           const latest = byId.get(s.entry_ids[s.entry_ids.length - 1] ?? "");
           return {
@@ -255,8 +259,32 @@ export function useFoundRuns(
     return () => {
       alive = false;
     };
-  }, [entries, known, asOf, prefs]);
+  }, [db, entries, known, asOf, prefs]);
   return found;
+}
+
+/** The payees of runs whose latest row pays one of the person's own cards: words the rules call
+ * a transfer, naming another account's card by its last four (invariant 105). */
+async function paysOwnCardRows(
+  db: StackdDb,
+  runs: DetectedSeries[],
+  byId: Map<string, Entry>,
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  const candidates: Array<[string, Entry]> = [];
+  for (const run of runs) {
+    const latest = byId.get(run.entry_ids[run.entry_ids.length - 1] ?? "");
+    if (latest?.direction === "out") candidates.push([run.payee, latest]);
+  }
+  if (candidates.length === 0) return out;
+  const { loadCategorizer } = await import("../imports/importFlow.ts");
+  const categorize = await loadCategorizer(db);
+  for (const [payee, e] of candidates) {
+    const text = e.raw_description || bankText(e);
+    if (!paysOwnCard(text, await ownCardLast4(db, e.account_id))) continue;
+    if ((await categorize(text, "out")).is_transfer_hint) out.add(payee);
+  }
+  return out;
 }
 
 export function useRecurringSeries(
