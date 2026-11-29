@@ -1,0 +1,267 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type Account, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
+import { FIRST_LOOK_SEEN } from "../../src/features/firstlook/seen.ts";
+import { pickHeadsUp } from "../../src/features/firstlook/useFirstLook.ts";
+import { installFakeApi, privateBilling, readySession } from "../fakeApi.ts";
+import { renderApp } from "../render.tsx";
+
+/**
+ * First look (owner, November 29, 2026): the screen the first link opens, once. Every card is a
+ * word, one line and a picture; numbers from the engine; Until payday leads, in red when money
+ * runs short, with the heads-up under it.
+ */
+
+const NOW = new Date("2026-10-20T12:00:00");
+const connected = () => ({ ...privateBilling(), plan: "connected" as const });
+
+/** The server's side: Connected, with the bank's connection listed (else the device unlinks). */
+function linkedApi() {
+  const api = installFakeApi({ session: readySession(), billing: connected() });
+  api.linking.connections.push({
+    id: "bc1",
+    institution_name: "First Platypus Bank",
+    created_at: "2026-10-20T00:00:00Z",
+    status: "ok",
+    updates_available: false,
+    last_synced_at: null,
+  });
+  return api;
+}
+
+const CHECKING: Account = {
+  id: "acct-chk",
+  label: "Plaid Checking",
+  type: "checking",
+  last4: "0000",
+  institution: "First Platypus Bank",
+  currency: "USD",
+  created_at: "2026-10-20T00:00:00Z",
+  linked: { connection_id: "bc1", account_id: "acc-chk" },
+};
+const CARD: Account = {
+  ...CHECKING,
+  id: "acct-cc",
+  label: "Plaid Credit Card",
+  type: "credit_card",
+  last4: "3333",
+  linked: { connection_id: "bc1", account_id: "acc-cc" },
+};
+
+let n = 0;
+function entry(
+  date: string,
+  cents: number,
+  merchant: string,
+  category: string,
+  dir: "in" | "out" = "out",
+): Entry {
+  n += 1;
+  return {
+    id: `e${n}`,
+    date,
+    amount_cents: cents,
+    direction: dir,
+    merchant,
+    clean_description: merchant.toUpperCase(),
+    raw_description: merchant.toUpperCase(),
+    category_id: category,
+    account_id: CHECKING.id,
+    source: "linked",
+    receipt_id: null,
+    import_id: null,
+    is_transfer: false,
+    transfer_pair_id: null,
+    split_parent_id: null,
+    is_recurring: false,
+    created_at: `${date}T00:00:00Z`,
+    updated_at: `${date}T00:00:00Z`,
+  } as Entry;
+}
+
+/** Three months of a linked bank: pay every 2 weeks, two subscriptions, rent, groceries. */
+async function seed(balanceCents: number) {
+  const db = openDb("u1");
+  await seedDefaults(db);
+  await db.accounts.bulkPut([CHECKING, CARD]);
+  const rows: Entry[] = [];
+  for (const d of [
+    "2026-07-31",
+    "2026-08-14",
+    "2026-08-28",
+    "2026-09-11",
+    "2026-09-25",
+    "2026-10-09",
+  ])
+    rows.push(entry(d, 180000, "ACME PAYROLL", "cat-paycheck", "in"));
+  for (const m of ["07", "08", "09", "10"]) {
+    rows.push(entry(`2026-${m}-03`, 1599, "NETFLIX.COM", "cat-subscriptions"));
+    rows.push(entry(`2026-${m}-05`, 1099, "SPOTIFY USA", "cat-subscriptions"));
+    rows.push(entry(`2026-${m}-01`, 140000, "OAK STREET RENT", "cat-housing"));
+  }
+  for (const d of ["2026-09-24", "2026-10-01", "2026-10-08", "2026-10-15"])
+    rows.push(entry(d, 9000, "RIVERSIDE GROCERY", "cat-groceries"));
+  await db.entries.bulkPut(rows);
+  await db.balance_anchors.put({
+    id: "anc1",
+    account_id: CHECKING.id,
+    as_of: "2026-10-20",
+    balance_cents: balanceCents,
+    source: "linked",
+    created_at: NOW.toISOString(),
+  });
+  await db.card_details.put({
+    account_id: CARD.id,
+    statement_balance_cents: 41200,
+    statement_date: "2026-10-01",
+    due_date: "2026-10-28",
+    minimum_cents: 2500,
+    last_payment_cents: null,
+    last_payment_date: null,
+    limit_cents: 200000,
+    apr_bps: 2499,
+    is_overdue: false,
+    updated_at: NOW.toISOString(),
+  });
+  await db.balance_anchors.put({
+    id: "anc2",
+    account_id: CARD.id,
+    as_of: "2026-10-20",
+    balance_cents: -41200,
+    source: "linked",
+    created_at: NOW.toISOString(),
+  });
+  return db;
+}
+
+describe("First look (owner, November 29, 2026)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    n = 0;
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("the first link opens First look once; a later link keeps the link page", async () => {
+    const api = installFakeApi({ session: readySession(), billing: connected() });
+    api.linking.sessions.push("ls1");
+    api.linking.nextLink = [
+      {
+        institution_name: "First Platypus Bank",
+        accounts: [
+          {
+            account_id: "acc-chk",
+            name: "Plaid Checking",
+            mask: "0000",
+            type: "depository",
+            subtype: "checking",
+          },
+        ],
+      },
+    ];
+    renderApp("/me/linking/done?session=ls1");
+    expect(await screen.findByRole("heading", { level: 1, name: "Your first look" })).toBeTruthy();
+    expect(screen.getByText("First Platypus Bank linked")).toBeTruthy();
+    await waitFor(async () =>
+      expect(await openDb("u1").settings.get(FIRST_LOOK_SEEN)).toBeTruthy(),
+    );
+  });
+
+  it("once seen, linking again stays on the link page", async () => {
+    const db = openDb("u1");
+    await db.settings.put({
+      key: FIRST_LOOK_SEEN,
+      value: "2026-10-01",
+      updated_at: NOW.toISOString(),
+    });
+    const api = installFakeApi({ session: readySession(), billing: connected() });
+    api.linking.sessions.push("ls2");
+    api.linking.nextLink = [
+      {
+        institution_name: "Tattersall Federal Credit Union",
+        accounts: [
+          {
+            account_id: "acc-sav",
+            name: "Savings",
+            mask: "1111",
+            type: "depository",
+            subtype: "savings",
+          },
+        ],
+      },
+    ];
+    renderApp("/me/linking/done?session=ls2");
+    expect(await screen.findByText(/^Transactions: /)).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 1, name: "Your first look" })).toBeNull();
+  });
+
+  it("covered: a word, one line and a picture per card; the card's interest from the engine", async () => {
+    await seed(450000);
+    linkedApi();
+    renderApp("/first-look");
+    const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
+    expect(await within(payday).findByText("Covered")).toBeTruthy();
+    expect(await within(payday).findByText(/a day/)).toBeTruthy();
+    const last30 = await screen.findByRole("region", { name: "Last 30 days" });
+    expect(within(last30).getByText(/^(Kept|Over)$/)).toBeTruthy();
+    const found = await screen.findByRole("region", { name: "Subscriptions" });
+    expect(within(found).getByText("Found")).toBeTruthy();
+    // $15.99 and $10.99 a month: $191.88 + $131.88 a year.
+    expect(within(found).getByText("$323.76")).toBeTruthy();
+    expect(within(found).getByText(/2 subscriptions/)).toBeTruthy();
+    expect(within(found).getByRole("button", { name: "Confirm all" })).toBeTruthy();
+    const card = await screen.findByRole("region", { name: "Card ••3333" });
+    expect(within(card).getByText("Due")).toBeTruthy();
+    // $412.00 carried at 24.99%: round_div(41200 × 2499, 120000) = 858 cents.
+    expect(await within(card).findByText(/pay it all, skip \$8\.58 interest/)).toBeTruthy();
+    expect(within(card).getByRole("img", { name: "21 percent of the limit used" })).toBeTruthy();
+    // No line runs long: every card's line is one sentence.
+    for (const line of document.querySelectorAll(".fl-line"))
+      expect((line.textContent ?? "").length).toBeLessThanOrEqual(60);
+  });
+
+  it("Confirm all confirms the bills and sets the paycheck as pay, so payday is known", async () => {
+    const db = await seed(450000);
+    linkedApi();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderApp("/first-look");
+    const found = await screen.findByRole("region", { name: "Subscriptions" });
+    await user.click(within(found).getByRole("button", { name: "Confirm all" }));
+    await waitFor(async () => expect(await db.settings.get("pay")).toBeTruthy());
+    expect((await db.recurring_series.toArray()).length).toBeGreaterThanOrEqual(2);
+    expect(await screen.findByRole("region", { name: "Until payday" })).toBeTruthy();
+  });
+
+  it("short: Until payday leads in red with the heads-up under it", async () => {
+    await seed(20000);
+    linkedApi();
+    renderApp("/first-look");
+    const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
+    expect(await within(payday).findByText("Short")).toBeTruthy();
+    expect(within(payday).getByRole("link", { name: "Try a fix" })).toBeTruthy();
+    expect(screen.getByText("One thing first.")).toBeTruthy();
+  });
+
+  it("heads up: at most 3, the card shown never repeated, most urgent first", () => {
+    const view = (id: string, last4: string, days: number) =>
+      ({
+        account: { ...CARD, id, last4 },
+        plan: { remaining_cents: 100, days_left: days },
+      }) as never;
+    const rows = pickHeadsUp({
+      check: {
+        items: [{ label: "Netflix", price_rise: { to_cents: 1799 } }],
+        duplicates: [{ kind: "music", count: 2, monthly_total_cents: 2700 }],
+      },
+      flags: [
+        { category_id: "cat-dining", increase_cents: 8400 },
+        { category_id: "cat-shopping", increase_cents: 1200 },
+      ],
+      cards: [view("a", "3333", 4), view("b", "4444", 3)],
+      shown: "a",
+    });
+    expect(rows.map((r) => r.kind)).toEqual(["card_due", "price", "duplicate"]);
+    expect(rows[0]).toMatchObject({ label: "Card ••4444", days: 3 });
+  });
+});

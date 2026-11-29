@@ -180,6 +180,9 @@ a {
 .word--bad {
   color: var(--c-danger);
 }
+.word--warn {
+  color: var(--c-warning);
+}
 .sk-card--accent .word {
   color: inherit;
 }

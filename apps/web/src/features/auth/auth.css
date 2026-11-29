@@ -527,3 +527,45 @@
   font-variant-numeric: tabular-nums;
   margin: 8px 0;
 }
+
+/* Reading your year: the first pull after a link (November 29, 2026). */
+.link-steps {
+  display: grid;
+  gap: 10px;
+}
+.link-steps__title {
+  margin: 0;
+  font: 700 var(--fs-title) var(--font-display);
+}
+.link-steps__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-body);
+  color: var(--c-sub);
+}
+.link-steps__list li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--c-line);
+  vertical-align: middle;
+}
+.link-steps__done {
+  color: var(--c-ink);
+}
+.link-steps__done::before {
+  background: var(--c-success);
+  border-color: var(--c-success) !important;
+}
+.link-steps__now {
+  color: var(--c-ink);
+}
+.link-steps__now::before {
+  border-color: var(--c-a1) !important;
+}

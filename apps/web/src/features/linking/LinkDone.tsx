@@ -7,6 +7,7 @@ import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { type Account, ignoreClosed } from "../../data/db.ts";
 import { APP_NAME } from "../../lib/brand.ts";
+import { FIRST_LOOK_SEEN } from "../firstlook/seen.ts";
 import {
   attachAccounts,
   finishLink,
@@ -40,6 +41,22 @@ const TYPE_NAMES: Record<string, string> = {
 
 function joinNames(names: string[]): string {
   return names.join(" and ");
+}
+
+/** The lines worth keeping when the link page hands over to First look. */
+function linkNotes(already: string[], failed: string[], skipped: LinkedAccount[]): string[] {
+  const notes: string[] = [];
+  if (already.length > 0)
+    notes.push(`${joinNames(already)} ${already.length === 1 ? "was" : "were"} linked already.`);
+  if (failed.length > 0)
+    notes.push(
+      `${joinNames(failed)} couldn't be read just now. Try linking ${failed.length === 1 ? "it" : "them"} again.`,
+    );
+  if (skipped.length > 0)
+    notes.push(
+      `Not used: ${skipped.map((a) => a.name).join(", ")}. ${APP_NAME} reads checking, savings and credit cards only.`,
+    );
+  return notes;
 }
 
 /** /me/linking/done: where the provider's page sends the browser back (chunk 3.2). */
@@ -86,6 +103,17 @@ export function LinkDone() {
       });
       // The first pull: history arrives with the link, so the numbers fill in right away.
       const { report } = await syncAll(db, result.connections);
+      // The first link ever opens First look once (owner, November 29, 2026); later links,
+      // Sign in again and added accounts keep this page.
+      const seen = await db.settings.get(FIRST_LOOK_SEEN);
+      if (!seen) {
+        const notes = linkNotes(already, failed, skipped);
+        navigate("/first-look", {
+          replace: true,
+          state: { banks: joinNames(result.connections.map((c) => c.institution_name)), notes },
+        });
+        return;
+      }
       setOutcome({
         kind: "linked",
         connections: result.connections,
@@ -97,7 +125,7 @@ export function LinkDone() {
       });
       // Signing out (or leaving) mid-pull closes the database; the next open pulls again.
     })().catch(ignoreClosed);
-  }, [db, sessionId]);
+  }, [db, sessionId, navigate]);
 
   return (
     <>
@@ -125,11 +153,25 @@ export function LinkDone() {
             {outcome.connections.map((c) => c.institution_name).join(" and ")}{" "}
             {outcome.connections.length === 1 ? "is" : "are"} linked.
           </p>
-          <p className="auth__hint" role="status">
-            {outcome.pulled === null
-              ? "Bringing in your transactions…"
-              : `Transactions: ${outcome.pulled}. Money in & out and your next 30 days now include them.`}
-          </p>
+          {outcome.pulled === null ? (
+            <Card as="div" className="link-steps">
+              <p className="link-steps__title">Reading your year</p>
+              <ul className="link-steps__list">
+                <li className="link-steps__done">
+                  {outcome.used.length} {outcome.used.length === 1 ? "account" : "accounts"}
+                </li>
+                <li className="link-steps__now" aria-current="step">
+                  Transactions and card details
+                </li>
+                <li>Bills, subscriptions and your next 30 days</li>
+              </ul>
+              <p className="auth__hint">Read-only. {APP_NAME} can never move money.</p>
+            </Card>
+          ) : (
+            <p className="auth__hint" role="status">
+              {`Transactions: ${outcome.pulled}. Money in & out and your next 30 days now include them.`}
+            </p>
+          )}
           <section aria-labelledby="linked-h">
             <h2 className="section-title" id="linked-h">
               Accounts on this device

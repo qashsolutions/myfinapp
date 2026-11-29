@@ -311,6 +311,10 @@ def _credit_utilization_bps(
     return credit.utilization_bps(statement_balance_cents, current_balance_cents, limit_cents)
 
 
+def _credit_month_interest(balance_cents: int | None, apr_bps: int | None) -> dict:
+    return credit.month_interest(balance_cents, apr_bps)
+
+
 def _credit_pay_in_full(
     as_of: str,
     statement_balance_cents: int,
@@ -604,6 +608,7 @@ _BARE: dict[str, Rule] = {
     "bills.avalanche_order": _bills_avalanche_order,
     "bills.payoff_plan": _bills_payoff_plan,
     "credit.utilization_bps": _credit_utilization_bps,
+    "credit.month_interest": _credit_month_interest,
     "credit.pay_in_full": _credit_pay_in_full,
     "credit.card_trend": _credit_card_trend,
     "credit.habits": _credit_habits,

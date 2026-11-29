@@ -12,6 +12,7 @@ import { CreditHabitsScreen } from "../features/credit/CreditHabits.tsx";
 import { EmergencyScreen } from "../features/emergency/EmergencyScreen.tsx";
 import { AddEntrySheet } from "../features/entries/AddEntrySheet.tsx";
 import { TagDetail, TagsScreen } from "../features/entries/TagScreens.tsx";
+import { FirstLook } from "../features/firstlook/FirstLook.tsx";
 import { FixedFlexibleScreen } from "../features/fixed/FixedFlexibleScreen.tsx";
 import { ForecastScreen } from "../features/forecast/ForecastScreen.tsx";
 import { GoalBuilder } from "../features/goals/GoalBuilder.tsx";
@@ -124,6 +125,7 @@ export function AppRoutes() {
           <Route path="review" element={<ReviewScreen />} />
           <Route path="net-worth" element={<NetWorthScreen />} />
           <Route path="setup" element={<SetupHub />} />
+          <Route path="first-look" element={<FirstLook />} />
           <Route path="tags" element={<TagsScreen />} />
           <Route path="tags/:tag" element={<TagDetail />} />
           <Route path="search/entries" element={<MatchingEntries />} />

@@ -3,7 +3,7 @@
 import { addMonths, type Day, daysInMonth, daysUntil, iso, parseDate } from "./dates.ts";
 import { RuleError } from "./errors.ts";
 import { startBalance } from "./forecast.ts";
-import { assertInt, ratioBps } from "./money.ts";
+import { assertInt, mul, ratioBps, roundDivExact } from "./money.ts";
 
 function optInt(value: unknown): number | null {
   return value === null || value === undefined ? null : assertInt(value);
@@ -31,6 +31,23 @@ export function utilizationBps(
   if (balance === null || !limit) return { utilization_bps: null, balance_cents: balance };
   const used = Math.max(0, balance);
   return { utilization_bps: ratioBps(used, limit), balance_cents: used };
+}
+
+/**
+ * One month's interest on a balance carried past its due date: round_div(balance × apr_bps,
+ * 120000), the payoff plan's own monthly accrual. Null when either is unknown; a balance at or
+ * below 0 owes nothing; a negative APR is `invalid_amount`.
+ */
+export function monthInterest(
+  balanceCents: unknown,
+  aprBps: unknown,
+): { interest_cents: number | null } {
+  const balance = optInt(balanceCents);
+  const apr = optInt(aprBps);
+  if (apr !== null && apr < 0) throw new RuleError("invalid_amount");
+  if (balance === null || apr === null) return { interest_cents: null };
+  if (balance <= 0) return { interest_cents: 0 };
+  return { interest_cents: Number(roundDivExact(mul(balance, apr), 120000)) };
 }
 
 export interface PayInFull {

@@ -409,6 +409,10 @@ const BARE: Record<string, Rule> = {
       ...credit.utilizationBps(statement_balance_cents, current_balance_cents, limit_cents),
     };
   },
+  "credit.month_interest": (input) => {
+    const { balance_cents, apr_bps } = args(input, ["balance_cents", "apr_bps"]);
+    return { ...credit.monthInterest(balance_cents, apr_bps) };
+  },
   "credit.pay_in_full": (input) => {
     const a = args(input, [
       "as_of",

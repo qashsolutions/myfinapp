@@ -82,6 +82,9 @@
 .insight-card__word--bad {
   color: var(--c-danger);
 }
+.insight-card__word--warn {
+  color: var(--c-warning);
+}
 .insight-card__visual {
   margin-top: 8px;
 }
