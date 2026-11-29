@@ -36,18 +36,52 @@ os.environ.pop("STACKD_PLAID_WEBHOOK_URL", None)
 
 from app.linking import plaid  # noqa: E402 - after the settings above
 from app.main import create_app  # noqa: E402
+from tests.e2e_persona import Persona  # noqa: E402
 from tests.plaid_fake import FakePlaid  # noqa: E402
 
 BANK = "First Platypus Bank"
 
 
 class E2EPlaid(FakePlaid):
+    # The timeline evaluation's made-up person (tests/e2e_persona.py) and the day Plaid is at;
+    # None for the everyday journeys.
+    persona: Persona | None = None
+    as_of: date | None = None
+
+    def _persona_answer(self, path: str, body: dict) -> httpx2.Response | None:
+        p, as_of = self.persona, self.as_of
+        if p is None or as_of is None:
+            return None
+        if path == "/transactions/sync":
+            # The cursor is how many of the person's rows were sent; new days append after.
+            rows = p.served(as_of)
+            start = int(body.get("cursor") or 0)
+            page = rows[start : start + int(body.get("count") or 500)]
+            end = start + len(page)
+            return httpx2.Response(
+                200,
+                json={
+                    "added": page,
+                    "modified": [],
+                    "removed": [],
+                    "accounts": p.balances(as_of),
+                    "next_cursor": str(end),
+                    "has_more": end < len(rows),
+                    "request_id": "r",
+                },
+            )
+        if path == "/liabilities/get":
+            return httpx2.Response(200, json=p.liabilities(as_of))
+        return None
+
     def transport(self) -> httpx2.MockTransport:
         inner = super().transport()
 
         def handle(request: httpx2.Request) -> httpx2.Response:
             body = json.loads(request.content or b"{}")
             path = request.url.path
+            if (answer := self._persona_answer(path, body)) is not None:
+                return answer
             if path == "/liabilities/get":
                 return httpx2.Response(200, json=_liabilities())
             response = inner.handle_request(request)
@@ -63,7 +97,7 @@ class E2EPlaid(FakePlaid):
                     f"https://hosted.plaid.example/link/{token}?return={quote(back, safe='')}"
                 )
                 return httpx2.Response(200, json=data)
-            if path == "/item/public_token/exchange":
+            if path == "/item/public_token/exchange" and self.persona is None:
                 self.queue_sync(data["access_token"], _first_page())
             return httpx2.Response(response.status_code, json=data)
 
@@ -153,4 +187,33 @@ def _new_accounts() -> dict:
 @app.post("/__e2e/plaid/login_required", include_in_schema=False)
 def _login_required() -> dict:
     fake.sync_error = "ITEM_LOGIN_REQUIRED"
+    return {"ok": True}
+
+
+@app.post("/__e2e/persona", include_in_schema=False)
+def _persona(body: dict) -> dict:
+    """The timeline evaluation: a made-up person whose bank history Plaid serves as of a day.
+    `{"link_day": "YYYY-MM-DD"}` starts them (history from a year before); `{"as_of": …}` moves
+    the day Plaid is at."""
+    if "link_day" in body:
+        fake.persona = Persona(date.fromisoformat(body["link_day"])).build()
+        fake.as_of = date.fromisoformat(body["link_day"])
+    if "as_of" in body:
+        fake.as_of = date.fromisoformat(body["as_of"])
+    p = fake.persona
+    return {"rows": len(p.served(fake.as_of)) if p and fake.as_of else 0}
+
+
+@app.post("/__e2e/grant", include_in_schema=False)
+def _grant(body: dict) -> dict:
+    """A paid plan for an e2e account, as Stripe would leave it (no Stripe here)."""
+    from sqlalchemy import select
+
+    from app.db import get_session_factory
+    from app.models.user import User
+    from tests.billing_helpers import grant_plan
+
+    with get_session_factory()() as db:
+        user_id = db.scalar(select(User.id).where(User.email == body["email"]))
+    grant_plan(str(user_id), body.get("plan", "connected"), interval="monthly")
     return {"ok": True}
