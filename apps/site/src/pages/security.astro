@@ -8,13 +8,13 @@ import { SECURITY_EMAIL } from "../data/site.ts";
 // Visual first (owner, October 15, 2026): one icon and one line per promise. Every line matches
 // what the app and the server do (docs/security/); change the product and this page together.
 const promises = [
-  { icon: "device", t: "Stays on your device", d: "Transactions, statements, receipts, budgets and jars live on your device." },
-  { icon: "lock", t: "Encrypted before it leaves", d: "Backups are locked on your device with a key we never have." },
-  { icon: "fingerprint", t: "No passwords", d: "Face ID, Touch ID or your device PIN, or approve a computer from your phone. Passkeys can't be phished." },
+  { icon: "device", t: "Stays on your device", d: "Transactions, statements and receipts stay on your device." },
+  { icon: "lock", t: "Encrypted before it leaves", d: "Backups are locked on your device. We never have the key." },
+  { icon: "fingerprint", t: "No passwords", d: "Use Face ID, Touch ID or a PIN. Or approve a computer from your phone. Passkeys can't be phished." },
   { icon: "bank", t: "Read-only bank links", d: "Connected links through Plaid. Nothing can ever move money." },
-  { icon: "eyeoff", t: "We never see bank logins", d: "You sign in on your bank's own page, not ours." },
+  { icon: "eyeoff", t: "We never see bank logins", d: "You sign in on your bank's own page." },
   { icon: "people", t: "Groups see percentages", d: "Never your amounts, never your email." },
-  { icon: "bell", t: "Alerts you can't switch off", d: "A new sign-in, passkey, export or email change emails you." },
+  { icon: "bell", t: "Alerts you can't switch off", d: "We email you on every new sign-in. Also on passkey, export and email changes." },
   { icon: "noai", t: "No AI services, no trackers", d: "Everything runs on your device. No ads, no analytics." },
 ] as const;
 
@@ -64,7 +64,7 @@ const never = [
         </ul>
       </div>
     </div>
-    <p class="sec-note">On <a class="plan-link" href="/pricing#connected">Connected</a>, bank transactions pass through our server to your device; they're never stored. Details in the <a href="/privacy">privacy policy</a>.</p>
+    <p class="sec-note">On <a class="plan-link" href="/pricing#connected">Connected</a>, bank data passes through our server. It reaches your device and is never stored. Details in the <a href="/privacy">privacy policy</a>.</p>
   </section>
 
   <section class="sec-report" aria-labelledby="vuln">
@@ -72,7 +72,7 @@ const never = [
     <div>
       <h2 id="vuln">Found a vulnerability?</h2>
       <p>Email <a href={`mailto:${SECURITY_EMAIL}`}>{SECURITY_EMAIL}</a>. Our policy is in <a href="/.well-known/security.txt">security.txt</a>.</p>
-      <p class="sec-report__warn">Never test against, or get into, another person's account. If we find that an account has, we permanently delete it and all its data.</p>
+      <p class="sec-report__warn">Never test or enter another person's account. Any account that does is deleted. All its data goes too.</p>
     </div>
   </section>
 </Base>

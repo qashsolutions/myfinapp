@@ -21,7 +21,7 @@ const wholeDollars = (cents: number) => `$${Math.floor(cents / 100)}`;
 const terms = [
   { icon: "card", t: "No card during the trial" },
   { icon: "renew", t: "Renews until you cancel, anytime in the app" },
-  { icon: "card", t: "A card from a US bank (Visa, Mastercard, Amex, Discover) or a US bank account" },
+  { icon: "card", t: "US bank cards: Visa, Mastercard, Amex, Discover. Or a US bank account." },
   { icon: "private", t: "Paid through Stripe. We never see your card or bank details." },
 ] as const;
 // What every plan promises, where people decide (owner, November 24, 2026). Word for word true:
@@ -30,7 +30,7 @@ const terms = [
 const everyPlan = [
   { icon: "noai", t: "No AI", d: "Your money is never sent to an AI." },
   { icon: "nosell", t: "No ads, no analytics", d: "Nothing tracks you." },
-  { icon: "device", t: "We can't see your money", d: "It's kept on your device; backups are locked before they leave." },
+  { icon: "device", t: "We can't see your money", d: "It stays on your device. Backups are locked before they leave." },
   { icon: "bank", t: "Read-only", d: "Qash can't move a cent." },
 ] as const;
 ---
@@ -92,7 +92,7 @@ const everyPlan = [
           ))}
         </ul>
         {p.key === "connected" && (
-          <p class="pr-plan__note">Linked bank data passes through our server to your device and isn't kept.</p>
+          <p class="pr-plan__note">Linked bank data passes through our server. It reaches your device and isn't kept.</p>
         )}
         {APP_LIVE && <a class="button pr-plan__cta" href={APP_URL}>{p.cta}</a>}
       </article>
@@ -106,7 +106,7 @@ const everyPlan = [
       <p class="pr-founding__price">{dollars(FOUNDING.oneTimeCents)} <small>once · {FOUNDING.years} years of Connected</small></p>
       <p class="pr-founding__pct">{foundingPct}% savings vs the annual Connected plan</p>
       <ul class="pr-founding__points">
-        <li><PlanIcon name="dollar" />One payment covers all {FOUNDING.years} years (works out to {dollars(Math.round(FOUNDING.oneTimeCents / FOUNDING.years))} a year)</li>
+        <li><PlanIcon name="dollar" />One payment covers all {FOUNDING.years} years. That's {dollars(Math.round(FOUNDING.oneTimeCents / FOUNDING.years))} a year.</li>
         <li><PlanIcon name="check" />Save {wholeDollars(foundingSaving)} over {FOUNDING.years} years</li>
         <li><PlanIcon name="check" />Everything in Connected</li>
       </ul>
@@ -132,7 +132,10 @@ const everyPlan = [
         <li><span class="pr-terms__icon"><PlanIcon name={t.icon} /></span>{t.t}</li>
       ))}
     </ul>
-    <p class="pr-terms__fine">Prices in US dollars; taxes may apply. A plan runs to the end of the period you paid for; when a trial or plan ends without a new one, you have 7 days to subscribe or download your data, with a short note each day; then the account closes and what we kept is deleted. What's on your device stays there until you download or erase it. You agree to these terms in the app before you pay.</p>
+    <p class="pr-terms__fine">Prices in US dollars. Taxes may apply. You accept these terms before you pay.</p>
+    <p class="pr-terms__fine">A plan runs until your paid period ends. Trial or plan over, and no new plan? You get 7 days to subscribe or download.</p>
+    <p class="pr-terms__fine">We send a short note each day. Then the account closes. What we kept is deleted.</p>
+    <p class="pr-terms__fine">Your device keeps its copy. It stays until you download or erase it.</p>
   </section>
 
   <script>
