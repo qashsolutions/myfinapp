@@ -25,7 +25,7 @@
   outline: 2px solid var(--c-danger);
   outline-offset: -2px;
 }
-.fl-card--row {
+.sk-card.fl-card--row {
   display: flex;
   align-items: center;
   gap: 16px;

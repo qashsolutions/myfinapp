@@ -9,7 +9,8 @@ import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, type PaySettings } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
-import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
+import { formatCents, formatDay, formatMonth, todayIso } from "../../lib/format.ts";
+import { compareText } from "../../lib/order.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import {
   confirmSuggestion,
@@ -108,11 +109,11 @@ export function FirstLook() {
     </Card>
   );
 
-  const net = look.last30?.net_cents ?? 0;
-  const last30 = look.last30 ? (
-    <Card as="section" aria-labelledby="fl-30" className="fl-card">
-      <p className="fl-eyebrow" id="fl-30">
-        Last 30 days
+  const net = look.lastMonth?.totals.net_cents ?? 0;
+  const lastMonth = look.lastMonth ? (
+    <Card as="section" aria-labelledby="fl-month" className="fl-card">
+      <p className="fl-eyebrow" id="fl-month">
+        {formatMonth(look.lastMonth.start)}
       </p>
       <div className="fl-head">
         <Word>{net >= 0 ? "Kept" : "Over"}</Word>
@@ -121,7 +122,10 @@ export function FirstLook() {
       <p className="fl-line">
         {net >= 0 ? "More came in than went out." : "More went out than came in."}
       </p>
-      <HeroBars inCents={look.last30.in_cents} outCents={look.last30.out_cents} />
+      <HeroBars
+        inCents={look.lastMonth.totals.in_cents}
+        outCents={look.lastMonth.totals.out_cents}
+      />
     </Card>
   ) : null;
 
@@ -154,9 +158,10 @@ export function FirstLook() {
           <>
             <Word>Paid</Word>
             <p className="fl-line">
-              {look.card.view.detail.due_date
+              {look.card.view.detail.due_date &&
+              compareText(look.card.view.detail.due_date, today) >= 0
                 ? `Next due ${formatDay(look.card.view.detail.due_date)}`
-                : "Nothing owed now"}
+                : "Statement paid in full"}
             </p>
           </>
         )}
@@ -199,8 +204,8 @@ export function FirstLook() {
     ) : null;
 
   const order: ReactNode[] = short
-    ? [payday, heads, last30, found, card]
-    : [payday, last30, found, card, heads];
+    ? [payday, heads, lastMonth, found, card]
+    : [payday, lastMonth, found, card, heads];
 
   return (
     <>

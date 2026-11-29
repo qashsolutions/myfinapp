@@ -171,9 +171,11 @@ export function BalanceRunway({
         <polygon className="runway__room" points={area} clipPath={`url(#${id}-up)`} />
         <polygon className="runway__short" points={area} clipPath={`url(#${id}-down)`} />
         <line className="runway__cushion" x1={left} x2={right} y1={cy} y2={cy} />
-        <text className="runway__note" x={right} y={cy - 4} textAnchor="end">
-          Cushion {formatCents(cushionCents)}
-        </text>
+        {cushionCents > 0 ? (
+          <text className="runway__note" x={right} y={cy - 4} textAnchor="end">
+            Cushion {formatCents(cushionCents)}
+          </text>
+        ) : null}
         <polyline className="runway__line" points={line} />
         {showStart ? (
           <>

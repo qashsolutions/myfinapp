@@ -1,7 +1,7 @@
 import "./moments.css";
 
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useDb } from "../data/DbProvider.tsx";
 import type { StackdDb } from "../data/db.ts";
 import { prefersReducedMotion } from "../lib/platform.ts";
@@ -40,8 +40,15 @@ function isTestDom(): boolean {
  * a desktop) and its effects (sound when Sounds is on; confetti when Celebrations is on and the
  * device doesn't ask for reduced motion). Mounted once in AppShell.
  */
+/** Screens that show their own facts and must not be covered (November 29, 2026: confetti and
+ * a toast fired over First look). A moment there waits for the next time it happens. */
+const QUIET = new Set(["/first-look", "/me/linking/done"]);
+
 export function MomentsHost() {
   const { db } = useDb();
+  const { pathname } = useLocation();
+  const quiet = useRef(false);
+  quiet.current = QUIET.has(pathname);
   const [queue, setQueue] = useState<
     Array<{ id: number; text: string; action?: { label: string; to: string } }>
   >([]);
@@ -51,6 +58,7 @@ export function MomentsHost() {
     () =>
       onMoment((m) => {
         void (async () => {
+          if (quiet.current) return; // not recorded either: it shows the next time
           // The database closes on sign-out (and between tests); a late moment just drops.
           const first = await firstTimeFor(db, m).catch(() => false);
           if (!first) return;

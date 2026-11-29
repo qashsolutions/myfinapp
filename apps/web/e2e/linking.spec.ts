@@ -46,8 +46,6 @@ test("@phone linking: connect through Hosted Link, transactions and card details
     timeout: 20_000,
   });
   await expect(page.getByText(`${BANK} linked`)).toBeVisible();
-  const last30 = page.getByRole("region", { name: "Last 30 days" });
-  await expect(last30.getByText("Kept")).toBeVisible();
   const due = page.getByRole("region", { name: "Card ••3333" });
   await expect(due.getByText("Due")).toBeVisible();
   // $412.00 carried at 24.99% for a month: $8.58, from credit.month_interest.
