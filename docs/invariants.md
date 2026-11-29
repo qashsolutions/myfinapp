@@ -946,6 +946,14 @@ written against both.
     When the other side is linked the two still pair. `linked-sync.test.tsx` "a payment into my
     card is a transfer, never income", "…still pairs with the checking side…", "payments into a
     card synced before are put right once"
+108. **A bigger keyword table sorts what's still unsorted, once, and never what the person
+    sorted** (November 29, 2026; owner: "yes go ahead", after testing Connected: rows that came
+    before a merchant joined the table stayed unsorted for good). When the table changes
+    (`KEYWORDS_STAMP`, FNV-1a over the built table), the device runs imported and linked rows with
+    no category, not a transfer or a likely transfer and not a split part through the import's
+    categoriser (the person's rules, then the table) once (`entries/resort.ts`, `settings`
+    `categories.resorted_with`, on open in `DbProvider`). An entry typed by hand, a category the
+    person chose, and a row they clear again are never changed. `resort.test.ts`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

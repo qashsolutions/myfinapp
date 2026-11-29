@@ -5,6 +5,7 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { useSession } from "../features/auth/useSession.tsx";
+import { resortUnsorted } from "../features/entries/resort.ts";
 import { todayIso } from "../lib/format.ts";
 import { ignoreClosed, openDb, type StackdDb, seedDefaults } from "./db.ts";
 import { type PersistenceState, requestPersistence } from "./persist.ts";
@@ -32,6 +33,8 @@ export function DbProvider({ children }: { children: ReactNode }) {
         if (alive) setSeeded(userId);
         // Receipt photos past their retention date go now, before any screen shows them.
         await purgeExpiredReceipts(db, todayIso()).catch(() => {});
+        // Rows left unsorted before the keyword table grew get sorted, once per table.
+        await resortUnsorted(db).catch(() => {});
       })
       .catch(ignoreClosed);
     void requestPersistence().then((state) => {
