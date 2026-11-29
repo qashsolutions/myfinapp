@@ -1,0 +1,23 @@
+{
+  "series": [
+    {
+      "payee": "IRONWORKS GYM",
+      "kind": "bill",
+      "direction": "out",
+      "expected_cents": 3500,
+      "interval": "monthly",
+      "day": 5,
+      "days": null,
+      "last_date": "2026-08-05",
+      "next_date": "2026-09-05",
+      "occurrences": 5,
+      "entry_ids": [
+        "e00",
+        "e01",
+        "e02",
+        "e03",
+        "e04"
+      ]
+    }
+  ]
+}

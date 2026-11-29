@@ -239,8 +239,37 @@ function semimonthly(
   return { run, days: keeps, next: next as Day };
 }
 
+/**
+ * A run has stopped when two charges in a row are missing: its last charge is more than twice
+ * the interval's longest gap before today (November 29, 2026).
+ */
+function stopped(last: Day, today: Day, intervalHiDays: number): boolean {
+  return daysUntil(last, today) > 2 * intervalHiDays;
+}
+
+/**
+ * What a run charges now, or null when it isn't one price (November 29, 2026: a price rise of
+ * more than 10% dropped the whole bill). The stretch = the longest run of charges up to the
+ * latest that are all within 10% of the latest. It is the price when it is the whole run, or
+ * holds at least the interval's minimum run, or the charges before it were one steady price
+ * themselves (a single rise or fall). The price is the stretch's median.
+ */
+function currentPrice(run: RecurringEntry[], minRun: number): number | null {
+  const latest = (run[run.length - 1] as RecurringEntry).cents;
+  let k = run.length - 1;
+  while (k > 0 && withinTenPercent((run[k - 1] as RecurringEntry).cents, latest)) k -= 1;
+  const stretch = run.slice(k);
+  const before = run.slice(0, k);
+  const price = medianCents(stretch.map((e) => e.cents));
+  if (before.length === 0) return price;
+  const usual = medianCents(before.map((e) => e.cents));
+  if (before.every((e) => withinTenPercent(e.cents, usual))) return price;
+  return stretch.length >= minRun ? price : null;
+}
+
 export function detect(rawEntries: unknown, asOf: unknown): { series: Series[] } {
-  const today = iso(parseDate(asOf));
+  const todayDay = parseDate(asOf);
+  const today = iso(todayDay);
   const rows = entries(rawEntries).filter((e) => !e.is_transfer && iso(e.date) <= today);
   const groups = new Map<string, RecurringEntry[]>();
   for (const e of rows) {
@@ -266,6 +295,15 @@ export function detect(rawEntries: unknown, asOf: unknown): { series: Series[] }
     );
     if (items.length < 2) continue;
     const twice = semimonthly(items);
+    if (
+      twice !== null &&
+      stopped(
+        (twice.run[twice.run.length - 1] as RecurringEntry).date,
+        todayDay,
+        SEMIMONTHLY_GAPS[1],
+      )
+    )
+      continue; // paid twice a month until it stopped
     if (twice !== null) {
       const run = twice.run;
       const expected = medianCents(run.map((e) => e.cents));
@@ -305,9 +343,10 @@ export function detect(rawEntries: unknown, asOf: unknown): { series: Series[] }
     }
     const run = items.slice(start);
     if (run.length < MIN_RUN[interval]) continue;
-    const expected = medianCents(run.map((e) => e.cents));
-    if (!run.every((e) => withinTenPercent(e.cents, expected))) continue;
     const last = (run[run.length - 1] as RecurringEntry).date;
+    if (stopped(last, todayDay, hi)) continue;
+    const expected = currentPrice(run, MIN_RUN[interval]);
+    if (expected === null) continue;
     const first = run[0] as RecurringEntry;
     // A month-based bill keeps its usual day (October 29, 2026, invariant 49).
     const keep =

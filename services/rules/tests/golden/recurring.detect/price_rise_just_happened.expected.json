@@ -1,0 +1,24 @@
+{
+  "series": [
+    {
+      "payee": "NETFLIX",
+      "kind": "bill",
+      "direction": "out",
+      "expected_cents": 1799,
+      "interval": "monthly",
+      "day": 3,
+      "days": null,
+      "last_date": "2026-06-03",
+      "next_date": "2026-07-03",
+      "occurrences": 6,
+      "entry_ids": [
+        "e00",
+        "e01",
+        "e02",
+        "e03",
+        "e04",
+        "e05"
+      ]
+    }
+  ]
+}

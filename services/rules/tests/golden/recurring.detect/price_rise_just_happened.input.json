@@ -1,0 +1,53 @@
+{
+  "entries": [
+    {
+      "id": "e00",
+      "date": "2026-01-03",
+      "amount_cents": 1549,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "NETFLIX.COM"
+    },
+    {
+      "id": "e01",
+      "date": "2026-02-03",
+      "amount_cents": 1549,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "NETFLIX.COM"
+    },
+    {
+      "id": "e02",
+      "date": "2026-03-03",
+      "amount_cents": 1549,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "NETFLIX.COM"
+    },
+    {
+      "id": "e03",
+      "date": "2026-04-03",
+      "amount_cents": 1549,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "NETFLIX.COM"
+    },
+    {
+      "id": "e04",
+      "date": "2026-05-03",
+      "amount_cents": 1549,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "NETFLIX.COM"
+    },
+    {
+      "id": "e05",
+      "date": "2026-06-03",
+      "amount_cents": 1799,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "NETFLIX.COM"
+    }
+  ],
+  "as_of": "2026-06-10"
+}

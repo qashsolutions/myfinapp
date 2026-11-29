@@ -881,6 +881,15 @@ written against both.
     settings say. Store plans get the same limit; their store ends them. The Plan screen says
     "payment failed, update your card by <date>" (`BillingOut.past_due_until`).
     `test_trial_links_past_due.py` · `billing.test.tsx` invariant 100
+101. **A bill is what it charges now, and only while it runs** (November 29, 2026; found by the
+    timeline evaluation: a subscription whose price rose more than 10% disappeared from Bills,
+    Subscriptions and the forecast, rent rising 4% a year disappeared in its fourth year, and a
+    car loan and a gym that had stopped years before were still suggested and forecast).
+    `recurring.detect` keeps a run through one price change at the new price, and leaves out a
+    run whose last charge is more than twice its interval's longest gap ago.
+    `tests/golden/recurring.detect` (price_rise_*, rent_rising_for_years_stays_rent,
+    a_bill_that_stopped_*, a_paycheck_that_stopped_*, one_missed_month_is_not_stopped,
+    charges_all_over_the_place_are_not_a_bill) · `pnpm -C apps/web audit:timeline`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
