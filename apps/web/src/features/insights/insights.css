@@ -147,7 +147,7 @@
 .bill-chips__date {
   font-size: var(--fs-caption);
   font-weight: 700;
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .bill-chips__name {
   font-size: var(--fs-small);

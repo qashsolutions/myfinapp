@@ -36,7 +36,8 @@ const CHOICES: Array<{
     name: "Connected",
     value: "Banks and cards update themselves.",
     points: [
-      ["link", "Link 3 banks or cards, read-only"],
+      // A trial links 1 bank (invariant 99); the plan links 3 (R5-1, November 29, 2026).
+      ["link", "Link 3 banks or cards · 1 during the trial"],
       ["jar", "10 jars & goals"],
       ["heart", "Couples: one price covers you both"],
     ],

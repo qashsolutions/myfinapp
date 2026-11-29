@@ -32,7 +32,7 @@ Stackd is a mobile-first PWA that helps people keep more of what they earn: budg
 | Runtime analysis | Python, rule-based and deterministic |
 | Looks | PWA: Modern (default), Minimal, Retro 80s, Pastel, Anime, Illustrative · Native apps: Modern (default), Pastel, Anime |
 | Decluttering | Simple layout switch, works with every look |
-| Dark mode | Every look, plus Match system |
+| Appearance | Light · Dark · Match my device, one choice (R5-5, November 29, 2026) |
 | Data input | Manual entry, statement upload, receipt photos — stored on the device |
 | Savings accounts / HSA content | Static explainer only; offers deferred |
 
@@ -144,7 +144,7 @@ A TypeScript PWA talks to a Python API; all money math lives in one versioned Py
 
 ## Theme system
 
-Six looks × light/dark = twelve combinations, all from one token set. Modern is the default for new users; Match system is on by default. The user's choice is saved on the device and on their account.
+Six looks × light/dark = twelve combinations, all from one token set. Modern is the default for new users; Match my device is the default appearance. The user's choice is saved on the device and on their account.
 
 **Looks by platform** (Owner decision, October 12, 2026, replacing "PWA: Modern only"). The PWA offers **all six looks**: Modern, Minimal, Retro 80s, Pastel, Anime and Illustrative. The native iOS and Android apps offer **Modern, Pastel and Anime** (`NATIVE_LOOKS`). One codebase: `availableLooks` is all six on the web and three natively. Each look's fonts load only when it is picked and are cached on first use, so the install stays small and a chosen look works offline.
 
@@ -187,7 +187,7 @@ Six looks × light/dark = twelve combinations, all from one token set. Modern is
 | accent-3 | #7C3AED | #FFD9C2 | #FF3E7F |
 | on-accent text | #FFFFFF | #16161D | #1B1E4B |
 
-**Dark mode colors** (accents and on-accent text stay the same as light)
+**Dark mode colors** (accents and on-accent text stay the same as light; accent-coloured *text* uses each palette's `link`, the accent's hue shaded until it reads at least 4.5:1 on bg and card, R5-4, November 29, 2026)
 
 | Token | Modern | Pastel | Anime |
 |---|---|---|---|
@@ -693,7 +693,7 @@ Settings lives under the **Me** tab (owner decision, October 18, 2026): a short 
 | Money & data (`/me/data`) | Accounts & imports, Linked banks & cards, Keep receipt photos (90 days / 1 year / forever), Delete all receipt photos, Storage on this device, Download all my data | Export is built on the device |
 | Alerts (`/me/notifications`) | Push on this device; What you get and when: one switch per type, its "when" choices under it while it is on; How often: quiet hours, most per day, pause all | Push needs PWA permission; explain first |
 | Groups & household (`/me/groups`) | Challenges & members, Couples & household | Owner-only actions marked |
-| Look & feel (`/me/look`) | App look picker, Dark mode, Match system, Simple layout, Sounds, Celebrations | Instant restyle, look saved to account; Match system overrides Dark mode while on |
+| Look & feel (`/me/look`) | App look picker, Appearance (Light · Dark · Match my device), Simple layout, Sounds, Celebrations | Instant restyle, look saved to account; Appearance is one choice, so Dark never waits on another switch |
 | Help & legal (`/me/help`) | Help & contact, Privacy policy, Terms of service, Data we never collect, Open-source licenses, app version | Policy and terms open as web pages |
 | Account (on the hub) | Log out, Delete account | See below |
 

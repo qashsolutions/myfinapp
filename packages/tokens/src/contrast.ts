@@ -57,6 +57,9 @@ export function contrastPairs(): ContrastPair[] {
       add("ink on card", p.ink, p.card);
       add("sub on bg", p.sub, p.bg);
       add("sub on card", p.sub, p.card);
+      // Accent-coloured text: never checked before November 29, 2026 (R5-4: 1.44:1 in Pastel).
+      add("link on bg", p.link, p.bg);
+      add("link on card", p.link, p.card);
       add("on-accent on a1 (hero card)", l.accent.on_accent, l.accent.a1);
       add("on-accent on a2", l.accent.on_accent, l.accent.a2);
       add("on-accent on a3", l.accent.on_accent, l.accent.a3);

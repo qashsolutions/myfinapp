@@ -218,7 +218,7 @@
   color: var(--c-sub);
 }
 .fl-icon--transfer_ask {
-  color: var(--c-a1);
+  color: var(--c-link);
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
 }
 .fl-heads__row .sk-btn {

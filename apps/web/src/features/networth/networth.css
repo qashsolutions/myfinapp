@@ -120,7 +120,7 @@
   color: var(--c-sub);
 }
 .worth-row__sub a {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .worth-row__value {
   font-weight: 700;

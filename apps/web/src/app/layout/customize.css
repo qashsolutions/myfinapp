@@ -52,7 +52,7 @@
   height: 22px;
   border: 0;
   background: none;
-  color: var(--c-a1);
+  color: var(--c-link);
   font-size: var(--fs-body);
   cursor: pointer;
 }

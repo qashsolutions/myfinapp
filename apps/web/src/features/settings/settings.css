@@ -49,7 +49,7 @@
   }
   .settings-nav__link--active {
     background: color-mix(in srgb, var(--c-a1) 11%, var(--c-card));
-    color: var(--c-a1);
+    color: var(--c-link);
   }
   [data-simple="1"] .settings-split {
     grid-template-columns: 1fr;
@@ -121,4 +121,19 @@ fieldset.alert-type__when {
   font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--c-warning);
+}
+
+/* Appearance: Light · Dark · Match my device, one choice (R5-5, November 29, 2026). */
+.display-mode {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.display-mode__legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
 }

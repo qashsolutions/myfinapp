@@ -197,16 +197,20 @@ describe("Home", () => {
     expect(budget.querySelector(".bucket-bars")).not.toBeNull();
 
     const jars = screen.getByRole("region", { name: "Jars · 1" });
-    expect(jars).toHaveTextContent(/^Jars · 1Saving/);
+    // The word follows the jar's progress, which loads a moment after the card.
+    await waitFor(() => expect(jars).toHaveTextContent(/^Jars · 1Saving/));
     expect(within(jars).getByRole("list", { name: "Your top jars" })).toHaveTextContent(
       "Emergency fund",
     );
     await waitFor(() => expect(jars).toHaveTextContent("25%"));
     expect(within(jars).getByRole("link", { name: "Open Goals" })).toBeInTheDocument();
 
-    // Right after This month, before Where it went and the rest.
-    const order = [...document.querySelectorAll("main h2")].map((h) => h.textContent ?? "");
-    const at = (prefix: string) => order.findIndex((t) => t.startsWith(prefix));
+    // Right after This month, before Where it went and the rest (which draws a moment later).
+    const at = (prefix: string) =>
+      [...document.querySelectorAll("main h2")]
+        .map((h) => h.textContent ?? "")
+        .findIndex((t) => t.startsWith(prefix));
+    await waitFor(() => expect(at("Where it went")).toBeGreaterThan(-1));
     expect(at("Budget")).toBeLessThan(at("Jars"));
     expect(at("Jars")).toBeLessThan(at("Where it went"));
   });

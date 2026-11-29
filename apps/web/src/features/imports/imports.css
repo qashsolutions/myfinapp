@@ -25,7 +25,7 @@
   height: 56px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .dropzone__title {
   font: 700 var(--fs-body) var(--font-display);
@@ -235,7 +235,7 @@
 }
 .batch-row--now .batch-row__n {
   background: color-mix(in srgb, var(--c-a1) 16%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .batch-row--warn .batch-row__n {
   background: color-mix(in srgb, var(--c-warning) 16%, var(--c-card));

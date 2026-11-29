@@ -146,7 +146,7 @@
   padding: 0 8px;
   border: 0;
   background: none;
-  color: var(--c-a1);
+  color: var(--c-link);
   font: 600 var(--fs-small) / 1 var(--font-body);
   text-transform: none;
   letter-spacing: 0;
@@ -175,7 +175,7 @@
   color: var(--c-sub);
 }
 .search-sheet__tag {
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 600;
 }
 .search-sheet__privacy {
@@ -195,6 +195,6 @@
   color: var(--c-ink);
 }
 .search-sheet__privacy a {
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 600;
 }

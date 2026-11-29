@@ -276,7 +276,7 @@
   font-weight: 600;
 }
 .fixed-room-list__try {
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 700;
 }
 .fixed-adjust__row {
