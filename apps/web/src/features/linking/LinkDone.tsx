@@ -125,7 +125,11 @@ export function LinkDone() {
         skipped,
         already,
         failed,
-        pulled: describeReport(report) || "nothing yet",
+        pulled: describeReport(report)
+          ? `Transactions: ${describeReport(report)}. They now show in Money in & out. Next 30 days uses them too.`
+          : report.adopted > 0
+            ? "Your history was already here. Up to date."
+            : "Transactions: nothing yet. They show here once your bank sends them.",
       });
       // Signing out (or leaving) mid-pull closes the database; the next open pulls again.
     })().catch(ignoreClosed);
@@ -173,7 +177,7 @@ export function LinkDone() {
             </Card>
           ) : (
             <p className="auth__hint" role="status">
-              {`Transactions: ${outcome.pulled}. They now show in Money in & out. Next 30 days uses them too.`}
+              {outcome.pulled}
             </p>
           )}
           <section aria-labelledby="linked-h">

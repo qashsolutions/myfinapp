@@ -8,6 +8,7 @@ import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { shortDate, shortTime } from "../../lib/dates.ts";
 import { formatDate } from "../../lib/format.ts";
+import { useBilling } from "../billing/billing.ts";
 import { useEntitlements } from "../billing/entitlements.ts";
 import { PlanLimit } from "../billing/PlanLimit.tsx";
 import { accountLabel } from "../entries/useEntries.ts";
@@ -43,6 +44,9 @@ export function LinkedAccounts() {
   const full = cap !== null && cap !== undefined && connections.length >= cap;
   // Invariant 99: a trial links one bank, which goes when it ends unless a plan is picked.
   const onTrial = useEntitlements().entitlements.access?.state === "trial";
+  // A cancelled plan still links until it ends; the banks go then (R4-3, November 29, 2026).
+  const { billing } = useBilling();
+  const endsOn = billing?.cancel_at_period_end && billing.renews_at ? billing.renews_at : null;
 
   async function connect() {
     setNote(null);
@@ -181,6 +185,11 @@ export function LinkedAccounts() {
           <h2 className="section-title" id="link-list-h">
             Connected
           </h2>
+          {endsOn ? (
+            <p className="auth__hint" role="note">
+              Your plan ends {formatDate(endsOn)}. Banks disconnect then.
+            </p>
+          ) : null}
           <div className="link-banks">
             {connections.map((c) => {
               const here = accounts.filter((a) => a.linked?.connection_id === c.id);
