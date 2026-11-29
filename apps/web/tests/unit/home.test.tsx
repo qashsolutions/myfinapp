@@ -305,7 +305,7 @@ describe("Home", () => {
       name: "Shortfall warning, open the next 30 days",
     });
     expect(warn).toHaveTextContent(
-      /(You may be short \$[\d,]+\.\d\d on|Below your cushion from Oct \d+, short up to \$[\d,]+\.\d\d by) \w{3} \d+/,
+      /(You may be short \$[\d,]+\.\d\d on|Below your cushion from Oct \d+\. Short up to \$[\d,]+\.\d\d by) \w{3} \d+/,
     );
     expect(screen.queryByRole("region", { name: /Payday\. Set aside/ })).toBeNull();
   });

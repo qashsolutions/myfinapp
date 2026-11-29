@@ -125,7 +125,7 @@ export function BillsScreen() {
               <Word>Start</Word>
               <p>Add a card or loan to see your debt-free date.</p>
               <p className="group-row__meta">
-                Its balance, APR and minimum payment. Nothing is moved for you.
+                Add its balance, rate and minimum. Qash never moves your money.
               </p>
               <Button onClick={() => setEditingDebt("new")}>Add a card or loan</Button>
               <p className="group-row__meta">No debt? Put that money in a jar.</p>
@@ -208,7 +208,7 @@ export function BillsScreen() {
             <Card>
               <Illustration name="calendar" tone="a1" />
               <Word>None</Word>
-              <p>No bills yet. Confirm the ones Qash finds, or tap + Add.</p>
+              <p>No bills yet. Confirm the ones Qash finds. Or tap + Add.</p>
             </Card>
           ) : null}
           {forecast.upcoming ? (
@@ -245,9 +245,7 @@ export function BillsScreen() {
           <Button variant="secondary" size="sm" onClick={() => setAdjusting(true)}>
             Adjust bills
           </Button>
-          <p className="auth__fineprint">
-            Bills feed your upcoming-expense alerts and 30-day forecast.
-          </p>
+          <p className="auth__fineprint">Bills power your alerts and 30-day forecast.</p>
         </>
       )}
       <AdjustBillsSheet open={adjusting} onClose={() => setAdjusting(false)} />

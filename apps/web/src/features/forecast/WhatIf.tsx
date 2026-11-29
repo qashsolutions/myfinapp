@@ -132,12 +132,13 @@ export function WhatIf({
         <div role="status" className={result.shortfall ? "" : "forecast__status--ok"}>
           <p className="forecast__status-word">{result.shortfall ? "Short" : "Covered"}</p>
           <p>
-            Lowest {formatCents(result.lowest_cents)} on {formatDay(result.lowest_date)}
-            {gain !== 0 ? ` (${gain > 0 ? "up" : "down"} ${formatCents(Math.abs(gain))})` : ""}
-            {saved > 0
-              ? `, and ${formatCents(saved)} set aside by ${formatDay(result.days[result.days.length - 1]?.date ?? input.asOf)}`
+            Lowest {formatCents(result.lowest_cents)} on {formatDay(result.lowest_date)}.
+            {gain !== 0
+              ? ` That's ${formatCents(Math.abs(gain))} ${gain > 0 ? "higher" : "lower"}.`
               : ""}
-            .
+            {saved > 0
+              ? ` You set aside ${formatCents(saved)} by ${formatDay(result.days[result.days.length - 1]?.date ?? input.asOf)}.`
+              : ""}
           </p>
           <button type="button" className="auth__link" onClick={() => setChoice(NO_CHANGE)}>
             Reset

@@ -37,9 +37,7 @@ export function AdjustBillsSheet({ open, onClose }: { open: boolean; onClose: ()
     <Sheet open={open} onClose={onClose} title="Adjust bills">
       <fieldset className="bills-adjust">
         <legend>Everyday categories</legend>
-        <p className="auth__hint">
-          Something paid every week or two in these is regular spending, not a bill.
-        </p>
+        <p className="auth__hint">Weekly costs here are regular spending. They are not bills.</p>
         <div className="bills-everyday">
           {categories.map((c) => (
             <button
@@ -55,8 +53,8 @@ export function AdjustBillsSheet({ open, onClose }: { open: boolean; onClose: ()
         </div>
       </fieldset>
       <p className="auth__hint">
-        Your own call on one merchant always wins. Monthly bills stay bills. Kept on this device and
-        in your backups.
+        Your call on one store always wins. Monthly bills stay bills. Saved on this device and
+        backups.
       </p>
       <Button
         block

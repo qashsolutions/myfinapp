@@ -110,10 +110,10 @@ describe("insights (fast-follow 8)", () => {
     // rent on Oct 25 is inside it (invariant 53): 2,100 − 45 = 2,055 today is the lowest point.
     await waitFor(() =>
       expect(chart).toHaveTextContent(
-        "Safe to spend through your next pay period (to Oct 30): $2,055.00, about $102.75 a day",
+        "Safe to spend until Oct 30: $2,055.00. That's about $102.75 a day.",
       ),
     );
-    expect(chart).toHaveTextContent("after your usual spending. An estimate.");
+    expect(chart).toHaveTextContent("Your usual spending is already counted.");
 
     const bigger = await screen.findByRole("region", { name: "Bigger months ahead" });
     // Oct and Nov inclusive: round_div(78000, 2) = 39000
