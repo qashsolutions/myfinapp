@@ -67,7 +67,8 @@ describe("linked banks & cards (chunk 3.2)", () => {
     expect(await screen.findByText("First Platypus Bank is linked.")).toBeTruthy();
     expect(screen.getByText("Plaid Checking ••0000")).toBeTruthy();
     expect(screen.getByText("Plaid Credit Card ••3333")).toBeTruthy();
-    expect(screen.getByText(/Not used: Plaid IRA/)).toBeTruthy();
+    expect(screen.getByText(/account(s)? not shown/)).toBeTruthy();
+    expect(screen.getByText("Plaid IRA")).toBeTruthy(); // under See which
     const accounts = await openDb("u1").accounts.toArray();
     const linked = accounts.filter((a) => a.linked);
     expect(linked.map((a) => [a.type, a.last4, a.institution]).sort()).toEqual([

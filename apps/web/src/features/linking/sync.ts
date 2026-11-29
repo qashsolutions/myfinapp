@@ -36,6 +36,7 @@ import { compareText } from "../../lib/order.ts";
 import { savedNames } from "../entries/entryActions.ts";
 import { splitTree } from "../entries/splits.ts";
 import {
+  markCardPaymentsIn,
   markOwnCardPayments,
   ownCardLast4,
   paysOwnCard,
@@ -451,11 +452,17 @@ async function applyOnce(
 
   const { others: paired, count } = await pairTransfers(db, hinted, plan);
   plan.report.transfers = count;
-  for (const e of plan.put)
-    if (ownCardPayments.has(e.id) && !e.is_transfer) {
+  const cardAccounts = new Set(accounts.filter((a) => a.type === "credit_card").map((a) => a.id));
+  for (const e of plan.put) {
+    if (e.is_transfer) continue;
+    // A payment to one of the person's cards (invariant 105), or a payment into a card whose
+    // other side isn't here (invariant 107): moving money, never spending or income.
+    const paidIn = e.direction === "in" && e.transfer_hint && cardAccounts.has(e.account_id);
+    if (ownCardPayments.has(e.id) || paidIn) {
       e.is_transfer = true;
       delete e.transfer_hint;
     }
+  }
 
   for (const b of out.balances) {
     const account = byProviderAccount.get(b.account_id);
@@ -773,6 +780,7 @@ export async function syncAll(
   }
   // Rows synced before invariant 105 that paid one of the person's own cards: put right once.
   total.transfers += (await markOwnCardPayments(db)).length;
+  total.transfers += (await markCardPaymentsIn(db)).length;
   return { report: total, failures };
 }
 

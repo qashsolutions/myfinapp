@@ -110,3 +110,49 @@ export async function markOwnCardPayments(db: StackdDb): Promise<string[]> {
   });
   return changed;
 }
+
+/** Set once the payments into cards synced before invariant 107 were put right on this device. */
+export const CARD_PAYMENTS_IN_CHECKED = "transfer.card_payments_in_checked";
+
+/**
+ * Payments into a card (invariant 107, November 29, 2026): money in on a credit card whose words
+ * the rules call a transfer ("PAYMENT THANK YOU") is the card being paid, never income, even when
+ * the account it was paid from isn't linked. Puts right, once, the rows synced before; never a
+ * row the person sorted, and their undo stands. The ids it changed.
+ */
+export async function markCardPaymentsIn(db: StackdDb): Promise<string[]> {
+  if (await db.settings.get(CARD_PAYMENTS_IN_CHECKED)) return [];
+  const cards = new Set(
+    (await db.accounts.toArray()).filter((a) => a.type === "credit_card").map((a) => a.id),
+  );
+  const rows = await db.entries
+    .filter(
+      (e) =>
+        e.direction === "in" &&
+        cards.has(e.account_id) &&
+        !e.is_transfer &&
+        !e.category_id &&
+        !e.split_parent_id,
+    )
+    .toArray();
+  const changed: string[] = [];
+  if (rows.length > 0) {
+    const { loadCategorizer } = await import("../imports/importFlow.ts");
+    const categorize = await loadCategorizer(db);
+    for (const e of rows)
+      if ((await categorize(e.raw_description || bankText(e), "in")).is_transfer_hint)
+        changed.push(e.id);
+  }
+  const stamp = new Date().toISOString();
+  await db.transaction("rw", db.entries, db.settings, async () => {
+    for (const id of changed)
+      await db.entries.update(id, {
+        is_transfer: true,
+        transfer_pair_id: null,
+        transfer_hint: undefined,
+        updated_at: stamp,
+      });
+    await db.settings.put({ key: CARD_PAYMENTS_IN_CHECKED, value: true, updated_at: stamp });
+  });
+  return changed;
+}
