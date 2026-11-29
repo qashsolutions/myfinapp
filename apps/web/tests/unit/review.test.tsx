@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
+import { KEYWORDS_STAMP, RESORTED_WITH } from "../../src/features/entries/resort.ts";
 import { dismissUndo } from "../../src/features/entries/undoToast.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
@@ -32,6 +33,12 @@ function entry(id: string, date: string, merchant: string, extra: Partial<Entry>
 async function seed() {
   const db = openDb("u1");
   await seedDefaults(db);
+  // Rows left for the person after the table last sorted (resort.ts ran for this table).
+  await db.settings.put({
+    key: RESORTED_WITH,
+    value: KEYWORDS_STAMP,
+    updated_at: "2026-10-01T00:00:00Z",
+  });
   await db.entries.bulkAdd([
     entry("b1", "2026-10-09", "Blue Bottle #12"),
     entry("b2", "2026-10-05", "BLUE BOTTLE #12"),
@@ -110,6 +117,17 @@ describe("Sort your spending (item 9, October 20, 2026)", () => {
     const user = userEvent.setup();
     const db = openDb("u1");
     await seedDefaults(db);
+    await db.settings.put({
+      key: RESORTED_WITH,
+      value: KEYWORDS_STAMP,
+      updated_at: "2026-10-01T00:00:00Z",
+    });
+    // Rows left for the person after the table last sorted (resort.ts ran for this table).
+    await db.settings.put({
+      key: RESORTED_WITH,
+      value: KEYWORDS_STAMP,
+      updated_at: "2026-10-01T00:00:00Z",
+    });
     await db.accounts.add({
       id: "acct-save",
       label: "Savings",
@@ -162,6 +180,17 @@ describe("Sort your spending (item 9, October 20, 2026)", () => {
   it("never queues a split part: the entry it came from is what gets sorted", async () => {
     const db = openDb("u1");
     await seedDefaults(db);
+    await db.settings.put({
+      key: RESORTED_WITH,
+      value: KEYWORDS_STAMP,
+      updated_at: "2026-10-01T00:00:00Z",
+    });
+    // Rows left for the person after the table last sorted (resort.ts ran for this table).
+    await db.settings.put({
+      key: RESORTED_WITH,
+      value: KEYWORDS_STAMP,
+      updated_at: "2026-10-01T00:00:00Z",
+    });
     await db.entries.bulkAdd([
       entry("whole", "2026-10-09", "Target", { amount_cents: 6000 }),
       entry("part", "2026-10-09", "Target part", {

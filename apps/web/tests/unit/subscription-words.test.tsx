@@ -3,11 +3,13 @@
  * "Subscriptions"): Qash's list stays fixed; their words are tried first, a kind set by hand wins
  * over both, and nothing of it leaves the device except as ciphertext in a backup.
  */
+
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { buildSnapshot, SYNCED_TABLES } from "../../src/data/backup/snapshot.ts";
 import { openDb, type RecurringSeries, seedDefaults } from "../../src/data/db.ts";
 import { collectExport } from "../../src/data/export.ts";
+import { KEYWORDS_STAMP, RESORTED_WITH } from "../../src/features/entries/resort.ts";
 import {
   addOwnWord,
   checkKindName,
@@ -44,6 +46,12 @@ function series(id: string, label: string, over: Partial<RecurringSeries> = {}):
 async function seed() {
   const db = openDb("u1");
   await seedDefaults(db);
+  // Rows left for the person after the table last sorted (resort.ts ran for this table).
+  await db.settings.put({
+    key: RESORTED_WITH,
+    value: KEYWORDS_STAMP,
+    updated_at: "2026-10-01T00:00:00Z",
+  });
   await db.recurring_series.bulkAdd([
     series("s-club", "Kids Club", { payee: "KIDS CLUB", expected_cents: 1200 }),
     series("s-lego", "Lego Box", { payee: "LEGO BOX MONTHLY", expected_cents: 1500 }),
@@ -168,7 +176,8 @@ describe("own kinds and words on Subscriptions", () => {
     installFakeApi({ session: readySession() });
     renderApp("/me/subscription-words");
     const words = await screen.findByRole("list", { name: "Your words" });
-    expect(words).toHaveTextContent("LEGO");
+    // The list can draw before its words load: wait for them.
+    await waitFor(() => expect(words).toHaveTextContent("LEGO"));
     expect(words).toHaveTextContent("It's Toys");
     expect(screen.getByRole("list", { name: "Your kinds" })).toHaveTextContent(
       "Toys1 subscription · 1 word",
