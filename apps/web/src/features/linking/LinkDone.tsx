@@ -203,11 +203,22 @@ export function LinkDone() {
               {outcome.failed.length === 1 ? "it" : "them"} again.
             </p>
           ) : null}
+          {/* Counted, with the names one tap away (November 29, 2026), as on First look. */}
           {outcome.skipped.length > 0 ? (
-            <p className="auth__hint">
-              Not used: {outcome.skipped.map((a) => a.name).join(", ")}. {APP_NAME} reads checking,
-              savings and credit cards only.
-            </p>
+            <>
+              <p className="auth__hint">
+                {outcome.skipped.length} {outcome.skipped.length === 1 ? "account" : "accounts"} not
+                shown. {APP_NAME} reads checking, savings and cards.
+              </p>
+              <details className="auth__hint">
+                <summary>See which</summary>
+                <ul>
+                  {outcome.skipped.map((a) => (
+                    <li key={a.account_id}>{a.name}</li>
+                  ))}
+                </ul>
+              </details>
+            </>
           ) : null}
         </>
       )}

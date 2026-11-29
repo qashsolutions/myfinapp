@@ -8,6 +8,7 @@ import { billingState } from "../../src/features/billing/billing.ts";
 import { renameEntry } from "../../src/features/entries/entryActions.ts";
 import {
   alwaysTransfer,
+  markCardPaymentsIn,
   markOwnCardPayments,
   readTransferKeys,
   undoAlwaysTransfer,
@@ -159,6 +160,72 @@ describe("linked sync (chunk 3.3)", () => {
     const row = (await db.entries.toArray())[0] as Entry;
     expect(row).toMatchObject({ is_transfer: true, category_id: null });
     expect(row.transfer_hint).toBeUndefined();
+  });
+
+  // Invariant 107 (November 29, 2026; found testing Connected in the browser): a payment into a
+  // card ("PAYMENT THANK YOU-MOBILE" +$2,835.80) counted as income when the account it was paid
+  // from isn't linked. Money into a card whose words say payment is never income.
+  it("a payment into my card is a transfer, never income", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({
+        added: [
+          txn({
+            account_id: "acc-cc",
+            direction: "in",
+            description: "PAYMENT THANK YOU-MOBILE",
+            amount_cents: 283580,
+          }),
+        ],
+      }),
+      NOW,
+    );
+    const row = (await db.entries.toArray())[0] as Entry;
+    expect(row).toMatchObject({ is_transfer: true, category_id: null });
+    expect(row.transfer_hint).toBeUndefined();
+  });
+
+  it("a payment into my card still pairs with the checking side when both are linked", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({
+        added: [
+          txn({ transaction_id: "c1", description: "PAYMENT TO CARD 3333", amount_cents: 5000 }),
+          txn({
+            transaction_id: "c2",
+            account_id: "acc-cc",
+            direction: "in",
+            description: "PAYMENT THANK YOU",
+            amount_cents: 5000,
+          }),
+        ],
+      }),
+      NOW,
+    );
+    const rows = await db.entries.toArray();
+    expect(rows.every((e) => e.is_transfer && e.transfer_pair_id)).toBe(true);
+  });
+
+  it("payments into a card synced before are put right once", async () => {
+    await db.entries.put(
+      uploaded({
+        id: "lnk-cardpay",
+        account_id: "acct-cc",
+        source: "linked",
+        direction: "in",
+        raw_description: "PAYMENT THANK YOU-MOBILE",
+        clean_description: "PAYMENT THANK YOU-MOBILE",
+        category_id: null,
+        transfer_hint: true,
+        amount_cents: 283580,
+      }),
+    );
+    expect(await markCardPaymentsIn(db)).toEqual(["lnk-cardpay"]);
+    expect(await db.entries.get("lnk-cardpay")).toMatchObject({ is_transfer: true });
+    await db.entries.update("lnk-cardpay", { is_transfer: false });
+    expect(await markCardPaymentsIn(db)).toEqual([]);
   });
 
   it("a card payment naming a card that isn't mine stays a question", async () => {
@@ -760,8 +827,10 @@ describe("linked sync (chunk 3.3)", () => {
     );
     expect(await db.entries.get("lnk-gone")).toBeUndefined();
     expect(await db.tombstones.get(["entries", "lnk-gone"])).toBeDefined();
+    // Never paired with the removed row; a payment into a card is still never income
+    // (invariant 107), so it stays a transfer with no partner.
     expect(await db.entries.get("lnk-pay")).toMatchObject({
-      is_transfer: false,
+      is_transfer: true,
       transfer_pair_id: null,
     });
   });

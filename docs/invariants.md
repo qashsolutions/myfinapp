@@ -937,6 +937,15 @@ written against both.
     last four) and the sync takes over any row without a bank id on the same day with the same
     amount and direction (`sync.uploadedTwin`), as it does for uploaded statements. Never a split
     part. `linked-sync.test.tsx` "disconnect, then link the same bank again…"
+107. **A payment into a card is never income** (November 29, 2026; found testing Connected in
+    the browser: "PAYMENT THANK YOU-MOBILE" +$2,835.80 on a linked card counted as income because
+    the account it was paid from isn't linked). Money in on a credit card whose words the rules
+    call a transfer is a transfer once pairing finds no other side (`sync.applySync`); rows synced
+    before are put right once (`transferRules.markCardPaymentsIn`, `settings`
+    `transfer.card_payments_in_checked`), never a row the person sorted, and their undo stands.
+    When the other side is linked the two still pair. `linked-sync.test.tsx` "a payment into my
+    card is a transfer, never income", "…still pairs with the checking side…", "payments into a
+    card synced before are put right once"
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
