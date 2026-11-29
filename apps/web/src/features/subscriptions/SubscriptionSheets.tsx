@@ -41,7 +41,7 @@ function daysParser(range: { min: number; max: number }) {
   return (text: string) => {
     const n = parseWholeNumber(text, range.min, range.max);
     return n === null
-      ? { error: `Pick a whole number of days from ${range.min} to ${range.max}.` }
+      ? { error: `Pick a whole number, ${range.min} to ${range.max} days.` }
       : { value: String(n) };
   };
 }
@@ -82,7 +82,7 @@ export function AdjustCheckSheet({
         <legend className="sr-only">Renewal heads-up</legend>
         <ChipsOrOwn
           name="subs-renewal"
-          legend="Show a yearly or quarterly renewal this many days ahead"
+          legend="Days before a yearly or quarterly renewal shows"
           options={RENEWAL_CHOICES.map((d) => [String(d), `${d} days`])}
           value={String(intervals.renewalDays)}
           onPick={(v) => void saveSetting(db, RENEWAL_SETTING, Number(v))}
@@ -94,7 +94,7 @@ export function AdjustCheckSheet({
         />
       </fieldset>
       <p className="auth__hint">
-        Until you pick, Qash asks after {DEFAULT_INTERVALS.askDays} days and shows renewals{" "}
+        Until you pick, Qash asks after {DEFAULT_INTERVALS.askDays} days. It shows renewals{" "}
         {DEFAULT_INTERVALS.renewalDays} days ahead. Kept on this device and in your backups.
       </p>
       <p className="auth__hint">
@@ -164,7 +164,7 @@ export function NewKindForm({
         </p>
       ) : (
         <p className="auth__hint" id={`${ids}-hint`}>
-          Up to {KIND_NAME_MAX} characters. Yours only, on this device and in your backups.
+          Up to {KIND_NAME_MAX} characters. Yours only: on this device and in backups.
         </p>
       )}
       <Button block type="submit">
@@ -260,11 +260,11 @@ export function KindSheet({
       ) : (
         <>
           <p className="auth__hint">
-            Two or more of one kind are shown together. Your pick wins over the name.
+            Two or more of a kind show together. Your pick wins over the name.
           </p>
           <Toggle
             label="Also for future charges like this"
-            description="A charge whose name has this word gets the same kind. Not for Other."
+            description="Future charges with this word get this kind. Not for Other."
             checked={also}
             onChange={(on) => {
               setAlso(on);

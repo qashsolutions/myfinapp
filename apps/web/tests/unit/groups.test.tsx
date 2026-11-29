@@ -183,7 +183,7 @@ describe("Groups", () => {
     renderApp("/groups/join?code=stk-4f9q");
     await screen.findByRole("navigation", { name: "Primary" });
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The owner removed you from this challenge, so you can't rejoin it.",
+      "The owner removed you from this challenge. You can't rejoin it.",
     );
     expect(screen.queryByRole("region", { name: "Group" })).toBeNull();
   });
@@ -324,7 +324,7 @@ describe("More challenge types (fast-follow 4)", () => {
     renderApp("/groups/join?code=STK-D1ET");
     await screen.findByRole("region", { name: "Group" });
     expect(screen.getByRole("region", { name: "Group" })).toHaveTextContent("Dining diet");
-    await user.type(screen.getByLabelText("What you usually spend on dining in a month"), "380");
+    await user.type(screen.getByLabelText("What you usually spend on dining monthly"), "380");
     await user.click(screen.getByRole("radio", { name: "$100.00" }));
     await user.click(screen.getByRole("button", { name: 'Join as "Nia"' }));
     await screen.findByRole("heading", { level: 1, name: "Dining diet" });
@@ -381,7 +381,7 @@ describe("A challenge takes a place on the plan (invariant 90)", () => {
     await user.type(screen.getByLabelText("Your name, as members will see it"), "Nia");
     await user.click(screen.getByRole("button", { name: "Start challenge" }));
 
-    expect(await screen.findByText(/Your plan has room for 4 jars and goals/)).toBeInTheDocument();
+    expect(await screen.findByText(/You have 4 of 4 jars and goals/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /See plans/ })).toBeInTheDocument();
     expect(api.calls.some((c) => c.method === "POST" && c.path === "/api/groups")).toBe(false);
     expect(await openDb("u1").goals.count()).toBe(4);
@@ -400,7 +400,7 @@ describe("A challenge takes a place on the plan (invariant 90)", () => {
     await user.type(screen.getByLabelText("Your name, as members will see it"), "Nia");
     await user.click(screen.getByRole("button", { name: 'Join as "Nia"' }));
 
-    expect(await screen.findByText(/Your plan has room for 4 jars and goals/)).toBeInTheDocument();
+    expect(await screen.findByText(/You have 4 of 4 jars and goals/)).toBeInTheDocument();
     expect(api.calls.some((c) => c.path === "/api/groups/join")).toBe(false);
     expect(api.calls.some((c) => c.method === "PATCH" && c.path === "/api/account")).toBe(false);
     expect(await openDb("u1").goals.count()).toBe(4);

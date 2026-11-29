@@ -127,13 +127,13 @@ export function EmergencySection({ savedCents }: { savedCents: number }) {
                   ? `, ${fund.target_months}-month target ${target.reached ? "reached" : `in ${target.eta_months === null ? "–" : monthsText(target.eta_months)}`}`
                   : ""
               }. Raising your amount shortens this.`
-            : "Set a monthly amount to see when you'd get there."}
+            : "Set a monthly amount to see your date."}
         </p>
       </Card>
       <Sheet open={open} onClose={() => setOpen(false)} title="Essentials and plan">
         <p className="auth__hint">
-          Essentials are what one month costs if income stopped: rent or mortgage, food, utilities,
-          transport, insurance, minimum payments. The plan is what you'll add each month.
+          Essentials are one month's costs without income. Like housing, food, utilities, transport,
+          insurance, minimums. The plan is what you'll add each month.
         </p>
         <label className="auth__field">
           <span className="auth__label">Monthly essentials</span>

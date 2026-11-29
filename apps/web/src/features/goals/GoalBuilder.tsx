@@ -348,7 +348,7 @@ export function GoalBuilder() {
     }
     const schedule = payScheduleOf(pay ?? undefined);
     if (cadence === "payday" && !schedule) {
-      setPlanLine("Set your pay dates in Budget to plan by paycheck.");
+      setPlanLine("Set your pay dates in Budget first.");
       return;
     }
     if (ongoing) {
@@ -374,7 +374,7 @@ export function GoalBuilder() {
         }[cadence];
         setPlanLine(
           p.needs_amount
-            ? "Pick a deadline to see the amount each time."
+            ? "Pick a deadline to see each amount."
             : `${formatCents(p.per_period_cents ?? 0)} ${cadence === "biweekly" ? "every 2 weeks" : `a ${noun[0]}`} · ${p.periods_left} ${p.periods_left === 1 ? noun[0] : noun[1]} to ${formatCents(amount)} · first deposit ${formatDay(p.next_date)}`,
         );
       })
@@ -407,7 +407,7 @@ export function GoalBuilder() {
       return;
     }
     if (kind === "spend_less" && baseline === null) {
-      setError("Tell us what you usually spend on this first.");
+      setError("First, tell us what you usually spend.");
       setOpen("baseline");
       return;
     }
@@ -586,7 +586,7 @@ export function GoalBuilder() {
               checked={grow}
               onChange={setGrow}
               label="Grows over time"
-              description="For goals years away: the cost goes up each year, and what you save can grow."
+              description="For goals years away. The cost rises each year. Your savings can grow."
             />
           ) : null}
           {growing ? (
@@ -633,7 +633,7 @@ export function GoalBuilder() {
                 <GrowChart reach={growPicture.reach} monthly={growPicture.monthly} compact />
               ) : null}
               <p className="auth__fineprint">
-                An illustration at the rates you chose, not a prediction or advice.
+                At the rates you chose. An illustration, not a prediction or advice.
               </p>
             </>
           ) : null}
@@ -642,7 +642,7 @@ export function GoalBuilder() {
               checked={ongoing}
               onChange={setOngoing}
               label="No end: keep saving this amount each time"
-              description="An ongoing jar has no target; it counts your streak instead."
+              description="No target. It counts your streak instead."
             />
           ) : null}
           {!ongoing ? (
@@ -651,7 +651,7 @@ export function GoalBuilder() {
                 checked={withMilestones}
                 onChange={setWithMilestones}
                 label={`Milestones at ${checkpointsText(milestonesBps)}`}
-                description="Each one gets its own cheer, and an alert if you turn those on."
+                description="Each one gets a cheer. Alerts too, if you turn them on."
               />
               {withMilestones ? (
                 <ChipsOrOwn
@@ -669,7 +669,7 @@ export function GoalBuilder() {
                       const bps = parseCheckpoints(t);
                       return bps
                         ? { value: bps.join(",") }
-                        : { error: "Up to five whole percents from 1 to 99, like 10, 50, 90." };
+                        : { error: "Up to five whole percents, 1 to 99. Like 10, 50, 90." };
                     },
                   }}
                 />
@@ -699,7 +699,7 @@ export function GoalBuilder() {
             checked={share}
             onChange={setShare}
             label={`Share with ${partner.display_name}`}
-            description="Both of you can log deposits; the jar shows who added what."
+            description="Both of you can log deposits. The jar shows who added what."
           />
         </Card>
       ) : null}
@@ -726,9 +726,8 @@ export function GoalBuilder() {
       </Card>
       {capHit ? (
         <PlanLimit>
-          Your plan has room for {caps.max} jars and goals, and you have {caps.active}. Move a
-          finished one to your templates to free its place. Finish or remove one first, or choose a
-          bigger plan. Nothing is ever deleted.
+          You have {caps.active} of {caps.max} jars and goals. Move a finished one to your
+          templates. Or remove one; nothing is ever deleted.
         </PlanLimit>
       ) : null}
       {error ? (
@@ -824,7 +823,7 @@ export function GoalBuilder() {
           type: "decimal",
           commit: async (text) => {
             const n = parseWholeNumber(text, 1, MAX_HABIT_DAYS);
-            if (n === null) return `Pick a whole number of days from 1 to ${MAX_HABIT_DAYS}.`;
+            if (n === null) return `Pick 1 to ${MAX_HABIT_DAYS} days, a whole number.`;
             setDays(n);
             return null;
           },
@@ -845,10 +844,10 @@ export function GoalBuilder() {
       <Sheet
         open={open === "baseline"}
         onClose={() => setOpen(null)}
-        title={`What do you usually spend on ${what} a month?`}
+        title={`What do you usually spend on ${what}?`}
       >
         <p className="auth__hint">
-          Your first month uses this estimate; later months use your last three months.
+          A monthly amount. Your first month uses it. Later months use your last three.
         </p>
         <label className="auth__field">
           <span className="auth__label">Usual monthly spend</span>

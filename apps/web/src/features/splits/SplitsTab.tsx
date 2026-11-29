@@ -61,7 +61,7 @@ export function SplitsTab() {
       {splits.groups.length === 0 ? (
         <Card>
           <p>
-            Split rent, trips and dinners with anyone. They join free by email; you see who owes
+            Split rent, trips and dinners with anyone. They join free by email. You see who owes
             what.
           </p>
         </Card>
@@ -103,7 +103,7 @@ export function SplitsTab() {
         </p>
       ) : null}
       <p className="auth__fineprint">
-        Qash never moves money. Bills and names are encrypted on this device before they leave.
+        Qash never moves money. Bills and names leave this device encrypted.
       </p>
     </>
   );

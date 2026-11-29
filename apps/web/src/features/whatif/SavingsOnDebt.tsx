@@ -125,7 +125,7 @@ export function SavingsOnDebt({
         <h2 className="sk-card__title">Use savings on debt</h2>
         {owned.length === 0 ? (
           <p>
-            Add what you own on <Link to="/net-worth">Net worth</Link> first: an account, savings or
+            Add what you own on <Link to="/net-worth">Net worth</Link> first. An account, savings or
             investments.
           </p>
         ) : (
@@ -178,7 +178,7 @@ export function SavingsOnDebt({
             </ul>
             {retirement ? (
               <p className="sk-card__eyebrow" role="note">
-                Retirement money usually costs tax and a penalty if taken out early.
+                Retirement money taken out early usually costs tax. There's often a penalty too.
               </p>
             ) : null}
           </>

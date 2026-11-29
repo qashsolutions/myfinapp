@@ -181,7 +181,7 @@ describe("Goals that grow and What if (October 28, 2026)", () => {
     expect(await screen.findByRole("button", { name: "+$500.00" })).toBeInTheDocument();
     // The chart's two labelled ends say today's cost and the cost then; no line repeats them.
     expect(await within(grows).findByRole("img", { name: /^Cost rising/ })).toHaveAccessibleName(
-      /from \$2,000\.00 today to \$2,000\.00 by February 2027/,
+      /: \$2,000\.00 today, \$2,000\.00 by February 2027/,
     );
     expect(grows).not.toHaveTextContent("today →");
     // What if's jar maths has no growth in it: a grows jar doesn't link there.
@@ -325,7 +325,7 @@ describe("the visual pass: grows chart and slider, What if timelines (October 29
     // At the plan's $500 a month (4 months left, no rates): $2,000 by February 2027.
     const chart = await within(grows).findByRole("img", { name: /^Cost rising/ });
     expect(chart).toHaveAccessibleName(
-      "Cost rising from $2,000.00 today to $2,000.00 by February 2027. Saving $500.00 a month comes to $2,000.00 by then.",
+      "Cost rising: $2,000.00 today, $2,000.00 by February 2027. Saving $500.00 a month reaches $2,000.00 by then.",
     );
     expect(grows).toHaveTextContent("Reaches the cost by February 2027");
     // One word first: the word and its line come before the chart.

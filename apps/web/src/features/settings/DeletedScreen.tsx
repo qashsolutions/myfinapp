@@ -11,11 +11,12 @@ export function DeletedScreen() {
       <ScreenHeader title="Your account is deleted" actions={null} />
       <Card>
         <p>
-          This device's copy of your data is gone, every signed-in device is signed out, and your
-          account is scheduled for removal on our side. Group members will see "Former member".
+          Your data is gone from this device. Every device is now signed out. We remove your account
+          on our side soon.
         </p>
+        <p className="auth__hint">Group members will see "Former member".</p>
         <p className="auth__hint">
-          If you change your mind, signing in with the same email starts a fresh account.
+          Changed your mind? Sign in with the same email. That starts a fresh account.
         </p>
       </Card>
       <Link to="/welcome" className={buttonClass({ block: true, variant: "secondary" })}>

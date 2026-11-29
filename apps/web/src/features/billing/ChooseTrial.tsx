@@ -174,15 +174,15 @@ export function ChooseTrial() {
       {/* How the trial works, up front and in full (owner, October 20, 2026: transparent,
           upfront and honest). Matches plans.yaml trials and jobs/plan_lifecycle.py. */}
       <ul className="trial__how" aria-label="How the free trial works">
-        <li>No card needed, and nothing is charged during the trial.</li>
-        <li>We send a friendly reminder the day before it ends.</li>
+        <li>No card needed. Nothing is charged during the trial.</li>
+        <li>We remind you the day before it ends.</li>
         <li>
-          If you don't continue, you have 7 days to pick a plan or download your data, with a short
-          note each day.
+          If you stop, you have 7 days. Pick a plan or download your data. We send a short note each
+          day.
         </li>
         <li>
-          Then we close your account and remove what we kept. What's on your device stays there
-          until you decide.
+          Then we close your account. We remove what we kept. What's on this device stays until you
+          decide.
         </li>
       </ul>
       <p className="auth__hint">
@@ -202,8 +202,8 @@ function WelcomeBack() {
     <AuthLayout brand>
       <h1 className="auth__title trial__title">Welcome back</h1>
       <p className="auth__lead">
-        Your free trial was already used on this email, so there isn't another one. Pick a plan to
-        keep going with {APP_NAME}.
+        This email already used its free trial. So there isn't another one. Pick a plan to keep
+        going with {APP_NAME}.
       </p>
       <div className="auth__spacer" />
       <div className="auth__actions">

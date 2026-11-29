@@ -40,7 +40,7 @@ export function SettingsSearch({ children }: { children: ReactNode }) {
       </search>
       {query.trim() ? (
         <p className="auth__fineprint">
-          Search runs only on this device. What you type is never sent to Qash or saved.
+          Search runs only on this device. What you type is never sent or saved.
         </p>
       ) : null}
       {query.trim() ? (

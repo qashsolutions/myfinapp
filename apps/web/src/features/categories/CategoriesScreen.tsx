@@ -54,9 +54,7 @@ export function CategoriesScreen() {
   return (
     <>
       <ScreenHeader title="Categories" actions={null} back="/me/data" />
-      <p className="auth__hint">
-        Rename any, move it to another part of your budget, or add your own.
-      </p>
+      <p className="auth__hint">Rename or move any category. Or add your own.</p>
       <fieldset className="segmented" style={{ border: 0, margin: 0 }}>
         <legend className="sr-only">Show</legend>
         {(
@@ -103,8 +101,7 @@ export function CategoriesScreen() {
             Your rules
           </h2>
           <p className="auth__fineprint">
-            Entries whose bank text contains these words get this category, now and on future
-            imports.
+            Bank text with these words gets this category. This works now and on future imports.
           </p>
           <List card>
             {rules.map((r) => (

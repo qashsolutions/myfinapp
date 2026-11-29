@@ -165,7 +165,7 @@ export function CheckFirstSheet({
                 setError(null);
               }}
             />{" "}
-            I checked the bills and I owe this amount.
+            I checked the bills. I owe this amount.
           </label>
           {error ? (
             <p className="auth__error" role="alert">
@@ -191,7 +191,7 @@ export function CheckFirstSheet({
             Open {APP_NAME[app]} · {formatCents(payment.cents)}
           </a>
           <p className="auth__hint">
-            Qash never moves money. After you pay, tell {toName} it's done; they confirm it.
+            Qash never moves money. After you pay, tell {toName} it's done. They confirm it.
           </p>
           {error ? (
             <p className="auth__error" role="alert">

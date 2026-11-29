@@ -50,7 +50,7 @@ export function ConsolidationCalc() {
       return;
     }
     if (!Number.isFinite(offer.promo_months) || offer.promo_months > 120) {
-      setError("Intro months must be a whole number up to 120.");
+      setError("Intro months: a whole number up to 120.");
       return;
     }
     if (paymentCents < minimums) {

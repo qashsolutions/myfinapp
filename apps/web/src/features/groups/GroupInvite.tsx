@@ -51,8 +51,7 @@ export function GroupInvite({
         {group.invite_code}
       </p>
       <p className="auth__hint">
-        Anyone with the code can join. They set their own target; you'll only ever see their
-        percent.
+        Anyone with the code can join. They set their own target. You only see their percent.
       </p>
       <Button block onClick={() => copy(group.invite_code, "Code")}>
         Copy code
@@ -69,7 +68,7 @@ export function GroupInvite({
             setNote(
               isFailure(result)
                 ? failureText(result, "Couldn't make a new code.")
-                : "New code issued; the old one no longer works.",
+                : "New code made. The old one no longer works.",
             );
             await onChanged();
           }}

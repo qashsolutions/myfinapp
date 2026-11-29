@@ -18,8 +18,8 @@ describe("Later: savings by the age you choose", () => {
     const growing = await screen.findByRole("region", { name: "Growing" });
     expect(growing).toHaveTextContent("About $189k at 67");
     expect(growing).toHaveTextContent("$129k to $286k across your rates");
-    expect(screen.getByRole("img", { name: /Savings from age 35 to 67/ })).toBeInTheDocument();
-    expect(screen.getByText(/not a prediction or advice/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Savings at age 67/ })).toBeInTheDocument();
+    expect(screen.getByText(/Not a prediction or advice/)).toBeInTheDocument();
 
     // A goal of $500,000: behind, and about $529.22 a month at 5% would reach it.
     const yours = screen.getByRole("region", { name: "Your numbers" });
@@ -39,7 +39,7 @@ describe("Later: savings by the age you choose", () => {
     const high = within(yours).getByLabelText("High");
     await user.clear(high);
     await user.type(high, "1");
-    expect(await screen.findByRole("alert")).toHaveTextContent("rates from low to high");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Rates go low to high");
   });
 
   it("a plan that grows past what both engines count exactly says so and keeps the last good one", async () => {
@@ -53,9 +53,7 @@ describe("Later: savings by the age you choose", () => {
     const age = within(yours).getByLabelText("Age now");
     await user.clear(age);
     await user.type(age, "16");
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "past what can be counted to the cent",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("too big to count to the cent");
     const saved = (await openDb("u1").settings.get("later.plan"))?.value as { rates_bps: number[] };
     expect(saved?.rates_bps?.[2] ?? 700).toBeLessThan(50000);
   });

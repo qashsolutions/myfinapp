@@ -245,7 +245,7 @@ describe("Your month", () => {
     const own = within(sheet).getByRole("textbox", { name: "Your own number of days" });
     await user.type(own, "40");
     await user.click(within(sheet).getByRole("button", { name: "Use" }));
-    expect(within(sheet).getByRole("alert")).toHaveTextContent("from 1 to 28");
+    expect(within(sheet).getByRole("alert")).toHaveTextContent("1 to 28 days");
     await user.clear(own);
     await user.type(own, "12");
     await user.click(within(sheet).getByRole("button", { name: "Use" }));
@@ -315,7 +315,7 @@ describe("Your month", () => {
     // 300 + 153 + 5 = $4.58. Saved $1.56 over today's 4 months = $4.68 a year.
     await waitFor(() =>
       expect(change).toHaveTextContent(
-        "$50 more a month on debts → about $4.68 less interest a year",
+        "$50 more a month on debts. About $4.68 less interest a year.",
       ),
     );
     expect(within(change).getByRole("link", { name: "Try it in What if" })).toHaveAttribute(
@@ -373,7 +373,7 @@ describe("Your month", () => {
     // 607 × 12 ÷ 7 = 1040.57 → $10.41 a year (highest rate first would say $11.09).
     await waitFor(() =>
       expect(change).toHaveTextContent(
-        "$50 more a month on debts → about $10.41 less interest a year",
+        "$50 more a month on debts. About $10.41 less interest a year.",
       ),
     );
   });
@@ -455,7 +455,7 @@ describe("Your month", () => {
     await waitFor(() =>
       expect(within(card).getByRole("combobox", { name: "Category" })).toHaveValue("cat-groceries"),
     );
-    expect(card).toHaveTextContent("Then put the $120.00 a month toward a jar or your debts.");
+    expect(card).toHaveTextContent("Put $120.00 a month toward jars or debts.");
     expect(prefillAmount("12000")).toBe(12000);
     expect(prefillAmount("0")).toBeNull();
     expect(prefillAmount("12.5")).toBeNull();

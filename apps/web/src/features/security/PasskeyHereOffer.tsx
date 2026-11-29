@@ -101,9 +101,7 @@ export function PasskeyHereOffer() {
     >
       {state === "done" ? (
         <>
-          <p className="auth__lead">
-            Next time, sign in on this computer with {bio}. No phone needed.
-          </p>
+          <p className="auth__lead">Next time, sign in here with {bio}. No phone needed.</p>
           <Button block onClick={close}>
             Done
           </Button>
@@ -112,11 +110,11 @@ export function PasskeyHereOffer() {
         <>
           <p className="auth__lead">Skip the phone next time. One touch signs you in here.</p>
           {checkedHere ? null : (
-            <p className="auth__hint">First, a quick check that it's you, with your phone.</p>
+            <p className="auth__hint">First, check it's you with your phone.</p>
           )}
           {state === "error" ? (
             <p className="auth__error" role="alert">
-              That didn't work. Try again, or add one later in Me → Sign-in &amp; security.
+              That didn't work. Try again now. Or add one later in Sign-in &amp; security.
             </p>
           ) : null}
           <Button block disabled={state === "busy"} onClick={() => void create()}>

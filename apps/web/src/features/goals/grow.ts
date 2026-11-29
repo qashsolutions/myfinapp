@@ -14,11 +14,11 @@ export function growMessage(err: unknown): string {
   switch (err instanceof EngineError ? err.code : "") {
     case "too_soon":
     case "deadline_in_past":
-      return "Pick a date next month or later to see the monthly amount.";
+      return "Pick a date next month or later.";
     case "too_far":
       return "Pick a date within 65 years.";
     case "too_large":
-      return "That grows past what can be counted to the cent. Try a lower rate or amount.";
+      return "That's too big to count to the cent. Try a lower rate or amount.";
     default:
       return "Pick a date to see the monthly amount.";
   }

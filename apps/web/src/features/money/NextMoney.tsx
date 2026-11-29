@@ -22,7 +22,7 @@ export function NextMoney({ today }: { today: string }) {
     return (
       <Card as="section" aria-label="Start">
         <h2 className="forecast__status-word">Start</h2>
-        <p>Add your pay and your bills, and the next 30 days fill in here.</p>
+        <p>Add your pay and bills. The next 30 days fill in here.</p>
         <Link to="/bills" className={buttonClass({ variant: "secondary", block: true })}>
           Add pay and bills
         </Link>
@@ -38,8 +38,8 @@ export function NextMoney({ today }: { today: string }) {
         <h2 className="forecast__status-word">{kept >= 0 ? "Saving" : "Over"}</h2>
         <p>
           {kept >= 0
-            ? `About ${formatCents(kept)} kept over the next 30 days, after bills and usual spending.`
-            : `About ${formatCents(-kept)} more out than in over the next 30 days.`}
+            ? `About ${formatCents(kept)} kept in the next 30 days. That's after bills and usual spending.`
+            : `About ${formatCents(-kept)} more going out than in. That's over the next 30 days.`}
         </p>
       </Card>
       <fieldset className="stats">
@@ -58,8 +58,8 @@ export function NextMoney({ today }: { today: string }) {
         </div>
       </fieldset>
       <p className="range-note">
-        Out is {formatCents(bills)} in bills plus {formatCents(usual)} of usual spending (
-        {formatCents(view.daily.cents_per_day)} a day). An estimate from your own history.
+        Bills are {formatCents(bills)}. Usual spending is {formatCents(usual)}, about{" "}
+        {formatCents(view.daily.cents_per_day)} a day. An estimate from your own history.
       </p>
       <Link to="/forecast" className={buttonClass({ variant: "secondary", block: true })}>
         See it day by day

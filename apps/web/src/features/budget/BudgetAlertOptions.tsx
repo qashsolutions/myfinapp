@@ -36,7 +36,7 @@ export function BudgetAlertOptions({
         value={String(prefs.budget_pace?.threshold ?? 90)}
         onPick={(v) => void update({ prefs: { budget_pace: { threshold: Number(v) } } })}
         own={{
-          label: "Your own percent of the plan, 50 to 150",
+          label: "Your own percent of plan, 50 to 150",
           placeholder: "Or your own: 50 to 150%",
           parse: (t) => {
             const n = parseWholeNumber(t.replace("%", ""), 50, 150);
@@ -47,7 +47,7 @@ export function BudgetAlertOptions({
         }}
       />
       <p className="auth__hint">
-        Once per category each month. The alert never names the category or an amount.
+        Once per category each month. The alert never names a category or amount.
       </p>
       <label className="auth__field">
         <span className="auth__label">Budget alert time</span>
@@ -120,7 +120,7 @@ export function AdjustBudgetAlerts({
               </li>
             ))}
           </ul>
-          <p className="auth__hint">A line switched off still shows Close and Over here.</p>
+          <p className="auth__hint">Lines switched off still show Close and Over.</p>
         </>
       ) : null}
       <Button block onClick={onClose}>

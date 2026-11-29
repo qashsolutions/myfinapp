@@ -22,11 +22,11 @@ describe("Getting back in without a passkey", () => {
     const view = renderApp("/");
     await user.click(await screen.findByRole("button", { name: "Lost your passkeys?" }));
     expect(await screen.findByRole("heading", { name: "Get back in" })).toBeInTheDocument();
-    expect(screen.getByText(/create a new passkey here in 24 hours/)).toBeInTheDocument();
+    expect(screen.getByText(/make a new passkey in 24 hours/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Ask / })).toBeNull(); // no partner
     await user.click(screen.getByRole("button", { name: "Wait 24 hours" }));
     expect(await screen.findByRole("heading", { name: "On its way" })).toBeInTheDocument();
-    expect(screen.getByText(/You can create a new passkey here from .* at /)).toBeInTheDocument();
+    expect(screen.getByText(/You can make a new passkey from .* at /)).toBeInTheDocument();
 
     // A day later the device opens on where it stands, and the new passkey lets it in
     view.unmount();
@@ -46,15 +46,13 @@ describe("Getting back in without a passkey", () => {
     api.recovery.partner_available = true;
     renderApp("/");
     await user.click(await screen.findByRole("button", { name: "Lost your passkeys?" }));
-    expect(
-      await screen.findByText("Your partner can let you in now, from their Qash."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Your partner can let you in now.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ask my partner to let me in" }));
     expect(await screen.findByText("Read this code to your partner:")).toBeInTheDocument();
     expect(screen.getByText(`${RECOVERY_CODE.slice(0, 3)} ${RECOVERY_CODE.slice(3)}`)).toHaveClass(
       "recover__code",
     );
-    expect(screen.getByText(/goes to Me, then Household, and types it in/)).toBeInTheDocument();
+    expect(screen.getByText(/Your partner types it in Me → Household/)).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent("Asha");
     // A reload keeps the code read out
     expect(sessionStorage.getItem("qash.recovery_code")).toBe(RECOVERY_CODE);
@@ -114,7 +112,7 @@ describe("Getting back in without a passkey", () => {
     await user.type(within(card).getByLabelText("Their code"), "111 111");
     await user.click(approve);
     expect(
-      await within(card).findByText(/That code doesn't match.*\(4 tries left\)/),
+      await within(card).findByText(/That code doesn't match.*4 tries left\./),
     ).toBeInTheDocument();
     await user.clear(within(card).getByLabelText("Their code"));
     await user.type(within(card).getByLabelText("Their code"), "482 913");

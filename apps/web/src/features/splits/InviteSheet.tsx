@@ -125,14 +125,16 @@ export function InviteSheet({
     <Sheet open={open} onClose={onClose} title="Invite by email">
       {reminded ? (
         <>
-          <p role="status">Reminder sent to {reminded}. The new link works for the same 7 days.</p>
+          <p role="status">Reminder sent to {reminded}. The new link expires on the same day.</p>
           <Button block onClick={onClose}>
             Done
           </Button>
         </>
       ) : sentTo ? (
         <>
-          <p role="status">Invite sent to {sentTo}. It works once, for that inbox, for 7 days.</p>
+          <p role="status">
+            Invite sent to {sentTo}. It works once, for that inbox only. It lasts 7 days.
+          </p>
           {showQr ? (
             qr ? (
               <svg
@@ -156,7 +158,7 @@ export function InviteSheet({
           )}
           {showQr ? (
             <p className="auth__hint">
-              They scan it with their camera, then sign in with the code sent to {sentTo}.
+              They scan it with their camera. Then they enter the code sent to {sentTo}.
             </p>
           ) : null}
           <Button block variant="ghost" onClick={onClose}>
@@ -201,7 +203,7 @@ export function InviteSheet({
             </label>
           ) : null}
           <p className="auth__hint">
-            They get an email from Qash with your name and a masked email. Nobody joins without
+            They get an email from Qash. It shows your name and a masked email. Nobody joins without
             saying yes.
           </p>
           <p className="split-invite__limits" role="status">
@@ -221,7 +223,7 @@ export function InviteSheet({
           ) : null}
           {full ? (
             <p className="auth__hint" role="status">
-              This group is full for your plan ({group.people_max} people).
+              Your plan allows {group.people_max} people. This group is full.
             </p>
           ) : null}
           {error ? (

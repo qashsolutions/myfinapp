@@ -89,8 +89,8 @@ export function JoinHousehold() {
       {!key ? (
         <Card>
           <p>
-            This link is missing its key. Open the exact link your partner sent; the part after "#"
-            is the household key, and it only ever lives in the link and on your devices.
+            This link is missing its key. Open the exact link your partner sent. That key, after
+            "#", never reaches us.
           </p>
         </Card>
       ) : null}
@@ -103,26 +103,26 @@ export function JoinHousehold() {
             <strong>{preview.invited_by}</strong> invited you to share a household.
           </p>
           <p className="auth__hint">
-            One price covers both of you: {preview.invited_by}'s plan becomes yours too, with no
-            trial or card of your own. If it ends, it ends for both of you, with an email first.
+            One price covers you both. Their plan covers you, no trial or card. It ends for both,
+            with an email first.
           </p>
           <p className="auth__hint">
-            You'll each keep your own private data. Jars you choose to share show who added what.
-            {info?.user?.display_name ? "" : " Set your name in Me first so your partner sees it."}
+            You'll each keep your own private data. Shared jars show who added what.
+            {info?.user?.display_name ? "" : " Add your name in Me for your partner."}
           </p>
           {preview.you_pay ? (
             <div className="join-own-plan">
               <p>
                 <strong>
                   You pay for {preview.you_pay.label} yourself. In a household one plan covers you
-                  both. Stop yours at the end of its paid period?
+                  both. Stop yours when its paid period ends?
                 </strong>
               </p>
               {preview.you_pay.source === "stripe" ? null : (
                 <p className="auth__hint">
                   {preview.you_pay.source === "apple"
-                    ? "You bought it in the App Store, so you stop it there."
-                    : "You bought it in Google Play, so you stop it there."}
+                    ? "You bought it in the App Store. Stop it there."
+                    : "You bought it in Google Play. Stop it there."}
                 </p>
               )}
               <Button

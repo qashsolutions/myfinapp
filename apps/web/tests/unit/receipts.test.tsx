@@ -393,7 +393,7 @@ describe("receipt photos", () => {
     const sheet = await screen.findByRole("dialog", { name: "Delete all receipt photos?" });
     expect(sheet).toHaveTextContent("This removes 2 photos from this device, for good.");
     expect(sheet).toHaveTextContent(
-      "We don't keep a copy, and they aren't in your backup, so there's no way to get them back.",
+      "We don't keep a copy. They aren't in your backup either. There's no way to get them back.",
     );
     expect(sheet).toHaveTextContent("Your entries and amounts stay.");
     expect(within(sheet).getByRole("button", { name: "Keep them" })).toHaveFocus();

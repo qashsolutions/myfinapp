@@ -117,8 +117,8 @@ export function LaterScreen() {
       if (mine !== latest.current) return;
       setError(
         e instanceof EngineError && e.code === "too_large"
-          ? "That grows past what can be counted to the cent. Try a lower rate or amount."
-          : "Ages 16 to 100 with retiring after now, amounts like 250, and rates from low to high, like 3, 5, 7.",
+          ? "That's too big to count to the cent. Try a lower rate or amount."
+          : "Use ages 16 to 100, retiring after now. Amounts look like 250. Rates go low to high: 3, 5, 7.",
       );
     }
   }
@@ -219,8 +219,7 @@ export function LaterScreen() {
       <ScreenHeader title="Later" back="/insights" />
       <Arranged screen="later" name="Later" cards={LATER_CARDS} render={card} />
       <p className="auth__fineprint">
-        An illustration at the rates you set, not a prediction or advice. Returns vary and can be
-        negative.
+        An illustration at your rates. Not a prediction or advice. Returns vary and can be negative.
       </p>
     </>
   );

@@ -171,7 +171,7 @@ export function GoalExtras({
         `Moved ${formatCents(cents)} to ${jars.find((j) => j.id === moveTo)?.title ?? "the other jar"}.`,
       );
     } catch {
-      setError("Enter an amount like 50 and pick a jar.");
+      setError("Enter an amount, like 50. Then pick a jar.");
     }
   }
 
@@ -210,7 +210,7 @@ export function GoalExtras({
         <Card as="section" aria-label="Plan">
           <p className="sk-card__eyebrow">
             {plan.needs_amount
-              ? "Set an amount each time to see the finish date."
+              ? "Set an amount to see the finish date."
               : plan.remaining_cents === 0
                 ? "Reached. Nothing more to set aside."
                 : `${formatCents(plan.per_period_cents ?? 0)} ${goal.cadence === "biweekly" ? "every 2 weeks" : `a ${nouns[0]}`} · ${plan.periods_left} ${plan.periods_left === 1 ? nouns[0] : nouns[1]} to ${formatCents(goal.target_cents ?? 0)}${plan.finish_date ? ` by ${formatDay(plan.finish_date)}` : ""} · next deposit ${formatDay(plan.next_date)}`}
@@ -317,7 +317,7 @@ export function GoalExtras({
               const bps = parseCheckpoints(t);
               return bps
                 ? { value: bps.join(",") }
-                : { error: "Up to five whole percents from 1 to 99, like 10, 50, 90." };
+                : { error: "Up to five whole percents, 1 to 99. Like 10, 50, 90." };
             },
           }}
         />
@@ -337,8 +337,8 @@ export function GoalExtras({
 
       <Sheet open={moveOpen} onClose={() => setMoveOpen(false)} title="Move money to another jar">
         <p className="auth__hint">
-          Moves part of what this jar holds into another jar. Nothing leaves your account; it's a
-          relabel.
+          Moves part of this jar into another jar. Nothing leaves your account. It only changes the
+          label.
         </p>
         <label className="auth__field">
           <span className="auth__label">To</span>
@@ -377,8 +377,8 @@ export function GoalExtras({
       </Sheet>
       <Sheet open={templateOpen} onClose={() => setTemplateOpen(false)} title="Save as my template">
         <p className="auth__hint">
-          Keeps this jar's name, amount, timing and milestones for next time. Sharing a template
-          with a group comes with more challenge types.
+          Keeps this jar's name, amount, timing and milestones. Use them again next time. Templates
+          aren't shared with groups.
         </p>
         <label className="auth__field">
           <span className="auth__label">Template name</span>

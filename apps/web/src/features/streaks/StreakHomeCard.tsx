@@ -97,7 +97,7 @@ export function StreakHomeCard({ today }: { today: string }) {
   else
     line =
       lead.id === "set_aside"
-        ? "A deposit to any jar this week starts one."
+        ? "Any jar deposit this week starts one."
         : "A good week starts any day.";
 
   const weekStart = view.setAside?.weeks.at(-1)?.start ?? today;

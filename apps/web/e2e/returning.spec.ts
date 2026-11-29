@@ -13,7 +13,7 @@ test("signing up again with the same email shows the plans and reaches checkout"
   const email = await readyAccount(page, "returning");
   await page.goto("/me");
   await page.getByRole("button", { name: "Delete account" }).click();
-  await page.getByText("I understand this permanently deletes my account and its data.").click();
+  await page.getByText("I understand: this deletes my account for good.").click();
   await page.getByRole("button", { name: "Delete forever" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Your account is deleted" }),
@@ -23,7 +23,7 @@ test("signing up again with the same email shows the plans and reaches checkout"
   const again = await context.newPage();
   await signUp(again, email);
   await expect(again.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
-  await expect(again.getByText(/Your free trial was already used on this email/)).toBeVisible();
+  await expect(again.getByText(/This email already used its free trial/)).toBeVisible();
   // Other screens lead back here rather than to a dead end.
   await again.goto("/budget");
   await expect(again.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();

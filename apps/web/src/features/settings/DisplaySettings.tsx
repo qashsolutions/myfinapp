@@ -47,7 +47,7 @@ export function DisplaySettings() {
         <li className="sk-list__item sound-row">
           <Toggle
             label="Sounds"
-            description="A ka-ching when money goes into a jar or comes in"
+            description="A ka-ching for jar deposits and money in"
             checked={sounds}
             onChange={(on) => setMomentPref("sounds", on)}
           />

@@ -66,7 +66,7 @@ export function EmergencyScreen() {
           </Card>
         </>
       ) : null}
-      <p className="auth__fineprint">Runway and milestones are arithmetic on your own numbers.</p>
+      <p className="auth__fineprint">Runway and milestones are math on your numbers.</p>
     </>
   );
 }

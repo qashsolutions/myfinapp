@@ -110,7 +110,7 @@ export function GroupSettingsSheet({
       if (got === "bad" || got === null)
         return setError(
           method === "shares"
-            ? "Each share needs a whole number from 1 to 1000."
+            ? "Shares are whole numbers from 1 to 1000."
             : "Give everyone a percent.",
         );
       if (method === "percent" && Object.values(got).reduce((a, b) => a + b, 0) !== 10000)
@@ -190,8 +190,8 @@ export function GroupSettingsSheet({
       ) : null}
       <p className="auth__hint">
         {method === "exact"
-          ? "Exact needs each bill's own amounts, so bills others add split equally."
-          : "Bills others add follow this split, and wait for your OK."}
+          ? "Exact needs amounts per bill. Bills others add split equally."
+          : "Bills others add follow this split. They wait for your OK."}
       </p>
       <ChipChoice
         legend="Who takes a leftover cent?"

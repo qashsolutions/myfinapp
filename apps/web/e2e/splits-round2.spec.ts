@@ -122,13 +122,13 @@ test("split bills round two: usual split by shares, a bill's history, paying bac
   // Jordan deletes their account; Riley runs the group, and the correction stands.
   await org.goto("/me");
   await org.getByRole("button", { name: "Delete account" }).click();
-  await org.getByText("I understand this permanently deletes my account and its data.").click();
+  await org.getByText("I understand: this deletes my account for good.").click();
   await org.getByRole("button", { name: "Delete forever" }).click();
   await expect(
     org.getByRole("heading", { level: 1, name: "Your account is deleted" }),
   ).toBeVisible();
   await openGroup(riley, gid);
-  await expect(riley.getByText(/nobody runs this group now/)).toBeVisible();
+  await expect(riley.getByText(/Nobody runs this group now/)).toBeVisible();
   await expect(riley.getByRole("heading", { level: 1, name: "Cabin 9X" })).toBeVisible();
   await riley.getByRole("button", { name: "Run this group" }).click();
   await expect(riley.getByText("You run this group now.")).toBeVisible();

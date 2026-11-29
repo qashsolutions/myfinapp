@@ -226,7 +226,7 @@ export function NetWorthScreen() {
     }
     if (cents < 0) return setError("Enter the amount without a minus sign.");
     if (isOtherGroup(editing.group) && !editing.ownKind.trim()) {
-      setError("Say what it is in a word or two, like “Pension” or “Crypto”.");
+      setError("Name it in a word or two. Like “Pension” or “Crypto”.");
       ownBox.current?.focus();
       return;
     }
@@ -337,12 +337,12 @@ export function NetWorthScreen() {
           <WorthChart points={ranged.points} />
           {ranged.partial ? (
             <p className="worth__stale" role="note">
-              Some accounts start later: their history begins with their first entry.
+              Some accounts start later, at their first entry.
             </p>
           ) : null}
           {ranged.addedLater ? (
             <p className="worth__stale" role="note">
-              Debts and things you added by hand count from the day you added them.
+              Hand-added debts and items start later. They count from the day you added them.
             </p>
           ) : null}
           {view.stale > 0 ? (
@@ -395,7 +395,7 @@ export function NetWorthScreen() {
         </section>
 
         <p className="worth__note">
-          Your own values and latest balances, kept on this device. An estimate, not advice.
+          Your values and balances, kept on this device. An estimate, not advice.
         </p>
       </div>
 

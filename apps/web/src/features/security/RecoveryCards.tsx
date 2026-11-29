@@ -49,10 +49,10 @@ export function PendingRecovery() {
   return (
     <Card as="div" role="alert" aria-label="Someone asked to get back in">
       <Word>Review</Word>
-      <p>Someone asked to get back into your account without a passkey.</p>
+      <p>Someone wants into your account without a passkey.</p>
       <p className="group-row__meta">
         It goes through {readyAt ? `on ${formatDateTime(readyAt)}` : "in 24 hours"} unless you
-        cancel it. Leave it only if it was you, on another device.
+        cancel it. Leave it only if it was you.
       </p>
       <Button onClick={cancel}>Cancel it</Button>
       {note ? <p className="auth__error">{note}</p> : null}
@@ -87,9 +87,9 @@ export function RecoveryRequests() {
     if (failure) {
       setNote(
         failure.code === "wrong_code" && failure.attemptsLeft
-          ? `That code doesn't match. Ask them to read it again (${failure.attemptsLeft} ${failure.attemptsLeft === 1 ? "try" : "tries"} left).`
+          ? `That code doesn't match. Ask them to read it again. ${failure.attemptsLeft} ${failure.attemptsLeft === 1 ? "try" : "tries"} left.`
           : failure.code === "wrong_code" || failure.code === "not_found"
-            ? "That code has stopped working. Ask them to tap Ask my partner again for a new one."
+            ? "That code has stopped working. Ask them to tap Ask my partner again. They'll get a new code."
             : failureText(failure, "Couldn't approve. Try again."),
       );
       await load();
@@ -111,7 +111,7 @@ export function RecoveryRequests() {
   return (
     <Card as="div" role="alert" aria-label={`${first.name} asked for help getting back in`}>
       <Word>Review</Word>
-      <p>{first.name} asked you to help them get back into Qash.</p>
+      <p>{first.name} needs your help getting back into Qash.</p>
       <p className="group-row__meta">
         Only approve if you're talking to {first.name} now. Type the code their screen shows.
       </p>
@@ -177,7 +177,7 @@ export function RecoveryPartnerSwitch() {
         checked={setting.on}
         onChange={(on) => void change(on)}
         label={`Let ${name} help me get back in`}
-        description={`If you ever lose every passkey, ${name} can let you back in from their Qash after you read them a code. Without this, it takes 24 hours.`}
+        description={`Lost every passkey? ${name} can let you in with a code. Without this, it takes 24 hours.`}
       />
       {note ? (
         <p className="auth__error" role="alert">

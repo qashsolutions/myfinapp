@@ -28,17 +28,17 @@ const RULES: Record<HandleApp, { strip: RegExp; ok: RegExp; hint: string }> = {
   venmo: {
     strip: /^@/,
     ok: /^[A-Za-z0-9_-]{5,30}$/,
-    hint: "A Venmo username is 5 to 30 letters, numbers, - or _.",
+    hint: "Venmo names: 5 to 30 letters, numbers, - or _.",
   },
   cashapp: {
     strip: /^\$/,
     ok: /^[A-Za-z][A-Za-z0-9_]{0,19}$/,
-    hint: "A $cashtag starts with a letter, up to 20 characters.",
+    hint: "A $cashtag starts with a letter. Up to 20 characters.",
   },
   paypal: {
     strip: /^(https?:\/\/)?(www\.)?paypal\.me\//i,
     ok: /^[A-Za-z0-9]{1,20}$/,
-    hint: "Your PayPal.Me name: up to 20 letters and numbers.",
+    hint: "PayPal.Me name: up to 20 letters and numbers.",
   },
 };
 

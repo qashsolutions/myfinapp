@@ -15,7 +15,7 @@ describe("Link a device, the phone's screen (B3, October 19, 2026)", () => {
       await screen.findByRole("heading", { name: "Sign in on this computer?" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Chrome on Mac")).toBeInTheDocument();
-    expect(screen.getByText(/Never approve a code someone sent you/)).toBeInTheDocument();
+    expect(screen.getByText(/Never approve a code someone else gave you/)).toBeInTheDocument();
     expect(screen.queryByText("It's on a different network")).toBeNull();
     await user.click(screen.getByRole("button", { name: /^Approve with/ }));
     expect(await screen.findByText("Approved")).toBeInTheDocument();

@@ -94,7 +94,7 @@ function WordSheet({
         </p>
       ) : (
         <p className="auth__hint" id={`${ids}-hint`}>
-          A whole word: GYM is in “GOLDS GYM” but not in “GYMBOREE”.
+          Whole words only. GYM matches “GOLDS GYM”, not “GYMBOREE”.
         </p>
       )}
       <fieldset className="subs__adjust">
@@ -176,7 +176,7 @@ function KindEditSheet({
         <>
           <p>
             {uses > 0
-              ? `${uses} ${uses === 1 ? "subscription goes" : "subscriptions go"} back to the kind from ${uses === 1 ? "its" : "their"} name.`
+              ? `${uses} ${uses === 1 ? "subscription goes" : "subscriptions go"} back to ${uses === 1 ? "its" : "their"} name's kind.`
               : "No subscription is in it now."}
             {wordsFor > 0
               ? ` ${wordsFor} ${wordsFor === 1 ? "word that means it goes" : "words that mean it go"} too.`
@@ -310,14 +310,11 @@ export function SubscriptionWordsScreen() {
           </List>
         ) : (
           <Card>
-            <p>
-              No words yet. Add one, or turn on “Also for future charges like this” when you set a
-              subscription's kind.
-            </p>
+            <p>No words yet. Add one here. Or use “Also for future charges like this”.</p>
           </Card>
         )}
         <p className="auth__fineprint">
-          Up to {MAX_OWN_WORDS} words. Whole words only, the longest one first when two fit.
+          Up to {MAX_OWN_WORDS} words. Whole words only. When two fit, the longest wins.
         </p>
       </section>
 
@@ -343,7 +340,7 @@ export function SubscriptionWordsScreen() {
           </List>
         ) : (
           <Card>
-            <p>None yet. Qash's kinds cover the usual ones; add yours for anything else.</p>
+            <p>None yet. Qash covers the usual kinds. Add yours for anything else.</p>
           </Card>
         )}
         <Button
@@ -357,7 +354,7 @@ export function SubscriptionWordsScreen() {
         <p className="auth__fineprint">Up to {MAX_OWN_KINDS} kinds of your own.</p>
       </section>
       <p className="auth__fineprint">
-        Kept on this device and in your encrypted backups. Never sent to Qash.
+        Kept on this device and in encrypted backups. Never sent to Qash.
       </p>
 
       <WordSheet

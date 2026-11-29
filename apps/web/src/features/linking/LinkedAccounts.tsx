@@ -114,16 +114,19 @@ export function LinkedAccounts() {
         </h2>
         <ul className="terms__list">
           <li>
-            Reads your transactions and, for credit cards, the statement balance, due date, minimum,
+            Reads your transactions. For cards: statement balance, due date and minimum. Also the
             credit limit and APR.
           </li>
           <li>It can never move money.</li>
-          <li>We never see your bank password or account numbers.</li>
+          <li>We never see bank passwords or account numbers.</li>
           <li>
-            You sign in on your bank's own page through our provider, Plaid, and pick each account.
+            You sign in on your bank's own page. It opens through our provider, Plaid. You pick each
+            account.
           </li>
-          <li>Transactions pass through our server to this device and aren't kept there.</li>
-          <li>Uploading statements still works for every account, linked or not.</li>
+          <li>
+            Transactions pass through our server to this device. Our server doesn't keep them.
+          </li>
+          <li>Statement upload still works for every account.</li>
         </ul>
       </Card>
 
@@ -144,7 +147,9 @@ export function LinkedAccounts() {
         </Card>
       ) : null}
       {status?.available && cap === 0 ? (
-        <PlanLimit>Linking banks and cards comes with Connected, up to 3 connections.</PlanLimit>
+        <PlanLimit>
+          Linking banks and cards comes with Connected. That's up to 3 connections.
+        </PlanLimit>
       ) : null}
 
       {connections
@@ -221,11 +226,11 @@ export function LinkedAccounts() {
           <p className="auth__fineprint">
             {onTrial
               ? full
-                ? `Your trial links ${cap} bank. Pick Connected to link more, or disconnect this one to link another.`
-                : `Your trial links ${cap} bank. If you don't pick a plan, it's disconnected when the trial ends.`
+                ? `Your trial links ${cap} bank. Pick Connected to link more. Or disconnect this one to link another.`
+                : `Your trial links ${cap} bank. Pick a plan to keep it. Otherwise it's disconnected when the trial ends.`
               : full
                 ? `Your plan includes ${cap} connection${cap === 1 ? "" : "s"}. Disconnect one to add another.`
-                : "Linked accounts update when you open the app, and again every 15 minutes while it's open."}
+                : "Linked accounts update when you open the app. They update again every 15 minutes while open."}
           </p>
         </>
       ) : null}
@@ -236,8 +241,8 @@ export function LinkedAccounts() {
         title={`Disconnect ${leaving?.name ?? ""}?`}
       >
         <p>
-          We'll revoke access at the bank's provider and delete our copy of the connection. The
-          accounts and every entry stay on this device, and you can still upload statements.
+          We'll end Plaid's access and delete our copy. Your accounts and entries stay on this
+          device. You can still upload statements.
         </p>
         <Button block onClick={confirmDisconnect} disabled={busy}>
           {busy ? "Disconnecting…" : "Disconnect"}

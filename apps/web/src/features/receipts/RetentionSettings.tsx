@@ -63,7 +63,7 @@ export function RetentionSettings() {
         Receipt photos
       </h2>
       <p>
-        Photos stay on this device only. After this long they are removed; the amounts you entered
+        Photos stay on this device only. They're removed after this long. The amounts you entered
         stay.
       </p>
       <ChipsOrOwn
@@ -81,7 +81,7 @@ export function RetentionSettings() {
           parse: (t) => {
             const n = parseWholeNumber(t, 1, MAX_RETENTION_DAYS);
             return n === null
-              ? { error: `Pick a number of days from 1 to ${MAX_RETENTION_DAYS}.` }
+              ? { error: `Pick 1 to ${MAX_RETENTION_DAYS} days.` }
               : { value: `${n}d` };
           },
         }}
@@ -118,7 +118,7 @@ export function RetentionSettings() {
                 : `This deletes ${photos(ask.n)} older than ${retentionLabel(ask.retention).toLowerCase()}, for good.`}
             </p>
             <p>
-              We don't keep a copy, and they aren't in your backup, so there's no way to get them
+              We don't keep a copy. They aren't in your backup either. There's no way to get them
               back.
             </p>
             <p>Your entries and amounts stay.</p>

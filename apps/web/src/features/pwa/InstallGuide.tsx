@@ -39,7 +39,7 @@ export function InstallGuide({ open, onClose }: { open: boolean; onClose: () => 
       onClose();
       return;
     }
-    setNote("Use your browser's menu and choose Install app or Add to Home screen.");
+    setNote("Open your browser's menu. Choose Install app or Add to Home screen.");
   }
 
   return (
@@ -75,7 +75,7 @@ export function InstallGuide({ open, onClose }: { open: boolean; onClose: () => 
           <p className="auth__hint">
             {canPrompt
               ? "Tapping Install opens your browser's install dialog."
-              : "If nothing opens, use your browser's menu: Install app or Add to Home screen."}
+              : "Nothing opened? Use your browser's menu. Pick Install app or Add to Home screen."}
           </p>
           {note ? (
             <p className="auth__hint" role="status">

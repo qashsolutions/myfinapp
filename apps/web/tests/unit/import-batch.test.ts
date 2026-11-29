@@ -30,7 +30,7 @@ describe("planBatch", () => {
       "later",
     ]);
     expect(limitsNote(rows, PRIVATE, "Private")).toBe(
-      "You picked 7 files. Private reads 5 at a time and 10 MB in all, so 2 wait for the next batch.",
+      "You picked 7 files. Private reads 5 files, 10 MB, at once. 2 wait for the next batch.",
     );
   });
 

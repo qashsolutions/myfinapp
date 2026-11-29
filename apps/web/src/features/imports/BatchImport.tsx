@@ -148,7 +148,7 @@ export function BatchImport({
       ? done.length
         ? `${done.length} ${done.length === 1 ? "file" : "files"} added.${rows.length > done.length ? ` ${rows.length - done.length} not added.` : ""}`
         : sameRows.length
-          ? `${sameRows.length === 1 ? "It was" : "All of these were"} added before. Nothing new; Add anyway on a file to add it again.`
+          ? `${sameRows.length === 1 ? "It was" : "All of these were"} added before. Nothing new here. Tap Add anyway to add one again.`
           : "Nothing could be added from these files."
       : `${inBatch.length - left.length} of ${inBatch.length} files read. Check each, or do all at once.`;
 
@@ -295,22 +295,18 @@ export function BatchImport({
             Do all {ready.length}
           </Button>
           <p className="batch-note">
-            {[
-              totals ? `Adds ${totals} to Net worth` : null,
-              transactions ? `imports ${transactions} transactions` : null,
-            ]
-              .filter(Boolean)
-              .join(" and ")}
-            .
-            {toCheck.length ? ` ${toCheck.length} need a quick check first: pick the account.` : ""}{" "}
-            Nothing is added until you tap.
+            {totals
+              ? `Adds ${totals} to Net worth${transactions ? `, plus ${transactions} transactions` : ""}.`
+              : `Adds ${transactions} transactions.`}
+            {toCheck.length ? ` ${toCheck.length} need an account picked first.` : ""} Nothing is
+            added until you tap.
           </p>
         </>
       ) : null}
       {!left.length && !ready.length && toCheck.length ? (
         <p className="batch-note">
-          {toCheck.length === 1 ? "1 statement needs" : `${toCheck.length} statements need`} a quick
-          check: tap Check to pick the account.
+          {toCheck.length === 1 ? "1 statement needs" : `${toCheck.length} statements need`} a
+          check. Tap Check to pick the account.
         </p>
       ) : null}
 
@@ -334,8 +330,7 @@ export function BatchImport({
             Add more files
           </Button>
           <p className="batch-note">
-            All of these are listed in{" "}
-            <Link to="/me/documents">Me › Money &amp; data › Your documents</Link>.
+            They're all in <Link to="/me/documents">Your documents</Link>, under Me.
           </p>
         </div>
       ) : null}

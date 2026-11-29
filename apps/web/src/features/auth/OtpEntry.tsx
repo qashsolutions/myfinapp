@@ -121,7 +121,7 @@ export function OtpEntry() {
         <Button type="submit" block disabled={code.length !== 6 || busy || verified}>
           {busy ? "Checking…" : "Continue"}
         </Button>
-        <p className="auth__fineprint">After 5 wrong tries, codes pause for 15 minutes.</p>
+        <p className="auth__fineprint">After 5 wrong tries, wait 15 minutes.</p>
       </form>
     </AuthLayout>
   );

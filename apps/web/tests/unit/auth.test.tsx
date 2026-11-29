@@ -83,9 +83,7 @@ describe("sign-up: email code, then the mandatory passkey", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Too many wrong tries. Codes pause for 15 minutes.",
     );
-    expect(
-      screen.getByText("After 5 wrong tries, codes pause for 15 minutes."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("After 5 wrong tries, wait 15 minutes.")).toBeInTheDocument();
   });
 
   it("a passkey check that is cancelled explains itself and can be retried", async () => {
@@ -116,7 +114,7 @@ describe("returning user on a new device", () => {
     // Adding a passkey needs an unlocked session, so a locked one is never offered it
     expect(screen.queryByRole("button", { name: /Set up a passkey/ })).not.toBeInTheDocument();
     expect(
-      screen.getByText(/No passkey on this device\? Tap Unlock and pick the device that has it/),
+      screen.getByText(/No passkey on this device\? Tap Unlock, then pick the device with it/),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^Unlock with/ }));
     expect(

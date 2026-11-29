@@ -51,7 +51,7 @@ describe("Encrypted backup", () => {
     installFakeApi({ session: readySession(), billing: freeBilling() });
     renderApp("/me/security");
     const section = await screen.findByRole("region", { name: "Encrypted backup" });
-    expect(section).toHaveTextContent("Backup is part of Private and Connected");
+    expect(section).toHaveTextContent("Backup comes with Private and Connected");
     expect(within(section).getByRole("link", { name: "See plans" })).toHaveAttribute(
       "href",
       "/me/plan",

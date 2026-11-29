@@ -34,7 +34,7 @@ describe("App look", () => {
       ).toEqual({ look: "anime" }),
     );
     expect(card).toHaveTextContent("Same screens and wording in every look");
-    expect(card).toHaveTextContent("Minimal, Retro 80s and Illustrative are in the web app too.");
+    expect(card).toHaveTextContent("The web app adds Minimal, Retro 80s, Illustrative.");
     expect(within(card).queryByRole("radio", { name: "Retro 80s" })).toBeNull();
   });
 

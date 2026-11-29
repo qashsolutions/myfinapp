@@ -171,9 +171,11 @@ describe("insights (fast-follow 8)", () => {
     const higher = await screen.findByRole("region", { name: "Running higher than usual" });
     // usual = round_div(2000 + 2000, 2) = 2000; increase 7000
     expect(higher).toHaveTextContent("Dining");
-    expect(higher).toHaveTextContent("$90.00 so far vs about $20.00 by this point");
+    expect(higher).toHaveTextContent("$90.00 so far, usually about $20.00 by now");
     expect(higher).toHaveTextContent("+$70.00");
-    expect(higher).toHaveTextContent("Compared with the same days of your last 2 months");
+    expect(higher).toHaveTextContent(
+      "Compared with the same days before. That's your last 2 months",
+    );
 
     const byAccount = screen.getByRole("region", { name: "Spending by account" });
     const rows = within(byAccount).getAllByRole("listitem");

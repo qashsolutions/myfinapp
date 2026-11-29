@@ -100,7 +100,7 @@ describe("linked banks & cards (chunk 3.2)", () => {
     api.linking.nextLink = [{ institution_name: "First Platypus Bank", accounts: [] }];
     renderApp("/me/linking/done?session=ls9");
     expect(await screen.findByText(/First Platypus Bank is already linked/)).toBeTruthy();
-    expect(screen.getByText(/tap Sign in again on it/)).toBeTruthy();
+    expect(screen.getByText(/tap Sign in again\./)).toBeTruthy();
     expect(api.linking.connections).toHaveLength(1);
   });
 
@@ -114,7 +114,7 @@ describe("linked banks & cards (chunk 3.2)", () => {
     renderApp("/me/linking/done?session=ls9");
     expect(await screen.findByText("First Platypus Bank is linked.")).toBeTruthy();
     expect(
-      screen.getByText(/Second Bank couldn't be read just now, so it wasn't linked/),
+      screen.getByText(/Second Bank couldn't be read just now\. It wasn't linked/),
     ).toBeTruthy();
     expect(api.linking.connections.map((c) => c.institution_name)).toEqual(["First Platypus Bank"]);
   });
@@ -234,7 +234,7 @@ describe("linking on a trial (invariant 99)", () => {
     renderApp("/me/linking");
     expect(
       await screen.findByText(
-        "Your trial links 1 bank. If you don't pick a plan, it's disconnected when the trial ends.",
+        "Your trial links 1 bank. Pick a plan to keep it. Otherwise it's disconnected when the trial ends.",
       ),
     ).toBeTruthy();
   });
@@ -253,7 +253,7 @@ describe("linking on a trial (invariant 99)", () => {
     renderApp("/me/linking");
     expect(
       await screen.findByText(
-        "Your trial links 1 bank. Pick Connected to link more, or disconnect this one to link another.",
+        "Your trial links 1 bank. Pick Connected to link more. Or disconnect this one to link another.",
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/1 connections/)).toBeNull();

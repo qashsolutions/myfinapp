@@ -148,7 +148,7 @@ export async function collectExport(
         app: "Qash",
         profile: server?.profile ?? null,
         plan: server?.plan ?? null,
-        note: "Money data in this export came from your device; the server never had it.",
+        note: "Money data here came from your device. The server never had it.",
       }),
     },
     {

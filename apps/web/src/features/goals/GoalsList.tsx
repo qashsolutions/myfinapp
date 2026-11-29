@@ -84,10 +84,7 @@ export function GoalsList() {
     mine.length === 0 && goals ? (
       <Card>
         <Illustration name="jar" tone="a2" />
-        <p>
-          No goals yet. Tap + New to save for something, pay something off, spend less, or build a
-          habit.
-        </p>
+        <p>No goals yet. Tap + New to start one. Save, pay off, spend less or build habits.</p>
       </Card>
     ) : (
       <>
@@ -101,7 +98,7 @@ export function GoalsList() {
             >
               {reordering ? "Done" : "Reorder"}
             </button>
-            {reordering ? " · The top jar is the one Home nudges first." : ""}
+            {reordering ? " · Home nudges the top jar first." : ""}
           </p>
         ) : null}
         {usage}
@@ -151,7 +148,7 @@ export function GoalsList() {
             {folded(
               "Reached",
               reached,
-              "Finished jars still count toward your plan. Open one and move it to your templates to free its place.",
+              "Finished jars still count toward your plan. To free a place, open one. Move it to your templates.",
             )}
           </>
         ) : null}
@@ -222,7 +219,7 @@ export function GoalsList() {
         )
       ) : null}
       <p className="auth__fineprint">
-        Jars are virtual: logging a deposit records it here. Your money stays where it is.
+        Jars are only labels. A deposit is just noted here. Your money stays where it is.
       </p>
     </>
   );

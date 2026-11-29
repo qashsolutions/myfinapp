@@ -25,7 +25,7 @@ export function TransferReview({
         Is this a transfer?
       </h2>
       <p className="auth__hint" style={{ margin: "0 4px 8px" }}>
-        Transfers between your own accounts aren't counted as money in or out.
+        Transfers between your own accounts don't count. They aren't money in or out.
       </p>
       {rows.map((r) => {
         const yes = transfers.has(r.fingerprint);

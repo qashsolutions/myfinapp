@@ -100,7 +100,7 @@ export function RangeMoney({
       </p>
       {short !== null ? (
         <p className="range-note" role="note">
-          You have {short} {short === 1 ? "month" : "months"} so far, so this starts with your first
+          You have {short} {short === 1 ? "month" : "months"} so far. This starts at your first
           entry.
         </p>
       ) : null}

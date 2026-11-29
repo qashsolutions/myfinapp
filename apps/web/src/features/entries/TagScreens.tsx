@@ -60,7 +60,7 @@ export function TagsScreen() {
       {counts && counts.length === 0 ? (
         <Card>
           <p className="entries-empty">
-            No tags yet. Open an entry and add one, like “Hawaii trip”, to see it across categories.
+            No tags yet. Add one to an entry, like “Hawaii trip”. Then see it across categories.
           </p>
         </Card>
       ) : (

@@ -25,9 +25,9 @@ export function LookSettings() {
           }}
         />
         <p className="auth__hint">
-          Same screens and wording in every look; only colours, type and shapes change.
+          Same screens and wording in every look. Only colours, type and shapes change.
           {theme.availableLooks.length < LOOKS.length
-            ? " Minimal, Retro 80s and Illustrative are in the web app too."
+            ? " The web app adds Minimal, Retro 80s, Illustrative."
             : ""}
         </p>
       </Card>

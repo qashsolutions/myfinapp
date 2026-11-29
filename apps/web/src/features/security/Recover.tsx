@@ -122,7 +122,7 @@ export function Recover({ onBack }: { onBack: () => void }) {
         err instanceof PasskeyError && err.code === "cancelled"
           ? "Cancelled. Try again when you're ready."
           : err instanceof PasskeyError && err.message === "recovery_closed"
-            ? "This was cancelled with your passkey, so nothing changed. Unlock with it instead."
+            ? "Your passkey cancelled this, so nothing changed. Unlock with it instead."
             : "Couldn't create the passkey. Try again.",
       );
     } finally {
@@ -145,12 +145,12 @@ export function Recover({ onBack }: { onBack: () => void }) {
           <>
             <h1 className="auth__title">You're ready</h1>
             <p className="auth__lead">
-              Create a new passkey on this device. Your old passkeys stop working and your other
-              devices are signed out.
+              Create a new passkey on this device. Your old passkeys will stop working. Your other
+              devices get signed out.
             </p>
             <p className="auth__hint">
-              Your data comes back from your encrypted backup, with your recovery key or a passkey
-              that syncs, or from another device that's still signed in.
+              Your data comes back from your encrypted backup. Use your recovery key or a synced
+              passkey. Or from a device still signed in.
             </p>
           </>
         ) : state.status === "waiting" ? (
@@ -161,15 +161,15 @@ export function Recover({ onBack }: { onBack: () => void }) {
                 <p className="auth__lead">Read this code to your partner:</p>
                 <p className="recover__code">{shownCode}</p>
                 <p className="auth__hint">
-                  Your partner opens Qash, goes to Me, then Household, and types it in. You're in as
-                  soon as they do. Asking again makes a new code.
+                  Your partner types it in Me → Household. You're in as soon as they do. Asking
+                  again makes a new code.
                 </p>
               </>
             ) : (
               <p className="auth__lead">
-                You can create a new passkey here from{" "}
-                {state.ready_at ? formatDateTime(state.ready_at) : "tomorrow"}. We've emailed you,
-                and anyone signed in with your passkey can cancel it.
+                You can make a new passkey from{" "}
+                {state.ready_at ? formatDateTime(state.ready_at) : "tomorrow"}. We've emailed you
+                about it. Anyone signed in with your passkey can cancel.
               </p>
             )}
             {state.partner_asked && !shownCode ? (
@@ -182,13 +182,13 @@ export function Recover({ onBack }: { onBack: () => void }) {
             <p className="auth__lead">Lost every passkey? Here's the quickest way back.</p>
             <ul className="auth__points auth__points--bulleted">
               <li>
-                Still signed in on another device? Sign out here, choose Link with your phone, and
-                approve it on that device.
+                Still signed in on another device? Sign out, then tap Link with your phone. Approve
+                it on that device.
               </li>
               {hasPartner ? (
-                <li>Your partner can let you in now, from their Qash.</li>
+                <li>Your partner can let you in now.</li>
               ) : (
-                <li>Otherwise you can create a new passkey here in 24 hours.</li>
+                <li>Or make a new passkey in 24 hours.</li>
               )}
             </ul>
           </>

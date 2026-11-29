@@ -151,7 +151,7 @@ export function LinkDevice() {
             <>
               <LinkArt />
               <p className="link-device__lead">
-                Sign in on a computer with this phone. On the computer, choose{" "}
+                Sign in on a computer with this phone. There, choose{" "}
                 <strong>Sign in with your phone</strong>.
               </p>
               {canScan() ? (
@@ -210,8 +210,8 @@ export function LinkDevice() {
               <div className="link-device__warn sk-card" role="alert">
                 <strong>It's on a different network</strong>
                 <span>
-                  This computer isn't on the same Wi-Fi as your phone. Approve only if it's yours
-                  and you're using it right now.
+                  This computer isn't on your phone's Wi-Fi. Approve only if it's yours. And only if
+                  you're using it now.
                 </span>
                 <label className="link-device__check">
                   <input
@@ -228,9 +228,7 @@ export function LinkDevice() {
                 {error}
               </p>
             ) : null}
-            <p className="link-device__never">
-              Never approve a code someone sent you or read out to you.
-            </p>
+            <p className="link-device__never">Never approve a code someone else gave you.</p>
             <div className="link-device__actions">
               <Button
                 block

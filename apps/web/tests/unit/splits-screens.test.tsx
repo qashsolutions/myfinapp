@@ -384,7 +384,7 @@ describe("Split bills: the organizer", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Lake house" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/nobody runs this group now/)).toBeInTheDocument();
+    expect(screen.getByText(/Nobody runs this group now/)).toBeInTheDocument();
     expect(screen.queryByText(/Twice/)).toBeNull();
     expect(screen.getByText(/Firewood/)).toBeInTheDocument();
 
@@ -594,7 +594,7 @@ describe("Split bills: the organizer", () => {
     renderApp(`/splits/${gid}/bills/new`);
     await user.type(await screen.findByLabelText("1 · How much?"), "60");
     await user.type(screen.getByLabelText("What's it for?"), "Dinner");
-    expect(screen.getByText(/Only people in the group can be on a bill\./)).toBeInTheDocument();
+    expect(screen.getByText(/Only group members can be on a bill\./)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Invite someone" }));
     const sheet = await screen.findByRole("dialog", { name: "Invite by email" });
     await user.type(within(sheet).getByLabelText("Their email"), "jo@example.com");
@@ -720,7 +720,7 @@ describe("Split bills: the organizer", () => {
     );
     expect(
       await within(waiting).findByText(
-        "Reminder sent to pat@example.com. The new link works for the same 7 days.",
+        "Reminder sent to pat@example.com. The new link expires on the same day.",
       ),
     ).toBeInTheDocument();
     expect(api.splits.invite_reminders).toEqual(["pat@example.com"]);
@@ -1070,9 +1070,7 @@ describe("Split bills: the organizer", () => {
     const gid = await seedGroup(api);
     api.splits.double_check = true;
     renderApp(`/splits/${gid}`);
-    expect(
-      await screen.findByText(/3 recent invites or bills came back as mistakes/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/3 recent invites or bills were mistakes/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Invite" }));
     const sheet = await screen.findByRole("dialog", { name: "Invite by email" });
     await user.type(within(sheet).getByLabelText("Their email"), "jo@example.com");

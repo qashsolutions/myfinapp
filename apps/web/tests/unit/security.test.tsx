@@ -54,7 +54,7 @@ describe("Me → Sign-in & security", () => {
     await user.click(await screen.findByRole("button", { name: "Sign out Chrome on Mac" }));
     const sheet = await screen.findByRole("dialog", { name: "Confirm it's you" });
     expect(sheet).toHaveTextContent(
-      "Signing out a device needs a quick check, even while the app is unlocked.",
+      "Signing out a device needs a quick check, even when unlocked.",
     );
     expect(sheet).toHaveTextContent("We'll also email you that this happened.");
     await user.click(within(sheet).getByRole("button", { name: /^Confirm with/ }));

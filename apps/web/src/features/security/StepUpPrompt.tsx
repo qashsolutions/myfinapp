@@ -86,12 +86,12 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
       <Sheet open={what !== null} onClose={() => finish(false)} title="Confirm it's you">
         <p className="auth__lead" style={{ textAlign: "center" }}>
           {firstHere
-            ? `${what} needs a quick check on this device first.`
-            : `${what} needs a quick check, even while the app is unlocked.`}
+            ? `${what} needs a quick check on this device.`
+            : `${what} needs a quick check, even when unlocked.`}
         </p>
         {firstHere ? (
           <p className="auth__hint" style={{ textAlign: "center" }}>
-            No passkey here yet? When your browser asks, choose your phone and scan the code.
+            No passkey here yet? Choose your phone when your browser asks. Then scan the code.
           </p>
         ) : null}
         {error ? (

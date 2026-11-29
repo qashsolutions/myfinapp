@@ -81,7 +81,7 @@ export const OFFLINE_MESSAGE = "You're offline. Try again when connected.";
  * (invariant 74): export, email change, linking a bank, replacing or turning off the backup.
  */
 export const RECOVERY_HOLD_MESSAGE =
-  "For your safety, this opens a day after getting back in without a passkey.";
+  "You got back in without a passkey. For your safety, this opens a day later.";
 
 /**
  * The offline message for a call that never reached the server, the day's hold after getting

@@ -26,7 +26,7 @@ describe("Make Qash yours (owner, October 20, 2026: choices, not a wizard)", () 
       expect(within(list).getByRole("link", { name: /Your pay/ })).toHaveTextContent("Done"),
     );
     expect(within(list).getByRole("link", { name: /Add your money/ })).toHaveTextContent(
-      "Upload a statement, link a bank, or add as you go",
+      "From a statement, a bank, or by hand",
     );
     expect(screen.getByRole("img", { name: "1 of 6 done" })).toBeInTheDocument();
   });

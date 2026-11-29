@@ -33,21 +33,21 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
       {
         id: "money",
         title: "Add your money",
-        line: "Upload a statement, link a bank, or add as you go",
+        line: "From a statement, a bank, or by hand",
         to: "/import",
         done: entries > 0,
       },
       {
         id: "pay",
         title: "Your pay",
-        line: "Turns on safe to spend and the 30-day view",
+        line: "Unlocks safe to spend and the 30-day view",
         to: "/budget",
         done: Boolean(pay),
       },
       {
         id: "budget",
         title: "Budget your way",
-        line: "Start from 50/30/20, or give every dollar a job",
+        line: "Try 50/30/20, or give every dollar a job",
         to: "/budget",
         done: budgets > 0,
       },
@@ -61,7 +61,7 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
       {
         id: "safe",
         title: "Keep your data safe",
-        line: "An encrypted backup and a recovery key only you hold",
+        line: "A locked backup and your own recovery key",
         to: "/me/security",
         done: Boolean(key),
       },

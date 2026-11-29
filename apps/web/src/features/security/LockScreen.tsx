@@ -66,7 +66,7 @@ export function LockScreen() {
     } catch (err) {
       const e = err instanceof PasskeyError ? err : null;
       if (local && e?.code === "no_passkeys") {
-        setError("You're offline. Connect once to unlock here, then it works offline too.");
+        setError("You're offline. Connect once to unlock here. After that, it works offline too.");
         return;
       }
       setError(
@@ -98,9 +98,9 @@ export function LockScreen() {
         <h1 className="auth__title">{newDevice ? "Confirm it's you" : `${APP_NAME} is locked`}</h1>
         <p className="auth__lead">
           {offline
-            ? "You're offline. Unlock to use what's on this device; it syncs when you're back."
+            ? "You're offline. Unlock to use what's on this device. It syncs when you're back."
             : newDevice
-              ? "Use the passkey you created when you signed up."
+              ? "Use the passkey you made at sign-up."
               : `Locked after ${Math.round((session.info?.lock_after_seconds ?? 300) / 60)} minutes without activity. Unlock to pick up where you left off.`}
         </p>
         {error ? (
@@ -120,8 +120,8 @@ export function LockScreen() {
           // first), so a new device unlocks with the one it has elsewhere; once in, Me → Sign-in
           // & security adds one here.
           <p className="auth__hint">
-            No passkey on this device? Tap Unlock and pick the device that has it, such as your
-            phone. Once you're in, you can add a passkey here in Sign-in &amp; security.
+            No passkey on this device? Tap Unlock, then pick the device with it. Once in, add one in
+            Sign-in &amp; security.
           </p>
         ) : null}
         {newDevice ? (

@@ -115,7 +115,7 @@ export function UploadStatement({
       setHoldings(false);
       setRefused(file.name);
       setError(
-        `This file is ${sizeOf(file.size)}; files can be up to ${entitlements.import_file_mb} MB. Download one month or a CSV instead.`,
+        `This file is ${sizeOf(file.size)}. The limit is ${entitlements.import_file_mb} MB each. Download one month, or a CSV instead.`,
       );
       return;
     }
@@ -154,11 +154,11 @@ export function UploadStatement({
       setError(
         err instanceof PdfError
           ? err.code === "no_text"
-            ? "This PDF has no text we can read (a scanned image, perhaps). Download a CSV, OFX or QFX from your bank instead."
+            ? "This PDF has no text we can read. It may be a scanned image. Download your bank's CSV, OFX or QFX."
             : isHoldings
-              ? "This lists investments you own (positions), not money in and out, so there's nothing to import. Qash reads bank and card statements. To count this account, add its total in Net worth."
-              : "We couldn't find transactions in this PDF's layout. Download a CSV, OFX or QFX from your bank instead."
-          : "We couldn't read that file. Export a CSV, OFX or QFX from your bank and try again.",
+              ? "This lists investments, not money in and out. Qash reads bank and card statements. Add this account's total in Net worth."
+              : "We couldn't find transactions in this PDF. Download your bank's CSV, OFX or QFX."
+          : "We couldn't read that file. Download your bank's CSV, OFX or QFX. Then try again.",
       );
     }
   }
@@ -198,7 +198,7 @@ export function UploadStatement({
                 ? holdings
                   ? "Investment holdings, not transactions · not imported"
                   : "Not imported · choose another file"
-                : "Pick one or several: statements, and investment or loan documents"}
+                : "Pick one or more: statements, investments, loans"}
         </span>
         <input
           ref={fileInput}
@@ -212,9 +212,8 @@ export function UploadStatement({
       {!chosen && !found ? (
         <p className="import-limits">
           Up to {entitlements.import_files_max}{" "}
-          {entitlements.import_files_max === 1 ? "file" : "files"} at a time,{" "}
-          {entitlements.import_file_mb} MB each, {entitlements.import_batch_mb} MB in all · CSV,
-          OFX, QFX or PDF
+          {entitlements.import_files_max === 1 ? "file" : "files"}, {entitlements.import_file_mb} MB
+          each · {entitlements.import_batch_mb} MB in all · CSV, OFX, QFX or PDF
         </p>
       ) : null}
       <p className="import-note">
@@ -227,7 +226,7 @@ export function UploadStatement({
             strokeLinecap="round"
           />
         </svg>
-        Read on this device, one file at a time. Never uploaded.
+        Read one at a time, on this device. Never uploaded.
       </p>
       {error ? (
         <p className="auth__error" role="alert">
@@ -246,8 +245,8 @@ export function UploadStatement({
           why={same.why}
           anywayNote={
             found
-              ? "Adding it anyway lets you update that line or add a second one."
-              : "Adding it anyway never adds a transaction twice: what's already in Qash is skipped."
+              ? "Adding it anyway lets you update that line. Or add a second one."
+              : "Adding it anyway never adds a transaction twice. What's already in Qash is skipped."
           }
           onKeep={() => navigate(earlier.id.startsWith("document:") ? "/net-worth" : ENTRIES_PATH)}
           onAnyway={() => setSame(null)}
@@ -256,8 +255,8 @@ export function UploadStatement({
         <p className="import-seen" role="status">
           Added before, on {before.added}: {before.became}.{" "}
           {found
-            ? "Adding it again updates that line, never a second one unless you choose."
-            : "Importing it again skips what's already in Qash, so nothing counts twice."}
+            ? "Adding it again updates that line. A second line only if you choose."
+            : "Importing it again skips what's already in Qash. Nothing counts twice."}
         </p>
       ) : null}
       {found && !same ? (

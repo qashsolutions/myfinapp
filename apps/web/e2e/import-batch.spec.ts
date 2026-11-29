@@ -12,7 +12,7 @@ test("@phone two files at once: Do all, Check, then Your documents", async ({ pa
   const sent: string[] = [];
   page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
   await page.goto("/import");
-  await expect(page.getByText(/Up to 5 files at a time, 2 MB each, 10 MB in all/)).toBeVisible();
+  await expect(page.getByText(/Up to 5 files, 2 MB each · 10 MB in all/)).toBeVisible();
   await page.getByLabel(/Choose a statement file/).setInputFiles([
     {
       name: "Positions_250044484.pdf",

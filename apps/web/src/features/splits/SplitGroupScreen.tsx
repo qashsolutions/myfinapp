@@ -133,8 +133,8 @@ export function SplitGroupScreen() {
         <Card role="status">
           <Word>Waiting</Word>
           <p>
-            This device needs the group's key from {organizerName}'s device or another member's. It
-            arrives the next time one of them opens Qash.
+            This device needs the group's key. It comes from {organizerName} or another member. It
+            arrives when one of them opens Qash.
           </p>
         </Card>
       </>
@@ -155,7 +155,7 @@ export function SplitGroupScreen() {
           <p>
             {group.members.some((m) => m.is_organizer)
               ? `View and settle only: ${organizerName}'s plan has ended.`
-              : "View and settle only: nobody runs this group now."}
+              : "View and settle only. Nobody runs this group now."}
           </p>
           {/* Run this group (S.6): anyone in it with a plan of their own. */}
           {!group.is_organizer && splits.can_create && !splits.blocked ? (
@@ -346,8 +346,8 @@ export function SplitGroupScreen() {
         <Card role="status">
           <Word>Double-check</Word>
           <p>
-            3 recent invites or bills came back as mistakes. Type emails twice and check each bill's
-            amount and people. This goes away after 30 days with no new one.
+            3 recent invites or bills were mistakes. Type emails twice; check amounts and people.
+            This ends after 30 days with none.
           </p>
         </Card>
       ) : null}
@@ -428,7 +428,7 @@ export function SplitGroupScreen() {
           <Toggle
             checked={group.guests_can_add}
             label="Guests can add bills"
-            description="Their bills wait for your OK before they count."
+            description="Their bills count once you OK them."
             onChange={(on) =>
               act(
                 () => setGuestsCanAdd(group.id, on),
@@ -443,7 +443,7 @@ export function SplitGroupScreen() {
         History
       </Button>
       <p className="auth__fineprint">
-        Qash never moves money. Pay each other your usual way, then mark it paid.
+        Qash never moves money. Pay each other your usual way. Then mark it paid.
       </p>
       {group.is_organizer ? null : (
         <Button block variant="ghost" onClick={() => setLeaving("leave")}>

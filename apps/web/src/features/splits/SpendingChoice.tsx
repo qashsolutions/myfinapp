@@ -66,7 +66,7 @@ export function SpendingChoiceFields({ choice }: { choice: SpendingChoice }) {
     <>
       <Toggle
         label="Add it to my spending"
-        description="Off if your statement or linked account will show this payment, so it counts once."
+        description="Will your statement or linked account show it? Turn this off, so it counts once."
         checked={choice.on}
         onChange={choice.setOn}
       />

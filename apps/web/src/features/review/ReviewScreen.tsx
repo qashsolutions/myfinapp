@@ -171,8 +171,8 @@ export function ReviewScreen() {
               }
               description={
                 alike > 0
-                  ? "A category also becomes a rule, so future imports are sorted too"
-                  : "Becomes one of your category rules; future imports use it"
+                  ? "This also becomes a rule. Future imports get sorted too."
+                  : "Becomes one of your category rules. Future imports use it."
               }
               checked={remember}
               onChange={setRemember}

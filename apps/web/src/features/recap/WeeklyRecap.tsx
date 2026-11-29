@@ -205,11 +205,11 @@ export function WeeklyRecap() {
           <Link to="/forecast" className="auth__link">
             See the next 30 days
           </Link>
-          : expected bills, paydays and your estimated balance.
+          . Bills, paydays and your estimated balance.
         </p>
       </Card>
       <p className="auth__fineprint">
-        Transfers are left out; refunds count against their category. Stays on this device.
+        Transfers are left out. Refunds count against their category. Stays on this device.
       </p>
     </>
   );

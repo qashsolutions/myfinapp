@@ -59,7 +59,7 @@ function currentLine(billing: BillingOut, access: Access | null): string {
   if (billing.shared === "covered" && access?.state === "subscribed")
     return `Shared with ${billing.shared_by ?? "your partner"} · one price covers you both`;
   if (billing.shared === "covered" && access?.state === "paused")
-    return "Paused while a question about its payment is settled";
+    return "Paused while a payment question is settled";
   if (access?.state === "trial" && access.trial_ends_at)
     return `Free trial · until ${formatDate(access.trial_ends_at)}, no card needed`;
   if (access?.state === "lapsed" && access.delete_at)
@@ -67,7 +67,7 @@ function currentLine(billing: BillingOut, access: Access | null): string {
   if (access?.state === "paused") return "Paused while a payment is disputed";
   if (access?.state === "ended") return "Ended · your bank returned the payment";
   if (access?.state === "choose" && access.trial_used)
-    return "Your free trial was already used on this email.";
+    return "This email already used its free trial.";
   if (plan === "free") return "No plan yet";
   if (plan === "founding") {
     const once = formatCents(Number(founding.one_time_cents ?? 0));
@@ -156,7 +156,7 @@ export function PlanScreen() {
     if (!outcome) return;
     setStatus(
       outcome === "success"
-        ? "Thanks! Your plan updates as soon as the payment is confirmed, usually within a minute."
+        ? "Thanks! Your plan updates once the payment is confirmed. That usually takes about a minute."
         : "No charge was made. Your plan is unchanged.",
     );
     void refreshEntitlements();
@@ -177,8 +177,8 @@ export function PlanScreen() {
     else
       setStatus(
         billing.source === "apple"
-          ? "You bought your plan in the App Store: stop it there, in your subscriptions."
-          : "You bought your plan in Google Play: stop it there, in your subscriptions.",
+          ? "You bought your plan in the App Store. Stop it there, in your subscriptions."
+          : "You bought your plan in Google Play. Stop it there, in your subscriptions.",
       );
   }, [stopAsked, billing, setParams]);
 
@@ -270,9 +270,9 @@ export function PlanScreen() {
     void loadCredit();
     const credit =
       preview.kind === "down" && preview.credit_after_cents > 0
-        ? ` ${formatCents(preview.credit_after_cents)} credit is on your account for your next bills.`
+        ? ` ${formatCents(preview.credit_after_cents)} credit goes to your next bills.`
         : "";
-    setStatus(`Done. You're on ${PLAN_NAMES[plan]} · ${iv} now.${credit}`);
+    setStatus(`You're now on ${PLAN_NAMES[plan]} · ${iv}.${credit}`);
   }
 
   /** Tester tools: the admin's own plan, free, behind a passkey check like any plan change. */
@@ -309,19 +309,19 @@ export function PlanScreen() {
     setOpening(null);
     setStatus(
       failure.code === "already_founding"
-        ? "You're a Founding member: Connected is yours for the whole term."
+        ? "You're a Founding member. Connected is yours for the whole term."
         : failure.code === "cancel_first"
-          ? "To become a Founding member, cancel your current plan first. It runs to the end of what you've paid, and you can buy Founding straight after."
+          ? "To go Founding, cancel your current plan first. It runs until your paid time ends. Then you can buy Founding right away."
           : failure.code === "already_subscribed"
             ? "You already have a plan. Choose another one above to switch."
             : failure.code === "payment_pending"
               ? "Your bank payment is still clearing. Once it does, you can change plans here."
               : failure.code === "manage_in_store"
-                ? "Your plan was bought in the App Store or Google Play. Change or cancel it there first."
+                ? "Your plan is from Apple's or Google's store. Change or cancel it there first."
                 : failure.code === "founding_sold_out"
                   ? "All the Founding places are taken. Connected is still here for you."
                   : failure.code === "purchase_blocked"
-                    ? "We can't take a new payment on this account. Write to support@qash.solutions and we'll help."
+                    ? "We can't take new payments on this account. Write to support@qash.solutions and we'll help."
                     : failure.code === "consent_outdated"
                       ? "The terms changed. Reload the app and review them again."
                       : failure.code === "consent_mismatch"
@@ -345,7 +345,7 @@ export function PlanScreen() {
     if (outcome === "cancelled") return;
     if (outcome === "failed") {
       setStatus(
-        "The store couldn't complete the purchase. Nothing was charged that we know of; check the store app.",
+        "The store couldn't finish the purchase. Nothing was charged that we know of. Check the store app to be sure.",
       );
       return;
     }
@@ -500,7 +500,7 @@ export function PlanScreen() {
         "Couples: one price covers you both",
         "Everything in Private",
       ],
-      note: "Linked bank data passes through our server to your device and isn't kept.",
+      note: "Linked bank data goes through our server. It reaches your device and isn't kept.",
     },
   ];
   const access = limits?.access ?? null;
@@ -534,6 +534,7 @@ export function PlanScreen() {
         <div className="plan-alert" role="alert">
           <p className="plan-alert__title">{lapsed.title}</p>
           <p>{lapsed.body}</p>
+          <p>{lapsed.stays}</p>
           <Link to="/me/data" className="plan-alert__link">
             Download my data
           </Link>
@@ -543,9 +544,12 @@ export function PlanScreen() {
         <div className="plan-alert" role="alert">
           <p className="plan-alert__title">Your plan is paused</p>
           <p>
-            Your bank told us a payment is being disputed, so the plan is paused for now. Nothing is
-            deleted. If the dispute is withdrawn or closed in our favour, it comes back by itself.
-            Your data stays here, and you can download it any time.
+            Your bank says a payment is disputed. So your plan is paused for now. Nothing is
+            deleted.
+          </p>
+          <p>
+            It may be dropped or closed our way. Then your plan comes back by itself. Your data
+            stays here to download any time.
           </p>
           <Link to="/me/data" className="plan-alert__link">
             Download my data
@@ -556,10 +560,12 @@ export function PlanScreen() {
         <div className="plan-alert" role="alert">
           <p className="plan-alert__title">Your plan has ended</p>
           <p>
-            Your bank decided the payment dispute in your favour and returned the money, so this
-            plan has ended and a new one can't be bought on this account. Nothing is deleted: your
-            account stays open, and you can download your data or delete the account whenever you
-            like.
+            Your bank decided the dispute in your favour. It returned the money, so this plan ended.
+            This account can't buy a new plan.
+          </p>
+          <p>
+            Nothing is deleted. Your account stays open. Download your data or delete the account
+            anytime.
           </p>
           <Link to="/me/data" className="plan-alert__link">
             Download my data
@@ -570,10 +576,12 @@ export function PlanScreen() {
         <div className="plan-alert" role="status">
           <p className="plan-alert__title">Your plan didn't start</p>
           <p>
-            Qash takes credit or debit cards issued by a US bank (Visa, Mastercard, Amex or
-            Discover) or a US bank account. The card you used was issued outside the US, so anything
-            charged has been refunded in full. Choose your plan again with a US card or bank
-            account.
+            Cards must be issued by a US bank. Visa, Mastercard, Amex or Discover, credit or debit.
+            A US bank account works too.
+          </p>
+          <p>
+            Your card was issued outside the US. So we refunded any charge in full. Try again with a
+            US card or bank.
           </p>
         </div>
       ) : null}
@@ -581,9 +589,10 @@ export function PlanScreen() {
         <div className="plan-alert" role="status">
           <p className="plan-alert__title">Your bank payment is on its way</p>
           <p>
-            Bank payments take up to 4 business days to clear. Your plan starts as soon as it does,
-            and we'll email you if it doesn't go through. Plans can be chosen again once it clears.
+            Clearing can take up to 4 business days. Your plan starts once it clears. We'll email
+            you if it fails.
           </p>
+          <p>You can pick plans again after it clears.</p>
         </div>
       ) : null}
       <Card tone="accent" as="section" aria-label="Current plan">
@@ -628,21 +637,21 @@ export function PlanScreen() {
             ) : (
               <p className="auth__hint">
                 {billing.source === "apple"
-                  ? "You bought it in the App Store: stop it there, in your subscriptions."
-                  : "You bought it in Google Play: stop it there, in your subscriptions."}
+                  ? "You bought it in the App Store. Stop it there, in your subscriptions."
+                  : "You bought it in Google Play. Stop it there, in your subscriptions."}
               </p>
             )}
           </>
         ) : null}
         {billing.shared === "holder" &&
         (access?.state === "subscribed" || access?.state === "trial") ? (
-          <p>This plan covers you and your partner in your household: one price for both.</p>
+          <p>This plan covers you and your partner. One price covers you both.</p>
         ) : null}
         {billing.shared && access?.state === "lapsed" ? (
-          <p>It ended for both of you. Either of you can pick a plan that covers you both.</p>
+          <p>It ended for both of you. Either of you can pick one for both.</p>
         ) : null}
         {credit && credit.credit_cents > 0 ? (
-          <p>{formatCents(credit.credit_cents)} credit on your account, used for your next bills</p>
+          <p>{formatCents(credit.credit_cents)} credit, used for your next bills</p>
         ) : null}
         {billing.tester_plan ? (
           <p>Testing for free: not billed. Your real plan is unchanged.</p>
@@ -654,8 +663,8 @@ export function PlanScreen() {
         <Card as="section" aria-label="Tester tools">
           <p className="sk-card__eyebrow">Tester tools · only you see this</p>
           <p>
-            Use any plan for free to test it. Nothing is charged and Stripe isn't involved.
-            Receipts, switching and cancelling below still act on your real plan.
+            Try any plan for free to test. Nothing is charged and Stripe isn't used. Buttons below
+            still act on your real plan.
           </p>
           <div className="tester-plans">
             {(["free", "private", "connected", "founding"] as const).map((plan) => (
@@ -685,7 +694,7 @@ export function PlanScreen() {
               label={
                 billing.source === "apple" ? "Manage in the App Store" : "Manage in Google Play"
               }
-              sublabel="Switch, renew or cancel on the store's own page"
+              sublabel="Switch, renew or cancel on the store's page"
               onClick={() => void openStoreSubscriptions()}
               chevron
             />
@@ -763,9 +772,9 @@ export function PlanScreen() {
         access?.state === "subscribed" ? (
         <Card as="section" aria-label="Shared plan">
           <p>
-            Your plan comes with {billing.shared_by ?? "your partner"}'s, so there's nothing to buy.
-            If it ends, it ends for both of you, and we'll email you both first.
+            Your plan comes with {billing.shared_by ?? "your partner"}'s. There's nothing to buy.
           </p>
+          <p>If it ends, it ends for you both. We'll email you both first.</p>
         </Card>
       ) : founding ? (
         <Card>
@@ -886,11 +895,11 @@ export function PlanScreen() {
               <Card as="article" aria-label="Founding member">
                 <p className="sk-card__eyebrow">Founding member</p>
                 <p>
-                  The one-time Founding offer (
-                  {formatCents(Number(billing.founding.one_time_cents ?? 0))},{" "}
-                  {String(billing.founding.term_years ?? 4)} years of Connected) is sold on the
-                  website only: the stores have no 4-year term. Buy it there and it works here.
+                  Founding is sold on the website only. It's{" "}
+                  {formatCents(Number(billing.founding.one_time_cents ?? 0))} once for{" "}
+                  {String(billing.founding.term_years ?? 4)} years of Connected.
                 </p>
+                <p>The stores have no 4-year term. Buy it there and it works here.</p>
               </Card>
             ) : (
               <Card as="article" aria-label="Founding member">
@@ -945,25 +954,31 @@ export function PlanScreen() {
             <ul className="terms__list">
               <li>Prices in US dollars.</li>
               <li>
-                A yearly plan renews each year and a monthly plan each month until you cancel, which
-                you can do here any time.
+                A yearly plan renews yearly until you cancel. A monthly plan renews each month. You
+                can cancel here any time.
               </li>
-              <li>Switching up costs only the difference for the time left.</li>
+              <li>Switching up costs only the difference. It covers just the time left.</li>
               <li>
-                Switching down happens at once, from 30 days after you start or switch, and the
-                unused part becomes credit for your next bills.
+                Wait 30 days after you start or switch. Then switching down happens at once. The
+                unused part becomes credit for next bills.
               </li>
-              <li>Cancelling runs to the end of the paid period and refunds nothing.</li>
+              <li>Cancelling runs until your paid period ends. It refunds nothing.</li>
+              <li>Deleting your account? We keep the current month.</li>
               <li>
-                Delete your account and we keep the current month; on a yearly plan the months used,
-                this one included, cost the monthly price and the rest of the year comes back, less
-                Stripe's fee (2.9% + 30¢ on a card, 0.8% up to $5 on a bank account).
+                Yearly plan: months used cost the monthly price. This month counts as used. The rest
+                of the year comes back.
               </li>
               <li>
-                Changing plans never deletes anything: jars past the smaller plan's limit become
+                Refunds are less Stripe's fee. That's 2.9% + 30¢ on a card. On a bank account: 0.8%,
+                up to $5.
+              </li>
+              <li>
+                Changing plans never deletes anything. Jars past a smaller plan's limit turn
                 read-only.
               </li>
-              <li>Shortfall alerts, security and your data rights are the same on every plan.</li>
+              <li>
+                Every plan gets shortfall alerts and security. Your data rights are the same too.
+              </li>
             </ul>
           </section>
         </>
@@ -1123,7 +1138,7 @@ const EVERY_PLAN = [
   },
   {
     t: "We can't see your money",
-    d: "It's kept on this device; backups are locked before they leave.",
+    d: "It's kept on this device. Backups are locked before they leave.",
     icon: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   },
   {

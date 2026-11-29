@@ -433,7 +433,7 @@ def test_split_pushes_carry_fixed_words_and_remind_is_once_a_day() -> None:
     assert _alerts_for(jordan_id)[-1] == (
         "split_activity",
         "pending",
-        "A bill in your group is waiting for your OK.",
+        "A group bill is waiting for your OK.",
     )
     jordan.post(f"/api/splits/{gid}/bills/{waiting}/decline")
     bill = jordan.post(f"/api/splits/{gid}/bills").json()["id"]

@@ -23,7 +23,7 @@ export function CustomizeHome({
       open={open}
       onClose={onClose}
       layout={layout}
-      note="Low-balance warnings always show, even with Next move off."
+      note="Low-balance warnings show even with Next move off."
     />
   );
 }

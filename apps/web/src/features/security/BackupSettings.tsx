@@ -86,7 +86,7 @@ export function BackupSettings() {
       if (err.code === "wrong_recovery_key")
         return "That recovery key doesn't match. Check it and try again.";
       if (err.code === "backup_gone")
-        return "Your backups changed while restoring (another device backed up). Try again.";
+        return "Another device backed up while you restored. Try again.";
       if (err.code === "recently_recovered") return err.message;
       if (err.code === "wrong_passkey")
         return `This ${biometricName()} can't open the backup here. Enter your recovery key instead.`;
@@ -205,9 +205,8 @@ export function BackupSettings() {
           Encrypted backup
         </h2>
         <PlanLimit>
-          Backup is part of Private and Connected: your data is encrypted on this device before
-          upload, and we store only scrambled data we can't read. Until then, keep a copy with Me →
-          Download all my data.
+          Backup comes with Private and Connected. It's encrypted on this device first. For now,
+          download a copy from Me.
         </PlanLimit>
       </section>
     );
@@ -224,8 +223,7 @@ export function BackupSettings() {
         ) : hasKey ? (
           <>
             <p>
-              <strong>On.</strong> Encrypted on this device before upload. We store only scrambled
-              data we can't read. {lastLine}
+              <strong>On.</strong> Encrypted on this device before upload. {lastLine}
             </p>
             <div className="transfer-choice">
               <Button variant="secondary" onClick={backUpNow} disabled={busy}>
@@ -240,7 +238,7 @@ export function BackupSettings() {
               </Button>
             </div>
             <p className="auth__fineprint">
-              If you lose your passkey and your recovery key, the backup can't be restored.
+              Lost your passkey and recovery key? Then the backup can't be restored.
             </p>
             <Button variant="ghost" block onClick={() => setConfirmOff(true)} disabled={busy}>
               <span style={{ color: "var(--c-danger)" }}>Turn off backup</span>
@@ -249,8 +247,8 @@ export function BackupSettings() {
         ) : status.enabled && status.key ? (
           <>
             <p>
-              <strong>Restore on this device.</strong> Your backup is encrypted; unlock it with your{" "}
-              {biometricName()} or the recovery key you saved. {lastLine}
+              <strong>Restore on this device.</strong> Unlock it with {biometricName()} or your
+              recovery key. {lastLine}
             </p>
             {status.key.passkey_wrapped ? (
               <Button block onClick={restoreWithPrf} disabled={busy}>
@@ -305,14 +303,14 @@ export function BackupSettings() {
         </List>
       ) : null}
       <p className="auth__fineprint">
-        Statement files and receipt photos stay on their own device. Backup is in{" "}
+        Receipt photos and statement files don't sync. Backup is in{" "}
         <Link to="/me/plan">your plan</Link>.
       </p>
 
       <Sheet open={showRecovery} onClose={() => setShowRecovery(false)} title="Your recovery key">
         <p className="auth__hint">
-          Write it down and keep it somewhere safe. It opens your backup on a new device when your{" "}
-          {biometricName()} can't. We never see it.
+          Write it down and keep it safe. It opens your backup if {biometricName()} can't. We never
+          see it.
         </p>
         <p className="invite-code" style={{ fontSize: "var(--fs-title)", wordBreak: "break-all" }}>
           <span className="sr-only">Recovery key: </span>
@@ -339,7 +337,7 @@ export function BackupSettings() {
 
       <Sheet open={confirmOff} onClose={() => setConfirmOff(false)} title="Turn off backup?">
         <ul className="auth__hint" style={{ paddingLeft: 20 }}>
-          <li>Your backup and its key are deleted from our servers.</li>
+          <li>We delete your backup and its key.</li>
           <li>This device keeps everything on it.</li>
           <li>Other devices stop syncing.</li>
         </ul>
@@ -355,7 +353,7 @@ export function BackupSettings() {
 }
 
 function restoredLine(report: { added: number; updated: number; removed: number } | null): string {
-  if (!report) return "Unlocked. Nothing to restore yet; this device will back up from now on.";
+  if (!report) return "Unlocked. Nothing to restore yet. This device backs up from now on.";
   const n = report.added + report.updated;
   return `Restored ${n} ${n === 1 ? "item" : "items"}. This device now syncs.`;
 }

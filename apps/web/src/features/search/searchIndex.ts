@@ -168,7 +168,7 @@ const PLACES: SearchEntry[] = [
     id: "streaks",
     label: "Streaks",
     section: "Goals",
-    line: "Weeks in a row of setting aside and more",
+    line: "Weeks in a row of saving, and more",
     path: "/goals?tab=streaks",
     words:
       "streaks streak weeks in a row habit set aside on time under plan sorted rest week pause",

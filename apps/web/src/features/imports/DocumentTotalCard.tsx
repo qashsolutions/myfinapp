@@ -74,7 +74,7 @@ export function DocumentTotalCard({
     }
     const own = ownKind.trim();
     if (isOther && !own) {
-      setError("Say what it is in a word or two, like “Pension” or “Crypto”.");
+      setError("Name it in a word or two. Like “Pension” or “Crypto”.");
       ownBox.current?.focus();
       return;
     }
@@ -194,9 +194,9 @@ export function DocumentTotalCard({
         </Button>
       )}
       <p className="auth__fineprint">
-        Only the name, amount, date and kind (
-        {(isOther && ownKind.trim()) || GROUP_LABEL[group] || group}) are kept, on this device. Not
-        the file, the account number or the holdings.
+        Only four things are kept, on this device. The name, amount, date and kind (
+        {(isOther && ownKind.trim()) || GROUP_LABEL[group] || group}). Not the file, account number
+        or holdings.
       </p>
     </Card>
   );

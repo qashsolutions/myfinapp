@@ -162,7 +162,7 @@ describe("Net worth (owner decision, October 19, 2026)", () => {
     await user.click(within(other).getByRole("radio", { name: "Other" }));
     await user.type(within(other).getByLabelText("What it's worth"), "0");
     await user.click(within(other).getByRole("button", { name: "Save" }));
-    expect(within(other).getByRole("alert")).toHaveTextContent("Say what it is");
+    expect(within(other).getByRole("alert")).toHaveTextContent("Name it in a word or two");
     expect(within(other).getByLabelText("Your word for it")).toHaveFocus();
     await user.type(within(other).getByLabelText("Your word for it"), "Heirloom");
     await user.click(within(other).getByRole("button", { name: "Save" }));

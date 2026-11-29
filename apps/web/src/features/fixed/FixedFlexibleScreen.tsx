@@ -189,10 +189,11 @@ export function FixedFlexibleScreen() {
         </>
       )}
       <p className="auth__fineprint">
-        Fixed is money out on bills and subscriptions you confirmed; flexible is everything else you
-        spent. Kept rate is what you kept of what came in. From your own entries on this device;
-        transfers and "Don't count" entries are left out. Adjust sets a category fixed or flexible
-        by your own call.
+        Fixed: confirmed bills and subscriptions. Flexible: the rest, minus transfers and “Don't
+        count”. Kept rate: the share of income you kept.
+      </p>
+      <p className="auth__fineprint">
+        From your own entries on this device. Adjust sets a category fixed or flexible.
       </p>
       <FixedAdjustSheet
         open={adjust}

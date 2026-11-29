@@ -144,7 +144,7 @@ export function StreaksTab() {
         ) : shownCount === 0 ? (
           <>
             <Word>Start</Word>
-            <p className="sk-card__eyebrow">Put money in a jar to start your first streak.</p>
+            <p className="sk-card__eyebrow">Your first streak starts with a jar deposit.</p>
           </>
         ) : (
           <>

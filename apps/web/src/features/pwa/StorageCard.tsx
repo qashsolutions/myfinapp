@@ -31,7 +31,7 @@ function line(risk: NonNullable<StorageRisk>): string {
     return "This browser may clear what's stored here. Keep a copy somewhere safe.";
   const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
   const device = /iPhone|iPod/.test(ua) ? "iPhone" : "iPad"; // an iPad may report itself as a Mac
-  return `On ${device}, Safari can erase this data after 7 days without a visit. Add ${APP_NAME} to your Home Screen, or turn on backup.`;
+  return `Safari on ${device} may erase this data. That's after 7 days without a visit. Install ${APP_NAME}, or turn on backup.`;
 }
 
 /**

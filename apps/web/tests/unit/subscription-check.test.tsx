@@ -203,7 +203,7 @@ describe("Subscription check", () => {
     await user.type(own, "120");
     await user.click(within(sheet).getAllByRole("button", { name: "Use" })[1] as HTMLElement);
     expect(within(sheet).getByRole("alert")).toHaveTextContent(
-      "Pick a whole number of days from 1 to 90.",
+      "Pick a whole number, 1 to 90 days.",
     );
     expect(await db.settings.get("subscriptions.renewal_days")).toBeUndefined();
     await user.clear(own);

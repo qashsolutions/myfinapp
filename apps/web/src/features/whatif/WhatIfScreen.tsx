@@ -303,7 +303,7 @@ function JarResult({ r, title, add }: { r: WhatIfGoal; title: string; add: numbe
     line = `${title} jar: no date at this pace`;
   } else if (r.months_sooner === null) {
     line = `${title} jar done by ${monthName(r.finish_new)}`;
-    detail = "Instead of no date at your pace over the last 3 months.";
+    detail = "Your last 3 months' pace gives no date.";
   } else if (r.months_sooner > 0) {
     line = `${title} jar done ${monthsWords(r.months_sooner)} earlier`;
     detail = `${monthName(r.finish_new)} instead of ${monthName(r.finish_now)}.`;
@@ -528,7 +528,7 @@ export function WhatIfScreen() {
   const noDebts = debts !== undefined && debts.length === 0;
   const addDebt = (
     <p>
-      Add a card or loan on <Link to="/bills">Bills → Debt payoff</Link> first.
+      Add a card or loan first. Use <Link to="/bills">Bills → Debt payoff</Link>.
     </p>
   );
 
@@ -598,7 +598,7 @@ export function WhatIfScreen() {
                 checked={halfBiweekly}
                 onChange={setHalfBiweekly}
                 label="Pay half every two weeks"
-                description="Counted as one extra payment a year, spread across the months. An approximation."
+                description="Counts as one extra payment a year. It's spread across the months. An approximation."
               />
             </>
           )}
@@ -664,11 +664,11 @@ export function WhatIfScreen() {
         <Card as="section" aria-label="No jar yet">
           <Word>Start</Word>
           <p>
-            <Link to="/goals/new">Make a jar</Link> to see when it would be done.
+            <Link to="/goals/new">Make a jar</Link> to see when it's done.
           </p>
           {goals.some((g) => g.grow && g.status === "active") ? (
             <p className="sk-card__eyebrow">
-              A jar that grows over time keeps its own monthly plan on its screen.
+              A jar that grows has its own plan. See it on the jar's screen.
             </p>
           ) : null}
         </Card>
@@ -710,7 +710,7 @@ export function WhatIfScreen() {
             plus={false}
           />
           <p className="sk-card__eyebrow">
-            Then put the {formatCents(spendAdd)} a month toward a jar or your debts.
+            Put {formatCents(spendAdd)} a month toward jars or debts.
           </p>
         </Card>
       ) : null}
@@ -718,7 +718,7 @@ export function WhatIfScreen() {
       {lever === "payday" ? (
         <Card as="section" aria-label="Set aside each payday">
           <Word>Next</Word>
-          <p>See your balance with an amount set aside each payday.</p>
+          <p>See your balance if you save each payday.</p>
           <p>
             <Link to="/forecast">Open Next 30 days → Try</Link>
           </p>
@@ -726,7 +726,7 @@ export function WhatIfScreen() {
       ) : null}
 
       <p className="auth__fineprint">
-        {DISCLAIMER} Nothing is moved; your last try is kept on this device for next time.
+        {DISCLAIMER} Nothing is moved. Your last try stays on this device.
       </p>
     </>
   );

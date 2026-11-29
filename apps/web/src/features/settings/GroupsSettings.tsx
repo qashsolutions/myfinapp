@@ -27,7 +27,7 @@ export function GroupsSettings() {
         />
         <ListRow
           label="How friends pay me"
-          sublabel="Your Venmo, Cash App or PayPal for your groups"
+          sublabel="Your Venmo, Cash App or PayPal for groups"
           href="/me/split-pay"
           onClick={go("/me/split-pay")}
         />

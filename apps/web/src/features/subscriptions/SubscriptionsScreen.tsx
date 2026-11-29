@@ -63,8 +63,8 @@ export function SubscriptionsScreen() {
           <Illustration name="card" tone="a2" />
           <Word>None</Word>
           <p>
-            No subscriptions yet. Confirm the bills Qash finds in your statements, or count one of
-            your bills below.
+            No subscriptions yet. Confirm bills Qash finds in your statements. Or count one of your
+            bills below.
           </p>
         </Card>
       ) : (
@@ -149,11 +149,11 @@ export function SubscriptionsScreen() {
             </Card>
           ))}
           <p className="auth__hint">
-            Reminders before each renewal come from{" "}
+            Renewal reminders come from{" "}
             <Link to="/me/notifications" className="auth__link">
               Bill due soon alerts
             </Link>
-            , at the days and time you choose.
+            . You pick the days and time.
           </p>
         </section>
       ) : null}
@@ -183,7 +183,7 @@ export function SubscriptionsScreen() {
         </section>
       ) : null}
       <p className="auth__fineprint">
-        Yearly costs are each charge times how often it comes. Qash never cancels anything for you.
+        Yearly cost is each charge times how often. Qash never cancels anything for you.
       </p>
 
       {intervals ? (
@@ -205,16 +205,16 @@ export function SubscriptionsScreen() {
         title={cancelling ? `Cancel ${cancelling.label}` : "Cancel"}
       >
         <ol className="subs__steps">
-          <li>Open {cancelling?.label ?? "the service"}'s own website or app and sign in.</li>
-          <li>Look under Account, Billing, Membership or Subscription for Cancel.</li>
+          <li>Sign in on {cancelling?.label ?? "the service"}'s website or app.</li>
+          <li>Find Cancel under Account, Billing, Membership or Subscription.</li>
           <li>
             Paying through your phone? On iPhone: Settings → your name → Subscriptions. On Android:
-            Google Play → your profile → Payments & subscriptions → Subscriptions.
+            Google Play → profile → Payments & subscriptions → Subscriptions.
           </li>
-          <li>Keep the confirmation email until the last charge has passed.</li>
+          <li>Keep the confirmation email past the last charge.</li>
         </ol>
         <p className="auth__hint">
-          Once it's cancelled, tell Qash so your forecast and alerts stop counting it.
+          Once it's cancelled, tell Qash here. Then your forecast and alerts stop counting it.
         </p>
         <Button
           block

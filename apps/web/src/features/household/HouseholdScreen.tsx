@@ -155,7 +155,7 @@ export function HouseholdScreen() {
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setNote("Link copied. Send it to your partner privately: the key in it never reaches us.");
+      setNote("Link copied. Send it to your partner privately. Its key never reaches us.");
     } catch {
       setNote("Couldn't copy. The link is above.");
     }
@@ -199,8 +199,8 @@ export function HouseholdScreen() {
       <>
         <ScreenHeader title="Couples & household" actions={null} back="/me/groups" />
         <PlanLimit>
-          Part of Connected. Invite one partner, share the jars you choose, see your month together.
-          Your own data stays private.
+          Part of Connected. Share jars and month totals with a partner. Your own data stays
+          private.
         </PlanLimit>
       </>
     );
@@ -218,13 +218,12 @@ export function HouseholdScreen() {
         <Card as="section" aria-label="Invite your partner">
           <h2 className="sk-card__title">Invite your partner</h2>
           <p>
-            One price covers both of you: your plan becomes your partner's too, with no trial or
-            card of their own. If it ends, it ends for both of you, and we email you both first.
+            One price covers you both. Your plan covers them, no trial or card. It ends for both,
+            with an email first.
           </p>
           <p>
-            A household is the two of you. Shared jars and goals are encrypted with a key made on
-            this device and passed in the invite link, never to our server. Everything else stays
-            private to each of you.
+            Shared jars are encrypted on this device. The key travels only in the invite link.
+            Everything else stays private to each of you.
           </p>
           <Button block onClick={invite} disabled={busy}>
             Make an invite link
@@ -255,8 +254,8 @@ export function HouseholdScreen() {
       {household && household.members.length < 2 ? (
         <Card as="section" aria-label="Waiting for your partner">
           <p>
-            <strong>Waiting for your partner.</strong> Send them this link privately. It works for 7
-            days and carries the household key, which never reaches us.
+            <strong>Waiting for your partner.</strong> Send this private link within 7 days. Its
+            household key never reaches us.
           </p>
           {link ? (
             <>
@@ -284,7 +283,7 @@ export function HouseholdScreen() {
               checked={local?.shareSummary ?? false}
               onChange={(on) => void setShareSummary(db, userId, on)}
               label="Share my month totals"
-              description={`${partner.display_name} sees your In and Out for the month, never an entry. Both must share to see the month together.`}
+              description={`${partner.display_name} sees your month's In and Out. They never see an entry. Both must share to see it together.`}
             />
             {together ? (
               <div className="together" style={{ marginTop: 12 }}>
@@ -314,8 +313,7 @@ export function HouseholdScreen() {
             {shared && shared.length === 0 ? (
               <Card>
                 <p>
-                  No shared jars yet. When you make a jar, switch on "Share with{" "}
-                  {partner.display_name}".{" "}
+                  No shared jars yet. New jars can be shared with {partner.display_name}.{" "}
                   <Link to="/goals/new" className="auth__link">
                     New jar
                   </Link>
@@ -353,7 +351,7 @@ export function HouseholdScreen() {
         </p>
       ) : null}
       <p className="auth__fineprint">
-        Your partner sees only the jars you share and, if you turn it on, your month totals.
+        Your partner sees only the jars you share. Month totals too, if you switch them on.
       </p>
       <Sheet
         open={confirmLeave}
@@ -361,8 +359,8 @@ export function HouseholdScreen() {
         title="Leave the household?"
       >
         <ul className="auth__hint" style={{ paddingLeft: 20 }}>
-          <li>Each of you keeps a copy of every shared jar, holding your own deposits.</li>
-          <li>Your partner's deposits leave this device; yours leave theirs.</li>
+          <li>You each keep every shared jar. Each copy holds only your own deposits.</li>
+          <li>Your partner's deposits leave this device. Yours leave theirs.</li>
           <li>Month totals stop being shared.</li>
           {outcomes ? outcomes.map((o) => <li key={o.user_id}>{outcomeLine(o)}</li>) : null}
         </ul>
@@ -401,16 +399,16 @@ export function outcomeLine(o: LeaveOutcome): string {
         : `${o.name} goes back to their own ${plan}.`;
     case "seven_days":
       return o.is_me
-        ? `You have 7 days, until ${until}, to pick a plan or download your data.`
-        : `${o.name} has 7 days, until ${until}, to pick a plan or download their data.`;
+        ? `You have 7 days, until ${until}. Pick a plan or download your data.`
+        : `${o.name} has 7 days, until ${until}. They pick a plan or download their data.`;
     case "same_end":
       return o.is_me
-        ? `Your plan already ended: you keep the same date, ${until}.`
-        : `${o.name}'s plan already ended: they keep the same date, ${until}.`;
+        ? `Your plan already ended. You keep the same date, ${until}.`
+        : `${o.name}'s plan already ended. They keep the same date, ${until}.`;
     case "paused":
       return o.is_me
-        ? "Your plan stays paused until its payment is settled, then you have 7 days."
-        : `${o.name}'s plan stays paused until its payment is settled, then they have 7 days.`;
+        ? "Your plan stays paused until its payment settles. Then you have 7 days."
+        : `${o.name}'s plan stays paused until its payment settles. Then they have 7 days.`;
     default:
       return o.is_me
         ? "Your own plan carries on as it is."

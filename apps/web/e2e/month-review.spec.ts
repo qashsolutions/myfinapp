@@ -143,7 +143,7 @@ test("@phone the month review shows last month over plan and opens What if with 
   await expect(page).toHaveURL(/\/what-if\?lever=spend&amount=10000&category=cat-dining$/);
   const spend = page.getByRole("region", { name: "Spend less" });
   await expect(spend.getByRole("combobox", { name: "Category" })).toHaveValue("cat-dining");
-  await expect(spend).toContainText("Then put the $100.00 a month toward a jar or your debts.");
+  await expect(spend).toContainText("Put $100.00 a month toward jars or debts.");
 
   // Home has the card during the first week, until Done.
   await page.goto("/");

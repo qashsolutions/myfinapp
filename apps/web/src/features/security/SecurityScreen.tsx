@@ -21,8 +21,8 @@ export function SecurityScreen() {
       <ActiveDevices />
       <RecentActivity />
       <p className="auth__fineprint">
-        Removing a passkey, signing out a device or changing the auto-lock needs a quick{" "}
-        {biometricName()} check.
+        Removing a passkey needs a quick {biometricName()} check. So does signing out a device.
+        Changing the auto-lock does too.
       </p>
     </>
   );
