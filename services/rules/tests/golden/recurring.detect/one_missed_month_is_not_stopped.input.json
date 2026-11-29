@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "id": "e00",
+      "date": "2026-04-05",
+      "amount_cents": 3500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "IRONWORKS GYM"
+    },
+    {
+      "id": "e01",
+      "date": "2026-05-05",
+      "amount_cents": 3500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "IRONWORKS GYM"
+    },
+    {
+      "id": "e02",
+      "date": "2026-06-05",
+      "amount_cents": 3500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "IRONWORKS GYM"
+    },
+    {
+      "id": "e03",
+      "date": "2026-07-05",
+      "amount_cents": 3500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "IRONWORKS GYM"
+    },
+    {
+      "id": "e04",
+      "date": "2026-08-05",
+      "amount_cents": 3500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "IRONWORKS GYM"
+    }
+  ],
+  "as_of": "2026-10-05"
+}

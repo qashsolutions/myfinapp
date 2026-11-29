@@ -1,0 +1,509 @@
+{
+  "entries": [
+    {
+      "id": "e00",
+      "date": "2021-10-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e01",
+      "date": "2021-11-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e02",
+      "date": "2021-12-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e03",
+      "date": "2022-01-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e04",
+      "date": "2022-02-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e05",
+      "date": "2022-03-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e06",
+      "date": "2022-04-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e07",
+      "date": "2022-05-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e08",
+      "date": "2022-06-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e09",
+      "date": "2022-07-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e10",
+      "date": "2022-08-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e11",
+      "date": "2022-09-01",
+      "amount_cents": 140000,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e12",
+      "date": "2022-10-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e13",
+      "date": "2022-11-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e14",
+      "date": "2022-12-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e15",
+      "date": "2023-01-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e16",
+      "date": "2023-02-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e17",
+      "date": "2023-03-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e18",
+      "date": "2023-04-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e19",
+      "date": "2023-05-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e20",
+      "date": "2023-06-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e21",
+      "date": "2023-07-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e22",
+      "date": "2023-08-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e23",
+      "date": "2023-09-01",
+      "amount_cents": 145600,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e24",
+      "date": "2023-10-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e25",
+      "date": "2023-11-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e26",
+      "date": "2023-12-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e27",
+      "date": "2024-01-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e28",
+      "date": "2024-02-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e29",
+      "date": "2024-03-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e30",
+      "date": "2024-04-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e31",
+      "date": "2024-05-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e32",
+      "date": "2024-06-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e33",
+      "date": "2024-07-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e34",
+      "date": "2024-08-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e35",
+      "date": "2024-09-01",
+      "amount_cents": 151424,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e36",
+      "date": "2024-10-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e37",
+      "date": "2024-11-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e38",
+      "date": "2024-12-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e39",
+      "date": "2025-01-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e40",
+      "date": "2025-02-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e41",
+      "date": "2025-03-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e42",
+      "date": "2025-04-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e43",
+      "date": "2025-05-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e44",
+      "date": "2025-06-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e45",
+      "date": "2025-07-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e46",
+      "date": "2025-08-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e47",
+      "date": "2025-09-01",
+      "amount_cents": 157481,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e48",
+      "date": "2025-10-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e49",
+      "date": "2025-11-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e50",
+      "date": "2025-12-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e51",
+      "date": "2026-01-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e52",
+      "date": "2026-02-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e53",
+      "date": "2026-03-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e54",
+      "date": "2026-04-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e55",
+      "date": "2026-05-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e56",
+      "date": "2026-06-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e57",
+      "date": "2026-07-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e58",
+      "date": "2026-08-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e59",
+      "date": "2026-09-01",
+      "amount_cents": 163780,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e60",
+      "date": "2026-10-01",
+      "amount_cents": 170331,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e61",
+      "date": "2026-11-01",
+      "amount_cents": 170331,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    },
+    {
+      "id": "e62",
+      "date": "2026-12-01",
+      "amount_cents": 170331,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "OAK STREET RENT"
+    }
+  ],
+  "as_of": "2026-12-10"
+}

@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "id": "e00",
+      "date": "2026-04-10",
+      "amount_cents": 180000,
+      "direction": "in",
+      "is_transfer": false,
+      "payee": "ACME CORP PAYROLL"
+    },
+    {
+      "id": "e01",
+      "date": "2026-04-24",
+      "amount_cents": 180000,
+      "direction": "in",
+      "is_transfer": false,
+      "payee": "ACME CORP PAYROLL"
+    },
+    {
+      "id": "e02",
+      "date": "2026-05-08",
+      "amount_cents": 180000,
+      "direction": "in",
+      "is_transfer": false,
+      "payee": "ACME CORP PAYROLL"
+    },
+    {
+      "id": "e03",
+      "date": "2026-05-22",
+      "amount_cents": 180000,
+      "direction": "in",
+      "is_transfer": false,
+      "payee": "ACME CORP PAYROLL"
+    },
+    {
+      "id": "e04",
+      "date": "2026-06-05",
+      "amount_cents": 180000,
+      "direction": "in",
+      "is_transfer": false,
+      "payee": "ACME CORP PAYROLL"
+    }
+  ],
+  "as_of": "2026-07-20"
+}

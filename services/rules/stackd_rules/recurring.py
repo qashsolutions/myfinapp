@@ -213,6 +213,32 @@ def _semimonthly(items: list[dict]) -> dict | None:
     return {"run": run, "days": keeps, "next": next_due}
 
 
+def _stopped(last: date, today: date, interval_hi_days: int) -> bool:
+    """A run has stopped when two charges in a row are missing: its last charge is more than
+    twice the interval's longest gap before today (November 29, 2026)."""
+    return (today - last).days > 2 * interval_hi_days
+
+
+def _current_price(run: list[dict], min_run: int) -> int | None:
+    """What a run charges now, or None when it isn't one price (November 29, 2026: a price rise
+    of more than 10% dropped the whole bill). The stretch = the longest run of charges up to the
+    latest that are all within 10% of the latest. It is the price when it is the whole run, or
+    holds at least the interval's minimum run, or the charges before it
+    were one steady price themselves (a single rise or fall). The price is the stretch's median."""
+    latest = run[-1]["cents"]
+    k = len(run) - 1
+    while k > 0 and within_ten_percent(run[k - 1]["cents"], latest):
+        k -= 1
+    stretch, before = run[k:], run[:k]
+    price = median_cents([e["cents"] for e in stretch])
+    if not before:
+        return price
+    usual = median_cents([e["cents"] for e in before])
+    if all(within_ten_percent(e["cents"], usual) for e in before):
+        return price
+    return price if len(stretch) >= min_run else None
+
+
 def detect(entries_in: list, as_of: str) -> dict:
     today = dates.parse_date(as_of)
     rows = [e for e in entries(entries_in) if not e["is_transfer"] and e["date"] <= today]
@@ -225,6 +251,8 @@ def detect(entries_in: list, as_of: str) -> dict:
         if len(items) < 2:
             continue
         twice = _semimonthly(items)
+        if twice is not None and _stopped(twice["run"][-1]["date"], today, SEMIMONTHLY_GAPS[1]):
+            continue  # paid twice a month until it stopped
         if twice is not None:
             run = twice["run"]
             expected = median_cents([e["cents"] for e in run])
@@ -256,10 +284,13 @@ def detect(entries_in: list, as_of: str) -> dict:
         run = items[start:]
         if len(run) < MIN_RUN[interval]:
             continue
-        expected = median_cents([e["cents"] for e in run])
-        if not all(within_ten_percent(e["cents"], expected) for e in run):
-            continue
         last = run[-1]["date"]
+        if _stopped(last, today, hi):
+            continue
+        current = _current_price(run, MIN_RUN[interval])
+        if current is None:
+            continue
+        expected = current
         # A month-based bill keeps its usual day (October 29, 2026, invariant 49): rent on the
         # 30th, 31st and 31st is due on the last day, so February's 28th never drifts it.
         keep = usual_day(run) if interval in ("monthly", "quarterly", "yearly") else None
