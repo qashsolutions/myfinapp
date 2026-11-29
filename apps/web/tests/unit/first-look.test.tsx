@@ -249,7 +249,10 @@ describe("First look (owner, November 29, 2026)", () => {
     const found = await screen.findByRole("region", { name: "Subscriptions" });
     await user.click(within(found).getByRole("button", { name: "Confirm all" }));
     await waitFor(async () => expect(await db.settings.get("pay")).toBeTruthy());
-    expect((await db.recurring_series.toArray()).length).toBeGreaterThanOrEqual(2);
+    // Pay is set first, then the bills: wait for both.
+    await waitFor(async () =>
+      expect((await db.recurring_series.toArray()).length).toBeGreaterThanOrEqual(2),
+    );
     expect(await screen.findByRole("region", { name: "Until payday" })).toBeTruthy();
   });
 
