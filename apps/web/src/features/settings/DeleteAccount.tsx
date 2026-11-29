@@ -43,10 +43,12 @@ export function DeleteAccount() {
   // Shown before anyone deletes (owner decision, October 17, 2026): what comes back to the card.
   const [refund, setRefund] = useState<number | "unknown" | null>(null);
   const [detail, setDetail] = useState<Credit | null>(null);
+  const [checked, setChecked] = useState(false);
   useEffect(() => {
     let live = true;
     void fetchCredit().then((r) => {
       if (!live) return;
+      setChecked(true);
       setRefund(isFailure(r) ? "unknown" : r.refund_if_deleted_cents);
       if (!isFailure(r)) setDetail(r);
     });
@@ -102,6 +104,12 @@ export function DeleteAccount() {
       <p className="auth__hint">
         Other devices erase their copy on next open. A paid plan ends now. No more charges.
       </p>
+      {/* Said while Stripe is asked, so the refund never appears late (R4-6, November 29, 2026). */}
+      {checked ? null : (
+        <p className="auth__hint" role="status">
+          Checking for a refund…
+        </p>
+      )}
       {refund === null || refund === 0 ? null : (
         <Card as="section" aria-label="Your refund">
           <p className="sk-card__eyebrow">Your refund</p>

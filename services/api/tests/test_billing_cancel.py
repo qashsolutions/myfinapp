@@ -248,3 +248,49 @@ def test_cancelling_needs_a_fresh_passkey() -> None:
             {"id": session_id},
         )
     assert client.post("/api/billing/cancel", json=cancel_body(client)).status_code == 403
+
+
+class ScheduledStripe(FakeStripe):
+    """A subscription someone changed with a schedule in Stripe's Dashboard: Stripe refuses to
+    touch its cancellation until the schedule is released (found testing in the browser)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.scheduled = True
+
+    def transport(self) -> httpx2.MockTransport:
+        plain = super().transport()
+
+        def handle(request: httpx2.Request) -> httpx2.Response:
+            path = request.url.path
+            if path.endswith("/release") and path.startswith("/v1/subscription_schedules/"):
+                self.calls.append((path, {}))
+                self.scheduled = False
+                return httpx2.Response(200, json={"id": "sub_sched_1", "status": "released"})
+            if path.startswith("/v1/subscriptions/") and self.scheduled:
+                if request.method == "GET":
+                    self.calls.append((path, {}))
+                    return httpx2.Response(
+                        200, json={"id": path.rsplit("/", 1)[-1], "schedule": "sub_sched_1"}
+                    )
+                self.calls.append((path, parse_qs(request.content.decode())))
+                return httpx2.Response(
+                    400, json={"error": {"type": "invalid_request_error", "code": None}}
+                )
+            return plain.handle_request(request)
+
+        return httpx2.MockTransport(handle)
+
+
+def test_a_subscription_under_a_schedule_is_released_then_cancelled() -> None:
+    """R4-2 (owner, November 29, 2026): a schedule made in Stripe's Dashboard blocked cancelling
+    in the app ("Couldn't change your plan"). The app owns plan changes: it releases the schedule
+    and tries once more."""
+    client, user_id = member("scheduled")
+    grant_plan(user_id, "connected", interval="monthly")
+    stripe = ScheduledStripe()
+    stripe_billing.transport_override = stripe.transport()
+    r = client.post("/api/billing/cancel", json=cancel_body(client))
+    assert r.status_code == 200, r.text
+    assert r.json()["cancel_at_period_end"] is True
+    assert any(path.endswith("/release") for path, _ in stripe.calls)

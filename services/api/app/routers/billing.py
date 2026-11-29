@@ -863,6 +863,10 @@ def _cancel_text(
         refund_if_deleted_cents=refund,
         tz=consent_text.zone(tz),
         covered_by=_shown_name(partner)[0] if partner else None,
+        has_banks=db.scalar(
+            select(BankConnection.id).where(BankConnection.user_id == caller.user.id).limit(1)
+        )
+        is not None,
     )
 
 
