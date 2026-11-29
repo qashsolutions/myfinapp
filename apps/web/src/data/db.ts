@@ -92,6 +92,9 @@ export interface Entry {
   /** A payment I sent to settle a split group, added to my spending (S.6, invariant 76):
    * `<group id>:<settlement id>`. Undoing the payment deletes the entry. */
   split_settle?: string;
+  /** Its words say transfer (the categoriser's `is_transfer_hint`) but no other side was found:
+   * money moved to an account that isn't here, asked about once (November 29, 2026). */
+  transfer_hint?: boolean;
   created_at: string;
   updated_at: string;
 }

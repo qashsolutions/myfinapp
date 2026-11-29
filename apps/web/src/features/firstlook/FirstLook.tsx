@@ -11,6 +11,7 @@ import { ignoreClosed, type PaySettings } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { formatCents, formatDay, formatMonth, todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
+import { alwaysTransfer, undoAlwaysTransfer } from "../entries/transferRules.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import {
   confirmSuggestion,
@@ -179,24 +180,28 @@ export function FirstLook() {
         <ul className="fl-heads__list">
           {look.headsUp.map((h) => (
             <li key={`${h.kind}:${headsKey(h)}`}>
-              <Link to={h.to} className="fl-heads__row">
-                <HeadsIcon kind={h.kind} />
-                <span className="fl-heads__text">
-                  {headsText(h, (id) => lookups?.categories.get(id)?.name ?? "A category")}
-                </span>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                  className="fl-heads__chev"
-                >
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </Link>
+              {h.kind === "transfer_ask" ? (
+                <TransferAskRow ask={h} />
+              ) : (
+                <Link to={h.to} className="fl-heads__row">
+                  <HeadsIcon kind={h.kind} />
+                  <span className="fl-heads__text">
+                    {headsText(h, (id) => lookups?.categories.get(id)?.name ?? "A category")}
+                  </span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                    className="fl-heads__chev"
+                  >
+                    <path d="M9 6l6 6-6 6" />
+                  </svg>
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -395,6 +400,59 @@ function LimitRing({ bps }: { bps: number | null }) {
   );
 }
 
+/**
+ * Money moved to an account that isn't here (owner, November 29, 2026): asked once, one tap
+ * marks it and every one like it as a transfer, with Undo.
+ */
+function TransferAskRow({ ask }: { ask: Extract<HeadsUp, { kind: "transfer_ask" }> }) {
+  const { db } = useDb();
+  const [done, setDone] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="fl-heads__row">
+      <HeadsIcon kind="transfer_ask" />
+      <span className="fl-heads__text">
+        {done ? (
+          <>
+            <strong>{ask.label}</strong> not counted from now on
+          </>
+        ) : (
+          <>
+            <strong>{ask.label}</strong> {formatCents(ask.cents)} · moved to savings?
+          </>
+        )}
+      </span>
+      {done ? (
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            await undoAlwaysTransfer(db, ask.key, done);
+            setDone(null);
+            setBusy(false);
+          }}
+        >
+          Undo
+        </Button>
+      ) : (
+        <Button
+          size="sm"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setDone(await alwaysTransfer(db, ask.key));
+            setBusy(false);
+          }}
+        >
+          Don't count it
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function headsKey(h: HeadsUp): string {
   return h.kind === "usual" ? h.categoryId : h.label;
 }
@@ -403,6 +461,8 @@ const MANY = new Map(KIND_NAMES.map((k) => [k.kind, k.many] as const));
 
 export function headsText(h: HeadsUp, categoryName: (id: string) => string): ReactNode {
   switch (h.kind) {
+    case "transfer_ask":
+      return <strong>{h.label}</strong>;
     case "card_due":
       return (
         <>
@@ -437,7 +497,9 @@ export function headsText(h: HeadsUp, categoryName: (id: string) => string): Rea
 
 function HeadsIcon({ kind }: { kind: HeadsUp["kind"] }) {
   const path =
-    kind === "card_due" ? (
+    kind === "transfer_ask" ? (
+      <path d="M4 12h12M12 6l6 6-6 6" />
+    ) : kind === "card_due" ? (
       <>
         <rect x="3" y="6" width="18" height="13" rx="2" />
         <path d="M3 10h18" />

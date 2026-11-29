@@ -35,6 +35,7 @@ import { todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { savedNames } from "../entries/entryActions.ts";
 import { splitTree } from "../entries/splits.ts";
+import { readTransferKeys } from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
 import { unlinkAccounts } from "./linking.ts";
@@ -283,6 +284,7 @@ async function applyOnce(
     adopted: new Set(),
   };
   const names = await savedNames(db);
+  const transferKeys = await readTransferKeys(db);
 
   // Removed rows (including a pending row the bank has now posted).
   const removedParents = new Map<string, Entry>(); // provider id -> the removed entry
@@ -376,6 +378,7 @@ async function applyOnce(
     const id = linkedEntryId(txn.transaction_id);
     const fingerprint = await freeFingerprint(db, account, fp.fingerprint, id, fingerprints);
     const cat = await categorize(description, direction);
+    const alwaysTransfer = direction === "out" && transferKeys.has(fp.merchant_key);
     const entry: Entry = {
       id,
       date: txn.date,
@@ -386,7 +389,7 @@ async function applyOnce(
         (description || (direction === "in" ? "Money in" : "Money out")),
       clean_description: fp.clean_description,
       raw_description: description,
-      category_id: cat.is_transfer_hint ? null : cat.category_id,
+      category_id: cat.is_transfer_hint || alwaysTransfer ? null : cat.category_id,
       account_id: account.id,
       source: "linked",
       receipt_id: null,
@@ -394,10 +397,12 @@ async function applyOnce(
       fingerprint,
       provider_txn_id: txn.transaction_id,
       pending: txn.pending,
-      is_transfer: false,
+      // Money out the person said is always a transfer (transferRules.ts) is one, unpaired.
+      is_transfer: alwaysTransfer,
       transfer_pair_id: null,
       split_parent_id: null,
       is_recurring: false,
+      ...(cat.is_transfer_hint && !alwaysTransfer ? { transfer_hint: true } : {}),
       created_at: stamp,
       updated_at: stamp,
     };

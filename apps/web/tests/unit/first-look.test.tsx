@@ -294,4 +294,27 @@ describe("First look (owner, November 29, 2026)", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(document.querySelector(".moment-toast")).toBeNull();
   });
+
+  it("money moved to savings elsewhere is asked about once on Heads up; one tap stops counting it", async () => {
+    const db = await seed(450000);
+    await db.entries.bulkPut(
+      ["2026-08-16", "2026-09-16", "2026-10-16"].map((d, i) => ({
+        ...entry(d, 40000, "TRANSFER TO SAVINGS 9876", "cat-shopping"),
+        id: `sv${i}`,
+        category_id: null,
+        transfer_hint: true,
+      })),
+    );
+    linkedApi();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderApp("/first-look");
+    const ask = await screen.findByText(/moved to savings\?/);
+    expect(ask.textContent).toContain("TRANSFER TO SAVINGS 9876");
+    await user.click(screen.getByRole("button", { name: "Don't count it" }));
+    expect(await screen.findByText(/not counted from now on/)).toBeTruthy();
+    const rows = await db.entries.where("id").anyOf(["sv0", "sv1", "sv2"]).toArray();
+    expect(rows.every((e) => e.is_transfer)).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(async () => expect((await db.entries.get("sv0"))?.is_transfer).toBe(false));
+  });
 });

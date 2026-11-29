@@ -898,6 +898,15 @@ written against both.
     and `readPlanDebts` leaves a paid-in-full card out of every debt figure, with its reason. A
     paid statement is never Past due.
     `tests/golden/credit.carried` · `linked-cards.test.tsx` (a card paid in full isn't debt)
+103. **Money moved to your own account elsewhere is asked about once, then never spending**
+    (November 29, 2026; owner decision the same day; found by the timeline evaluation: $400 a
+    month moved to savings at a bank that isn't linked has no other side to pair with, so it
+    counted as spending and a saver read "Over" most months). A linked row whose words say
+    transfer and that found no partner carries `entries.transfer_hint`; First look's Heads up asks
+    "moved to savings?" for the biggest such merchant; Don't count it marks every past row with
+    that merchant key a transfer and keeps the key in `settings` `transfer.always`, and the sync
+    makes each future row like it a transfer; Undo reverses both.
+    `linked-sync.test.tsx` (always a transfer) · `first-look.test.tsx` (moved to savings)
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
