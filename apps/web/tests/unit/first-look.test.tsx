@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Account, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import { FIRST_LOOK_SEEN } from "../../src/features/firstlook/seen.ts";
 import { pickHeadsUp } from "../../src/features/firstlook/useFirstLook.ts";
+import { emitMoment } from "../../src/moments/bus.ts";
 import { installFakeApi, privateBilling, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
 
@@ -203,8 +204,12 @@ describe("First look (owner, November 29, 2026)", () => {
     const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
     expect(await within(payday).findByText("Covered")).toBeTruthy();
     expect(await within(payday).findByText(/a day/)).toBeTruthy();
-    const last30 = await screen.findByRole("region", { name: "Last 30 days" });
-    expect(within(last30).getByText(/^(Kept|Over)$/)).toBeTruthy();
+    // The last whole month, never a half month that contradicts Home (November 29, 2026).
+    const month = await screen.findByRole("region", { name: "September 2026" });
+    expect(within(month).getByText(/^(Kept|Over)$/)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Last 30 days" })).toBeNull();
+    // A cushion of zero is the zero line: no "Cushion $0.00" label to read.
+    expect(screen.queryByText(/Cushion \$0\.00/)).toBeNull();
     const found = await screen.findByRole("region", { name: "Subscriptions" });
     expect(within(found).getByText("Found")).toBeTruthy();
     // $15.99 and $10.99 a month: $191.88 + $131.88 a year.
@@ -263,5 +268,30 @@ describe("First look (owner, November 29, 2026)", () => {
     });
     expect(rows.map((r) => r.kind)).toEqual(["card_due", "price", "duplicate"]);
     expect(rows[0]).toMatchObject({ label: "Card ••4444", days: 3 });
+  });
+
+  it("a statement already paid says so, never a due date that has passed", async () => {
+    const db = await seed(450000);
+    await db.card_details.update(CARD.id, {
+      last_payment_cents: 41200,
+      last_payment_date: "2026-10-05",
+      due_date: "2026-10-15",
+    });
+    linkedApi();
+    renderApp("/first-look");
+    const card = await screen.findByRole("region", { name: "Card ••3333" });
+    expect(await within(card).findByText("Paid")).toBeTruthy();
+    expect(within(card).getByText("Statement paid in full")).toBeTruthy();
+    expect(within(card).queryByText(/Next due Oct 15/)).toBeNull();
+  });
+
+  it("is quiet: a moment never covers it with a toast", async () => {
+    await seed(450000);
+    linkedApi();
+    renderApp("/first-look");
+    await screen.findByRole("heading", { level: 1, name: "Your first look" });
+    emitMoment("income_logged", { amount: "$1.00" }, "quiet-test");
+    await new Promise((r) => setTimeout(r, 50));
+    expect(document.querySelector(".moment-toast")).toBeNull();
   });
 });

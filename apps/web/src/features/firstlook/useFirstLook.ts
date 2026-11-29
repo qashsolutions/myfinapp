@@ -1,11 +1,13 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useMemo, useState } from "react";
+import { covers, useCoverageStart } from "../../data/coverage.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { counted, entriesBetween, ignoreClosed, type PaySettings } from "../../data/db.ts";
 import {
-  addDays,
+  addMonths,
   EngineError,
   type MonthTotals,
+  monthBounds,
   monthInterest,
   periodTotals,
   type YearlyCost,
@@ -80,34 +82,40 @@ export function useFirstLook(today: string) {
     [db],
   );
 
-  // The last 30 days, today included.
-  const [start, setStart] = useState<string | null>(null);
+  // The last whole month (owner, November 29, 2026: the last 30 days read as a contradiction of
+  // Home's this month); shown only when the data covers it whole (invariant 51).
+  const coverage = useCoverageStart();
+  const [month, setMonth] = useState<{ start: string; end: string } | null>(null);
   useEffect(() => {
     let alive = true;
-    void addDays(today, -29)
-      .then((d) => {
-        if (alive) setStart(d);
-      })
-      .catch(ignoreClosed);
+    void (async () => {
+      const thisMonth = await monthBounds(today);
+      const last = await monthBounds(await addMonths(thisMonth.start, -1));
+      if (alive) setMonth(last);
+    })().catch(ignoreClosed);
     return () => {
       alive = false;
     };
   }, [today]);
-  const recent = useLiveQuery(
-    () => (start ? entriesBetween(db, start, today) : Promise.resolve(undefined)),
-    [db, start, today],
+  const monthEntries = useLiveQuery(
+    () => (month ? entriesBetween(db, month.start, month.end) : Promise.resolve(undefined)),
+    [db, month],
   );
-  const [last30, setLast30] = useState<MonthTotals | null>(null);
+  const [lastMonth, setLastMonth] = useState<{ start: string; totals: MonthTotals } | null>(null);
   useEffect(() => {
-    if (!start || !recent || !lookups) return;
+    if (!month || !monthEntries || !lookups || coverage === undefined) return;
+    if (!covers(coverage, month.start)) {
+      setLastMonth(null);
+      return;
+    }
     let alive = true;
     void periodTotals(
-      start,
-      today,
-      counted(recent).map((e) => toRuleEntry(e, lookups.categories)),
+      month.start,
+      month.end,
+      counted(monthEntries).map((e) => toRuleEntry(e, lookups.categories)),
     )
       .then((t) => {
-        if (alive) setLast30(t);
+        if (alive) setLastMonth({ start: month.start, totals: t });
       })
       .catch((err) => {
         if (!(err instanceof EngineError)) ignoreClosed(err);
@@ -115,7 +123,7 @@ export function useFirstLook(today: string) {
     return () => {
       alive = false;
     };
-  }, [start, recent, lookups, today]);
+  }, [month, monthEntries, lookups, coverage]);
 
   // Which suggested bills are subscriptions: their latest charge is in Subscriptions.
   const subPayees = useLiveQuery(async () => {
@@ -213,7 +221,7 @@ export function useFirstLook(today: string) {
     shown: card?.view.account.id ?? null,
   });
 
-  return { forecast, safe, last30, found: foundView, card, headsUp, cards };
+  return { forecast, safe, lastMonth, found: foundView, card, headsUp, cards };
 }
 
 /**
