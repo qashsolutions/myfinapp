@@ -62,7 +62,11 @@ export function habitLines(h: CreditHabits, guideBps: number = CREDIT_GUIDE_BPS)
   if (needsBalance(h)) {
     lines.push(NEEDS_BALANCE);
   } else if (h.on_time_streak > 0) {
-    lines.push(`${plural(h.on_time_streak, "payment", "payments")} on time in a row`);
+    // Months before the card's first statement here are read from its payments (November 29,
+    // 2026): said so.
+    lines.push(
+      `${plural(h.on_time_streak, "payment", "payments")} on time in a row${h.estimated > 0 ? " · estimated" : ""}`,
+    );
   } else if (h.latest_due_date) {
     lines.push(`Missed the ${formatDay(h.latest_due_date)} due date`);
   }

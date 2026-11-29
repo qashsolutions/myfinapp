@@ -1766,6 +1766,8 @@ export interface CreditHabits {
   latest_due_date: string | null;
   next_due_date: string | null;
   paid_in_full_streak: number | null;
+  /** Due dates whose amount owed was walked back from a later balance (November 29, 2026). */
+  estimated: number;
   utilization_bps: number | null;
   under_guide: boolean | null;
   /** Every due date in the window, in date order (the dot strip; October 29, 2026). */

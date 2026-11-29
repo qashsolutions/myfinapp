@@ -149,7 +149,8 @@ export interface Carried {
  * Whether a card's last payment cleared its statement (November 29, 2026): p = the latest
  * payment on or before as_of; S = the statement date stepped back a month at a time until on or
  * before p; owed at the end of p's day = owed now − charges after p + money in after p;
- * carried = max(0, that − charges after S up to p's day). 0 = paid_in_full.
+ * carried = max(0, that − charges from S's day up to p's day: a charge on the statement day is
+ * on the next statement at some issuers). 0 = paid_in_full.
  */
 export function carried(
   asOf: unknown,
@@ -181,7 +182,7 @@ export function carried(
   for (const r of rows) {
     const d = iso(r.date);
     if (compareText(d, last) > 0) after += r.direction === "out" ? r.cents : -r.cents;
-    else if (r.direction === "out" && compareText(d, s) > 0) charged += r.cents;
+    else if (r.direction === "out" && compareText(d, s) >= 0) charged += r.cents;
   }
   const left = Math.max(0, owed - after - charged);
   return {
@@ -248,6 +249,8 @@ export interface CreditHabits {
   latest_due_date: string | null;
   next_due_date: string | null;
   paid_in_full_streak: number | null;
+  /** Due dates whose amount owed was walked back from a later balance (November 29, 2026). */
+  estimated: number;
   utilization_bps: number | null;
   under_guide: boolean | null;
   /** Every due date in the window, in date order, with its result (October 29, 2026). */
@@ -339,15 +342,17 @@ export function habits(
   const checked: Day[] = [];
   let unknown = 0;
   const unknownDates = new Set<string>();
+  const estimatedDates = new Set<string>();
   for (const d of window) {
     if (history !== null && !owedByDue.has(iso(d))) {
-      const owedThen = owedOn(history, d);
-      if (owedThen === null) {
+      const found = owedOn(history, d);
+      if (found === null) {
         unknown += 1;
         unknownDates.add(iso(d));
         continue;
       }
-      if (owedThen === 0) owedByDue.set(iso(d), 0);
+      if (found.estimated) estimatedDates.add(iso(d));
+      if (found.owed === 0) owedByDue.set(iso(d), 0);
     }
     checked.push(d);
   }
@@ -414,6 +419,7 @@ export function habits(
     latest_due_date: latest ? latest.due : null,
     next_due_date: next ? iso(next) : null,
     paid_in_full_streak: fullStreak,
+    estimated: results.filter((r) => estimatedDates.has(r.due)).length,
     utilization_bps: util,
     under_guide: util === null ? null : util <= guide,
     dues: window.map((d) => {
@@ -445,18 +451,40 @@ function parseHistory(raw: unknown): History | null {
   return { anchors: parsed, entries, rows: entries.map(cardEntry) };
 }
 
-/** Port of credit._owed_on: what was owed at the end of `day`, or null with no anchor before. */
-function owedOn(history: History, day: Day): number | null {
+/**
+ * Port of credit._owed_on: what was owed at the end of `day` and whether it is estimated, or null.
+ * The latest anchor on or before it carried forward; with none, the earliest anchor after it
+ * walked back through the entries after `day` (estimated), only on or after the card's first
+ * entry (November 29, 2026).
+ */
+function owedOn(history: History, day: Day): { owed: number; estimated: boolean } | null {
   let anchor: History["anchors"][number] | null = null;
   for (const a of history.anchors) {
     if (daysUntil(a.day, day) < 0) continue;
     if (anchor === null || daysUntil(anchor.day, a.day) >= 0) anchor = a;
   }
-  if (anchor === null) return null;
-  const upto = history.entries.filter((_, i) => {
-    const row = history.rows[i];
-    return row !== undefined && daysUntil(row.date, day) >= 0;
-  });
-  const balance = startBalance(anchor.raw, upto).balance_cents ?? 0;
-  return Math.max(0, -balance);
+  if (anchor !== null) {
+    const upto = history.entries.filter((_, i) => {
+      const row = history.rows[i];
+      return row !== undefined && daysUntil(row.date, day) >= 0;
+    });
+    const balance = startBalance(anchor.raw, upto).balance_cents ?? 0;
+    return { owed: Math.max(0, -balance), estimated: false };
+  }
+  let later: History["anchors"][number] | null = null;
+  for (const a of history.anchors) {
+    if (daysUntil(day, a.day) <= 0) continue;
+    // The earliest after it; two on the same day, the later one given.
+    if (later === null || daysUntil(a.day, later.day) > 0 || daysUntil(a.day, later.day) === 0)
+      later = a;
+  }
+  let first: Day | null = null;
+  for (const r of history.rows) if (first === null || daysUntil(r.date, first) > 0) first = r.date;
+  if (later === null || first === null || daysUntil(first, day) < 0) return null;
+  const raw = later.raw as { balance_cents?: unknown };
+  let balance = assertInt(raw.balance_cents, "invalid_integer");
+  for (const r of history.rows)
+    if (daysUntil(day, r.date) > 0 && daysUntil(r.date, later.day) >= 0)
+      balance -= r.direction === "in" ? r.cents : -r.cents;
+  return { owed: Math.max(0, -balance), estimated: true };
 }

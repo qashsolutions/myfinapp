@@ -87,7 +87,10 @@ export function useCreditCards(asOf: string): CreditCardView[] | undefined {
           ? source.details.find((d) => d.account_id === account.id)
           : undefined;
         const dues = account.linked ? source.dues.filter((d) => d.account_id === account.id) : [];
-        const dueDay = account.due_day ?? null;
+        // A linked card's due day is its issuer's (November 29, 2026): the months before the
+        // first statement seen here are checked from the card's own payments, estimated.
+        const dueDay =
+          account.due_day ?? (detail?.due_date ? Number(detail.due_date.slice(8, 10)) : null);
         let habits: CreditHabits | null = null;
         let streakDues: CreditHabits["dues"] = [];
         if (dues.length > 0 || dueDay !== null) {

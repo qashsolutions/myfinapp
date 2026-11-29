@@ -8,6 +8,7 @@
   "latest_due_date": null,
   "next_due_date": null,
   "paid_in_full_streak": null,
+  "estimated": 0,
   "utilization_bps": null,
   "under_guide": null,
   "dues": []

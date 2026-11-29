@@ -251,8 +251,8 @@ function stopped(last: Day, today: Day, intervalHiDays: number): boolean {
  * What a run charges now, or null when it isn't one price (November 29, 2026: a price rise of
  * more than 10% dropped the whole bill). The stretch = the longest run of charges up to the
  * latest that are all within 10% of the latest. It is the price when it is the whole run, or
- * holds at least the interval's minimum run, or the charges before it were one steady price
- * themselves (a single rise or fall). The price is the stretch's median.
+ * the charges before it were one steady price over at least the interval's minimum run (a
+ * single rise or fall), or it holds at least three charges itself. The price is its median.
  */
 function currentPrice(run: RecurringEntry[], minRun: number): number | null {
   const latest = (run[run.length - 1] as RecurringEntry).cents;
@@ -262,9 +262,12 @@ function currentPrice(run: RecurringEntry[], minRun: number): number | null {
   const before = run.slice(0, k);
   const price = medianCents(stretch.map((e) => e.cents));
   if (before.length === 0) return price;
+  // A price change: the steady run before it is a whole run itself; a new price alone needs
+  // three charges (two look-alike purchases a quarter apart are not a bill; November 29, 2026).
   const usual = medianCents(before.map((e) => e.cents));
-  if (before.every((e) => withinTenPercent(e.cents, usual))) return price;
-  return stretch.length >= minRun ? price : null;
+  if (before.length >= minRun && before.every((e) => withinTenPercent(e.cents, usual)))
+    return price;
+  return stretch.length >= Math.max(3, minRun) ? price : null;
 }
 
 export function detect(rawEntries: unknown, asOf: unknown): { series: Series[] } {

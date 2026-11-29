@@ -144,7 +144,9 @@ def carried(as_of: str, statement_date: object, owed_cents: object, entries: obj
     paid in full isn't debt). p = the latest payment (money in) on or before as_of; S = the
     statement date, stepped back a month at a time until it is on or before p. What was owed
     at the end of p's day = owed now − charges after p + money in after p (entries on or
-    before as_of). carried = max(0, that − charges after S up to p's day). 0 = paid_in_full,
+    before as_of). carried = max(0, that − charges from S's day up to p's day; a charge on the
+    statement day is on the next statement at some issuers, so it never counts as carried).
+    0 = paid_in_full,
     else carried; no payment or no statement date = unknown."""
     today = parse_date(as_of)
     owed = _int(owed_cents, "invalid_amount")
@@ -168,7 +170,7 @@ def carried(as_of: str, statement_date: object, owed_cents: object, entries: obj
     )
     owed_then = owed - after
     charged = sum(
-        r["cents"] for r in rows if r["direction"] == "out" and statement < r["date"] <= last
+        r["cents"] for r in rows if r["direction"] == "out" and statement <= r["date"] <= last
     )
     left = max(0, owed_then - charged)
     return {
@@ -336,13 +338,17 @@ def habits(
     checked = []
     unknown = 0
     unknown_dates = set()
+    estimated_dates = set()
     for d in window:
         if history is not None and d not in owed_by_due:
-            owed_then = _owed_on(history, d)
-            if owed_then is None:
+            found = _owed_on(history, d)
+            if found is None:
                 unknown += 1
                 unknown_dates.add(d)
                 continue
+            owed_then, estimated = found
+            if estimated:
+                estimated_dates.add(d)
             if owed_then == 0:
                 owed_by_due[d] = 0
         checked.append(d)
@@ -406,6 +412,8 @@ def habits(
         "latest_due_date": results[-1]["due_date"].isoformat() if results else None,
         "next_due_date": upcoming[0].isoformat() if upcoming else None,
         "paid_in_full_streak": full_streak,
+        # Due dates whose amount owed was walked back from a later balance (November 29, 2026).
+        "estimated": sum(1 for r in results if r["due_date"] in estimated_dates),
         "utilization_bps": util,
         "under_guide": None if util is None else util <= guide,
         "dues": dues_out,
@@ -430,13 +438,28 @@ def _balance_history(raw: object) -> dict | None:
     return {"anchors": parsed, "entries": entries, "rows": rows}
 
 
-def _owed_on(history: dict, day) -> int | None:
-    """What was owed at the end of `day`, or None with no anchor on or before it. The latest
-    anchor wins; two on the same day, the later one given."""
+def _owed_on(history: dict, day) -> tuple[int, bool] | None:
+    """What was owed at the end of `day` and whether it is estimated, or None with no anchor at
+    all. The latest anchor on or before it, carried forward through the entries after it
+    (forecast.start_balance; two on the same day, the later one given). With none on or before
+    it (November 29, 2026: a card linked today has a year of entries and one balance), the
+    earliest anchor after it, walked back through the entries after `day` up to that anchor's
+    day: estimated, and only on or after the card's first entry (before it nothing is known)."""
     before = [a for a in history["anchors"] if a[0] <= day]
-    if not before:
-        return None
-    anchor = max(before, key=lambda a: (a[0], a[1]))[2]
-    upto = [e for e, r in zip(history["entries"], history["rows"], strict=True) if r["date"] <= day]
-    balance = forecast.start_balance(anchor, upto)["balance_cents"]
-    return max(0, -balance)
+    if before:
+        anchor = max(before, key=lambda a: (a[0], a[1]))[2]
+        upto = [
+            e for e, r in zip(history["entries"], history["rows"], strict=True) if r["date"] <= day
+        ]
+        balance = forecast.start_balance(anchor, upto)["balance_cents"]
+        return max(0, -balance), False
+    after = [a for a in history["anchors"] if a[0] > day]
+    first = min((r["date"] for r in history["rows"]), default=None)
+    if not after or first is None or day < first:
+        return None  # before the card's own entries reach, nothing is known: never missed
+    when, _, raw = min(after, key=lambda a: (a[0], -a[1]))
+    balance = _int(raw.get("balance_cents"))
+    for r in history["rows"]:
+        if day < r["date"] <= when:
+            balance -= r["cents"] if r["direction"] == "in" else -r["cents"]
+    return max(0, -balance), True

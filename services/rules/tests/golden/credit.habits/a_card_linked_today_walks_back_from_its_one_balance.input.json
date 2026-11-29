@@ -1,0 +1,73 @@
+{
+  "due_dates": [],
+  "due_day": 25,
+  "payments": [
+    {
+      "date": "2026-09-20",
+      "cents": 40000
+    },
+    {
+      "date": "2026-10-20",
+      "cents": 30000
+    },
+    {
+      "date": "2026-11-20",
+      "cents": 20000
+    }
+  ],
+  "minimum_cents": 2500,
+  "statements": [],
+  "statement_balance_cents": null,
+  "current_balance_cents": 35000,
+  "limit_cents": null,
+  "as_of": "2026-11-28",
+  "months": 3,
+  "guide_bps": 3000,
+  "balance_history": {
+    "anchors": [
+      {
+        "as_of": "2026-11-28",
+        "balance_cents": -35000
+      }
+    ],
+    "entries": [
+      {
+        "date": "2026-08-10",
+        "direction": "out",
+        "amount_cents": 40000
+      },
+      {
+        "date": "2026-09-10",
+        "direction": "out",
+        "amount_cents": 30000
+      },
+      {
+        "date": "2026-09-20",
+        "direction": "in",
+        "amount_cents": 40000
+      },
+      {
+        "date": "2026-10-10",
+        "direction": "out",
+        "amount_cents": 20000
+      },
+      {
+        "date": "2026-10-20",
+        "direction": "in",
+        "amount_cents": 30000
+      },
+      {
+        "date": "2026-11-10",
+        "direction": "out",
+        "amount_cents": 35000
+      },
+      {
+        "date": "2026-11-20",
+        "direction": "in",
+        "amount_cents": 20000
+      }
+    ]
+  },
+  "since": "2026-08-10",
+  "until": "2026-11-28"
+}
