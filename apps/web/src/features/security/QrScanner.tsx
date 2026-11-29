@@ -97,7 +97,7 @@ export function QrScanner({
         <strong>{problem === "denied" ? "Camera is off for Qash" : "No camera here"}</strong>
         <span>
           {problem === "denied"
-            ? "Allow the camera in your phone's settings, or type the code instead."
+            ? "Allow the camera in your phone's settings. Or type the code instead."
             : "Type the code from the computer instead."}
         </span>
         <Button variant="secondary" block onClick={onCancel}>
@@ -114,7 +114,7 @@ export function QrScanner({
       <p className="scan__hint" role="status">
         {problem === "other_code"
           ? "That's not a Qash code. Point at the code on the computer."
-          : "Point your camera at the code on the computer"}
+          : "Point your camera at the computer's code"}
       </p>
       <Button variant="secondary" block onClick={onCancel}>
         Type the code instead

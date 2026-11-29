@@ -44,7 +44,7 @@ export function InvitesWaiting({
       return false;
     }
     await rememberInvite(db, invite.id, email);
-    setNote(`Reminder sent to ${email}. The new link works for the same 7 days.`);
+    setNote(`Reminder sent to ${email}. The new link expires on the same day.`);
     await onChanged();
     return true;
   }
@@ -143,7 +143,7 @@ export function InvitesWaiting({
       >
         <p>
           {asking?.why === "who"
-            ? "This device doesn't have the address. Type the email you invited and Qash checks it's the one."
+            ? "This device doesn't have the address. Type the email you invited. Qash checks it's the right one."
             : "This device doesn't have the address. Type the email you invited."}
         </p>
         <label className="auth__field">

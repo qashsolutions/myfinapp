@@ -145,7 +145,7 @@ export function JoinSplit() {
             </ul>
           </Card>
           <p className="auth__hint">
-            Joining is free. Qash never moves money and never asks for your bank or card.
+            Joining is free. Qash never moves money. It never asks for your bank or card.
           </p>
           {needsName ? (
             <label className="auth__field">

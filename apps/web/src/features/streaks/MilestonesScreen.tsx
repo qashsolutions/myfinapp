@@ -87,7 +87,7 @@ export function MilestonesScreen() {
             </details>
           ) : null}
           <p className="auth__fineprint">
-            Read from your own entries and jars, on this device. Nothing here is sent anywhere.
+            From your entries and jars, on this device. Nothing here is sent anywhere.
           </p>
         </>
       )}

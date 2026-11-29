@@ -165,7 +165,7 @@ export function ChallengeDetail() {
             )}
           </>
         ) : goal === null ? (
-          <p>Your target for this challenge lives on the device you joined from.</p>
+          <p>Your target isn't on this device. It's on the one you joined from.</p>
         ) : null}
       </Card>
       <Card as="section" aria-label={ended ? "Final leaderboard" : "Leaderboard"}>
@@ -181,7 +181,7 @@ export function ChallengeDetail() {
       </Card>
       {group.helped_open ? <WhatHelped group={group} onSaved={accept} /> : null}
       <p className="auth__fineprint">
-        Members see your name and % only, never your dollars. Your target and deposits stay on this
+        Members see your name and % only. Never your dollars. Your target and deposits stay on this
         device.
       </p>
       {!group.is_owner ? (
@@ -209,7 +209,7 @@ export function ChallengeDetail() {
         </Button>
       ) : null}
       {!group.is_owner && final ? (
-        <p className="auth__fineprint">Your result stays on the final board for everyone.</p>
+        <p className="auth__fineprint">Your result stays on everyone's final board.</p>
       ) : null}
       <GroupInvite
         group={group}

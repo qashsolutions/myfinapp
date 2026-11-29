@@ -21,7 +21,7 @@ export function YourDocuments() {
       {rows && rows.length === 0 ? (
         <Card>
           <Word>None</Word>
-          <p>Statements and documents you add show here, newest first.</p>
+          <p>Statements and documents you add show here. Newest comes first.</p>
           <p>
             <Link to="/import">Add statements &amp; documents</Link>
           </p>
@@ -54,8 +54,10 @@ export function YourDocuments() {
             ))}
           </ol>
           <p className="auth__fineprint">
-            The first date is the one the document gives, the second the day it was added. Only
-            names and these facts are kept, on this device; long numbers in a name show as ••4821.
+            The first date comes from the document. The second is the day you added it.
+          </p>
+          <p className="auth__fineprint">
+            This device keeps only names and these facts. Long numbers in names show as ••4821.
           </p>
         </>
       ) : null}

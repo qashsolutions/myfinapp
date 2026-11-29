@@ -89,7 +89,7 @@ export function CustomizeCards<Id extends string>({
 
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      <p className="auth__hint">Drag a card into place, or switch it off. Saved as you go.</p>
+      <p className="auth__hint">Drag cards into place, or switch them off. Saved as you go.</p>
       <ol ref={list} className="customize" aria-label={listLabel}>
         {local.order.map((id, i) => {
           const info = infoOf.get(id);

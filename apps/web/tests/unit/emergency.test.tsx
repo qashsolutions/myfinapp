@@ -155,7 +155,7 @@ describe("Emergency fund as a jar", () => {
     await waitFor(() => expect(runway).toHaveTextContent("0.5 months"));
     expect(runway).toHaveTextContent("essentials $2,600.00/month (needs from your budget)");
     expect(screen.getByRole("region", { name: "Milestones" })).toHaveTextContent(
-      "Set a monthly amount to see when you'd get there.",
+      "Set a monthly amount to see your date.",
     );
   });
 });

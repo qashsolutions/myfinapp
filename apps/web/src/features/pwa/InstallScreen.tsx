@@ -69,7 +69,7 @@ export function InstallScreen() {
       <h1 className="auth__title">Install {APP_NAME}</h1>
       <p className="auth__lede">
         {target === "desktop"
-          ? "Opens from your Dock or taskbar, like any app. Free."
+          ? "Opens from your Dock or taskbar. Like any app. Free."
           : "One tap from your Home Screen. Free."}
       </p>
       {target === "iphone_other" ? (

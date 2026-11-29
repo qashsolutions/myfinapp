@@ -209,9 +209,7 @@ export function NotificationSettings() {
         return (
           <>
             <BudgetAlertOptions prefs={prefs} update={update} />
-            <p className="auth__hint">
-              Choose which budget lines alert on Budget → Adjust budget alerts.
-            </p>
+            <p className="auth__hint">Pick lines under Budget → Adjust budget alerts.</p>
           </>
         );
       case "weekly_recap":
@@ -297,8 +295,8 @@ export function NotificationSettings() {
             <p>
               <strong>Push is off {here === null ? "on this device" : "in this browser"}.</strong>{" "}
               {needsHomeScreen()
-                ? "On iPhone, add Qash to your Home Screen first; then push works."
-                : "Turn it on to get these on this device."}
+                ? "On iPhone, add Qash to your Home Screen. Then push works."
+                : "Turn it on to get these alerts."}
             </p>
             {here === false && data.push.subscribed ? (
               <p className="auth__hint">It's on in another browser or device.</p>
@@ -471,8 +469,8 @@ export function NotificationSettings() {
       <Card as="section" aria-label="Security alerts">
         <p className="receipt-card__title">Security alerts are always on</p>
         <p className="group-row__meta">
-          New sign-ins, passkey changes, exports, email changes and deletion requests, sent by
-          email, and push if allowed.
+          New sign-ins, passkey changes and exports. Email changes and deletion requests too. Sent
+          by email, and push if allowed.
         </p>
       </Card>
       <p className="auth__fineprint">

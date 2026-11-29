@@ -46,7 +46,7 @@ export const TYPE_COPY: Record<
     title: pushSettingsTitle("budget_pace"),
     sub: (p) =>
       p.threshold && p.threshold >= 100
-        ? `When a budget line reaches ${p.threshold}% of its plan`
+        ? `When a line reaches ${p.threshold}% of its plan`
         : `At ${p.threshold ?? 90}% and 100% of a budget line's plan`,
   },
   weekly_recap: {

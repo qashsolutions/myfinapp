@@ -277,7 +277,7 @@ export function ForecastScreen() {
                     <dd>{formatCents(view.bufferCents)}</dd>
                   </dl>
                   <p className="auth__hint">
-                    Each day: start + pay − bills − daily spending. We guess the next days look like
+                    Each day: start + pay − bills − daily spending. We guess coming days look like
                     recent ones.
                   </p>
                 </details>

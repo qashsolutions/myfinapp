@@ -53,8 +53,8 @@ export function ImportPreview({
     return (
       <AlreadyAdded
         earlier={earlier}
-        why={`Every one of its ${prepared.found} ${prepared.found === 1 ? "transaction" : "transactions"} is already in Qash. The last statement for ${account.label}`}
-        anywayNote="Adding it anyway only lists the file in Your documents; no transaction is added twice."
+        why="Every transaction in it"
+        anywayNote="Added anyway, it's just listed in Your documents. No transaction is added twice."
         onKeep={() => navigate(ENTRIES_PATH)}
         onAnyway={() => setAnyway(true)}
       />
@@ -84,12 +84,12 @@ export function ImportPreview({
           role="note"
         >
           {pdfCheck.reconciles === true
-            ? "Read from a PDF. The rows add up to your statement's ending balance."
+            ? "The rows match the PDF's ending balance."
             : pdfCheck.reconciles === false
-              ? "Read from a PDF, and the rows don't add up to your statement's ending balance: a line may be missing or read the wrong way round. Check them against your statement, or download a CSV, OFX or QFX from your bank instead."
-              : "Read from a PDF. Check a few rows against your statement; a CSV, OFX or QFX from your bank is the surest."}
+              ? "The rows don't match the PDF's ending balance. Check them, or use CSV, OFX or QFX."
+              : "Check a few rows against your PDF. A CSV, OFX or QFX is surest."}
           {pdfCheck.skipped > 0
-            ? ` ${pdfCheck.skipped} ${pdfCheck.skipped === 1 ? "line that looked like a transaction" : "lines that looked like transactions"} couldn't be read.`
+            ? ` ${pdfCheck.skipped} likely transaction ${pdfCheck.skipped === 1 ? "line" : "lines"} couldn't be read.`
             : ""}
         </p>
       ) : null}
@@ -112,11 +112,7 @@ export function ImportPreview({
           </div>
         ) : null}
       </Card>
-      <Toggle
-        label="Keep a copy of the file on this device"
-        checked={keepFile}
-        onChange={onKeepFile}
-      />
+      <Toggle label="Keep the file on this device" checked={keepFile} onChange={onKeepFile} />
       <Button block onClick={onImport} disabled={busy}>
         {prepared.fresh === 0
           ? "Add it to Your documents"

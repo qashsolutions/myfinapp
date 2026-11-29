@@ -49,7 +49,7 @@ export function NotificationPrePrompt({
       <p className="auth__hint">A few useful nudges. No spam, no marketing.</p>
       <ul className="install-benefits">
         <li>
-          <strong>Challenge check-ins.</strong> One reminder a day, at a time you pick
+          <strong>Challenge check-ins.</strong> One a day, at a time you pick
         </li>
         <li>
           <strong>Bills due soon.</strong> 3 days before a bill you've added
@@ -72,8 +72,8 @@ export function NotificationPrePrompt({
         {failed && !canRetry ? "Close" : "Not now"}
       </Button>
       <p className="auth__hint">
-        Change anytime in Settings. On iPhone, {APP_NAME} must be on your Home Screen first. Alerts
-        never include amounts or merchant names.
+        Change anytime in Settings. On iPhone, put {APP_NAME} on your Home Screen. Alerts never show
+        amounts or merchants.
       </p>
     </Sheet>
   );

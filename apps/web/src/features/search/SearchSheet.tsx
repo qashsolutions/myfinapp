@@ -313,17 +313,19 @@ function SearchSheet() {
       </div>
       <footer className="search-sheet__privacy">
         <p>
-          <strong>Private by design.</strong> Search runs only on this device, over the app and your
-          own entries, jars and bills here. What you type is never sent to Qash or saved. Recent
-          keeps only the screens you opened, here, until you clear it or sign out.
+          <strong>Private by design.</strong> Search runs only on this device. What you type is
+          never sent or saved.
         </p>
         <p>
-          Because we never see your searches, we can't tell when something is hard to find. If you
-          can't find it,{" "}
+          It covers the app, entries, jars and bills. Recent keeps only screens you opened. Clear it
+          anytime, or sign out.
+        </p>
+        <p>
+          We never see what's hard to find. Can't find something?{" "}
           <a
             href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Couldn't find in Qash")}`}
           >
-            tell us
+            Tell us
           </a>{" "}
           what you looked for.
         </p>

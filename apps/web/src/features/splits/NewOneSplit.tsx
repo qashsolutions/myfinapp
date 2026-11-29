@@ -117,8 +117,7 @@ export function NewOneSplit() {
         </label>
       ) : null}
       <p className="auth__hint">
-        We email them an invite; they join free. You add the bill now, and it counts once they're
-        in.
+        We email them an invite to join free. Add the bill now. It counts once they join.
       </p>
       {error ? (
         <p className="auth__error" role="alert">

@@ -204,7 +204,7 @@ describe("streaks when things go wrong (invariant 94)", () => {
     renderApp("/goals?tab=streaks");
     const summary = await card("Streaks summary");
     await waitFor(() =>
-      expect(summary).toHaveTextContent("Put money in a jar to start your first streak."),
+      expect(summary).toHaveTextContent("Your first streak starts with a jar deposit."),
     );
     expect(screen.queryByRole("region", { name: "Set aside" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Pause streaks" })).toBeNull();

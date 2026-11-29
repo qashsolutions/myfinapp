@@ -183,7 +183,7 @@ test("@phone a jar of my own: wrong values said in the sheet, deposits, pause, m
   await page.getByRole("button", { name: "Move money" }).click();
   const move = page.getByRole("dialog", { name: "Move money to another jar" });
   await move.getByRole("button", { name: "Move", exact: true }).click();
-  await expect(move.getByRole("alert")).toHaveText("Enter an amount like 50 and pick a jar.");
+  await expect(move.getByRole("alert")).toHaveText("Enter an amount, like 50. Then pick a jar.");
   await move.getByLabel("To").selectOption({ label: "Travel" });
   await move.getByLabel("Amount").fill("500");
   await move.getByRole("button", { name: "Move", exact: true }).click();
@@ -230,7 +230,7 @@ test("a habit checks in once a day, a payoff takes a balance, spend-less asks th
   const days = page.getByRole("dialog", { name: "How many days?" });
   await days.getByLabel("Or any number of days").fill("400");
   await days.getByRole("button", { name: "Use this" }).click();
-  await expect(days.getByRole("alert")).toHaveText("Pick a whole number of days from 1 to 365.");
+  await expect(days.getByRole("alert")).toHaveText("Pick 1 to 365 days, a whole number.");
   await days.getByLabel("Or any number of days").fill("10");
   await days.getByRole("button", { name: "Use this" }).click();
   await expect(days).toBeHidden();
@@ -267,7 +267,7 @@ test("a habit checks in once a day, a payoff takes a balance, spend-less asks th
   await page.goto("/goals/new");
   await pickKind(page, "Spend less");
   await page.getByRole("button", { name: "Create goal" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Tell us what you usually spend on this first.");
+  await expect(page.getByRole("alert")).toHaveText("First, tell us what you usually spend.");
   const usual = page.getByRole("dialog", { name: /What do you usually spend on/ });
   await usual.getByLabel("Usual monthly spend").fill("380");
   await usual.getByRole("button", { name: "Use this" }).click();
@@ -288,7 +288,7 @@ test("a habit checks in once a day, a payoff takes a balance, spend-less asks th
   await page.goto("/goals/new");
   await page.getByRole("button", { name: "Create jar" }).click();
   const limit = page.getByRole("status", { name: "Plan limit" });
-  await expect(limit).toContainText("Your plan has room for 4 jars and goals, and you have 4.");
+  await expect(limit).toContainText("You have 4 of 4 jars and goals.");
   await expect(limit.getByRole("link", { name: "See plans" })).toBeVisible();
   await expect(page).toHaveURL(/\/goals\/new$/);
 
@@ -445,7 +445,7 @@ test("a challenge between two people: a wrong code, owner-only actions, percenta
   await expect(board.getByRole("listitem")).toHaveCount(1);
   await member.goto(`/groups/join?code=${code}`);
   await expect(member.getByRole("alert")).toHaveText(
-    "The owner removed you from this challenge, so you can't rejoin it.",
+    "The owner removed you from this challenge. You can't rejoin it.",
   );
   expect(await call(member, "GET", `/api/groups/${gid}`)).toMatchObject({ status: 404 });
 
@@ -453,7 +453,7 @@ test("a challenge between two people: a wrong code, owner-only actions, percenta
   await page.getByRole("button", { name: "Invite" }).click();
   await invite.getByRole("button", { name: "New invite code" }).click();
   await expect(invite.getByRole("status")).toHaveText(
-    "New code issued; the old one no longer works.",
+    "New code made. The old one no longer works.",
   );
   expect(await call(page, "POST", "/api/groups/lookup", { code })).toMatchObject({ status: 404 });
 
@@ -516,7 +516,7 @@ test("a challenge that starts later takes no progress yet, dates outside the win
   await page.goto("/goals/new");
   await page.getByRole("button", { name: "Create jar" }).click();
   await expect(page.getByRole("status", { name: "Plan limit" })).toContainText(
-    "Your plan has room for 4 jars and goals, and you have 4.",
+    "You have 4 of 4 jars and goals.",
   );
 });
 
@@ -542,7 +542,7 @@ test("starting or joining a challenge with every place on the plan taken is refu
   await page.getByLabel("Your name, as members will see it").fill("Kim");
   await page.getByRole("button", { name: "Start challenge" }).click();
   const limit = page.getByRole("status", { name: "Plan limit" });
-  await expect(limit).toContainText("Your plan has room for 4 jars and goals, and you have 4.");
+  await expect(limit).toContainText("You have 4 of 4 jars and goals.");
   await expect(limit.getByRole("link", { name: "See plans" })).toBeVisible();
   await expect(page).toHaveURL(/\/groups\/new$/);
 

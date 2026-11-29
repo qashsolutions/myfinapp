@@ -237,13 +237,13 @@ push_founding_ends_soon: "Your Qash Founding membership ends soon. Pick a plan t
 push_founding_ended: "Your Qash Founding membership has ended. Pick a plan to keep going."
 # Getting back in without a passkey (owner decision, October 30, 2026; invariant 74): to the
 # account's own devices when someone starts, and to the partner who can approve. Fixed words.
-push_recovery_started: "Someone asked to get back into your Qash account. Open Qash if it wasn't you."
-push_recovery_partner: "Your partner asked you to help them get back into Qash."
+push_recovery_started: "Someone asked to get into your Qash. Open Qash if it wasn't you."
+push_recovery_partner: "Your partner needs help getting back into Qash."
 # Split bills (November 8, 2026): a reminder (at most once a day per person) and someone
 # joining a group, whose device needs the group key from a member's open app. Fixed words.
 push_split_reminder: "You have a balance in a group."
 push_split_joined: "Someone joined your group. Open Qash to let them in."
-push_split_pending: "A bill in your group is waiting for your OK."
+push_split_pending: "A group bill is waiting for your OK."
 push_split_paid: "Someone says they paid you in a group. Open Qash to confirm."
 push_split_confirmed: "Your payment in a group was confirmed."
 push_split_declined: "A bill you added was declined."
@@ -295,6 +295,6 @@ nudges:
   start_goal:
     vars: []
     title: "Start a savings goal"
-    detail: "Pick something to save for and the pace shows up here."
+    detail: "Pick something to save for. Your pace shows here."
     cta: "New goal"
     to: "/goals/new"

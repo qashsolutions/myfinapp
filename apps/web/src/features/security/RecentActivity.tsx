@@ -48,8 +48,8 @@ export function RecentActivity() {
         </List>
       )}
       <p className="auth__fineprint">
-        Last 30 days. Not you? Sign out that device and remove the passkey. IP addresses are never
-        stored readably.
+        Last 30 days, with no readable IP addresses. Not you? Sign out that device and remove its
+        passkey.
       </p>
     </section>
   );

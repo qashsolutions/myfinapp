@@ -14,7 +14,7 @@ export function PaymentsConfirmed() {
       <ScreenHeader title="Payments I confirmed" actions={null} back="/me" />
       {rows && rows.length === 0 ? (
         <Card>
-          <p>Nothing yet. Each time you tick both boxes before paying someone, it's kept here.</p>
+          <p>Nothing yet. Tick both boxes before you pay someone. Each time is kept here.</p>
         </Card>
       ) : (
         <List card aria-label="Payments I confirmed">
@@ -22,14 +22,13 @@ export function PaymentsConfirmed() {
             <ListRow
               key={p.id}
               label={`${p.to_name} · ${formatCents(p.cents)}`}
-              sublabel={`${formatDateTime(p.at)} · ${APP_NAME[p.app]} ${showHandle(p.app, p.handle)} · I know them · I checked the bills`}
+              sublabel={`${formatDateTime(p.at)} · ${APP_NAME[p.app]} ${showHandle(p.app, p.handle)} · I know them and checked the bills`}
             />
           ))}
         </List>
       )}
       <p className="auth__fineprint">
-        On this device, in your backup and your export. Qash's server keeps only that you saw the
-        warning, and when.
+        Kept on this device, your backup and export. Qash keeps only when you saw the warning.
       </p>
     </>
   );

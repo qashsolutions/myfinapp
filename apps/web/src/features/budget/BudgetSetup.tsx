@@ -135,7 +135,7 @@ export function BudgetSetup({
     } catch (err) {
       setError(
         err instanceof EngineError
-          ? "Enter what you take home each paycheck, like 2600."
+          ? "Enter your take-home per paycheck, like 2600."
           : "Couldn't read that amount.",
       );
       return;
@@ -390,7 +390,7 @@ export function BudgetSetup({
             <span className="sk-card__title">Zero-based</span>
             <Chip tone="pending">Most control</Chip>
           </div>
-          <p>Give every dollar a job until $0 is left to assign. More setup, sharper picture.</p>
+          <p>Give every dollar a job, down to $0. More setup, sharper picture.</p>
           <div className="style-card__legend">
             <span>Left to assign</span>
             <span>{formatCents(m)} → $0</span>

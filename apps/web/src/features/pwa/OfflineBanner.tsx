@@ -32,7 +32,7 @@ export function OfflineBanner() {
         <p className="offline-banner__sub">
           {online
             ? `${pending} ${pending === 1 ? "change" : "changes"} waiting to sync.`
-            : `Changes are saved on this device and sync when you're back.${pending ? ` ${pending} waiting.` : ""}`}
+            : `Changes save on this device. They sync when you're back.${pending ? ` ${pending} waiting.` : ""}`}
         </p>
       </div>
     </div>

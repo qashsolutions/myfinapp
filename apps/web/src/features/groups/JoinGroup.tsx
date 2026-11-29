@@ -22,10 +22,10 @@ import { isFailure, joinGroup, lookupGroup, setDisplayName } from "./useGroups.t
 const CODE = /^STK-[A-Z0-9]{4}$/;
 
 /** Invariant 45: the owner removed this person, so no code lets them back in. */
-export const REMOVED_MESSAGE = "The owner removed you from this challenge, so you can't rejoin it.";
+export const REMOVED_MESSAGE = "The owner removed you from this challenge. You can't rejoin it.";
 
 /** Invariant 56: a challenge past its last day takes nobody new. */
-export const ENDED_MESSAGE = "This challenge has ended, so it can't be joined.";
+export const ENDED_MESSAGE = "This challenge has ended. Nobody new can join.";
 
 function normaliseCode(text: string): string {
   const raw = text
@@ -100,7 +100,7 @@ export function JoinGroup() {
       let baseline: number | null = null;
       if (template.kind === "spend_less") {
         if (!baselineText.trim()) {
-          setError("Tell us what you usually spend on dining in a month.");
+          setError("Tell us what you usually spend on dining.");
           return;
         }
         baseline = await parseAmount(baselineText);
@@ -122,7 +122,7 @@ export function JoinGroup() {
       if (isFailure(result)) {
         setError(
           result.code === "plan_limit"
-            ? "Your plan joins one challenge at a time. Leave the other first, or choose a bigger plan."
+            ? "Your plan joins one challenge at a time. Leave the other first. Or choose a bigger plan."
             : result.code === "removed"
               ? REMOVED_MESSAGE
               : result.code === "ended"
@@ -200,15 +200,15 @@ export function JoinGroup() {
       <Card as="section" aria-label="What the group sees">
         <h2 className="sk-card__title">What the group sees</h2>
         <p>
-          Your display name and % progress. Never your amounts, accounts or transactions; those stay
-          on your device.
+          Your display name and % progress. Never your amounts, accounts or transactions. Those stay
+          on this device.
         </p>
       </Card>
       {preview && !preview.already_member && !ended ? (
         <>
           {template.kind === "spend_less" ? (
             <label className="auth__field">
-              <span className="auth__label">What you usually spend on dining in a month</span>
+              <span className="auth__label">What you usually spend on dining monthly</span>
               <input
                 className="auth__input"
                 inputMode="decimal"
@@ -250,9 +250,8 @@ export function JoinGroup() {
           ) : null}
           {capHit ? (
             <PlanLimit>
-              Your plan has room for {caps.max} jars and goals, and you have {caps.active}. A
-              challenge takes one place too. Finish or remove one first, or choose a bigger plan.
-              Nothing is ever deleted.
+              You have {caps.active} of {caps.max} jars and goals. A challenge takes one place too.
+              Remove one first; nothing is ever deleted.
             </PlanLimit>
           ) : null}
           {error ? (

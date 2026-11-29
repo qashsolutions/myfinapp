@@ -76,7 +76,7 @@ describe("What if: use savings on debt", () => {
     await user.click(within(card).getByRole("switch", { name: "Count Rollover IRA" }));
     expect(await within(card).findByText(/you counted \$6,000\.00\./)).toBeInTheDocument();
     expect(within(card).getByRole("note")).toHaveTextContent(
-      "Retirement money usually costs tax and a penalty if taken out early.",
+      "Retirement money taken out early usually costs tax. There's often a penalty too.",
     );
     expect(screen.getByText(/not advice/)).toBeInTheDocument();
   });

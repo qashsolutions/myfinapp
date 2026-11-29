@@ -302,8 +302,8 @@ describe("the search sheet", () => {
     let dialog = await screen.findByRole("dialog", { name: "Search" });
     // The footer says it plainly
     expect(dialog).toHaveTextContent("Search runs only on this device");
-    expect(dialog).toHaveTextContent("never sent to Qash or saved");
-    expect(within(dialog).getByRole("link", { name: "tell us" })).toHaveAttribute(
+    expect(dialog).toHaveTextContent("never sent or saved");
+    expect(within(dialog).getByRole("link", { name: "Tell us" })).toHaveAttribute(
       "href",
       expect.stringMatching(/^mailto:support@qash\.solutions/),
     );

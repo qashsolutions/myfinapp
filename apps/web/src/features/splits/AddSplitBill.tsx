@@ -409,8 +409,8 @@ function BillForm({
       <ScreenHeader title={editing ? "Edit bill" : "Add a bill"} actions={null} back={back} />
       {entry ? (
         <p className="auth__hint">
-          From your entry · {entry.merchant} · {formatCents(entry.amount_cents)}. Saving keeps only
-          your share in your spending.
+          From {entry.merchant} · {formatCents(entry.amount_cents)}. Only your share counts as
+          spending.
         </p>
       ) : null}
       {byItem ? null : (
@@ -444,13 +444,13 @@ function BillForm({
       ) : (
         <p className="auth__hint">
           {usual.method === "equal"
-            ? `2 · Split equally. ${organizerName} sets how this group splits and approves your bill.`
+            ? `2 · Split equally. ${organizerName} sets the split and approves bills.`
             : `2 · Split by ${usual.method === "shares" ? "shares" : "percent"}: ${live
                 .map(
                   (p) =>
                     `${nameOf(p)} ${usual.method === "shares" ? (usual.values?.[p] ?? 0) : `${(usual.values?.[p] ?? 0) / 100}%`}`,
                 )
-                .join(" · ")}. ${organizerName} sets how this group splits and approves your bill.`}
+                .join(" · ")}. ${organizerName} sets the split and approves bills.`}
         </p>
       )}
       {runsIt && !byItem ? <p className="auth__hint">{METHOD_HELP[method]}</p> : null}
@@ -508,7 +508,7 @@ function BillForm({
           say so and let the organizer invite without losing this bill. */}
       {editing ? null : runsIt ? (
         <p className="split-missing">
-          Someone missing? Only people in the group can be on a bill.{" "}
+          Someone missing? Only group members can be on a bill.{" "}
           <button type="button" className="auth__link" onClick={() => setInviting(true)}>
             Invite someone
           </button>
@@ -516,8 +516,7 @@ function BillForm({
         </p>
       ) : (
         <p className="split-missing">
-          Someone missing? Only people in the group can be on a bill. Ask {organizerName} to invite
-          them.
+          Someone missing? Only group members can be on a bill. Ask {organizerName} to invite them.
         </p>
       )}
       {/* Who's been invited, right here (owner, November 11, 2026): the same list as the group
@@ -651,7 +650,7 @@ function BillForm({
         </>
       ) : null}
       {organizer === null ? null : (
-        <p className="auth__fineprint">Everyone in the group sees this bill and its changes.</p>
+        <p className="auth__fineprint">The group sees this bill and every change.</p>
       )}
     </>
   );

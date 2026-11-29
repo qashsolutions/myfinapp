@@ -23,12 +23,12 @@ describe("trials", () => {
     // 3 days on either plan (owner decision, October 22, 2026)
     expect(await screen.findAllByText("Free for 3 days")).toHaveLength(2);
     expect(screen.getByRole("list", { name: "How the free trial works" })).toHaveTextContent(
-      "We send a friendly reminder the day before it ends.",
+      "We remind you the day before it ends.",
     );
     // How the trial works, up front (October 20, 2026)
     const how = screen.getByRole("list", { name: "How the free trial works" });
-    expect(how).toHaveTextContent("No card needed, and nothing is charged during the trial.");
-    expect(how).toHaveTextContent("What's on your device stays there until you decide.");
+    expect(how).toHaveTextContent("No card needed. Nothing is charged during the trial.");
+    expect(how).toHaveTextContent("What's on this device stays until you decide.");
     await user.click(screen.getByRole("radio", { name: /Connected/ }));
     await user.click(screen.getByRole("button", { name: "Start my 3-day free trial" }));
     await waitFor(() =>
@@ -118,7 +118,7 @@ describe("trials", () => {
     const alert = await screen.findByRole("alert");
     // A friendly update, not a warning (owner, October 20, 2026)
     expect(alert).toHaveTextContent("Your trial has wrapped up");
-    expect(alert).toHaveTextContent(/what's on this device stays here until you decide/);
+    expect(alert).toHaveTextContent(/this device keeps your data\. It stays until you decide/);
     expect(within(alert).getByRole("link", { name: "Download my data" })).toHaveAttribute(
       "href",
       "/me/data",
@@ -145,9 +145,9 @@ describe("trials", () => {
     renderApp("/me/plan");
     const alert = await screen.findByText(title, { selector: ".plan-alert__title" });
     const box = alert.closest(".plan-alert") as HTMLElement;
-    expect(box).toHaveTextContent(/what's on this device stays here until you decide/);
+    expect(box).toHaveTextContent(/this device keeps your data\. It stays until you decide/);
     if (ended !== "trial") expect(box).not.toHaveTextContent(/trial/i);
-    if (ended === "cover_ended") expect(box).toHaveTextContent(/no longer in a household/);
+    if (ended === "cover_ended") expect(box).toHaveTextContent(/no longer in that household/);
     if (ended === "cover_switched") expect(box).toHaveTextContent(/changed to one without/);
     if (offer) {
       expect(box).toHaveTextContent(/Pick a plan/);
@@ -177,7 +177,7 @@ describe("trials", () => {
     renderApp("/budget");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Your plan has ended");
-    expect(alert).toHaveTextContent(/Nothing is deleted: your account stays open/);
+    expect(alert).toHaveTextContent(/Nothing is deleted\. Your account stays open/);
     expect(alert).not.toHaveTextContent(/comes back/);
     expect(within(alert).getByRole("link", { name: "Download my data" })).toBeInTheDocument();
     expect(screen.getByText("Ended · your bank returned the payment")).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe("trials", () => {
     api.billing = { ...api.billing, payment_pending: true };
     renderApp("/me/plan");
     expect(await screen.findByText("Your bank payment is on its way")).toBeInTheDocument();
-    expect(screen.getByText(/up to 4 business days to clear/)).toBeInTheDocument();
+    expect(screen.getByText(/Clearing can take up to 4 business days/)).toBeInTheDocument();
   });
 
   it("a device whose account was deleted elsewhere erases what it kept", async () => {
@@ -223,7 +223,7 @@ describe("trials", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Your data is safe here" }),
     ).toBeInTheDocument();
-    expect(await screen.findByText(/including 1 entry/)).toBeInTheDocument();
+    expect(await screen.findByText(/on this device: 1 entry\./)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Erase it from this device" }));
     await user.click(
       within(await screen.findByRole("dialog", { name: "Erase from this device?" })).getByRole(
@@ -271,14 +271,14 @@ describe("trials", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Welcome back" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Your free trial was already used on this email/)).toBeInTheDocument();
+    expect(screen.getByText(/This email already used its free trial/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /free trial/ })).toBeNull();
     await user.click(screen.getByRole("link", { name: "See plans" }));
     const priv = await screen.findByRole("article", { name: "Private" });
     // No lasting Free plan: the current plan card says what is true, never "Free".
     const current = screen.getByRole("region", { name: "Current plan" });
     expect(current).toHaveTextContent("No plan yet");
-    expect(current).toHaveTextContent("Your free trial was already used on this email.");
+    expect(current).toHaveTextContent("This email already used its free trial.");
     expect(current).not.toHaveTextContent(/Free/);
     await user.click(within(priv).getByRole("button", { name: "Choose Private" }));
     const sheet = await screen.findByRole("dialog", { name: "Before you subscribe" });

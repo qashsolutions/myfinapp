@@ -133,7 +133,7 @@ test("split bills, negative: wrong input, wrong person, used links and organizer
   await readyAccount(stranger, "neg-stranger");
   await stranger.goto(`/splits/join#t=${token}`);
   await expect(stranger.getByRole("alert")).toHaveText(
-    "This invite is for a different email. Sign in with the address it was sent to.",
+    "This invite is for a different email. Sign in with the email it went to.",
   );
   // A second link in the same window: only the part after # changes, and it's read.
   await stranger.goto("/splits/join#t=not-a-real-invite-token");

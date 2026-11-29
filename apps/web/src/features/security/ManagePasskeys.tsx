@@ -82,8 +82,8 @@ export function ManagePasskeys() {
       </List>
       {items && items.length === 1 ? (
         <p className="insight__kind">
-          Add a second passkey, on another device or a security key, so losing this one never locks
-          you out.
+          Add a second passkey to stay safe. Use another device or a security key. Then losing one
+          won't lock you out.
         </p>
       ) : null}
       {notice ? (

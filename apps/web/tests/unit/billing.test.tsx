@@ -171,16 +171,16 @@ describe("Plans & billing", () => {
     expect(founding).toHaveTextContent("Save $110 over 4 years · one payment, no renewal");
     expect(founding).toHaveTextContent("147 of 250 places left");
     expect(screen.queryByText("Receipts & invoices")).not.toBeInTheDocument();
-    expect(screen.getByText(/how to cancel|you can do here any time/)).toBeInTheDocument();
+    expect(screen.getByText(/how to cancel|You can cancel here any time/)).toBeInTheDocument();
     // What every plan promises, above the plans; Connected says its bank data isn't kept
     // (owner, November 24, 2026).
     const every = screen.getByRole("region", { name: "On every plan" });
     for (const promise of ["No AI", "No ads, no analytics", "We can't see your money", "Read-only"])
       expect(within(every).getByText(promise)).toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Connected" })).toHaveTextContent(
-      "Linked bank data passes through our server to your device and isn't kept.",
+      "Linked bank data goes through our server. It reaches your device and isn't kept.",
     );
-    expect(priv).not.toHaveTextContent("passes through our server");
+    expect(priv).not.toHaveTextContent("goes through our server");
 
     await user.click(within(priv).getByRole("button", { name: "Choose Private" }));
     // Before you subscribe: the terms are read and ticked before the payment page.
@@ -447,7 +447,7 @@ describe("Plans & billing", () => {
       }),
     );
     await user.click(pay);
-    expect(await screen.findByText("Done. You're on Connected · yearly now.")).toBeInTheDocument();
+    expect(await screen.findByText("You're now on Connected · yearly.")).toBeInTheDocument();
     expect(api.calls.some((c) => c.path === "/api/billing/checkout")).toBe(false);
     const sent = api.calls.find((c) => c.path === "/api/billing/change")?.body as Record<
       string,
@@ -502,12 +502,12 @@ describe("Plans & billing", () => {
     await user.click(within(sheet).getByRole("button", { name: "Switch now" }));
     expect(
       await screen.findByText(
-        "Done. You're on Private · yearly now. $71.99 credit is on your account for your next bills.",
+        "You're now on Private · yearly. $71.99 credit goes to your next bills.",
       ),
     ).toBeInTheDocument();
     const current = await screen.findByRole("region", { name: "Current plan" });
     await waitFor(() =>
-      expect(current).toHaveTextContent("$71.99 credit on your account, used for your next bills"),
+      expect(current).toHaveTextContent("$71.99 credit, used for your next bills"),
     );
   });
 
@@ -547,14 +547,13 @@ describe("Plans & billing", () => {
     renderApp("/me/delete");
     const card = await screen.findByRole("region", { name: "Your refund" });
     expect(within(card).getByRole("status")).toHaveTextContent("$55.00");
-    expect(card).toHaveTextContent("Back to the card you paid with, not as credit.");
+    expect(card).toHaveTextContent("Back to your card, not as credit.");
+    expect(card).toHaveTextContent("This month is kept, through Nov 9, 2026.");
     expect(card).toHaveTextContent(
-      "We keep this month (it runs to Nov 9, 2026). The months used, this one included, cost the monthly price and the rest of the year comes back",
+      "Months used cost the monthly price. This month counts as used. The rest comes back",
     );
     expect(card).toHaveTextContent("$56.95 unused − $1.95 Stripe card fee = $55.00");
-    expect(card).toHaveTextContent(
-      "Stripe keeps its card fee (2.9% + 30¢) when a payment is refunded, so it comes off the refund.",
-    );
+    expect(card).toHaveTextContent("Stripe keeps its fee: 2.9% + 30¢. It comes off the refund.");
   });
 
   it("Delete account names the bank and its fee when the plan was paid by bank", async () => {
@@ -564,11 +563,9 @@ describe("Plans & billing", () => {
     });
     renderApp("/me/delete");
     const card = await screen.findByRole("region", { name: "Your refund" });
-    expect(card).toHaveTextContent("Back to the bank account you paid with, not as credit.");
+    expect(card).toHaveTextContent("Back to your bank account, not as credit.");
     expect(card).toHaveTextContent("Stripe bank fee");
-    expect(card).toHaveTextContent(
-      "Stripe keeps its bank fee (0.8%, at most $5.00) when a payment is refunded",
-    );
+    expect(card).toHaveTextContent("Stripe keeps its fee: 0.8%, at most $5.00.");
     expect(card).not.toHaveTextContent("card fee");
   });
 
@@ -592,27 +589,27 @@ describe("Plans & billing", () => {
     expect(card).toHaveTextContent("All of it, once your bank payment clears.");
     expect(card).not.toHaveTextContent(/fee comes off the refund|Stripe bank fee|card fee/);
     expect(card).not.toHaveTextContent(/credit/i);
-    expect(card).not.toHaveTextContent("We keep this month");
-    expect(card).toHaveTextContent("no fee comes off");
+    expect(card).not.toHaveTextContent("This month is kept");
+    expect(card).toHaveTextContent("and no fee");
   });
 
   it("a clearing refund names the bank account even when the method reads as card", async () => {
     const card = await refundCard({ refund_cents: 6500, refund_kind: "clearing" });
-    expect(card).toHaveTextContent("bank account you paid with");
+    expect(card).toHaveTextContent("bank account you used");
     expect(card).not.toHaveTextContent(/card/);
   });
 
   it("a monthly plan's refund is its credit, and says so without 'not as credit'", async () => {
     const card = await refundCard({ refund_cents: 3854, refund_kind: "credit" });
-    expect(card).toHaveTextContent("Your credit, paid back to the card you paid with.");
-    expect(card).toHaveTextContent("What comes back is the credit on your account.");
+    expect(card).toHaveTextContent("Your credit goes back to your card.");
+    expect(card).toHaveTextContent("You get back the credit on your account.");
     expect(card).toHaveTextContent("$40.49 credit − $1.95 Stripe card fee = $38.54");
     expect(card).not.toHaveTextContent(/not as credit|yearly|rest of the year/);
   });
 
   it("Founding's refund is the rest of its term, with the card fee", async () => {
     const card = await refundCard({ refund_cents: 10_500, refund_kind: "founding" });
-    expect(card).toHaveTextContent("The rest of your Founding term comes back");
+    expect(card).toHaveTextContent("Unused Founding time comes back");
     expect(card).toHaveTextContent("Stripe card fee");
     expect(card).not.toHaveTextContent(/yearly|rest of the year|credit on your account/);
   });
@@ -639,7 +636,7 @@ describe("Plans & billing", () => {
     await user.click(within(sheet).getByRole("checkbox"));
     await user.click(within(sheet).getByRole("button", { name: "Continue to secure payment" }));
     expect(
-      await screen.findByText(/We can't take a new payment on this account\. Write to support@/),
+      await screen.findByText(/We can't take new payments on this account\. Write to support@/),
     ).toBeInTheDocument();
     expect(billingState.lastUrl).toBeNull();
   });
@@ -652,7 +649,7 @@ describe("Plans & billing", () => {
     await user.click(within(founding).getByRole("button", { name: "Become a Founding member" }));
     await agree(user, "I understand this is one payment for the whole term, and it doesn't renew.");
     expect(
-      await screen.findByText(/To become a Founding member, cancel your current plan first/),
+      await screen.findByText(/To go Founding, cancel your current plan first/),
     ).toBeInTheDocument();
     expect(billingState.lastUrl).toBeNull();
   });
@@ -737,7 +734,7 @@ describe("Plans & billing", () => {
     await user.click(screen.getByRole("button", { name: "Create jar" }));
     const limit = await screen.findByRole("status", { name: "Plan limit" });
     expect(limit).toHaveTextContent(
-      "Your plan has room for 2 jars and goals, and you have 3. Move a finished one to your templates to free its place.",
+      "You have 3 of 2 jars and goals. Move a finished one to your templates.",
     );
     expect(within(limit).getByRole("link", { name: "See plans" })).toHaveAttribute(
       "href",
@@ -801,15 +798,13 @@ describe("Plans & billing", () => {
     renderApp("/import");
     await screen.findByRole("heading", { level: 1, name: "Import a statement" });
     const limit = await screen.findByRole("status", { name: "Plan limit" });
-    expect(limit).toHaveTextContent(
-      "Your plan reads statements for 1 account, and you're using 1.",
-    );
+    expect(limit).toHaveTextContent("Your plan reads 1 account. You use 1.");
     expect(screen.queryByRole("button", { name: "+ New account" })).not.toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Cash/ })).toBeEnabled();
 
     await user.click(screen.getByRole("link", { name: "Goals" }));
     await user.click(await screen.findByRole("radio", { name: "Challenges" }));
-    expect(await screen.findByText(/starting one needs Private or Connected/)).toBeInTheDocument();
+    expect(await screen.findByText(/Starting one needs Private or Connected/)).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "Start a challenge" }));
     await screen.findByRole("heading", { level: 1, name: "Start a challenge" });
     expect(screen.getByRole("button", { name: "Start challenge" })).toBeDisabled();

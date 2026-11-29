@@ -21,7 +21,7 @@ export function SetupHub() {
     <>
       <ScreenHeader title={`Make ${APP_NAME} yours`} actions={null} />
       <p className="setup-hub__lead">
-        Pick any, in any order. Skip what you don't need; you can come back anytime.
+        Pick any, in any order. Skip what you don't need. Come back anytime.
       </p>
       <div
         className="setup-hub__progress"

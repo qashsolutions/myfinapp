@@ -131,7 +131,7 @@ describe("a browser that may erase this device's data (invariant 58)", () => {
       const card = await screen.findByRole("region", { name: "Keep your data safe" });
       expect(card).toHaveTextContent("Review");
       expect(card).toHaveTextContent(
-        "On iPhone, Safari can erase this data after 7 days without a visit. Add Qash to your Home Screen, or turn on backup.",
+        "Safari on iPhone may erase this data. That's after 7 days without a visit. Install Qash, or turn on backup.",
       );
       expect(within(card).getByRole("button", { name: "Add to Home Screen" })).toBeInTheDocument();
       expect(within(card).getByRole("button", { name: "Download a copy" })).toBeInTheDocument();
@@ -236,7 +236,7 @@ describe("an iPad that reports itself as a Mac", () => {
     installFakeApi({ session: readySession() });
     renderApp("/");
     const card = await screen.findByRole("region", { name: "Keep your data safe" });
-    expect(card).toHaveTextContent("On iPad, Safari can erase this data after 7 days");
+    expect(card).toHaveTextContent("Safari on iPad may erase this data. That's after 7 days");
     await user.click(within(card).getByRole("button", { name: "Add to Home Screen" }));
     expect(await screen.findByRole("dialog")).toHaveTextContent(/Share/);
   });

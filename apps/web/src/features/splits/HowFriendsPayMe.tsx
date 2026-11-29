@@ -79,7 +79,7 @@ export function HowFriendsPayMe() {
     const failed = splits.groups.length - saved - waiting;
     setNote(
       splits.groups.length === 0
-        ? "Join a group first; your handles are saved into each group you're in."
+        ? "Join a group first. Your handles save into each group you're in."
         : `Saved in ${saved} ${saved === 1 ? "group" : "groups"}.${
             waiting ? ` ${waiting} still waiting for the group's key.` : ""
           }${failed ? ` ${failed} couldn't be reached; try again online.` : ""}`,
@@ -91,8 +91,8 @@ export function HowFriendsPayMe() {
       <ScreenHeader title="How friends pay me" actions={null} back="/me" />
       <Card>
         <p>
-          When someone in your groups owes you, Pay opens your app with the amount. Only you can
-          change these, after Face ID or your passkey.
+          Friends who owe you tap Pay. It opens your payment app with the amount. Only you can
+          change these, with your passkey.
         </p>
       </Card>
       {HANDLE_APPS.map(([app, label]) => (

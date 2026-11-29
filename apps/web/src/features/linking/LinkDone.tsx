@@ -134,13 +134,13 @@ export function LinkDone() {
         <p role="status">Finishing up with your bank…</p>
       ) : outcome.kind === "cancelled" ? (
         <Card as="div" role="status">
-          <p>Nothing was linked. You can try again any time, or keep uploading statements.</p>
+          <p>Nothing was linked. Try again any time. Or keep uploading statements.</p>
         </Card>
       ) : outcome.kind === "already" ? (
         <Card as="div" role="status">
           <p>
-            {joinNames(outcome.names)} {outcome.names.length === 1 ? "is" : "are"} already linked,
-            so nothing new was added. If it stopped updating, tap Sign in again on it.
+            {joinNames(outcome.names)} {outcome.names.length === 1 ? "is" : "are"} already linked.
+            Nothing new was added. If it stopped updating, tap Sign in again.
           </p>
         </Card>
       ) : outcome.kind === "error" ? (
@@ -169,7 +169,7 @@ export function LinkDone() {
             </Card>
           ) : (
             <p className="auth__hint" role="status">
-              {`Transactions: ${outcome.pulled}. Money in & out and your next 30 days now include them.`}
+              {`Transactions: ${outcome.pulled}. They now show in Money in & out. Next 30 days uses them too.`}
             </p>
           )}
           <section aria-labelledby="linked-h">
@@ -189,13 +189,13 @@ export function LinkDone() {
           {outcome.already.length > 0 ? (
             <p className="auth__hint">
               {joinNames(outcome.already)} {outcome.already.length === 1 ? "was" : "were"} linked
-              already, so {outcome.already.length === 1 ? "it was" : "they were"} not added again.
+              already. {outcome.already.length === 1 ? "It wasn't" : "They weren't"} added again.
             </p>
           ) : null}
           {outcome.failed.length > 0 ? (
             <p className="auth__hint">
-              {joinNames(outcome.failed)} couldn't be read just now, so{" "}
-              {outcome.failed.length === 1 ? "it wasn't" : "they weren't"} linked. Try linking{" "}
+              {joinNames(outcome.failed)} couldn't be read just now.{" "}
+              {outcome.failed.length === 1 ? "It wasn't" : "They weren't"} linked. Try linking{" "}
               {outcome.failed.length === 1 ? "it" : "them"} again.
             </p>
           ) : null}

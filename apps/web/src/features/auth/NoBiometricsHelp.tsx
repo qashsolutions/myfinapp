@@ -64,7 +64,8 @@ export function NoBiometricsHelp({ onUsePhone }: { onUsePhone: () => void }) {
           Show the QR code
         </Button>
         <p className="nobio__more">
-          Your browser may also offer this computer's PIN or password, or a security key.
+          Your browser may offer other ways too. Try this computer's PIN or password. A security key
+          works as well.
         </p>
       </Sheet>
     </>
@@ -102,7 +103,7 @@ export function BluetoothHint({
             ? "Asked for permission? System Settings → Privacy & Security → Bluetooth → your browser on. Then quit the browser (⌘Q) and reopen it."
             : windows
               ? "Asked for permission? Settings → Bluetooth & devices → Bluetooth on. Then reopen the browser."
-              : "Your phone and computer connect over Bluetooth for this."}
+              : "Your phone and computer use Bluetooth for this."}
         </span>
       </span>
     </div>

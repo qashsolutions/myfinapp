@@ -245,7 +245,7 @@ export function DesktopSteps({ browser }: { browser: "chrome" | "edge" | "safari
         <Step
           n={1}
           title="Click the install icon"
-          hint="On this page, at the right end of the address bar. Not in a new tab."
+          hint="At the right end of the address bar. Stay on this page, not a new tab."
         >
           <AddressBar glow={<InstallIcon />} />
         </Step>
@@ -257,9 +257,11 @@ export function DesktopSteps({ browser }: { browser: "chrome" | "edge" | "safari
         </Step>
       </ol>
       <p className="istep__hint install-or">
-        No icon? Open the menu ⋮ → Cast, save, and share → Install {APP_NAME}.
-        {browser === "other" ? " Or open this page in Chrome, Edge or Safari." : ""}
+        No icon? Open the menu ⋮. Choose Cast, save, and share → Install {APP_NAME}.
       </p>
+      {browser === "other" ? (
+        <p className="istep__hint install-or">Or use Chrome, Edge or Safari.</p>
+      ) : null}
     </>
   );
 }

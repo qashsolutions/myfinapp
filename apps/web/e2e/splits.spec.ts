@@ -216,7 +216,7 @@ test("@phone split bills: a free guest joins from the email link, disputes, pays
   await expect(check).toContainText("Money you send can't be pulled back.");
   await expect(check).toContainText("Changed recently");
   await check.getByRole("checkbox", { name: /in real life/ }).check();
-  await check.getByRole("checkbox", { name: "I checked the bills and I owe this amount." }).check();
+  await check.getByRole("checkbox", { name: "I checked the bills. I owe this amount." }).check();
   await check.getByRole("button", { name: "Continue" }).click();
   await expect(check.getByRole("link", { name: "Open Venmo · $60.00" })).toHaveAttribute(
     "href",

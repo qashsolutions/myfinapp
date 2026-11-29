@@ -407,7 +407,7 @@ export function changeText(
     const n = option.count ?? 0;
     return `Check ${n === 1 ? "1 subscription" : `${n} subscriptions`} → ${yearly} a year`;
   }
-  return `${formatCentsTidy(option.addCents ?? 0)} more a month on debts → about ${yearly} less interest a year`;
+  return `${formatCentsTidy(option.addCents ?? 0)} more a month on debts. About ${yearly} less interest a year.`;
 }
 
 /** The one change's before and after: a month against a year, or the debt-free date sooner. */

@@ -181,7 +181,7 @@ export function LinkWithPhone() {
           <span>
             {phase.kind === "failed"
               ? "Check your connection and try again."
-              : "Codes last 2 minutes. Get a new one when your phone is ready."}
+              : "Codes last 2 minutes. Get a new one once your phone's ready."}
           </span>
           <Button block onClick={() => void start()}>
             Show a new code
@@ -192,7 +192,7 @@ export function LinkWithPhone() {
       {phase.kind === "limited" ? (
         <div className="link__end sk-card" role="alert">
           <strong>That's 3 codes this hour</strong>
-          <span>For your safety, try again in an hour, or sign in with email now.</span>
+          <span>For your safety, try again in an hour. Or sign in with email now.</span>
         </div>
       ) : null}
 

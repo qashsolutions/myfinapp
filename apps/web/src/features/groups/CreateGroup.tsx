@@ -78,7 +78,7 @@ export function CreateGroup() {
       let baseline: number | null = null;
       if (template.kind === "spend_less") {
         if (!baselineText.trim()) {
-          setError("Tell us what you usually spend on dining in a month.");
+          setError("Tell us what you usually spend on dining.");
           return;
         }
         baseline = await parseAmount(baselineText);
@@ -177,7 +177,7 @@ export function CreateGroup() {
       </label>
       {template.kind === "spend_less" ? (
         <label className="auth__field">
-          <span className="auth__label">What you usually spend on dining in a month</span>
+          <span className="auth__label">What you usually spend on dining monthly</span>
           <input
             className="auth__input"
             inputMode="decimal"
@@ -219,9 +219,8 @@ export function CreateGroup() {
       ) : null}
       {capHit ? (
         <PlanLimit>
-          Your plan has room for {caps.max} jars and goals, and you have {caps.active}. A challenge
-          takes one place too. Finish or remove one first, or choose a bigger plan. Nothing is ever
-          deleted.
+          You have {caps.active} of {caps.max} jars and goals. A challenge takes one place too.
+          Remove one first; nothing is ever deleted.
         </PlanLimit>
       ) : null}
       {error ? (
@@ -231,7 +230,7 @@ export function CreateGroup() {
       ) : null}
       {!canCreate ? (
         <PlanLimit>
-          Starting a challenge needs Private or Connected. Joining one with a code is on every plan.
+          Starting a challenge needs Private or Connected. Any plan can join one with a code.
         </PlanLimit>
       ) : null}
       <Button block onClick={start} disabled={busy || !canCreate}>

@@ -41,12 +41,10 @@ export function ExportData({
       const failure = failureOf(r);
       if (failure?.code === "recently_recovered") {
         setStatus(
-          "Your account details join the export a day after getting back in; this one has what's on this device.",
+          "You just got back in without a passkey. Account details join the export a day later. This one has what's on this device.",
         );
       } else if (failure && failure.code !== "step_up_required") {
-        setStatus(
-          "Couldn't reach the server for your account details; the export has only what's on this device.",
-        );
+        setStatus("Couldn't get your account details. This export has only what's on this device.");
       } else if (!failure) server = r.data ?? null;
       const at = new Date();
       const files = await collectExport(db, server, at.toISOString());
@@ -59,8 +57,8 @@ export function ExportData({
       if (saved) onSaved?.();
       setStatus(
         saved
-          ? `Saved ${name} (${files.length} files). Keep it somewhere safe; it holds your money data. Your backup and household keys aren't in it: they stay on this device, and nothing changes for you.`
-          : `Prepared ${name} (${files.length} files), but this browser didn't offer a download.`,
+          ? `Saved ${name} (${files.length} files). Keep it safe, it holds your money data. Backup and household keys stay out of it.`
+          : `Made ${name} (${files.length} files). This browser didn't offer a download.`,
       );
     } catch {
       setStatus("Couldn't build the export. Try again.");

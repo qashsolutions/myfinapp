@@ -21,7 +21,7 @@ const POINTS: Array<[string, string, string]> = [
   [
     "phone",
     "Your data stays on your device",
-    "On Private, statements and receipts are read on your device. Connected links your bank and cards, read-only.",
+    "Private reads statements and receipts on your device. Connected links your bank and cards, read-only.",
   ],
   ["lock", "We never see your bank password", `Sign in with an email code and ${biometricName()}`],
   ["shield", "No ads. No AI services.", "Everything runs on your device"],
@@ -91,7 +91,7 @@ export function Welcome() {
       const closed = keptAccount();
       if (closed) {
         setNote(
-          `Your account closed on ${formatDate(closed.closed_at)}, so its passkey no longer signs in. Your data is still on this device.`,
+          `Your account closed on ${formatDate(closed.closed_at)}. Its passkey no longer signs in. Your data is still on this device.`,
         );
         return;
       }
@@ -122,8 +122,8 @@ export function Welcome() {
       <span className="auth__install-text">
         <strong>Install {APP_NAME} first</strong>
         {iphone
-          ? "On iPhone, the Home Screen app keeps its own data. Add it first, then sign in there."
-          : "Full screen, works offline, one tap from your home screen."}
+          ? "The Home Screen app keeps its own data. Add it first, then sign in there."
+          : "Full screen and works offline. One tap from your home screen."}
       </span>
       <Button variant="secondary" onClick={() => setGuide(true)}>
         How
@@ -184,7 +184,7 @@ export function Welcome() {
         <>
           <h1 className="auth__hero">Keep more of what you earn.</h1>
           <p className="auth__lead">
-            See money in and out, spot a shortfall before it happens, and save toward what matters.
+            See money in and out. Spot a shortfall before it happens. Save toward what matters.
           </p>
           {keptEntry}
           {install}

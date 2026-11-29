@@ -55,10 +55,9 @@ export function KeptOnPhone() {
       <ScreenHeader title="Your data is safe here" actions={null} />
       <Card>
         <p>
-          Your Qash account closed on {formatDate(kept.closed_at)}, when your plan wrapped up.
-          Everything you added is still on this device
-          {entries ? `, including ${entries} ${entries === 1 ? "entry" : "entries"}` : ""}, and it
-          stays here until you decide.
+          Your Qash account closed on {formatDate(kept.closed_at)}. It's all on this device
+          {entries ? `: ${entries} ${entries === 1 ? "entry" : "entries"}` : ""}. It stays here
+          until you decide.
         </p>
       </Card>
       <Button
@@ -67,7 +66,7 @@ export function KeptOnPhone() {
           const saved = await downloadKept(db);
           setNote(
             saved
-              ? "Downloaded. Keep the file somewhere safe; it holds your money data."
+              ? "Downloaded. Keep the file safe. It holds your money data."
               : "This browser didn't offer a download. Try another browser on this device.",
           );
         }}
@@ -78,7 +77,7 @@ export function KeptOnPhone() {
         Start again with Qash
       </Button>
       <p className="auth__hint">
-        Sign up again with the same email on this device, and Qash offers to bring this data in.
+        Sign up again with the same email here. Qash then offers to bring this data in.
       </p>
       {note ? (
         <p className="auth__hint" role="status">
@@ -94,8 +93,7 @@ export function KeptOnPhone() {
         title="Erase from this device?"
       >
         <p className="auth__lead">
-          This removes your Qash data from this device for good. Download it first if you want a
-          copy.
+          This erases your Qash data from this device. Want a copy? Download it first.
         </p>
         <Button
           block
@@ -179,7 +177,7 @@ export function BringBackOffer() {
     >
       {state === "done" ? (
         <>
-          <p className="auth__lead">Everything from before is back, right where you left it.</p>
+          <p className="auth__lead">Everything from before is back.</p>
           <Button block onClick={close}>
             Done
           </Button>
@@ -187,8 +185,8 @@ export function BringBackOffer() {
       ) : (
         <>
           <p className="auth__lead">
-            This device still has your data from before ({formatDate(kept.closed_at)}). Bring it
-            into your new account?
+            This device has your old data. It's from {formatDate(kept.closed_at)}. Bring it into
+            your new account?
           </p>
           <Button
             block

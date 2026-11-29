@@ -177,7 +177,7 @@ export function GrowCard({
           <Word>{state.plan.already_enough ? "Ahead" : PACE_WORD[state.pace.status]}</Word>
           <p role="status">
             {state.plan.already_enough
-              ? `What you have could grow to ${formatCents(state.plan.saved_grows_to_cents)} by then.`
+              ? `What you have could reach ${formatCents(state.plan.saved_grows_to_cents)} by then.`
               : growLineOf(
                   state.plan.monthly_needed_cents,
                   state.plan.future_cost_cents,
@@ -212,7 +212,7 @@ export function GrowCard({
         </p>
       )}
       <p className="sk-card__eyebrow">
-        An illustration at the rates you chose, not a prediction or advice.
+        At the rates you chose. An illustration, not a prediction or advice.
       </p>
     </Card>
   );

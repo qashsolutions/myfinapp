@@ -46,14 +46,14 @@ export const RETRYABLE_OUTCOMES: readonly PushOutcome[] = [
 /** One plain message per outcome: what happened, and what to try. */
 export function pushOutcomeText(outcome: PushOutcome): string {
   if (isNativePlatform() && (outcome === "denied" || outcome === "blocked"))
-    return `Notifications are off for ${APP_NAME} in this device's settings. Turn them on there, then try again.`;
+    return `${APP_NAME} notifications are off in this device's settings. Turn them on there, then try again.`;
   switch (outcome) {
     case "subscribed":
       return "Notifications are on.";
     case "blocked":
-      return "This browser didn't allow notifications. Private windows can't get them: try a normal window, or check the browser's site settings.";
+      return "This browser didn't allow notifications. Private windows can't get them. Try a normal window, or check site settings.";
     case "denied":
-      return "Notifications are blocked for this site. Allow them in the browser's site settings, then try again. Private windows can't get notifications.";
+      return "This site's notifications are blocked. Allow them in the browser's site settings. Private windows can't get them.";
     case "dismissed":
       return "The browser's question closed without an answer. Tap Turn on notifications to see it again.";
     case "push_failed":
@@ -63,7 +63,7 @@ export function pushOutcomeText(outcome: PushOutcome): string {
     case "not_saved":
       return "Couldn't save this device for notifications. Try again in a minute.";
     case "needs_home_screen":
-      return `On iPhone, add ${APP_NAME} to your Home Screen first (Me → Install ${APP_NAME}), then come back.`;
+      return `On iPhone, add ${APP_NAME} to your Home Screen. Use Me → Install ${APP_NAME}. Then come back.`;
     case "unavailable":
       return "Push isn't set up on the server yet.";
     default:

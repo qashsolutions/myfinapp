@@ -186,7 +186,7 @@ describe("own kinds and words on Subscriptions", () => {
     await user.click(within(screen.getByRole("list", { name: "Your kinds" })).getByText("Toys"));
     const edit = await screen.findByRole("dialog", { name: "Edit Toys" });
     await user.click(within(edit).getByRole("button", { name: "Remove Toys" }));
-    expect(edit).toHaveTextContent("1 subscription goes back to the kind from its name.");
+    expect(edit).toHaveTextContent("1 subscription goes back to its name's kind.");
     await user.click(within(edit).getByRole("button", { name: "Remove Toys" }));
     await waitFor(async () => expect(await db.own_subscription_kinds.count()).toBe(0));
     expect((await db.recurring_series.get("s-club"))?.subscription_kind).toBeNull();

@@ -62,7 +62,7 @@ describe("statement import, read on the device", () => {
     expect(await screen.findByText("statement_oct.csv")).toBeInTheDocument();
     expect(screen.getByText("CSV · 4 rows")).toBeInTheDocument();
     expect(
-      screen.getByText("Read on this device, one file at a time. Never uploaded."),
+      screen.getByText("Read one at a time, on this device. Never uploaded."),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "+ New account" }));
@@ -107,7 +107,7 @@ describe("statement import, read on the device", () => {
     expect(summary).toHaveTextContent("Ending balance (Oct 8)$2,100.00");
     expect(screen.getByText(/Account number masked to ••4821/)).toBeInTheDocument();
     // The original file is kept only when the person turns it on (November 16, 2026).
-    const keep = screen.getByRole("switch", { name: "Keep a copy of the file on this device" });
+    const keep = screen.getByRole("switch", { name: "Keep the file on this device" });
     expect(keep).not.toBeChecked();
     await user.click(keep);
     expect(keep).toBeChecked();
@@ -254,7 +254,7 @@ describe("statement import, read on the device", () => {
     // Nothing new: it says it's the same, when it was added and what it became, and asks.
     const same = await screen.findByRole("region", { name: "Same as before" });
     expect(same).toHaveTextContent(
-      /Every one of its 4 transactions is already in Qash\. The last statement for Cash was added on .*: Cash · 4 transactions\. Nothing new in this file\./,
+      /Every transaction in it was added on .*: Cash · 4 transactions\. Nothing new in this file\./,
     );
     expect(within(same).getByRole("button", { name: "Keep what's there" })).toBeEnabled();
     await user.click(within(same).getByRole("button", { name: "Add it anyway" }));
@@ -797,7 +797,7 @@ describe("PDF statement (fast-follow 2)", () => {
     );
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "This lists investments you own (positions), not money in and out, so there's nothing to import.",
+      "This lists investments, not money in and out. Qash reads bank and card statements.",
     );
     expect(within(alert).getByRole("link", { name: "Open Net worth" })).toHaveAttribute(
       "href",
@@ -835,10 +835,10 @@ describe("PDF statement (fast-follow 2)", () => {
     expect(within(card).queryByLabelText("Your word for it")).toBeNull();
     await user.click(within(card).getByRole("radio", { name: "Other" }));
     await user.click(within(card).getByRole("button", { name: "Add to Net worth" }));
-    expect(within(card).getByRole("alert")).toHaveTextContent("Say what it is");
+    expect(within(card).getByRole("alert")).toHaveTextContent("Name it in a word or two");
     expect(within(card).getByLabelText("Your word for it")).toHaveFocus();
     await user.type(within(card).getByLabelText("Your word for it"), "Pension");
-    expect(card).toHaveTextContent("and kind (Pension) are kept");
+    expect(card).toHaveTextContent("and kind (Pension)");
     await user.click(within(card).getByRole("button", { name: "Add to Net worth" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Net worth" })).toBeInTheDocument();
     expect(await openDb("u1").net_worth_items.toArray()).toMatchObject([
@@ -1012,7 +1012,7 @@ describe("PDF statement (fast-follow 2)", () => {
     expect(
       within(rows[2] as HTMLElement).getByRole("button", { name: "Remove" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/1 need a quick check first: pick the account/)).toBeInTheDocument();
+    expect(screen.getByText(/1 need an account picked first/)).toBeInTheDocument();
 
     // Do all: the document goes to Net worth; the CSV waits for its check.
     await user.click(screen.getByRole("button", { name: "Do all 1" }));
@@ -1061,7 +1061,7 @@ describe("PDF statement (fast-follow 2)", () => {
     const second = await screen.findByRole("region", { name: "Your files" });
     await waitFor(() =>
       expect(second).toHaveTextContent(
-        "SameAll of these were added before. Nothing new; Add anyway on a file to add it again.",
+        "SameAll of these were added before. Nothing new here. Tap Add anyway to add one again.",
       ),
     );
     const again = within(screen.getByRole("list", { name: "Files picked" })).getAllByRole(
@@ -1093,7 +1093,7 @@ describe("PDF statement (fast-follow 2)", () => {
     await user.upload(screen.getByLabelText(/Choose a statement file/), many);
     // Private (the fake's plan) reads 5 at a time.
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You picked 7 files. Private reads 5 at a time and 10 MB in all, so 2 wait for the next batch.",
+      "You picked 7 files. Private reads 5 files, 10 MB, at once. 2 wait for the next batch.",
     );
     const rows = within(screen.getByRole("list", { name: "Files picked" })).getAllByRole(
       "listitem",
@@ -1109,7 +1109,7 @@ describe("PDF statement (fast-follow 2)", () => {
     Object.defineProperty(big, "size", { value: 3.4 * 1024 * 1024 });
     await user.upload(screen.getByLabelText(/Choose a statement file/), big);
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "This file is 3.4 MB; files can be up to 2 MB. Download one month or a CSV instead.",
+      "This file is 3.4 MB. The limit is 2 MB each. Download one month, or a CSV instead.",
     );
     expect(screen.getByText("Brokerage_annual.pdf")).toBeInTheDocument();
   });
@@ -1165,9 +1165,7 @@ describe("PDF statement (fast-follow 2)", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Match columns" })).toBeNull();
     // The PDF's own check, said before anything is imported (October 22, 2026).
-    expect(
-      screen.getByText("Read from a PDF. The rows add up to your statement's ending balance."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("The rows match the PDF's ending balance.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Import 3/ }));
     await screen.findByRole("heading", { level: 1, name: "Money in & out" });
 

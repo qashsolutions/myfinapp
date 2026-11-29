@@ -125,7 +125,7 @@ describe("Budget", () => {
     );
     const insight = await screen.findByRole("region", { name: "Needs are $462.00 over plan" });
     expect(insight).toHaveTextContent(
-      "Rent alone is 32% of take-home. That's common. Your split is yours to change",
+      "Rent alone is 32% of take-home. That's common. Change your split anytime",
     );
 
     expect(await db.budgets.count()).toBe(1);

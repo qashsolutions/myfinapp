@@ -148,9 +148,8 @@ export function AccountPicker({
         <li className="sk-list__item">
           {capped ? (
             <PlanLimit>
-              Your plan reads statements for {accountsMax}{" "}
-              {accountsMax === 1 ? "account" : "accounts"}, and you're using {importedCount}. Choose
-              a bigger plan to import into more. What's here stays.
+              Your plan reads {accountsMax} {accountsMax === 1 ? "account" : "accounts"}. You use{" "}
+              {importedCount}. Bigger plans read more, and keep what's here.
             </PlanLimit>
           ) : adding ? (
             <div className="auth__field" style={{ padding: "8px 0" }}>

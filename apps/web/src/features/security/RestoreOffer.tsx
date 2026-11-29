@@ -62,9 +62,7 @@ export function RestoreOffer() {
           <p className="restore-offer__title" id="restore-offer">
             Your backup is ready for this device
           </p>
-          <p className="restore-offer__sub">
-            Bring your entries, budgets and jars here in one step.
-          </p>
+          <p className="restore-offer__sub">Bring your entries, budgets and jars here.</p>
         </span>
       </div>
       <div className="restore-offer__actions">

@@ -233,7 +233,7 @@ export function GoalDetail() {
       {ended ? (
         <Card as="section" aria-label="Challenge ended">
           <Word>Ended</Word>
-          <p>This challenge has ended. Everything here is kept, and it no longer uses a place.</p>
+          <p>This challenge has ended. Everything here is kept. It no longer uses a place.</p>
         </Card>
       ) : null}
       {notStarted ? (
@@ -244,8 +244,8 @@ export function GoalDetail() {
       ) : null}
       {overCap ? (
         <PlanLimit>
-          Read-only: your plan has room for {caps.max} jars and goals, and this one came after them.
-          Everything here is kept. Finish or remove another, or choose a bigger plan.
+          Read-only: past your plan's {caps.max} jars and goals. Everything is kept. Remove another
+          to use it.
         </PlanLimit>
       ) : null}
       {!readOnly && (goal.kind === "save" || goal.kind === "payoff") ? (
@@ -309,9 +309,7 @@ export function GoalDetail() {
                 : `${formatCents(-p.current)} over your usual so far.`
               : ""}
           </p>
-          <p className="sk-card__eyebrow">
-            Spending comes from your entries in {goal.title} this month.
-          </p>
+          <p className="sk-card__eyebrow">Spending is this month's entries in {goal.title}.</p>
         </Card>
       ) : null}
 
@@ -329,7 +327,7 @@ export function GoalDetail() {
           {goal.kind === "save" && p.status !== "reached" ? (
             <p className="sk-card__eyebrow">
               <Link to={`/what-if?goal=${encodeURIComponent(goal.id)}`}>
-                What if I spent less and put it here?
+                What if I spent less and saved here?
               </Link>
             </p>
           ) : null}

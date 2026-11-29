@@ -49,7 +49,7 @@ export function LaterChart({ p }: { p: LaterProjection }) {
           className="later__chart"
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label={`Savings from age ${first.age} to ${end.age}: ${formatCents(lo(last))} to ${formatCents(hi(last))}, about ${formatCents(mid(last))} at the middle rate.${p.target_cents > 0 ? ` Goal ${formatCents(p.target_cents)}.` : ""}`}
+          aria-label={`Savings at age ${end.age}: ${formatCents(lo(last))} to ${formatCents(hi(last))}. About ${formatCents(mid(last))} at the middle rate.${p.target_cents > 0 ? ` Goal ${formatCents(p.target_cents)}.` : ""}`}
         >
           <line x1={LEFT} y1={H - BOTTOM} x2={W} y2={H - BOTTOM} stroke="var(--c-line)" />
           <polygon points={band} fill="var(--c-a2)" opacity="0.35" />

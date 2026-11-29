@@ -42,7 +42,7 @@ export function MonthReviewAdjust({
             checked={prefs.homeCard}
             onChange={(on) => save(HOME_CARD_KEY, on)}
             label="Show on Home"
-            description="A card at the start of each month for the month just ended"
+            description="A card each month about the month before"
           />
           <ChipsOrOwn
             name="review-days"
@@ -57,7 +57,7 @@ export function MonthReviewAdjust({
               parse: (text) => {
                 const n = parseWholeNumber(text, 1, SHOW_DAYS_MAX);
                 return n === null
-                  ? { error: `Enter a whole number of days from 1 to ${SHOW_DAYS_MAX}.` }
+                  ? { error: `Enter a whole number, 1 to ${SHOW_DAYS_MAX} days.` }
                   : { value: String(n) };
               },
             }}

@@ -51,8 +51,8 @@ export function GrowChart({
   const startApart = Math.abs(y(first.cost_cents) - y(savedNow)) >= NEAR;
   const when = formatMonth(`${last.month}-01`);
   const label =
-    `Cost rising from ${formatCents(first.cost_cents)} today to ${formatCents(last.cost_cents)} by ${when}. ` +
-    `Saving ${formatCents(monthly)} a month${savedNow > 0 ? ` on top of ${formatCents(savedNow)} saved now` : ""} comes to ${formatCents(last.saved_cents)} by then.`;
+    `Cost rising: ${formatCents(first.cost_cents)} today, ${formatCents(last.cost_cents)} by ${when}. ` +
+    `${savedNow > 0 ? `Saved now: ${formatCents(savedNow)}. ` : ""}Saving ${formatCents(monthly)} a month reaches ${formatCents(last.saved_cents)} by then.`;
   return (
     <>
       <div ref={box} className="chart-box">

@@ -144,7 +144,7 @@ describe("Notifications", () => {
     const sheet = await openPrompt(user);
     await user.click(within(sheet).getByRole("button", { name: "Turn on notifications" }));
     expect(await within(sheet).findByRole("alert")).toHaveTextContent(
-      "This browser didn't allow notifications. Private windows can't get them: try a normal window, or check the browser's site settings.",
+      "This browser didn't allow notifications. Private windows can't get them. Try a normal window, or check site settings.",
     );
     // Nothing another tap could change: no spinner, no disabled button, a way out.
     expect(within(sheet).queryByRole("button", { name: /Turn on|Try again/ })).toBeNull();
@@ -218,7 +218,7 @@ describe("Notifications", () => {
     await user.click(within(sheet).getByRole("button", { name: "Turn on notifications" }));
     // Chrome's private window answers Block itself, without showing the question
     expect(await within(sheet).findByRole("alert")).toHaveTextContent(
-      "Notifications are blocked for this site. Allow them in the browser's site settings, then try again. Private windows can't get notifications.",
+      "This site's notifications are blocked. Allow them in the browser's site settings. Private windows can't get them.",
     );
     expect(ask).toHaveBeenCalledTimes(1);
     await user.click(within(sheet).getByRole("button", { name: "Close" }));

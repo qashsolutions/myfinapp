@@ -263,7 +263,7 @@ describe("Settings + data rights", () => {
     expect(button).toBeDisabled();
     await user.click(
       screen.getByRole("checkbox", {
-        name: "I understand this permanently deletes my account and its data.",
+        name: "I understand: this deletes my account for good.",
       }),
     );
     expect(button).toBeEnabled();

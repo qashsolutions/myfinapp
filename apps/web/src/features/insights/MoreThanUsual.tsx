@@ -30,8 +30,8 @@ export function MoreThanUsual({
             <span>
               {categories.get(f.category_id)?.name ?? "A category"}
               <span className="insight__sub">
-                {formatCents(f.current_cents)} so far vs about {formatCents(f.usual_cents)} by this
-                point
+                {formatCents(f.current_cents)} so far, usually about {formatCents(f.usual_cents)} by
+                now
               </span>
             </span>
             <strong>+{formatCents(f.increase_cents)}</strong>
@@ -42,7 +42,7 @@ export function MoreThanUsual({
         {cardText("spending_up", {}, result.flagged[0]?.category_id ?? "")}
       </p>
       <p className="auth__fineprint">
-        Compared with the same days of your last{" "}
+        Compared with the same days before. That's your last{" "}
         {result.months_used === 1 ? "month" : `${result.months_used} months`} with entries.
       </p>
     </Card>

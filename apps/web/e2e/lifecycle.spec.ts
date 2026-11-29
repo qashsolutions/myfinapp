@@ -48,7 +48,7 @@ test("budget your way, a jar, export, sign out and back in with the passkey, del
   await page.goto("/me");
   await page.getByRole("button", { name: "Delete account" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Delete account" })).toBeVisible();
-  await page.getByText("I understand this permanently deletes my account and its data.").click();
+  await page.getByText("I understand: this deletes my account for good.").click();
   await page.getByRole("button", { name: "Delete forever" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Your account is deleted" }),

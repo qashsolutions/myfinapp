@@ -54,7 +54,7 @@ export function PasskeySetup() {
         e.code === "cancelled"
           ? "No passkey was created. Tap Create passkey to try again."
           : e.code === "unsupported"
-            ? "This browser can't create passkeys. Try Safari on iPhone, or Chrome or Edge on a computer."
+            ? "This browser can't create passkeys. Try Safari on iPhone. On a computer, try Chrome or Edge."
             : e.message,
       );
     } finally {
@@ -72,8 +72,8 @@ export function PasskeySetup() {
           </span>
           <h1 className="auth__title">You're protected</h1>
           <p className="auth__lead">
-            Passkey saved on this device. {APP_NAME} will lock after 5 minutes of inactivity and ask
-            for {bio} to reopen. You can change that in Sign-in &amp; security.
+            Passkey saved on this device. {APP_NAME} locks after 5 idle minutes. Change that in
+            Sign-in &amp; security.
           </p>
         </div>
         <div className="auth__spacer" />
@@ -97,8 +97,8 @@ export function PasskeySetup() {
           Protect {APP_NAME} with {bio}
         </h1>
         <p className="auth__lead">
-          We'll create a passkey on this device. You'll unlock with {bio}, or your device passcode
-          if {bio} isn't available. It's required to keep your money data safe.
+          We'll create a passkey on this device. You'll unlock with {bio} or your device passcode.
+          It's required to keep your money data safe.
         </p>
       </div>
       <ul className="auth__points sk-card">

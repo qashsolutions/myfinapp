@@ -143,7 +143,7 @@ export function HomeScreen() {
             <>
               <Word className="home__hero-word">Start</Word>
               <p className="sk-card__hero sk-card__hero--empty">Nothing yet</p>
-              <p>Add your first entry or statement and this fills in.</p>
+              <p>Add an entry or statement. This fills in.</p>
             </>
           )}
         </Card>
@@ -272,7 +272,7 @@ export function HomeScreen() {
             {home.forecast.loading
               ? "Working it out…"
               : home.forecast.needsBalance
-                ? "Add your account balance to see 30 days ahead"
+                ? "Add your balance to see 30 days ahead"
                 : projection?.shortfall
                   ? shortfallLine(projection)
                   : projection

@@ -81,7 +81,7 @@ export function sizeOf(bytes: number): string {
 export function limitsNote(rows: BatchRow[], limits: ImportLimits, plan: string): string | null {
   const later = rows.filter((r) => r.status === "later").length;
   if (later === 0) return null;
-  return `You picked ${rows.length} files. ${plan} reads ${limits.import_files_max} at a time and ${limits.import_batch_mb} MB in all, so ${later === 1 ? "1 waits" : `${later} wait`} for the next batch.`;
+  return `You picked ${rows.length} files. ${plan} reads ${limits.import_files_max} files, ${limits.import_batch_mb} MB, at once. ${later === 1 ? "1 waits" : `${later} wait`} for the next batch.`;
 }
 
 /** The statement's last four, as the statement says it. */

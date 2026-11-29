@@ -123,7 +123,7 @@ export function BillsScreen() {
             <Card as="div" role="group" aria-label="Start your debt plan">
               <Illustration name="card" tone="a3" />
               <Word>Start</Word>
-              <p>Add a card or loan to see your debt-free date.</p>
+              <p>Add a card or loan. See your debt-free date.</p>
               <p className="group-row__meta">
                 Add its balance, rate and minimum. Qash never moves your money.
               </p>

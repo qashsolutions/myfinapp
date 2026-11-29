@@ -97,7 +97,7 @@ describe("A household is one plan (invariant 54)", () => {
     renderApp(`/household/join?code=HH-ABCDEF#k=${key}`);
     // Not sent to /start: the household's plan is the way in.
     expect(await screen.findByText(/invited you to share a household/)).toHaveTextContent("Asha");
-    expect(screen.getByText(/One price covers both of you/)).toBeInTheDocument();
+    expect(screen.getByText(/One price covers you both/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Join Asha's household" }));
     await screen.findByRole("heading", { level: 1, name: "Couples & household" });
     // The plan was asked for again after joining, and the app opens to it.
@@ -123,7 +123,9 @@ describe("A household is one plan (invariant 54)", () => {
     renderApp("/me/plan");
     const card = await screen.findByRole("region", { name: "Current plan" });
     await waitFor(() =>
-      expect(card).toHaveTextContent("This plan covers you and your partner in your household"),
+      expect(card).toHaveTextContent(
+        "This plan covers you and your partner. One price covers you both.",
+      ),
     );
   });
 
@@ -163,7 +165,7 @@ describe("Paying for a plan of one's own in a household (owner decision, October
     renderApp(`/household/join?code=HH-ABCDEF#k=${"a".repeat(43)}`);
     expect(
       await screen.findByText(
-        "You pay for Private yourself. In a household one plan covers you both. Stop yours at the end of its paid period?",
+        "You pay for Private yourself. In a household one plan covers you both. Stop yours when its paid period ends?",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Join Asha's household" })).toBeNull();
@@ -192,7 +194,7 @@ describe("Paying for a plan of one's own in a household (owner decision, October
     api.access = { state: "subscribed", plan: "private" };
     renderApp(`/household/join?code=HH-ABCDEF#k=${"a".repeat(43)}`);
     expect(
-      await screen.findByText("You bought it in the App Store, so you stop it there."),
+      await screen.findByText("You bought it in the App Store. Stop it there."),
     ).toBeInTheDocument();
   });
 

@@ -121,7 +121,7 @@ describe("Welcome recognises returning people", () => {
     installFakeApi();
     renderApp("/welcome");
     expect(await screen.findByText("Install Qash first")).toBeInTheDocument();
-    expect(screen.getByText(/the Home Screen app keeps its own data/)).toBeInTheDocument();
+    expect(screen.getByText(/The Home Screen app keeps its own data/)).toBeInTheDocument();
   });
 
   it("the signed-out pages carry the website's footer, row for row", async () => {

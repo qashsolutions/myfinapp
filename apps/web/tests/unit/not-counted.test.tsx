@@ -123,6 +123,6 @@ describe("Rename and Don't count (item 7, October 20, 2026)", () => {
     expect(twin?.id).toBe("cafe2");
     installFakeApi({ session: readySession() });
     renderApp("/entries/cafe?duplicate=cafe2");
-    expect(await screen.findByText(/Looks like a duplicate of Corner Cafe/)).toBeInTheDocument();
+    expect(await screen.findByText(/Same as Corner Cafe/)).toBeInTheDocument();
   });
 });

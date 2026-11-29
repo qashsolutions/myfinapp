@@ -100,16 +100,15 @@ export function DeleteAccount() {
         </ul>
       </Card>
       <p className="auth__hint">
-        Other devices erase their copy the next time they open, within 30 days. A paid plan ends
-        now, with no further charges.
+        Other devices erase their copy on next open. A paid plan ends now. No more charges.
       </p>
       {refund === null || refund === 0 ? null : (
         <Card as="section" aria-label="Your refund">
           <p className="sk-card__eyebrow">Your refund</p>
           {refund === "unknown" ? (
             <p role="status">
-              Back to your card: the months of your plan after this one. We couldn't work out the
-              amount right now.
+              Your plan's months after this one come back. They go back to your card. We can't work
+              out the amount right now.
             </p>
           ) : detail ? (
             <RefundLines refund={refund} detail={detail} />
@@ -124,7 +123,7 @@ export function DeleteAccount() {
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
         />
-        <span>I understand this permanently deletes my account and its data.</span>
+        <span>I understand: this deletes my account for good.</span>
       </label>
       {error ? (
         <p className="auth__error" role="alert">
@@ -148,7 +147,7 @@ export function DeleteAccount() {
  * month kept with what comes back after it.
  */
 function RefundLines({ refund, detail }: { refund: number; detail: Credit }) {
-  const timing = "Stripe sends it at once; your bank usually shows it in 5 to 10 days.";
+  const timing = "Stripe sends it at once. It usually shows in 5 to 10 days.";
   if (detail.refund_kind === "clearing") {
     return (
       <>
@@ -158,9 +157,9 @@ function RefundLines({ refund, detail }: { refund: number; detail: Credit }) {
         <p>
           <strong>All of it, once your bank payment clears.</strong>
         </p>
+        <p className="auth__hint">The plan never started. So no month is kept, and no fee.</p>
         <p className="auth__hint">
-          The plan never started, so no month is kept and no fee comes off. It goes back to the bank
-          account you paid with; your bank usually shows it 5 to 10 days after the payment clears.
+          It goes to the bank account you used. It shows 5 to 10 days after clearing.
         </p>
       </>
     );
@@ -169,21 +168,21 @@ function RefundLines({ refund, detail }: { refund: number; detail: Credit }) {
   const to = bank ? "bank account" : "card";
   const feeTaken = detail.refund_before_fee_cents > refund;
   const kept = detail.kept_until
-    ? `We keep this month (it runs to ${formatDate(detail.kept_until)}). `
+    ? `This month is kept, through ${formatDate(detail.kept_until)}.`
     : "";
   const after =
     detail.refund_kind === "credit"
-      ? "What comes back is the credit on your account."
+      ? "You get back the credit on your account."
       : detail.refund_kind === "founding"
-        ? "The rest of your Founding term comes back, in proportion to what you paid."
+        ? "Unused Founding time comes back. You get its share of what you paid."
         : detail.refund_kind === "unused"
-          ? "The months used, this one included, cost the monthly price and the rest of the year comes back, plus any credit on your account."
-          : "The rest of what you paid comes back, plus any credit on your account.";
+          ? "Months used cost the monthly price. This month counts as used. The rest comes back, plus any account credit."
+          : "The rest of what you paid comes back. Any credit on your account comes back too.";
   const fee = !feeTaken
     ? ""
     : bank
-      ? `Stripe keeps its bank fee (${(detail.refund_bank_fee_bps ?? 80) / 100}%, at most ${formatCents(detail.refund_bank_fee_cap_cents ?? 500)}) when a payment is refunded, so it comes off the refund. `
-      : `Stripe keeps its card fee (${detail.refund_fee_bps / 100}% + ${detail.refund_fee_fixed_cents}¢) when a payment is refunded, so it comes off the refund. `;
+      ? `Stripe keeps its fee: ${(detail.refund_bank_fee_bps ?? 80) / 100}%, at most ${formatCents(detail.refund_bank_fee_cap_cents ?? 500)}. It comes off the refund.`
+      : `Stripe keeps its fee: ${detail.refund_fee_bps / 100}% + ${detail.refund_fee_fixed_cents}¢. It comes off the refund.`;
   return (
     <>
       <p className="sk-card__hero" role="status">
@@ -192,8 +191,8 @@ function RefundLines({ refund, detail }: { refund: number; detail: Credit }) {
       <p>
         <strong>
           {detail.refund_kind === "credit"
-            ? `Your credit, paid back to the ${to} you paid with.`
-            : `Back to the ${to} you paid with, not as credit.`}
+            ? `Your credit goes back to your ${to}.`
+            : `Back to your ${to}, not as credit.`}
         </strong>
       </p>
       {feeTaken ? (
@@ -204,11 +203,10 @@ function RefundLines({ refund, detail }: { refund: number; detail: Credit }) {
           = {formatCents(refund)}
         </p>
       ) : null}
-      <p className="auth__hint">
-        {kept}
-        {after} {fee}
-        {timing}
-      </p>
+      {kept ? <p className="auth__hint">{kept}</p> : null}
+      <p className="auth__hint">{after}</p>
+      {fee ? <p className="auth__hint">{fee}</p> : null}
+      <p className="auth__hint">{timing}</p>
     </>
   );
 }

@@ -33,9 +33,7 @@ test("@phone statements: a PDF that reconciles, a QFX into the same account, and
   await page.getByRole("button", { name: /^\+ New account: .*4821/ }).click();
   await page.getByRole("button", { name: "Read file" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Review import" })).toBeVisible();
-  await expect(
-    page.getByText("Read from a PDF. The rows add up to your statement's ending balance."),
-  ).toBeVisible();
+  await expect(page.getByText("The rows match the PDF's ending balance.")).toBeVisible();
   await page.getByRole("button", { name: "Import 4 transactions" }).click();
   // It opens on the statement's newest month, not an empty one.
   await expect(page.getByText("October 2026")).toBeVisible();

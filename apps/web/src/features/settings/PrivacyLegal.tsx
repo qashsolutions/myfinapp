@@ -26,16 +26,15 @@ export function PrivacyLegal() {
         <Card as="section" aria-label="Data we never collect">
           <ul>
             <li>
-              Bank passwords or logins. Linking is read-only through Plaid, on your bank's own page.
+              Bank passwords or logins. Linking is read-only, through Plaid. You sign in on your
+              bank's page.
             </li>
             <li>
-              Your transactions, statements, receipts, budgets or jars, on our servers. They live on
-              this device; on Connected, linked transactions pass through without being stored.
+              Your money data on our servers. It all lives on this device. Linked transactions pass
+              through, never stored.
             </li>
             <li>Other members' amounts. Groups share percentages and display names only.</li>
-            <li>
-              Location or camera details from receipt photos; they are stripped before saving.
-            </li>
+            <li>Location or camera details from receipt photos. We strip them before saving.</li>
             <li>Anything for advertising. No ad trackers, no data sales.</li>
           </ul>
         </Card>

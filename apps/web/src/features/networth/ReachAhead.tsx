@@ -162,9 +162,7 @@ export function AheadCard({ summary }: { summary: NetWorthSummary }) {
     return (
       <Card as="section" aria-label="Net worth ahead" className="worth-ahead">
         <Word>Start</Word>
-        <p className="worth-ahead__line">
-          Add investments or retirement to see how they could grow.
-        </p>
+        <p className="worth-ahead__line">Add investments or retirement. See how they could grow.</p>
       </Card>
     );
   if (!points || !rates) return null;
@@ -205,9 +203,11 @@ export function AheadCard({ summary }: { summary: NetWorthSummary }) {
         ))}
       </ul>
       <p className="worth-ahead__note">
-        Investments and retirement grow at {pct(rates[0])}, {pct(rates[1])} or {pct(rates[2])} a
-        year, your rates in <Link to="/insights/later">Later</Link>; cash, home, car and debts stay
-        as they are. An illustration, not a prediction or advice.
+        Investments and retirement use your <Link to="/insights/later">Later</Link> rates. Those are{" "}
+        {pct(rates[0])}, {pct(rates[1])} or {pct(rates[2])} a year.
+      </p>
+      <p className="worth-ahead__note">
+        Cash, home, car and debts stay the same. An illustration, not a prediction or advice.
       </p>
     </Card>
   );

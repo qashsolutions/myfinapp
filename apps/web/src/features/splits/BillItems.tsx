@@ -182,7 +182,7 @@ export function BillItems({
         />
       </label>
       <p className="auth__hint">
-        Tax, tip and fees are shared by what each person had.
+        Tax, tip and fees are shared too. Each pays by what they had.
         {total !== null ? ` Total ${formatCents(total)}.` : ""}
       </p>
     </fieldset>

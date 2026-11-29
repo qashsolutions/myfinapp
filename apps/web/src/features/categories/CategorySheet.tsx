@@ -73,7 +73,7 @@ export function CategorySheet({
     } catch (e) {
       setProblem(
         e instanceof Error && e.message === "too_many"
-          ? "You have as many of your own categories as Qash keeps. Remove one first."
+          ? "You've hit the limit of your own categories. Remove one first."
           : "That didn't save. Try again.",
       );
     }
@@ -114,7 +114,9 @@ export function CategorySheet({
               </label>
             ))}
           </fieldset>
-          <p className="auth__fineprint">Totals don't change; only the category they show under.</p>
+          <p className="auth__fineprint">
+            Totals don't change. Only the category they show under does.
+          </p>
           <Button block variant="danger" disabled={!moveTo} onClick={() => void remove()}>
             Move and remove {editing.name}
           </Button>
@@ -164,7 +166,7 @@ export function CategorySheet({
           {editing?.is_default ? (
             <Toggle
               label="Show when picking a category"
-              description="Hidden, it stays on the entries already in it"
+              description="Hidden, it stays on entries already in it"
               checked={!editing.hidden}
               onChange={(on) => void updateCategory(db, editing.id, { hidden: !on })}
             />

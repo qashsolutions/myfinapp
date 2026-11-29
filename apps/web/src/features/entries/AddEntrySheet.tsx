@@ -193,7 +193,7 @@ export function AddEntrySheet() {
         return;
       }
       if (splitCents <= 0 || splitCents >= cents) {
-        setError("The split amount must be more than zero and less than the total.");
+        setError("The split must be more than zero. It must be less than the total.");
         return;
       }
     }
@@ -204,7 +204,7 @@ export function AddEntrySheet() {
     if (parentId && back < 0) {
       const parent = await db.entries.get(parentId);
       if (parent && parent.amount_cents + back <= 0) {
-        setError("A part can't be more than what's left on the entry it was split from.");
+        setError("A part can't be more than what's left.");
         return;
       }
     }
@@ -509,7 +509,7 @@ export function AddEntrySheet() {
           {correctionOffer ? (
             <Toggle
               label={`Always put ${existing?.merchant} in ${categoryName(categoryId)}`}
-              description="Becomes one of your category rules: future imports use it, and past uncategorized entries that match move too"
+              description="Becomes one of your category rules. Future imports use it. Past matching entries with no category move too."
               checked={alwaysRule}
               onChange={setAlwaysRule}
             />
@@ -538,7 +538,7 @@ export function AddEntrySheet() {
           <div className="fields">
             <Toggle
               label={`Rename all ${alike + 1} like this`}
-              description="Future statements and bank updates use this name too"
+              description="Future statements and bank updates get this name"
               checked={renameAll}
               onChange={setRenameAll}
             />
@@ -555,7 +555,7 @@ export function AddEntrySheet() {
           ) : null}
           <Toggle
             label="Count in my spending"
-            description="Off: left out of totals, budgets and insights; still in your balance"
+            description="Off: left out of totals, budgets and insights. Still in your balance."
             checked={isCounted}
             onChange={setIsCounted}
           />
@@ -649,9 +649,9 @@ export function AddEntrySheet() {
         <p className="auth__fineprint">Saved on this device only.</p>
         {existing && twin ? (
           <p className="auth__hint" role="note">
-            Looks like a duplicate of {twin.merchant} on {formatDay(twin.date)} (
-            {accountLabel(accounts?.find((a) => a.id === twin.account_id))}). If it is, delete this
-            one: your balance stays right.
+            Same as {twin.merchant} on {formatDay(twin.date)} (
+            {accountLabel(accounts?.find((a) => a.id === twin.account_id))})? If so, delete this
+            one. Your balance stays right.
           </p>
         ) : null}
         {existing ? (

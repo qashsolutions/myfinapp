@@ -259,7 +259,7 @@ export function CreditHabitsScreen() {
       {cards && cards.length === 0 ? (
         <Card>
           <Word>Start</Word>
-          <p>Add a credit card account to see its payment habits here.</p>
+          <p>Add a credit card account. See its payment habits here.</p>
           <Link to="/me/accounts" className="auth__link">
             Accounts
           </Link>

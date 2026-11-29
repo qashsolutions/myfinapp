@@ -195,7 +195,7 @@ describe("PWA extras", () => {
     installFakeApi();
     renderApp("/install");
     expect(
-      await screen.findByText("Opens from your Dock or taskbar, like any app. Free."),
+      await screen.findByText("Opens from your Dock or taskbar. Like any app. Free."),
     ).toBeInTheDocument();
     expect(stepTitles()).toEqual([
       "Click the install icon",
@@ -203,10 +203,10 @@ describe("PWA extras", () => {
       "Open Qash like any app",
     ]);
     expect(
-      screen.getByText(/at the right end of the address bar\. Not in a new tab\./),
+      screen.getByText(/At the right end of the address bar\. Stay on this page, not a new tab\./),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("No icon? Open the menu ⋮ → Cast, save, and share → Install Qash."),
+      screen.getByText("No icon? Open the menu ⋮. Choose Cast, save, and share → Install Qash."),
     ).toBeInTheDocument();
     const page = document.body.textContent ?? "";
     expect(page).not.toMatch(/Home Screen|Home screen|\bTap\b|New tab/);
@@ -239,7 +239,7 @@ describe("PWA extras", () => {
     setUserAgent(DESKTOP.opera);
     renderApp("/install");
     await screen.findByRole("heading", { level: 1, name: "Install Qash" });
-    expect(screen.getByText(/Or open this page in Chrome, Edge or Safari\./)).toBeInTheDocument();
+    expect(screen.getByText(/Or use Chrome, Edge or Safari\./)).toBeInTheDocument();
   });
 
   it("/install in Firefox on a computer says it can't install and copies the link for another browser", async () => {
@@ -287,7 +287,7 @@ describe("PWA extras", () => {
     expect(banner).toHaveAttribute("role", "status");
     await waitFor(() =>
       expect(banner).toHaveTextContent(
-        "Changes are saved on this device and sync when you're back. 1 waiting.",
+        "Changes save on this device. They sync when you're back. 1 waiting.",
       ),
     );
     Object.defineProperty(navigator, "onLine", { value: true, configurable: true });

@@ -133,7 +133,7 @@ describe("Budget alert in the moment", () => {
         ),
       ).toBe(true),
     );
-    const own = within(group).getByLabelText("Your own percent of the plan, 50 to 150");
+    const own = within(group).getByLabelText("Your own percent of plan, 50 to 150");
     await user.type(own, "160{Enter}");
     expect(await within(group).findByRole("alert")).toHaveTextContent(
       "Pick a whole percent from 50 to 150.",
@@ -161,7 +161,7 @@ describe("What helped", () => {
     const api = installFakeApi({ session: readySession(), groups: [group] });
     renderApp("/groups/g-done");
     const card = await screen.findByRole("region", { name: "What helped" });
-    expect(card).toHaveTextContent("The group's totals show once two other members have answered.");
+    expect(card).toHaveTextContent("Totals show once two other members answer.");
     await user.click(within(card).getByRole("checkbox", { name: "Packed lunch" }));
     await user.click(within(card).getByRole("checkbox", { name: "Cooked at home" }));
     await user.click(within(card).getByRole("checkbox", { name: "No-spend days" }));
@@ -191,7 +191,7 @@ describe("What helped", () => {
       "Couldn't save. Try again when you're online.",
     );
     expect(helpedErrorText({ status: 409, code: "not_yet" })).toBe(
-      "You can answer once you reach your target or the challenge ends.",
+      "Answer once you reach your target. Or once the challenge ends.",
     );
     expect(helpedErrorText({ status: 422, code: "invalid_choices" })).toBe(
       "Pick up to 5 from the list.",
@@ -214,7 +214,7 @@ describe("What helped", () => {
     await user.click(within(card).getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(within(card).getByRole("status")).toHaveTextContent(
-        "You can answer once you reach your target or the challenge ends.",
+        "Answer once you reach your target. Or once the challenge ends.",
       ),
     );
     expect(card).not.toHaveTextContent("online");

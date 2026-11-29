@@ -46,8 +46,8 @@ export function BiggerMonths({ asOf, labels }: { asOf: string; labels: Map<strin
               <span>
                 {formatMonth(`${s.month}-01`)}
                 <span className="insight__sub">
-                  Last year you spent {formatCents(s.last_year_cents)}, about{" "}
-                  {formatCents(s.usual_cents)} is a usual month
+                  Last year: {formatCents(s.last_year_cents)}. A usual month: about{" "}
+                  {formatCents(s.usual_cents)}
                 </span>
               </span>
               <strong>+{formatCents(s.increase_cents)}</strong>
@@ -55,7 +55,7 @@ export function BiggerMonths({ asOf, labels }: { asOf: string; labels: Map<strin
           ))}
         </ul>
       ) : null}
-      <p className="auth__fineprint">An estimate from your own history, not a prediction.</p>
+      <p className="auth__fineprint">An estimate from your history, not a prediction.</p>
     </Card>
   );
 }

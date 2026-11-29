@@ -40,14 +40,14 @@ describe("B4: after the phone signs a computer in, offer the computer its own pa
     vi.mocked(startAuthentication).mockClear();
     const api = await linkFromComputer();
     const offer = await screen.findByRole("dialog", { name: "Use Touch ID here next time?" });
-    expect(offer).toHaveTextContent("First, a quick check that it's you, with your phone.");
+    expect(offer).toHaveTextContent("First, check it's you with your phone.");
     await user.click(screen.getByRole("button", { name: "Set up Touch ID" }));
 
     // Invariant 44: the phone's approval is no check on this computer, so step-up comes first,
     // and it says how to use the phone's passkey here.
     const check = await screen.findByRole("dialog", { name: "Confirm it's you" });
     expect(check).toHaveTextContent("Setting up Touch ID here needs a quick check on this device");
-    expect(check).toHaveTextContent("choose your phone and scan the code");
+    expect(check).toHaveTextContent("Choose your phone when your browser asks. Then scan the code");
     expect(screen.queryByRole("dialog", { name: "Use Touch ID here next time?" })).toBeNull();
     expect(startRegistration).not.toHaveBeenCalled();
     await user.click(within(check).getByRole("button", { name: "Confirm it's you" }));

@@ -101,7 +101,7 @@ test("@phone a jar that grows, then What if: more on a loan and spend less", asy
   await page.getByText("Spend less", { exact: true }).click();
   await page.getByRole("radio", { name: "$50.00" }).check();
   await expect(page.getByRole("region", { name: "No jar yet" })).toContainText(
-    "A jar that grows over time keeps its own monthly plan",
+    "A jar that grows has its own plan",
   );
   await expect(page.getByRole("region", { name: "What changes for Kids' education" })).toHaveCount(
     0,

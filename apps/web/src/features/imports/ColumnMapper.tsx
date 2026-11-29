@@ -67,8 +67,7 @@ export function ColumnMapper({
   return (
     <>
       <p className="auth__lead">
-        {fileName} · {account.label}. We guessed these — check them once and we'll remember for this
-        account.
+        {fileName} · {account.label}. Check our guesses once, and we'll remember.
       </p>
       <div className="fields">
         {visibleFields.map(([field, label, required]) => (
@@ -156,9 +155,7 @@ export function ColumnMapper({
         ) : null}
       </List>
       {skipped > 0 ? (
-        <p className="auth__hint">
-          {skipped} of the first rows couldn't be read with these settings.
-        </p>
+        <p className="auth__hint">{skipped} early rows couldn't be read this way.</p>
       ) : null}
       <Toggle
         label={`Remember this for ${account.label}`}

@@ -46,7 +46,7 @@ export function GuestMe() {
         <ListRow label="Download my data" href="/me/data" onClick={go("/me/data")} />
       </List>
       <p className="auth__fineprint">
-        To leave or report a group, open it and tap Leave or report.
+        To leave or report a group, open it. Then tap Leave or report.
       </p>
       <section aria-label="Account">
         {/* Rows like every other Me row: full width, one border (November 11, 2026). */}

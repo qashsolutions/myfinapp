@@ -70,7 +70,7 @@ describe("An ended challenge (invariant 56)", () => {
     await screen.findByRole("region", { name: "Final leaderboard" });
     expect(screen.getByRole("button", { name: "Remove from my list" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Leave group" })).toBeNull();
-    expect(screen.getByText("Your result stays on the final board for everyone.")).toBeVisible();
+    expect(screen.getByText("Your result stays on everyone's final board.")).toBeVisible();
 
     // The owner's view of an ended board has no Remove buttons.
     const g = { ...joined(), owner_id: ME };
@@ -90,7 +90,7 @@ describe("An ended challenge (invariant 56)", () => {
     renderApp("/groups/g-maya");
     await screen.findByRole("region", { name: "Final leaderboard" });
     expect(screen.getByRole("button", { name: "Leave group" })).toBeInTheDocument();
-    expect(screen.queryByText("Your result stays on the final board for everyone.")).toBeNull();
+    expect(screen.queryByText("Your result stays on everyone's final board.")).toBeNull();
   });
 
   it("its jar takes no deposits and no longer holds a place on the plan", async () => {

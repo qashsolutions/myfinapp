@@ -80,7 +80,7 @@ describe("Sign-in & security: devices, status and recent activity (October 13, 2
     expect(within(list).getByText("Check")).toBeTruthy();
     expect(within(list).getByText(/Chrome on Mac · /)).toBeTruthy();
     expect(within(list).getByText("Passkey added")).toBeTruthy();
-    expect(screen.getByText(/IP addresses are never\s+stored readably/)).toBeTruthy();
+    expect(screen.getByText(/with no readable IP\s+addresses/)).toBeTruthy();
   });
 
   it("with one passkey, suggests adding a second", async () => {
@@ -90,7 +90,9 @@ describe("Sign-in & security: devices, status and recent activity (October 13, 2
     });
     renderApp("/me/security");
     expect(
-      await screen.findByText(/Add a second passkey, on another device or a security key/),
+      await screen.findByText(
+        /Add a second passkey to stay safe\. Use another device or a security key/,
+      ),
     ).toBeTruthy();
   });
 });

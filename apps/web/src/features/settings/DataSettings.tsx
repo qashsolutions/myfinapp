@@ -60,8 +60,8 @@ export function DataSettings() {
           Download all my data
         </h2>
         <p>
-          A ZIP with your profile, entries, goals, groups, budgets, settings and receipt photos,
-          built on this device.
+          One ZIP file, built on this device. It has your profile, entries, goals and groups.
+          Budgets, settings and receipt photos too.
         </p>
         <ExportData />
       </Card>

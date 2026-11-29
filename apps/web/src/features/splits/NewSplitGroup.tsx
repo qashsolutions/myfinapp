@@ -114,8 +114,7 @@ export function NewSplitGroup() {
         onChange={(v) => setMethod(v)}
       />
       <p className="auth__hint">
-        You can change any bill's split. People you invite add bills with this one, and you approve
-        them.
+        You can change any bill's split. Others add bills with this split. You approve their bills.
       </p>
       {error ? (
         <p className="auth__error" role="alert">

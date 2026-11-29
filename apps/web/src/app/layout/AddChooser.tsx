@@ -19,7 +19,7 @@ export function AddChooser({ open, onClose }: { open: boolean; onClose: () => vo
         />
         <ListRow
           label="A statement"
-          sublabel="CSV, OFX, QFX or PDF from your bank, read on this device"
+          sublabel="CSV, OFX, QFX or PDF. Read on this device."
           onClick={() => go("/import")}
           chevron
         />

@@ -97,7 +97,7 @@ export function AutoLockSetting() {
         <p id={`${ids}-help`} className={minutes === null ? "auth__error" : "autolock__help"}>
           {minutes === null
             ? "Pick a whole number from 5 to 60."
-            : "Locks this app after that many minutes without activity, on every device."}
+            : "The app locks after that many idle minutes. This counts on every device."}
         </p>
         {changed ? (
           <Button block onClick={() => void save()} disabled={busy}>

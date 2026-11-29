@@ -270,8 +270,8 @@ export function AccountsManager() {
         + Add an account
       </Button>
       <p className="auth__fineprint">
-        Everything here lives on this device. Removing an account deletes its imported transactions
-        after you confirm.
+        Everything here lives on this device. Removing an account deletes its imported entries. We
+        ask you first.
       </p>
       <Sheet
         open={editing !== null}
@@ -362,9 +362,7 @@ export function AccountsManager() {
         onClose={() => setBalanceFor(null)}
         title={`Balance in ${balanceFor?.label ?? ""}`}
       >
-        <p className="auth__hint">
-          Today's balance. Entries dated after today adjust the forecast from it.
-        </p>
+        <p className="auth__hint">Today's balance. Later entries change the forecast from here.</p>
         <label className="auth__field">
           <span className="auth__label">Balance</span>
           <input

@@ -16,7 +16,7 @@ export function StorageStatus() {
     persistence === "persisted"
       ? "This browser has agreed to keep it."
       : persistence === "denied"
-        ? "This browser may clear it if space runs low; adding Qash to your Home Screen helps."
+        ? "Low on space, this browser may clear it. Adding Qash to your Home Screen helps."
         : persistence === "unsupported"
           ? "This browser can't promise to keep it."
           : "Checking whether this browser will keep it…";

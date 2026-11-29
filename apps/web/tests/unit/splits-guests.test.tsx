@@ -229,9 +229,7 @@ describe("Split bills: guests and safety", () => {
     expect(screen.getByLabelText("Jordan K., shares")).toHaveAttribute("readonly");
     // A guest can't invite: the bill says who can.
     expect(
-      screen.getByText(
-        /Only people in the group can be on a bill\. Ask Jordan K\. to invite them\./,
-      ),
+      screen.getByText(/Only group members can be on a bill\. Ask Jordan K\. to invite them\./),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Invite someone" })).toBeNull();
   });
@@ -345,11 +343,11 @@ describe("Split bills: guests and safety", () => {
     );
     await user.click(go);
     expect(
-      within(sheet).getByRole("checkbox", { name: "I checked the bills and I owe this amount." }),
+      within(sheet).getByRole("checkbox", { name: "I checked the bills. I owe this amount." }),
     ).toHaveFocus();
     expect(api.splits.consents).toEqual([]);
     await user.click(
-      within(sheet).getByRole("checkbox", { name: "I checked the bills and I owe this amount." }),
+      within(sheet).getByRole("checkbox", { name: "I checked the bills. I owe this amount." }),
     );
     await user.click(go);
     const open = await within(sheet).findByRole("link", { name: "Open Venmo · $45.00" });
@@ -479,7 +477,7 @@ describe("Split bills: guests and safety", () => {
     renderApp("/me/split-payments");
     await screen.findByText("Jordan K. · $45.00");
     const list = screen.getByRole("list", { name: "Payments I confirmed" });
-    expect(list).toHaveTextContent("Venmo @jordan-k · I know them · I checked the bills");
+    expect(list).toHaveTextContent("Venmo @jordan-k · I know them and checked the bills");
   });
 
   it.each([

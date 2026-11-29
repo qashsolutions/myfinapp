@@ -15,10 +15,10 @@ import type { StackdDb } from "../../data/db.ts";
 export const HOME_CARDS = [
   ["kept", "This month", "Kept, with money in and out"],
   ["streak", "Streaks", "Your longest streak and the rest"],
-  ["month_review", "Your month", "Last month at a glance, in its first week"],
+  ["month_review", "Your month", "Last month at a glance, in week one"],
   ["budget", "Budget", "On track or over, and what's left"],
   ["jars", "Jars", "Your top jars and their pace"],
-  ["owed", "Split bills", "Who owes whom in your groups, when anyone does"],
+  ["owed", "Split bills", "Who owes whom in your groups, if anyone"],
   ["challenge", "Challenge", "Your group challenge"],
   ["found", "Found in your statements", "Bills and pay to confirm"],
   ["where", "Where it went", "Spending by category"],

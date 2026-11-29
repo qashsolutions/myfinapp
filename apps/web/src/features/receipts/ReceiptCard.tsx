@@ -185,7 +185,7 @@ export function ReceiptCard({
               variant="secondary"
               disabled={reading || !view.file}
               onClick={readText}
-              title="Reads the text on this device; nothing is uploaded"
+              title="Reads text on this device. Nothing is uploaded."
             >
               {reading ? "Reading…" : "Read text from photo"}
             </Button>
@@ -226,7 +226,7 @@ export function ReceiptCard({
               </>
             ) : (
               <p className="receipt-card__sub" role="status">
-                No merchant, date or total found in the text. You can type the amount.
+                No merchant, date or total found. You can type the amount.
               </p>
             )}
           </fieldset>

@@ -61,7 +61,7 @@ export function ChallengesTab() {
       </div>
       {!entitlements.groups_create ? (
         <p className="sk-card__eyebrow">
-          Joining a challenge is on every plan ; starting one needs Private or Connected.{" "}
+          Every plan can join a challenge. Starting one needs Private or Connected.{" "}
           <Link to="/me/plan" className="auth__link">
             See plans
           </Link>
@@ -74,15 +74,15 @@ export function ChallengesTab() {
       ) : null}
       {error ? (
         <Card>
-          <p>Couldn't reach the server. Your challenges are still there; try again when online.</p>
+          <p>Couldn't reach the server. Your challenges are still there. Try again when online.</p>
         </Card>
       ) : null}
       {groups?.length === 0 ? (
         <Card>
           <Illustration name="friends" tone="a3" />
           <p>
-            No challenges yet. Start one and share the code, or join a friend's. Everyone saves
-            toward their own target; the group only ever sees percentages.
+            No challenges yet. Start one or join with a code. Others see only percents, never your
+            target.
           </p>
         </Card>
       ) : null}

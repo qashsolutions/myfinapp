@@ -73,7 +73,7 @@ describe("Ahead", () => {
     expect(rows[0]).toBe("1 year$111,116$109,041 to $113,229");
     expect(rows).toHaveLength(4);
     expect(ahead).toHaveTextContent(
-      "Investments and retirement grow at 3%, 5% or 7% a year, your rates in Later",
+      "Investments and retirement use your Later rates. Those are 3%, 5% or 7% a year.",
     );
     expect(ahead).toHaveTextContent("An illustration, not a prediction or advice.");
   });
@@ -82,9 +82,7 @@ describe("Ahead", () => {
     await own([["vehicle", "Car", 1000000]]);
     renderApp("/net-worth");
     const ahead = await screen.findByRole("region", { name: "Net worth ahead" });
-    expect(ahead).toHaveTextContent(
-      "StartAdd investments or retirement to see how they could grow.",
-    );
+    expect(ahead).toHaveTextContent("StartAdd investments or retirement. See how they could grow.");
   });
 
   it("shows a net worth below zero with its sign", async () => {

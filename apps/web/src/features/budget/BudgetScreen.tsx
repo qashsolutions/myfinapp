@@ -79,8 +79,8 @@ export function BudgetScreen() {
         kind: cardText("over_plan", { bucket: name }, `${overBucket.bucket}`),
         body:
           topName && share !== null
-            ? `${topName} alone is ${Math.round(share / 100)}% of take-home. That's common. Your split is yours to change, or switch to zero-based.`
-            : "Your split is yours to change, or switch to zero-based.",
+            ? `${topName} alone is ${Math.round(share / 100)}% of take-home. That's common. Change your split anytime, or try zero-based.`
+            : "Change your split anytime, or try zero-based.",
       });
     })();
     return () => {
@@ -224,8 +224,7 @@ export function BudgetScreen() {
       ) : null}
       {summary && summary.uncategorized_cents !== 0 ? (
         <p className="auth__hint">
-          {formatCents(summary.uncategorized_cents)} spent without a category isn't in any bucket
-          yet.
+          {formatCents(summary.uncategorized_cents)} spent without a category has no bucket.
         </p>
       ) : null}
     </>

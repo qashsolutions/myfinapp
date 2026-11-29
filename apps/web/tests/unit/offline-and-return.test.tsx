@@ -187,7 +187,7 @@ describe("invariant 36: opening the app with no network", () => {
     renderApp("/budget");
     await user.click(await screen.findByRole("button", { name: /^Unlock with/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You're offline. Connect once to unlock here, then it works offline too.",
+      "You're offline. Connect once to unlock here. After that, it works offline too.",
     );
   });
 

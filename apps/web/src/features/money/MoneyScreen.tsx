@@ -266,7 +266,7 @@ export function MoneyScreen() {
         </>
       ) : null}
       <p className="auth__fineprint">
-        Totals come from your entries and statements on this device
+        From entries and statements on this device
         {view.rulesVersion ? ` · rules ${view.rulesVersion}` : ""}.
       </p>
     </>

@@ -35,7 +35,7 @@ export async function saveHelped(
 export function helpedErrorText(failure: ApiFailure): string {
   if (failure.status === 0) return "Couldn't save. Try again when you're online.";
   if (failure.status === 409)
-    return "You can answer once you reach your target or the challenge ends.";
+    return "Answer once you reach your target. Or once the challenge ends.";
   if (failure.status === 422) return `Pick up to ${HELPED.max_choices} from the list.`;
   if (failure.status === 429) return "Too many changes this hour. Try again later.";
   if (failure.status === 404) return "This challenge isn't yours to answer any more.";
@@ -163,7 +163,7 @@ export function WhatHelped({
       <p>
         {group.helped
           ? `${group.helped.answered} answered. Pick up to ${HELPED.max_choices} of your own.`
-          : `Pick up to ${HELPED.max_choices}. The group sees totals only, never who chose what.`}
+          : `Pick up to ${HELPED.max_choices}. The group sees totals only. Never who chose what.`}
       </p>
       {group.helped && totals.length ? (
         <HelpedChart rows={totals} of={group.helped.answered} mine={group.my_helped} />
@@ -210,7 +210,7 @@ export function WhatHelped({
         {status === "saved" ? "Saved. Thanks for sharing." : status === "failed" ? problem : ""}
       </p>
       {group.helped ? null : (
-        <p className="auth__hint">The group's totals show once two other members have answered.</p>
+        <p className="auth__hint">Totals show once two other members answer.</p>
       )}
     </Card>
   );

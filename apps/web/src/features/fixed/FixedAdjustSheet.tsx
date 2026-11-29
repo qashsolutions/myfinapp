@@ -44,8 +44,8 @@ export function FixedAdjustSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Adjust fixed vs flexible">
       <p className="auth__fineprint">
-        From bills: fixed when it's a bill or subscription you confirmed, flexible otherwise. Pick
-        Fixed or Flexible where that reading is wrong for you.
+        Fixed means a bill or subscription you confirmed. Everything else is flexible. Pick Fixed or
+        Flexible where that's wrong.
       </p>
       {rows.length === 0 ? (
         <p>Nothing spent this month yet.</p>

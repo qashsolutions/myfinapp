@@ -45,7 +45,7 @@ export function RenameSheet({ entry, onClose }: { entry: Entry | null; onClose: 
       {others > 0 ? (
         <Toggle
           label={`Rename all ${others + 1} like this`}
-          description="Future statements and bank updates use this name too"
+          description="Future statements and bank updates get this name"
           checked={all}
           onChange={setAll}
         />

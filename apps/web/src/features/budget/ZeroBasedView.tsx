@@ -101,7 +101,7 @@ export function ZeroBasedView({
     if (!move) return;
     const from = lines.find((l) => l.id === move.from);
     const to = lines.find((l) => l.id === move.to);
-    if (!from || !to) return setProblem("Pick where it comes from and where it goes.");
+    if (!from || !to) return setProblem("Pick where it's from and where it goes.");
     let cents = 0;
     try {
       cents = await parseAmount(move.amount);
@@ -209,8 +209,8 @@ export function ZeroBasedView({
           {left === 0
             ? "Every dollar has a job."
             : left < 0
-              ? "Planned lines add up to more than your take-home. Lower one, or move money."
-              : "Give every dollar a job until $0 is left."}
+              ? "Planned lines add up to more than take-home. Lower one, or move money."
+              : "Give every dollar a job, down to $0."}
         </p>
         <div className="zb-actions">
           {left > 0 ? (
