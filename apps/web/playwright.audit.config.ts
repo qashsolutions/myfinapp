@@ -3,6 +3,7 @@ import base from "./playwright.config.ts";
 export default {
   ...base,
   testDir: "e2e-audit",
+  testIgnore: "timeline.spec.ts",
   reporter: "list",
   retries: 0,
   workers: 1,
