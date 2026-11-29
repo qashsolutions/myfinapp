@@ -9,6 +9,7 @@ import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, type PaySettings, type StackdDb } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
+import { addDaysIso } from "../../lib/dates.ts";
 import { formatCents, formatDay, formatMonth, todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { alwaysTransfer, undoAlwaysTransfer } from "../entries/transferRules.ts";
@@ -29,6 +30,8 @@ import { type FoundView, type HeadsUp, PAY_FREQUENCY, useFirstLook } from "./use
 export interface FirstLookState {
   banks?: string;
   notes?: string[];
+  /** The accounts Qash doesn't read (a CD, a loan), named only behind See which. */
+  skipped?: string[];
 }
 
 /**
@@ -164,9 +167,9 @@ export function FirstLook() {
               <span className="fl-big">{formatCents(look.card.view.plan.remaining_cents)}</span>
             </div>
             <p className="fl-line">
-              {look.card.view.plan.due_date
+              {look.card.view.plan.due_date && !staleDue(look.card.view.plan.due_date, today)
                 ? `By ${formatDay(look.card.view.plan.due_date)}`
-                : "Due soon"}
+                : "Statement balance"}
               {look.card.interestCents
                 ? ` · pay it all, skip ${formatCents(look.card.interestCents)} interest`
                 : ""}
@@ -249,9 +252,7 @@ export function FirstLook() {
           </svg>
           {state.banks ? `${state.banks} linked` : "Linked"}
         </p>
-        <p className="fl-sub">
-          {short ? "One thing first." : "A year of your money, in four cards."}
-        </p>
+        <p className="fl-sub">{short ? "One thing first." : "Your year at a glance."}</p>
         {order.map((node, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed order of named cards
           <div key={i}>{node}</div>
@@ -261,6 +262,16 @@ export function FirstLook() {
             {n}
           </p>
         ))}
+        {state.skipped && state.skipped.length > 0 ? (
+          <details className="fl-note fl-skipped">
+            <summary>See which</summary>
+            <ul>
+              {state.skipped.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         <p className="fl-note">More history may still be arriving · cards fill in on their own</p>
         <Button block onClick={() => navigate("/")}>
           See my Home
@@ -268,6 +279,13 @@ export function FirstLook() {
       </div>
     </>
   );
+}
+
+/** A due date more than 45 days gone is old issuer data (a 2020 date on a card linked today,
+ * November 29, 2026): the balance is shown without it. */
+const STALE_DUE_DAYS = 45;
+function staleDue(due: string, today: string): boolean {
+  return compareText(due, addDaysIso(today, -STALE_DUE_DAYS)) < 0;
 }
 
 /** Budget's pay from the paycheck the recurring rule found (as Home's Found card does). */

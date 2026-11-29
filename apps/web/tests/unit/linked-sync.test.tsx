@@ -8,10 +8,15 @@ import { billingState } from "../../src/features/billing/billing.ts";
 import { renameEntry } from "../../src/features/entries/entryActions.ts";
 import {
   alwaysTransfer,
+  markOwnCardPayments,
   readTransferKeys,
   undoAlwaysTransfer,
 } from "../../src/features/entries/transferRules.ts";
-import { linkErrorText } from "../../src/features/linking/linking.ts";
+import {
+  attachAccounts,
+  linkErrorText,
+  unlinkAccounts,
+} from "../../src/features/linking/linking.ts";
 import {
   applySync,
   cursorKey,
@@ -107,6 +112,91 @@ describe("linked sync (chunk 3.3)", () => {
   let db: StackdDb;
   beforeEach(async () => {
     db = await seed();
+  });
+
+  // Invariant 105 (November 29, 2026; found testing Connected in the browser): paying your own
+  // card from checking or savings is moving money, not spending. The card's side often never
+  // shows a matching payment, so pairing can't catch it; the card's last four in the words can.
+  // Invariant 106 (November 29, 2026; found testing Connected in the browser): Disconnect keeps the
+  // accounts and entries; linking the same bank again gives every transaction a new id, and the
+  // sync used to add the whole history a second time.
+  it("disconnect, then link the same bank again: the history is reused, never added twice", async () => {
+    await applySync(db, "bc1", page({ added: [txn({ transaction_id: "old-1" })] }), NOW);
+    await unlinkAccounts(db, "bc1");
+    await attachAccounts(db, [
+      {
+        id: "bc2",
+        institution_name: "First Platypus Bank",
+        accounts: [
+          {
+            account_id: "acc-chk-2",
+            name: "Checking",
+            type: "depository",
+            subtype: "checking",
+            mask: "0000",
+          },
+        ],
+      } as never,
+    ]);
+    await applySync(
+      db,
+      "bc2",
+      page({ added: [txn({ transaction_id: "new-1", account_id: "acc-chk-2" })] }),
+      NOW,
+    );
+    const rows = await db.entries.toArray();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ account_id: "acct-chk", provider_txn_id: "new-1" });
+  });
+
+  it("a payment to my own linked card is a transfer, never spending", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({ added: [txn({ description: "CREDIT CARD 3333 PAYMENT *//", amount_cents: 2500 })] }),
+      NOW,
+    );
+    const row = (await db.entries.toArray())[0] as Entry;
+    expect(row).toMatchObject({ is_transfer: true, category_id: null });
+    expect(row.transfer_hint).toBeUndefined();
+  });
+
+  it("a card payment naming a card that isn't mine stays a question", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({ added: [txn({ description: "CREDIT CARD 9876 PAYMENT", amount_cents: 2500 })] }),
+      NOW,
+    );
+    const row = (await db.entries.toArray())[0] as Entry;
+    expect(row).toMatchObject({ is_transfer: false, transfer_hint: true });
+  });
+
+  it("rows synced before are put right once, and a person's own category is left alone", async () => {
+    await db.entries.bulkPut([
+      uploaded({
+        id: "lnk-old",
+        source: "linked",
+        raw_description: "CREDIT CARD 3333 PAYMENT *//",
+        clean_description: "CREDIT CARD 3333 PAYMENT",
+        category_id: null,
+        amount_cents: 2500,
+      }),
+      uploaded({
+        id: "lnk-sorted",
+        source: "linked",
+        raw_description: "CREDIT CARD 3333 PAYMENT *//",
+        clean_description: "CREDIT CARD 3333 PAYMENT",
+        category_id: "cat-debt-payoff",
+        fingerprint: "fp-2",
+        amount_cents: 2500,
+      }),
+    ]);
+    expect(await markOwnCardPayments(db)).toEqual(["lnk-old"]);
+    expect((await db.entries.get("lnk-old"))?.is_transfer).toBe(true);
+    expect((await db.entries.get("lnk-sorted"))?.is_transfer).toBe(false);
+    await db.entries.update("lnk-old", { is_transfer: false });
+    expect(await markOwnCardPayments(db)).toEqual([]); // once: the person's undo stands
   });
 
   it("adds new rows through the import rules: masked, fingerprinted, categorised", async () => {
@@ -820,7 +910,7 @@ describe("revoke + sign in again (chunk 3.4)", () => {
       last_synced_at: null,
     });
     renderApp("/me/linking");
-    expect(await screen.findByText(/Your bank needs you to sign in again/)).toBeTruthy();
+    expect(await screen.findByText(/Your bank asks you to sign in again/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Disconnect" })).toBeTruthy(); // leaving stays one tap
     await userEvent.click(screen.getByRole("button", { name: "Sign in again" }));
     await waitFor(() =>

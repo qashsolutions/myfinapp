@@ -171,7 +171,9 @@ export function StreaksTab() {
           <Word>
             {onTime.current > 0
               ? `${onTime.current} ${onTime.current === 1 ? "payment" : "payments"}`
-              : "Start"}
+              : onTime.best > 0
+                ? "Fresh start"
+                : "Start"}
           </Word>
           <p className="sk-card__eyebrow">card payments on time in a row</p>
           <DueStrip dues={onTime.shown} />

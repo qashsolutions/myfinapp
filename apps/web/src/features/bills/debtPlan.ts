@@ -9,6 +9,7 @@ import {
   type PayoffPlan,
   payoffPlan,
 } from "../../engine/bridge.ts";
+import { shortAccountName } from "../../lib/accountName.ts";
 import { byLabel, compareText } from "../../lib/order.ts";
 
 /** The extra each month on top of the minimums (fast-follow 1). */
@@ -164,8 +165,8 @@ function firstOf(
   return [null, null];
 }
 
-export function cardName(account: Pick<Account, "label" | "last4">): string {
-  return `${account.label}${account.last4 ? ` ••${account.last4}` : ""}`;
+export function cardName(account: Pick<Account, "label" | "last4" | "type">): string {
+  return `${shortAccountName(account)}${account.last4 ? ` ••${account.last4}` : ""}`;
 }
 
 /** The plan's debts, live. */

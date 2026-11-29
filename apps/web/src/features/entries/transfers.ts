@@ -11,9 +11,9 @@ const WINDOW_DAYS = 5;
  * has a part (`splitParents`).
  */
 export function isTransferCandidate(e: Entry, parents: ReadonlySet<string>): boolean {
-  return (
-    !e.is_transfer && !e.transfer_pair_id && !e.pending && !e.split_parent_id && !parents.has(e.id)
-  );
+  // A transfer whose other side wasn't seen (a payment to the person's own card, invariant 105,
+  // or money they said is always a transfer) still takes that side when it arrives later.
+  return !e.transfer_pair_id && !e.pending && !e.split_parent_id && !parents.has(e.id);
 }
 
 /**

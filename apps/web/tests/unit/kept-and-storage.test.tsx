@@ -129,7 +129,7 @@ describe("a browser that may erase this device's data (invariant 58)", () => {
       installFakeApi({ session: readySession() });
       renderApp("/");
       const card = await screen.findByRole("region", { name: "Keep your data safe" });
-      expect(card).toHaveTextContent("Review");
+      expect(card).toHaveTextContent("Backup");
       expect(card).toHaveTextContent(
         "Safari on iPhone may erase this data. That's after 7 days without a visit. Install Qash, or turn on backup.",
       );

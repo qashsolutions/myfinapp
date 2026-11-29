@@ -165,12 +165,23 @@ export async function attachAccounts(
   return { used, skipped };
 }
 
-/** After Disconnect: the accounts and every entry stay; only the link is forgotten. */
+/**
+ * After Disconnect: the accounts and every entry stay; only the link is forgotten. The entries
+ * forget the bank's ids too (invariant 106, November 29, 2026): linking the same bank again
+ * gives every transaction a new id, so the sync takes these rows over instead of adding the
+ * whole history a second time.
+ */
 export async function unlinkAccounts(db: StackdDb, connectionId: string): Promise<void> {
-  await db.transaction("rw", db.accounts, async () => {
+  const stamp = new Date().toISOString();
+  await db.transaction("rw", db.accounts, db.entries, async () => {
     const all = await db.accounts.toArray();
     for (const a of all) {
-      if (a.linked?.connection_id === connectionId) await db.accounts.put({ ...a, linked: null });
+      if (a.linked?.connection_id !== connectionId) continue;
+      await db.accounts.put({ ...a, linked: null });
+      const rows = await db.entries.where("account_id").equals(a.id).toArray();
+      for (const e of rows)
+        if (e.provider_txn_id)
+          await db.entries.update(e.id, { provider_txn_id: undefined, updated_at: stamp });
     }
   });
 }

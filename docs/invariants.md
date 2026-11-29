@@ -915,6 +915,26 @@ written against both.
     missed), and counts those due dates in `estimated`; the streak line says "· estimated".
     `tests/golden/credit.habits/a_card_linked_today_walks_back_from_its_one_balance` ·
     `credit-habits.test.tsx` (a card linked today)
+105. **Paying your own card is a transfer, never spending** (November 29, 2026; found testing
+    Connected in the browser: "CREDIT CARD 3333 PAYMENT" $25 from savings counted as spending,
+    and the card's side never showed a matching payment to pair with). The transfer words are
+    matched against the merchant key too, so a reference number between them ("CARD 3333
+    PAYMENT") no longer hides them (`categorize.match`, RULES_VERSION 0.53.0). A linked row whose
+    words say transfer and that names the last four of one of the person's own cards
+    (`transferRules.paysOwnCard`) becomes a transfer once pairing finds no other side; rows synced
+    before are put right once (`markOwnCardPayments`, `settings` `transfer.own_cards_checked`),
+    never a row the person sorted, and their undo stands. An unpaired transfer still takes its
+    other side when it arrives later (`isTransferCandidate`).
+    golden `categorize.match/a_card_payment_with_its_last_four_is_a_transfer_hint` ·
+    `linked-sync.test.tsx` "a payment to my own linked card…", "…naming a card that isn't mine…",
+    "rows synced before are put right once…" · `money-month.test.tsx`
+106. **Linking a bank again never adds its history twice** (November 29, 2026; found testing
+    Connected in the browser: 174 transactions counted twice after a bank was linked again).
+    Disconnect keeps the accounts and entries but drops the bank's ids from the entries
+    (`linking.unlinkAccounts`); linking the same bank again reuses the account (same type and
+    last four) and the sync takes over any row without a bank id on the same day with the same
+    amount and direction (`sync.uploadedTwin`), as it does for uploaded statements. Never a split
+    part. `linked-sync.test.tsx` "disconnect, then link the same bank again…"
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

@@ -36,7 +36,7 @@ export const GOOD_WORDS: ReadonlySet<string> = new Set([
 ]);
 
 /** Words that say something is coming, not that anything is wrong: amber (November 29, 2026). */
-export const WARN_WORDS: ReadonlySet<string> = new Set(["Due"]);
+export const WARN_WORDS: ReadonlySet<string> = new Set(["Due", "Sign in"]);
 
 export function wordTone(word: string): "good" | "bad" | "warn" | "plain" {
   if (BAD_WORDS.has(word)) return "bad";

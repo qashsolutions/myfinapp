@@ -27,6 +27,8 @@
 }
 .sk-card.fl-card--row {
   display: flex;
+  /* A card is a column by default: without this its words sat centred (November 29, 2026). */
+  flex-direction: row;
   align-items: center;
   gap: 16px;
 }
