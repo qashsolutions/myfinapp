@@ -35,7 +35,10 @@ export function LinkedCards() {
   );
 }
 
-function dueChip(days: number | null, overdue: boolean) {
+function dueChip(days: number | null, overdue: boolean, paid: boolean) {
+  // A statement paid is never past due, whatever its date (found by the timeline evaluation,
+  // November 29, 2026: "Past due" beside "Paid in full").
+  if (paid && !overdue) return <Chip tone="success">Paid</Chip>;
   if (overdue || (days !== null && days < 0)) return <Chip tone="danger">Past due</Chip>;
   if (days === null) return null;
   const text = days === 0 ? "Due today" : `Due in ${days} ${days === 1 ? "day" : "days"}`;
@@ -68,7 +71,7 @@ function CardFacts({ view, trend }: { view: LinkedCardView; trend?: CardTrend })
     <Card as="article" aria-label={name} className="card-facts">
       <div className="card-facts__top">
         <span className="card-facts__name">{name}</span>
-        {dueChip(plan?.days_left ?? null, detail.is_overdue)}
+        {dueChip(plan?.days_left ?? null, detail.is_overdue, plan?.status === "paid")}
       </div>
       <p className="card-facts__balance">
         {detail.statement_balance_cents !== null

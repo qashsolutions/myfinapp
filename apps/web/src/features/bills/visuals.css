@@ -178,3 +178,14 @@
   font-size: var(--fs-title);
   font-variant-numeric: var(--numeric-data);
 }
+
+/* A linked card paid in full each month, shown apart from the debts (November 29, 2026). */
+.debt-paid {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  margin-bottom: 12px;
+}

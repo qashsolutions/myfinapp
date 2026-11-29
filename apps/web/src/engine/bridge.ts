@@ -1670,6 +1670,28 @@ export async function cardUtilization(
   });
 }
 
+/** Whether a card's last payment cleared its statement (`credit.carried`). */
+export interface CarriedResult {
+  status: "paid_in_full" | "carried" | "unknown";
+  carried_cents: number | null;
+  last_payment_date: string | null;
+  statement_date: string | null;
+}
+
+export async function cardCarried(
+  asOf: string,
+  statementDate: string | null,
+  owedCents: number,
+  entries: Array<{ date: string; direction: "in" | "out"; amount_cents: number }>,
+): Promise<CarriedResult> {
+  return engine.call<CarriedResult>("credit.carried", {
+    as_of: asOf,
+    statement_date: statementDate,
+    owed_cents: owedCents,
+    entries,
+  });
+}
+
 /** One month's interest if a card's statement balance is carried (`credit.month_interest`). */
 export async function monthInterest(
   balanceCents: number | null,

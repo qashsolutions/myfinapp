@@ -54,7 +54,9 @@ export interface CardInPlan {
   /** The hand-added debt the person said is this card, if any. */
   paired: Debt | null;
   left_out: boolean;
-  status: "in_plan" | "needs" | "left_out" | "nothing_owed";
+  /** paid_in_full: its last payment cleared the statement (`credit.carried`), so it isn't
+   * debt (owner, November 29, 2026); it is again once a balance is carried. */
+  status: "in_plan" | "needs" | "left_out" | "nothing_owed" | "paid_in_full";
 }
 
 export interface PlanDebts {
@@ -74,8 +76,8 @@ export function cardDebtId(accountId: string): string {
  * The debts the plan counts, once each (invariant 65): every hand-added debt, and every linked
  * credit card at the bank's balance with the issuer's APR and minimum (or the person's own when
  * the issuer sent none). A hand-added debt the person paired with a linked card is that card,
- * not a second debt; a card still waiting for its APR or minimum, left out, or owing nothing is
- * not in the plan and says why.
+ * not a second debt; a card still waiting for its APR or minimum, left out, owing nothing or
+ * paid in full each month (November 29, 2026) is not in the plan and says why.
  */
 export async function readPlanDebts(db: StackdDb): Promise<PlanDebts> {
   const [hand, accounts, details, anchors, choices] = await Promise.all([
@@ -111,9 +113,11 @@ export async function readPlanDebts(db: StackdDb): Promise<PlanDebts> {
       ? "left_out"
       : owed === 0
         ? "nothing_owed"
-        : owed === null || apr === null || min === null
-          ? "needs"
-          : "in_plan";
+        : detail?.carried === "paid_in_full"
+          ? "paid_in_full"
+          : owed === null || apr === null || min === null
+            ? "needs"
+            : "in_plan";
     return {
       account,
       owed_cents: owed,

@@ -4,6 +4,7 @@ import { addMonths, type Day, daysInMonth, daysUntil, iso, parseDate } from "./d
 import { RuleError } from "./errors.ts";
 import { startBalance } from "./forecast.ts";
 import { assertInt, mul, ratioBps, roundDivExact } from "./money.ts";
+import { compareText } from "./text.ts";
 
 function optInt(value: unknown): number | null {
   return value === null || value === undefined ? null : assertInt(value);
@@ -135,6 +136,60 @@ function cardEntry(raw: unknown): CardRow {
   const cents = assertInt(raw.amount_cents, "invalid_amount");
   if (cents < 0) throw new RuleError("invalid_amount");
   return { date: parseDate(raw.date), direction, cents };
+}
+
+export interface Carried {
+  status: "paid_in_full" | "carried" | "unknown";
+  carried_cents: number | null;
+  last_payment_date: string | null;
+  statement_date: string | null;
+}
+
+/**
+ * Whether a card's last payment cleared its statement (November 29, 2026): p = the latest
+ * payment on or before as_of; S = the statement date stepped back a month at a time until on or
+ * before p; owed at the end of p's day = owed now − charges after p + money in after p;
+ * carried = max(0, that − charges after S up to p's day). 0 = paid_in_full.
+ */
+export function carried(
+  asOf: unknown,
+  statementDate: unknown,
+  owedCents: unknown,
+  rawEntries: unknown,
+): Carried {
+  const today = iso(parseDate(asOf));
+  const owed = assertInt(owedCents, "invalid_amount");
+  if (!Array.isArray(rawEntries)) throw new RuleError("invalid_entries");
+  const rows = rawEntries.map(cardEntry).filter((r) => compareText(iso(r.date), today) <= 0);
+  let last: string | null = null;
+  for (const r of rows)
+    if (r.direction === "in" && (last === null || compareText(iso(r.date), last) > 0))
+      last = iso(r.date);
+  const statementIn = optDate(statementDate);
+  if (last === null || statementIn === null)
+    return {
+      status: "unknown",
+      carried_cents: null,
+      last_payment_date: last,
+      statement_date: null,
+    };
+  let statement: Day = parseDate(statementIn);
+  while (compareText(iso(statement), last) > 0) statement = addMonths(statement, -1);
+  const s = iso(statement);
+  let after = 0;
+  let charged = 0;
+  for (const r of rows) {
+    const d = iso(r.date);
+    if (compareText(d, last) > 0) after += r.direction === "out" ? r.cents : -r.cents;
+    else if (r.direction === "out" && compareText(d, s) > 0) charged += r.cents;
+  }
+  const left = Math.max(0, owed - after - charged);
+  return {
+    status: left === 0 ? "paid_in_full" : "carried",
+    carried_cents: left,
+    last_payment_date: last,
+    statement_date: s,
+  };
 }
 
 export interface CardMonth {

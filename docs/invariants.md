@@ -890,6 +890,14 @@ written against both.
     `tests/golden/recurring.detect` (price_rise_*, rent_rising_for_years_stays_rent,
     a_bill_that_stopped_*, a_paycheck_that_stopped_*, one_missed_month_is_not_stopped,
     charges_all_over_the_place_are_not_a_bill) · `pnpm -C apps/web audit:timeline`
+102. **A card paid in full is not debt** (November 29, 2026; owner decision the same day; found
+    by the timeline evaluation: a card cleared every month was "Stalled" in the payoff plan,
+    "Debt-free Dec 2038" on Home and the month review, and wore a red "Past due" beside "Paid in
+    full"). `credit.carried` decides from the card's own entries and latest balance whether the
+    last payment cleared its statement; the card sync keeps the answer on `card_details.carried`
+    and `readPlanDebts` leaves a paid-in-full card out of every debt figure, with its reason. A
+    paid statement is never Past due.
+    `tests/golden/credit.carried` · `linked-cards.test.tsx` (a card paid in full isn't debt)
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

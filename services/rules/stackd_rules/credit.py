@@ -139,6 +139,46 @@ def _card_entry(raw: object) -> dict:
     return {"date": parse_date(raw.get("date")), "direction": direction, "cents": cents}
 
 
+def carried(as_of: str, statement_date: object, owed_cents: object, entries: object) -> dict:
+    """Whether a card's last payment cleared its statement (November 29, 2026, owner: a card
+    paid in full isn't debt). p = the latest payment (money in) on or before as_of; S = the
+    statement date, stepped back a month at a time until it is on or before p. What was owed
+    at the end of p's day = owed now − charges after p + money in after p (entries on or
+    before as_of). carried = max(0, that − charges after S up to p's day). 0 = paid_in_full,
+    else carried; no payment or no statement date = unknown."""
+    today = parse_date(as_of)
+    owed = _int(owed_cents, "invalid_amount")
+    if not isinstance(entries, list):
+        raise RuleError("invalid_entries")
+    rows = [r for r in (_card_entry(e) for e in entries) if r["date"] <= today]
+    paid = [r["date"] for r in rows if r["direction"] == "in"]
+    last = max(paid) if paid else None
+    statement = _opt_date(statement_date)
+    if last is None or statement is None:
+        return {
+            "status": "unknown",
+            "carried_cents": None,
+            "last_payment_date": last.isoformat() if last else None,
+            "statement_date": None,
+        }
+    while statement > last:
+        statement = add_months(statement, -1)
+    after = sum(
+        (r["cents"] if r["direction"] == "out" else -r["cents"]) for r in rows if r["date"] > last
+    )
+    owed_then = owed - after
+    charged = sum(
+        r["cents"] for r in rows if r["direction"] == "out" and statement < r["date"] <= last
+    )
+    left = max(0, owed_then - charged)
+    return {
+        "status": "paid_in_full" if left == 0 else "carried",
+        "carried_cents": left,
+        "last_payment_date": last.isoformat(),
+        "statement_date": statement.isoformat(),
+    }
+
+
 def card_trend(entries: object, as_of: str, months: object) -> dict:
     """One card's money out (spent) against money in (paid) per whole calendar month.
 
