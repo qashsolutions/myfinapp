@@ -219,3 +219,7 @@
   color: var(--c-a1);
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
 }
+.fl-heads__row .sk-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
