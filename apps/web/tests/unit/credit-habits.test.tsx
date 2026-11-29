@@ -296,3 +296,85 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     other.close();
   });
 });
+
+// Found by the timeline evaluation (November 29, 2026): a card linked with a year of history
+// read "1 payment on time in a row". The issuer's due day and the card's own payments now count
+// the months before, walked back from today's one balance and marked estimated.
+describe("a card linked today counts the months before, estimated (November 29, 2026)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-28T12:00:00"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("four months of payments from one balance and one statement", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    const card: Account = {
+      ...VISA,
+      due_day: undefined,
+      linked: { connection_id: "bc1", account_id: "acc-cc" },
+    };
+    await db.accounts.put(card);
+    await db.entries.bulkAdd([
+      entry("a1", "2026-07-10", "out", 40000),
+      entry("a2", "2026-08-20", "in", 40000),
+      entry("a3", "2026-08-10", "out", 30000),
+      entry("a4", "2026-09-20", "in", 30000),
+      entry("a5", "2026-09-10", "out", 20000),
+      entry("a6", "2026-10-20", "in", 20000),
+      entry("a7", "2026-10-10", "out", 35000),
+      entry("a8", "2026-11-20", "in", 35000),
+      entry("a9", "2026-11-05", "out", 15000),
+    ]);
+    await db.balance_anchors.add({
+      id: "anc-linked",
+      account_id: card.id,
+      as_of: "2026-11-28",
+      balance_cents: -15000,
+      source: "linked",
+      created_at: "2026-11-28T12:00:00Z",
+    });
+    const facts: CardDetail = {
+      account_id: card.id,
+      statement_balance_cents: 35000,
+      statement_date: "2026-11-01",
+      due_date: "2026-11-25",
+      minimum_cents: 2500,
+      last_payment_cents: 35000,
+      last_payment_date: "2026-11-20",
+      limit_cents: 500000,
+      apr_bps: 2499,
+      is_overdue: false,
+      updated_at: "2026-11-28T12:00:00Z",
+    };
+    await db.card_details.put(facts);
+    await db.card_due_dates.put({
+      id: `${card.id}:2026-11-25`,
+      account_id: card.id,
+      due_date: "2026-11-25",
+      statement_balance_cents: 35000,
+      minimum_cents: 2500,
+      updated_at: "2026-11-28T12:00:00Z",
+    });
+    const api = installFakeApi({
+      session: readySession(),
+      billing: { ...privateBilling(), plan: "connected" },
+    });
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2026-11-28T00:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: "2026-11-28T12:00:00Z",
+    });
+    renderApp("/credit-habits");
+    const shown = await screen.findByRole("article", { name: /Visa/ }, CARDS);
+    await waitFor(
+      () => expect(shown).toHaveTextContent(/[3-9] payments on time in a row · estimated/),
+      CARDS,
+    );
+    expect(shown).not.toHaveTextContent("1 payment on time in a row");
+  });
+});

@@ -10,6 +10,7 @@
   "latest_due_date": "2026-02-28",
   "next_due_date": "2026-03-31",
   "paid_in_full_streak": null,
+  "estimated": 0,
   "utilization_bps": null,
   "under_guide": null,
   "dues": [

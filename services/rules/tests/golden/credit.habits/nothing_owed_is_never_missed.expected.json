@@ -8,6 +8,7 @@
   "latest_due_date": "2026-10-10",
   "next_due_date": "2026-11-10",
   "paid_in_full_streak": 2,
+  "estimated": 0,
   "utilization_bps": null,
   "under_guide": null,
   "dues": [

@@ -193,7 +193,9 @@ describe("visual and adjustable debt, credit and budget (October 29, 2026)", () 
     // 15,000 of a 100,000 limit: 15%, under the default 30% guide.
     await waitFor(() => expect(shown).toHaveTextContent("15% of your limit used · under 30%"));
     expect(
-      within(shown).getByRole("img", { name: /^Due dates: Sep 25 on time, Nov 25 not yet\.$/ }),
+      // The issuer's due day makes the card monthly (November 29, 2026): today is October 20,
+      // so the next due date is October 25.
+      within(shown).getByRole("img", { name: /^Due dates: Sep 25 on time, Oct 25 not yet\.$/ }),
     ).toBeInTheDocument();
     expect(within(shown).getByRole("progressbar", { name: "Limit used" })).toHaveAttribute(
       "aria-valuetext",

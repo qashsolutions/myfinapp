@@ -907,6 +907,14 @@ written against both.
     that merchant key a transfer and keeps the key in `settings` `transfer.always`, and the sync
     makes each future row like it a transfer; Undo reverses both.
     `linked-sync.test.tsx` (always a transfer) · `first-look.test.tsx` (moved to savings)
+104. **A card's past months count from its own payments, marked estimated** (November 29, 2026;
+    owner decision the same day; found by the timeline evaluation: a card linked with a year of
+    history read "1 payment on time in a row"). A linked card's due day is its issuer's;
+    `credit.habits` walks what was owed back from the first balance after a due date through the
+    card's entries, only within the card's own entries (before them nothing is known, never
+    missed), and counts those due dates in `estimated`; the streak line says "· estimated".
+    `tests/golden/credit.habits/a_card_linked_today_walks_back_from_its_one_balance` ·
+    `credit-habits.test.tsx` (a card linked today)
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
