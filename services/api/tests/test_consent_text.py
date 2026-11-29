@@ -24,7 +24,7 @@ from tests.test_billing_cancel import sub_row
 from tests.test_billing_change import FakeStripe as ChangeStripe
 from tests.test_billing_change import started_days_ago
 
-VERSION = "2026-11-28.2"
+VERSION = "2026-11-29"
 PAY_WITH = [
     "A card from a US bank (Visa, Mastercard, Amex, Discover) or a US bank account.",
     "Paid through Stripe. We never see your card or bank details.",
@@ -248,3 +248,34 @@ def test_cancelling_keeps_only_the_servers_words() -> None:
     other, _ = member("nocancel")
     r = other.get("/api/billing/consent/cancel")
     assert (r.status_code, r.json()["detail"]) == (404, "no_subscription")
+
+
+def test_cancelling_with_a_linked_bank_says_when_it_disconnects() -> None:
+    """R4-1 (owner, November 29, 2026): someone on Connected with a bank linked is told the bank
+    stays until the plan ends, then disconnects; without one the sheet is unchanged."""
+    from app.linking import token_vault
+    from app.models.linking import BankConnection
+
+    client, user_id = member("cancelbanks")
+    grant_plan(user_id, "connected", interval="monthly")
+    stripe_billing.transport_override = CancelStripe().transport()
+    renews = sub_row(user_id).renews_at
+    assert renews is not None
+    until = day(renews.replace(tzinfo=renews.tzinfo or UTC))
+    banks = f"Banks: Linked banks stay until {until}, then disconnect."
+    assert banks not in client.get("/api/billing/consent/cancel").json()["lines"]
+    with get_session_factory()() as db:
+        db.add(
+            BankConnection(
+                user_id=uuid.UUID(user_id),
+                provider="plaid",
+                item_id=f"item-{uuid.uuid4().hex}",
+                institution_name="Tartan Bank",
+                last_used_at=datetime.now(UTC),
+                access_token_encrypted=token_vault.seal("access-sandbox-cancel"),
+                key_id=token_vault.key_id(),
+            )
+        )
+        db.commit()
+    lines = client.get("/api/billing/consent/cancel").json()["lines"]
+    assert lines[1] == banks, lines

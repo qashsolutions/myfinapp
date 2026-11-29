@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # The "Before you subscribe" wording. Bump it whenever any line below changes; an app holding
 # an older version gets 409 consent_outdated and loads the terms again.
-CONSENT_VERSION = "2026-11-28.2"
+CONSENT_VERSION = "2026-11-29"
 
 # During a trial the first charge is on the trial-end day (owner decision, October 28, 2026),
 # through Stripe's trial or, closer than 49 hours, a billing cycle anchored on the trial end.
@@ -278,15 +278,20 @@ def cancel(
     refund_if_deleted_cents: int,
     tz: tzinfo,
     covered_by: str | None = None,
+    has_banks: bool = False,
 ) -> ConsentText:
     """ "If you cancel" (owner, October 18, 2026): a headline per point, then a short line.
+    `has_banks`: a bank is linked, so the sheet says when it disconnects (R4-1, owner, November
+    29, 2026; CONSENT_VERSION 2026-11-29).
     `covered_by`: the partner whose plan covers this person's household, which then covers them
     (October 29, 2026), so there is no grace period and nothing is deleted."""
     until = day(renews_at, tz) if renews_at is not None else "the paid period ends"
     points = [
         Point(f"{_label(plans, plan)} runs until {until}.", head="Stays on"),
-        Point("Nothing more is billed after that.", head="No charges"),
     ]
+    if has_banks and not covered_by:
+        points.append(Point(f"Linked banks stay until {until}, then disconnect.", head="Banks"))
+    points.append(Point("Nothing more is billed after that.", head="No charges"))
     if covered_by:
         points.append(
             Point(f"Then {covered_by}'s plan covers you in your household.", head="Still covered")

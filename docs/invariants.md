@@ -954,6 +954,12 @@ written against both.
     categoriser (the person's rules, then the table) once (`entries/resort.ts`, `settings`
     `categories.resorted_with`, on open in `DbProvider`). An entry typed by hand, a category the
     person chose, and a row they clear again are never changed. `resort.test.ts`
+109. **The app can always change or cancel a plan** (November 29, 2026; found testing billing in
+    the browser: a subscription a Stripe Dashboard schedule controlled could not be cancelled, and
+    the person only saw "Couldn't change your plan"). When Stripe refuses a change because a
+    subscription schedule controls it, `stripe_billing._update_subscription` releases the
+    schedule and tries once more (cancel, resume and every switch). `test_billing_cancel.py`
+    "a subscription under a schedule is released, then cancelled"
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
