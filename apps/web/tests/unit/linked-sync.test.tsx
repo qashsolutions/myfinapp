@@ -3,9 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type Account, type Entry, openDb, type StackdDb } from "../../src/data/db.ts";
 import { DEFAULT_CATEGORIES } from "../../src/data/defaults.ts";
-import { engine } from "../../src/engine/bridge.ts";
+import { engine, merchantKey } from "../../src/engine/bridge.ts";
 import { billingState } from "../../src/features/billing/billing.ts";
 import { renameEntry } from "../../src/features/entries/entryActions.ts";
+import {
+  alwaysTransfer,
+  readTransferKeys,
+  undoAlwaysTransfer,
+} from "../../src/features/entries/transferRules.ts";
 import { linkErrorText } from "../../src/features/linking/linking.ts";
 import {
   applySync,
@@ -841,5 +846,48 @@ describe("revoke + sign in again (chunk 3.4)", () => {
       expect((await db.accounts.toArray()).filter((a) => a.linked)).toHaveLength(0),
     );
     expect(await db.entries.get("keep-me")).toBeTruthy();
+  });
+});
+
+// Money moved to savings at a bank that isn't linked (owner decision, November 29, 2026): asked
+// once, then remembered. Found by the timeline evaluation: a saver read "Over" most months.
+describe("always a transfer (November 29, 2026)", () => {
+  let db: StackdDb;
+  beforeEach(async () => {
+    db = await seed();
+  });
+
+  const savings = (id: string, date: string) =>
+    txn({ transaction_id: id, date, amount_cents: 40000, description: "TRANSFER TO SAVINGS 9876" });
+
+  it("a transfer-looking row with no other side here is noted, then every one like it isn't counted", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({ added: [savings("s1", "2026-09-16"), savings("s2", "2026-10-06")] }),
+      NOW,
+    );
+    const before = await db.entries.toArray();
+    expect(before.every((e) => e.transfer_hint === true && !e.is_transfer)).toBe(true);
+    const key = await merchantKey("TRANSFER TO SAVINGS 9876");
+    const changed = await alwaysTransfer(db, key);
+    expect(changed).toHaveLength(2);
+    expect((await db.entries.toArray()).every((e) => e.is_transfer)).toBe(true);
+    // The next one arrives as a transfer by itself.
+    await applySync(db, "bc1", page({ added: [savings("s3", "2026-10-11")] }), NOW);
+    const next = (await db.entries.toArray()).find((e) => e.provider_txn_id === "s3");
+    expect(next?.is_transfer).toBe(true);
+    expect(next?.transfer_hint).toBeUndefined();
+    // Undo counts them again and forgets the merchant.
+    await undoAlwaysTransfer(db, key, changed);
+    expect(
+      (await db.entries.toArray()).filter((e) => e.is_transfer).map((e) => e.provider_txn_id),
+    ).toEqual(["s3"]);
+    expect([...(await readTransferKeys(db))]).toEqual([]);
+  });
+
+  it("an ordinary charge is never asked about", async () => {
+    await applySync(db, "bc1", page({ added: [txn()] }), NOW);
+    expect((await db.entries.toArray())[0]?.transfer_hint).toBeUndefined();
   });
 });

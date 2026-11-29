@@ -215,3 +215,7 @@
   font-size: var(--fs-small);
   color: var(--c-sub);
 }
+.fl-icon--transfer_ask {
+  color: var(--c-a1);
+  background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
+}

@@ -2,17 +2,26 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useMemo, useState } from "react";
 import { covers, useCoverageStart } from "../../data/coverage.ts";
 import { useDb } from "../../data/DbProvider.tsx";
-import { counted, entriesBetween, ignoreClosed, type PaySettings } from "../../data/db.ts";
+import {
+  bankText,
+  counted,
+  type Entry,
+  entriesBetween,
+  ignoreClosed,
+  type PaySettings,
+} from "../../data/db.ts";
 import {
   addMonths,
   EngineError,
   type MonthTotals,
+  merchantKeys,
   monthBounds,
   monthInterest,
   periodTotals,
   type YearlyCost,
   yearlyCost,
 } from "../../engine/bridge.ts";
+import { compareText } from "../../lib/order.ts";
 import { type LinkedCardView, useLinkedCards } from "../bills/useLinkedCards.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { useForecast } from "../forecast/useForecast.ts";
@@ -56,6 +65,7 @@ export interface CardLook {
 }
 
 export type HeadsUp =
+  | { kind: "transfer_ask"; label: string; key: string; cents: number; to: string }
   | { kind: "price"; label: string; toCents: number; to: string }
   | { kind: "duplicate"; label: string; count: number; monthlyCents: number; to: string }
   | { kind: "usual"; categoryId: string; increaseCents: number; to: string }
@@ -214,7 +224,49 @@ export function useFirstLook(today: string) {
         }
       : null;
 
+  // Money out whose words say transfer, with no other side here (November 29, 2026): asked
+  // once on Heads up. The latest such charge of the merchant moved the most.
+  const askable = useLiveQuery(async () => {
+    const rows = (await db.entries.filter((e) => e.direction === "out").toArray()).filter(
+      (e) => e.transfer_hint && !e.is_transfer && !e.not_counted,
+    );
+    return rows;
+  }, [db]);
+  const [transferAsk, setTransferAsk] = useState<{
+    key: string;
+    label: string;
+    cents: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!askable) return;
+    let alive = true;
+    void (async () => {
+      const keys = await merchantKeys(askable.map(bankText));
+      const total = new Map<string, { label: string; cents: number; latest: Entry }>();
+      for (const e of askable) {
+        const key = keys.get(bankText(e)) ?? e.clean_description;
+        const now = total.get(key);
+        if (!now) total.set(key, { label: e.merchant, cents: e.amount_cents, latest: e });
+        else {
+          now.cents += e.amount_cents;
+          if (compareText(e.date, now.latest.date) > 0) now.latest = e;
+        }
+      }
+      const top = [...total.entries()].sort(
+        (a, b) => b[1].cents - a[1].cents || compareText(a[0], b[0]),
+      )[0];
+      if (alive)
+        setTransferAsk(
+          top ? { key: top[0], label: top[1].label, cents: top[1].latest.amount_cents } : null,
+        );
+    })().catch(ignoreClosed);
+    return () => {
+      alive = false;
+    };
+  }, [askable]);
+
   const headsUp = pickHeadsUp({
+    transferAsk,
     check: subscriptions?.check ?? null,
     flags: usual?.flagged ?? [],
     cards: cards ?? [],
@@ -230,6 +282,7 @@ export function useFirstLook(today: string) {
  * category furthest above usual. The card shown in its own card is never repeated here.
  */
 export function pickHeadsUp(input: {
+  transferAsk?: { key: string; label: string; cents: number } | null;
   check: {
     items: Array<{ label: string; price_rise: { to_cents: number } | null }>;
     duplicates: Array<{ kind: string; count: number; monthly_total_cents: number }>;
@@ -239,6 +292,9 @@ export function pickHeadsUp(input: {
   shown: string | null;
 }): HeadsUp[] {
   const rows: HeadsUp[] = [];
+  // First: it changes every number on the screen (a saver read as Over).
+  if (input.transferAsk)
+    rows.push({ kind: "transfer_ask", ...input.transferAsk, to: "/money?view=transactions" });
   for (const c of input.cards) {
     const days = c.plan?.days_left;
     if (c.account.id === input.shown || days === null || days === undefined) continue;
