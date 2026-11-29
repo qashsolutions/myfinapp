@@ -128,7 +128,7 @@ export function BillsScreen() {
                 Its balance, APR and minimum payment. Nothing is moved for you.
               </p>
               <Button onClick={() => setEditingDebt("new")}>Add a card or loan</Button>
-              <p className="group-row__meta">No debt? Put what you'd pay toward a jar instead.</p>
+              <p className="group-row__meta">No debt? Put that money in a jar.</p>
               <Link className={buttonClass({ variant: "secondary" })} to="/goals/new">
                 Save it instead
               </Link>

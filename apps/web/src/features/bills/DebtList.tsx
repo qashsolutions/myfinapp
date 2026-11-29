@@ -66,8 +66,8 @@ export function DebtList({
         <Card as="div" role="note" aria-label="Counted twice?">
           <Word>Review</Word>
           <p>
-            Added a linked card by hand too? Open the card below and pick which debt it is, so it
-            counts once.
+            Added a linked card by hand too? Open the card below and pick its match. Then it counts
+            only once.
           </p>
         </Card>
       ) : null}
@@ -89,9 +89,8 @@ export function DebtList({
         <Card>
           <Illustration name="card" tone="a3" />
           <p>
-            No cards or loans yet. Add each one with its balance, APR and minimum payment, and the
-            app orders them the way you pick in the payoff plan: pay minimums on all, extra on the
-            first. Nothing is moved for you.
+            No cards or loans yet. Add each with its balance, rate and minimum. Qash never moves
+            your money.
           </p>
         </Card>
       ) : null}
@@ -170,8 +169,8 @@ function CardNeedsRate({ card, onOpen }: { card: CardInPlan; onOpen: () => void 
   const name = cardName(card.account);
   const line =
     card.owed_cents === null
-      ? `${bankName(card.account)} hasn't sent ${name}'s balance yet. It joins the plan after the next sync.`
-      : `${bankName(card.account)} didn't send ${name}'s ${missing.join(" or ")}. Add it once and the card joins the plan.`;
+      ? `${bankName(card.account)} hasn't sent ${name}'s balance yet. It joins the plan after the next update.`
+      : `${bankName(card.account)} didn't send ${name}'s ${missing.join(" or ")}. Add it once. Then the card joins the plan.`;
   return (
     <Card as="div" role="group" aria-label={`${name} needs details`}>
       <Word>Review</Word>
