@@ -242,7 +242,7 @@ describe("a card paid in full isn't debt (owner, November 29, 2026)", () => {
     // Paid, so never "Past due", though the due date has passed.
     const card = await screen.findByRole("article", { name: "Card ••3333" });
     expect(within(card).queryByText("Past due")).toBeNull();
-    expect(within(card).getByText("Paid")).toBeTruthy();
+    expect(within(card).getByText("Paid", { selector: ".sk-chip" })).toBeTruthy();
   });
 
   it("a card carrying a balance stays in the plan", async () => {
