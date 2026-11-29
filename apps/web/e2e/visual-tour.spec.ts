@@ -102,7 +102,7 @@ test("@phone the forecast: Covered in one word, pay and bills on the line, a wha
 
   const tryCard = page.getByRole("region", { name: "What if" });
   await tryCard.getByRole("slider", { name: /Set aside each payday/ }).fill("30000");
-  await expect(tryCard.getByRole("status")).toContainText("set aside by");
+  await expect(tryCard.getByRole("status")).toContainText("You set aside");
   await tryCard.scrollIntoViewIfNeeded();
   await shot("forecast-whatif");
 

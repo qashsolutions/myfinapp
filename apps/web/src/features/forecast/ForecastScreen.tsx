@@ -57,7 +57,7 @@ export function forecastStatus(
   const lowest = `Lowest ${formatCents(p.lowest_cents)} on ${formatDay(p.lowest_date)}`;
   if (cushionCents <= 0) return { word: "Covered", line: `${lowest}. Never below zero.` };
   const room = p.lowest_cents - cushionCents;
-  return { word: "Covered", line: `${lowest}, ${formatCents(room)} above your cushion.` };
+  return { word: "Covered", line: `${lowest}. That's ${formatCents(room)} above your cushion.` };
 }
 
 /**
@@ -73,7 +73,7 @@ export function shortfallLine(p: {
   const amount = formatCents(p.short_by_cents);
   const first = p.first_short_date ?? todayIso();
   if (first === p.lowest_date) return `You may be short ${amount} on ${formatDay(first)}`;
-  return `Below your cushion from ${formatDay(first)}, short up to ${amount} by ${formatDay(p.lowest_date)}`;
+  return `Below your cushion from ${formatDay(first)}. Short up to ${amount} by ${formatDay(p.lowest_date)}`;
 }
 
 /** Upcoming items grouped by calendar month ("2026-11"), in date order. */
@@ -216,8 +216,8 @@ export function ForecastScreen() {
                 <p>{status.line}</p>
                 <p className="auth__hint">
                   {p.shortfall
-                    ? "An estimate from your own history. Moving money from a jar or delaying a purchase would cover it."
-                    : "An estimate from your own history, not a guarantee."}
+                    ? "An estimate from your own history. Move money from a jar to cover it. Or wait on a purchase."
+                    : "An estimate from your own history. It is not a guarantee."}
                 </p>
               </Card>
             ) : null}
@@ -277,8 +277,8 @@ export function ForecastScreen() {
                     <dd>{formatCents(view.bufferCents)}</dd>
                   </dl>
                   <p className="auth__hint">
-                    Each day: start + pay − bills − your daily spending. It assumes the next days
-                    look like your recent ones.
+                    Each day: start + pay − bills − daily spending. We guess the next days look like
+                    recent ones.
                   </p>
                 </details>
                 {view.account ? (
@@ -337,8 +337,8 @@ export function ForecastScreen() {
               <>
                 <Illustration name="calendar" tone="a2" />
                 <p>
-                  Nothing expected yet. Confirm bills and income under{" "}
-                  <Link to="/bills">Bills</Link>, or set your pay in Budget, and they show up here.
+                  Nothing expected yet. Confirm bills and income in <Link to="/bills">Bills</Link>.
+                  Or set your pay in Budget.
                 </p>
               </>
             ) : null}
@@ -425,8 +425,8 @@ export function ForecastScreen() {
             What's in your {view.account ? accountLabel(view.account) : "account"} right now?
           </h2>
           <p>
-            The forecast starts from a balance: a statement's ending balance, or one you type in.
-            Until then, here is what's coming up.
+            The forecast starts from your balance. Use a statement's balance or type one. Until
+            then, here is what's coming up.
           </p>
           <Button block onClick={() => setOpen("balance")} disabled={!view.account}>
             Enter a balance
@@ -437,13 +437,13 @@ export function ForecastScreen() {
       {suggestions && suggestions.length > 0 ? (
         <Card>
           <p>
-            {suggestions.length} {suggestions.length === 1 ? "payee looks" : "payees look"}{" "}
-            recurring in your statements. <Link to="/bills">Review them</Link> so they count here.
+            {suggestions.length} {suggestions.length === 1 ? "payee looks" : "payees look"} regular.{" "}
+            <Link to="/bills">Review them</Link> so they count here.
           </p>
         </Card>
       ) : null}
       <p className="auth__fineprint">
-        An estimate based on your own history. Not a guarantee, not advice.
+        An estimate from your own history. Not a guarantee. Not advice.
       </p>
 
       <Sheet
@@ -451,7 +451,7 @@ export function ForecastScreen() {
         onClose={() => setOpen(null)}
         title={`Balance in ${view.account ? accountLabel(view.account) : "your account"}`}
       >
-        <p className="auth__hint">Today's balance. Entries you add after today adjust it.</p>
+        <p className="auth__hint">Your balance today. Later entries change it.</p>
         <label className="auth__field">
           <span className="auth__label">Balance</span>
           <input
@@ -476,7 +476,7 @@ export function ForecastScreen() {
       </Sheet>
       <Sheet open={open === "buffer"} onClose={() => setOpen(null)} title="Your cushion">
         <p className="auth__hint">
-          The least you want to keep in the account. The forecast warns when it dips below this.
+          The least you want to keep here. We warn you when it dips below.
         </p>
         <label className="auth__field">
           <span className="auth__label">Cushion</span>

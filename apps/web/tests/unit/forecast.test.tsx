@@ -240,7 +240,7 @@ describe("Upcoming + forecast", () => {
     await user.click(within(buffer).getByRole("button", { name: "Save cushion" }));
     const warn = await screen.findByRole("region", { name: "Shortfall" });
     // Each number with its own date: first under the buffer Oct 10, deepest Oct 15
-    expect(warn).toHaveTextContent("Below your cushion from Oct 10, short up to $663.24 by Oct 15");
+    expect(warn).toHaveTextContent("Below your cushion from Oct 10. Short up to $663.24 by Oct 15");
   });
 
   it("asks for a balance when there is no anchor, then forecasts from the entered one; Home shows the card", async () => {
@@ -325,11 +325,11 @@ describe("Upcoming + forecast", () => {
     });
     const verdict = await within(tryCard).findByRole("status");
     expect(verdict).toHaveTextContent("Covered");
-    expect(verdict).toHaveTextContent(/\(up \$/);
+    expect(verdict).toHaveTextContent(/That's \$[\d,.]+ higher\./);
     fireEvent.change(within(tryCard).getByRole("slider", { name: /Set aside each payday/ }), {
       target: { value: "10000" },
     });
-    await waitFor(() => expect(verdict).toHaveTextContent("$200.00 set aside by Nov 9"));
+    await waitFor(() => expect(verdict).toHaveTextContent("You set aside $200.00 by Nov 9."));
     expect(screen.getByRole("img", { name: /Estimated balance/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("radio", { name: "Year" }));
