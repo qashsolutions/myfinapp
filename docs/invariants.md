@@ -924,10 +924,12 @@ written against both.
     (`transferRules.paysOwnCard`) becomes a transfer once pairing finds no other side; rows synced
     before are put right once (`markOwnCardPayments`, `settings` `transfer.own_cards_checked`),
     never a row the person sorted, and their undo stands. An unpaired transfer still takes its
-    other side when it arrives later (`isTransferCandidate`).
+    other side when it arrives later (`isTransferCandidate`). A run of payments to the person's
+    own card is never offered as a bill, sorted or not (`useRecurring.paysOwnCardRows`).
     golden `categorize.match/a_card_payment_with_its_last_four_is_a_transfer_hint` ·
     `linked-sync.test.tsx` "a payment to my own linked card…", "…naming a card that isn't mine…",
-    "rows synced before are put right once…" · `money-month.test.tsx`
+    "rows synced before are put right once…" · `money-month.test.tsx` · `forecast.test.tsx`
+    "a monthly payment to my own card is never offered as a bill"
 106. **Linking a bank again never adds its history twice** (November 29, 2026; found testing
     Connected in the browser: 174 transactions counted twice after a bank was linked again).
     Disconnect keeps the accounts and entries but drops the bank's ids from the entries
