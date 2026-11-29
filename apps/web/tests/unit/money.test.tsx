@@ -115,6 +115,18 @@ describe("Money in & out", () => {
     expect(stored?.payload).toMatchObject({ net_cents: 41200 });
   });
 
+  // M3 (November 29, 2026; found testing Connected in the browser): a month that spent more than
+  // came in reads "Over $X" in red, never "Kept −$X" in the good colour.
+  it("a month that spent more than came in says Over, not a negative Kept", async () => {
+    const db = await seedOctober();
+    await db.entries.add(entry("big", "2026-10-15", 100000, "out", "cat-shopping", "acct-card"));
+    await renderSignedIn("/money");
+    const stats = await screen.findByRole("group", { name: "This month" });
+    await waitFor(() => expect(within(stats).getByText("Over")).toBeInTheDocument());
+    expect(within(stats).getByText("$588.00")).toBeInTheDocument();
+    expect(within(stats).queryByText("Kept")).toBeNull();
+  });
+
   it("never compares with a month the data only partly covers: two days of September (invariant 51)", async () => {
     const db = await seedOctober();
     // The statement starts Sep 29: September's two days are its own numbers, never "September".

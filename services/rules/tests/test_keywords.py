@@ -239,3 +239,31 @@ def test_short_keywords_never_hit_inside_other_words() -> None:
         "TARGETED ADS LLC",  # TARGET
     ):
         assert _category_of(payee) is None, payee
+
+
+def test_merchants_from_a_realistic_bank_get_their_category_of() -> None:
+    """Plaid's realistic sandbox user (November 29, 2026): these were left unsorted."""
+    cases = [
+        ("CHICK-FIL-A #01234", "cat-dining"),
+        ("DUNKIN' #351234", "cat-dining"),
+        ("POPEYES 1234", "cat-dining"),
+        ("OLIVE GARDEN 0012", "cat-dining"),
+        ("DENNY'S #7781", "cat-dining"),
+        ("KRISPY KREME", "cat-dining"),
+        ("LIDL #0217", "cat-groceries"),
+        ("WEGMANS #93", "cat-groceries"),
+        ("FOOD LION #1520", "cat-groceries"),
+        ("STOP & SHOP 0612", "cat-groceries"),
+        ("EXXONMOBIL 9912", "cat-transport"),
+        ("CITGO", "cat-transport"),
+        ("OPENAI *CHATGPT SUBSCR", "cat-subscriptions"),
+        ("PLANET FITNESS", "cat-subscriptions"),
+        ("TOPGOLF", "cat-fun"),
+        ("MICROSOFT XBOX", "cat-fun"),
+    ]
+    for description, category in cases:
+        assert _category_of(description, "out") == category, description
+    # The employer's payroll stays a paycheck; airlines and taxes stay unsorted on purpose.
+    assert _category_of("SWEETGREEN INC PAYROLL PPD ID", "in") == "cat-paycheck"
+    assert _category_of("AMERICAN AIRLINES", "out") is None
+    assert _category_of("INTERNAL REVENUE SERVICE", "out") is None

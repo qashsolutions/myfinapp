@@ -50,7 +50,7 @@ describe("categories from rules only", () => {
       created_at: "2026-10-01T00:00:00Z",
     });
     const prepared = await prepareRows(db, "acct-cash", [
-      row(1, "TST* PANDA EXPRESS 2203 DALLAS TX", -1462), // in no table: left for the person
+      row(1, "TST* MAMA LIN NOODLES 2203 DALLAS TX", -1462), // in no table: left for the person
       row(2, "POS DEBIT WINCO FOODS #44", -8417), // the user's rule
       row(3, "TRADER JOES #512", -2210), // the keyword table
       row(4, "MUBI", -1199), // in no table: left for the person

@@ -9,6 +9,7 @@ import { RangeBars } from "../ranges/RangeBars.tsx";
 import { monthsTouched, RANGE_NAME } from "../ranges/ranges.ts";
 import type { RangeView } from "../ranges/useSeries.ts";
 import { CategoryBreakdown } from "./CategoryBreakdown.tsx";
+import { KeptStat } from "./KeptStat.tsx";
 
 const BEFORE: Record<string, string> = {
   Quarter: "the 3 months before",
@@ -74,10 +75,7 @@ export function RangeMoney({
           <span className="stat__l">Out</span>
           <span className="stat__n stat__n--out">{formatCents(series.out_cents, "out")}</span>
         </div>
-        <div className="stat stat--kept">
-          <span className="stat__l">Kept</span>
-          <span className={`stat__n${net < 0 ? " stat__n--bad" : ""}`}>{formatCents(net)}</span>
-        </div>
+        <KeptStat net={net} />
       </fieldset>
       <p className="compare">
         {average && average.avg_net_cents !== null ? (

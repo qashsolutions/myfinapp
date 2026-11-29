@@ -132,11 +132,6 @@ export function LinkedAccounts() {
         </ul>
       </Card>
 
-      {note ? (
-        <p className="auth__hint" role="status">
-          {note}
-        </p>
-      ) : null}
       {error ? (
         <p className="auth__error" role="alert">
           {linkErrorText(error.code)}
@@ -245,6 +240,12 @@ export function LinkedAccounts() {
                   : "Linked accounts update when you open the app. They update again every 15 minutes while open."}
           </p>
         </>
+      ) : null}
+      {/* Where the tap was (#17, November 29, 2026): under the buttons, never at the top. */}
+      {note ? (
+        <p className="auth__hint" role="status">
+          {note}
+        </p>
       ) : null}
 
       <Sheet
