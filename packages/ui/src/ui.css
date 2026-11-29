@@ -52,7 +52,7 @@
   border-color: var(--c-line);
 }
 .sk-btn--ghost {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .sk-btn--danger {
   background: var(--c-danger);
@@ -213,7 +213,7 @@
   overflow-wrap: anywhere;
 }
 .sk-row--interactive:hover .sk-row__label {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .sk-row__sublabel {
   font-size: var(--fs-small);
@@ -403,7 +403,7 @@
   border: 0;
   border-radius: 12px;
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
   font: 700 var(--fs-heading) / 1.2 var(--font-display);
   text-decoration: underline;
   text-decoration-thickness: 2px;

@@ -32,10 +32,10 @@ test("@phone settings: search finds it, a look and dark mode and Simple layout a
   const look = await html.getAttribute("data-look");
   expect(look).not.toBe("modern");
 
-  // Dark mode (Match system off first) and Simple layout, on the whole app.
-  const system = page.getByRole("switch", { name: "Match system" });
-  if (await system.isChecked()) await flip(system);
-  await flip(page.getByRole("switch", { name: "Dark mode" }));
+  // Dark in one tap (R5-5: one choice, never two switches) and Simple layout, on the whole app.
+  const appearance = page.getByRole("group", { name: "Appearance" });
+  await appearance.getByText("Dark", { exact: true }).click();
+  await expect(appearance.getByRole("radio", { name: "Dark" })).toBeChecked();
   await expect(html).toHaveAttribute("data-mode", "dark");
   await flip(page.getByRole("switch", { name: "Simple layout" }));
   await expect(html).toHaveAttribute("data-simple", "1");

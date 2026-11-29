@@ -24,4 +24,5 @@ pnpm -w contrast  # WCAG AA over every look × mode (also a CI guard)
 | Token | Handoff | Here | Why |
 |---|---|---|---|
 | semantic warning, light | `#A85A00` | `#A55800` | 4.46:1 on Pastel light bg `#EEF0F4`; now 4.61:1. The spec lists semantic colors as "proposed, verify contrast". |
+| `link` in every palette (new) | none (text used `a1`) | the accent's hue, lightness shaded per look and mode | Accent text was never checked: Pastel light read 1.44:1, Anime light 1.41:1, every dark mode 2.3–3.5:1 (R5-4, November 29, 2026). Now at least 4.6:1 on bg and card; `a1` stays for fills. |
 - Minimal, Retro 80s and Illustrative (October 12, 2026) are not in the design handoff: designed here from the same token schema, every pair checked by `pnpm contrast`. Borders may reference `line` as well as `ink`.

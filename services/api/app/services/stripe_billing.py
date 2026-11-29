@@ -383,12 +383,29 @@ def portal_session(customer_id: str, origin: str) -> dict[str, Any]:
     )
 
 
+def _update_subscription(subscription_id: str, form: dict[str, str]) -> dict[str, Any]:
+    """POST to a subscription; when Stripe refuses because a subscription schedule controls it
+    (one made in Stripe's Dashboard), the schedule is released and the change tried once more.
+    The app owns plan changes (R4-2, owner, November 29, 2026: the person could not cancel and
+    only saw "Couldn't change your plan")."""
+    path = f"/subscriptions/{subscription_id}"
+    try:
+        return _post(path, form)
+    except BillingError as exc:
+        if not (exc.detail or "").startswith("400"):
+            raise
+        schedule = _get(path).get("schedule")
+        if not schedule:
+            raise
+        _post(f"/subscription_schedules/{schedule}/release", {})
+        return _post(path, form)
+
+
 def set_cancel_at_period_end(subscription_id: str, cancel: bool) -> dict[str, Any]:
     """Cancel at the end of the paid period (or undo that). Stripe keeps the subscription
     active until `current_period_end`, then ends it; nothing is refunded or cut short."""
-    return _post(
-        f"/subscriptions/{subscription_id}",
-        {"cancel_at_period_end": "true" if cancel else "false"},
+    return _update_subscription(
+        subscription_id, {"cancel_at_period_end": "true" if cancel else "false"}
     )
 
 
@@ -477,7 +494,7 @@ def switch_price(
     }
     if proration_date is not None:
         form["proration_date"] = str(proration_date)
-    return _post(f"/subscriptions/{subscription['id']}", form)
+    return _update_subscription(subscription["id"], form)
 
 
 # Leaving (owner decision, October 17, 2026): when an account is deleted, the current month is

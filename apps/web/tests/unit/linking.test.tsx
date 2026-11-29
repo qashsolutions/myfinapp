@@ -105,6 +105,62 @@ describe("linked banks & cards (chunk 3.2)", () => {
     expect(api.linking.connections).toHaveLength(1);
   });
 
+  // R4-3 (November 29, 2026): a cancelled Connected plan still links until it ends; the screen
+  // says when the banks go.
+  it("a cancelled plan says when its banks disconnect", async () => {
+    const api = installFakeApi({
+      session: readySession(),
+      billing: {
+        ...connectedBilling(),
+        cancel_at_period_end: true,
+        renews_at: "2027-10-17T12:00:00Z",
+      },
+    });
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "Tartan Bank",
+      created_at: "2026-10-01T12:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: null,
+    });
+    renderApp("/me/linking");
+    expect(await screen.findByRole("note")).toHaveTextContent(
+      "Your plan ends Oct 17, 2027. Banks disconnect then.",
+    );
+  });
+
+  // R4-5: linking a bank again whose history is already here says so, never "nothing yet".
+  it("linking a bank again says its history was already here", async () => {
+    const api = installFakeApi({ session: readySession(), billing: connectedBilling() });
+    const db = openDb("u1");
+    await db.entries.add({
+      id: "old",
+      date: "2026-10-10",
+      amount_cents: 645,
+      direction: "out",
+      merchant: "STARBUCKS",
+      clean_description: "STARBUCKS",
+      raw_description: "STARBUCKS",
+      category_id: null,
+      account_id: "acct-cash",
+      source: "linked",
+      receipt_id: null,
+      import_id: null,
+      is_transfer: false,
+      transfer_pair_id: null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: "2026-10-10T00:00:00Z",
+      updated_at: "2026-10-10T00:00:00Z",
+    });
+    api.linking.sessions.push("ls9");
+    api.linking.nextLink = [PLATYPUS];
+    renderApp("/me/linking/done?session=ls9");
+    expect(await screen.findByText("First Platypus Bank is linked.")).toBeTruthy();
+    expect(screen.queryByText(/nothing yet/)).toBeNull();
+  });
+
   it("names a bank whose accounts couldn't be read, and keeps the others", async () => {
     const api = installFakeApi({ session: readySession(), billing: connectedBilling() });
     api.linking.sessions.push("ls9");

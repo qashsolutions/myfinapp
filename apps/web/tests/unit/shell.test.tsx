@@ -179,27 +179,29 @@ describe("App shell at 900px and up", () => {
 });
 
 describe("Display settings on Me", () => {
-  it("switches Simple layout and dark mode instantly, honouring Match system", async () => {
+  // R5-5 (November 29, 2026): one choice of Light, Dark or Match my device; Dark works at once,
+  // never waiting for another switch to be turned off.
+  it("switches Simple layout and the appearance instantly, in one choice", async () => {
     const user = userEvent.setup();
     await renderAt("/me/look");
     const html = document.documentElement;
     const simple = screen.getByRole("switch", { name: "Simple layout" });
-    const dark = screen.getByRole("switch", { name: "Dark mode" });
-    const system = screen.getByRole("switch", { name: "Match system" });
+    const appearance = screen.getByRole("group", { name: "Appearance" });
+    const device = within(appearance).getByRole("radio", { name: "Match my device" });
 
-    expect(system).toBeChecked();
-    expect(dark).toBeDisabled();
+    expect(device).toBeChecked();
 
     await user.click(simple);
     expect(html.getAttribute("data-simple")).toBe("1");
 
-    await user.click(system);
-    expect(dark).toBeEnabled();
+    await user.click(within(appearance).getByRole("radio", { name: "Dark" }));
+    expect(html.getAttribute("data-mode")).toBe("dark");
+
+    await user.click(within(appearance).getByRole("radio", { name: "Light" }));
     expect(html.getAttribute("data-mode")).toBe("light");
 
-    await user.click(dark);
-    expect(dark).toBeChecked();
-    expect(html.getAttribute("data-mode")).toBe("dark");
+    await user.click(device);
+    expect(html.getAttribute("data-mode")).toBeNull();
     // Six looks on the web (owner decision, October 12, 2026), each a preview tile.
     expect(screen.getByRole("radio", { name: "Retro 80s" })).toBeInTheDocument();
   });

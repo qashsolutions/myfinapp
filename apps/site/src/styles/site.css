@@ -26,7 +26,7 @@ body {
 }
 
 a {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 
 h1,
@@ -112,7 +112,7 @@ p {
 }
 
 .nav a[aria-current="page"] {
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 600;
 }
 
@@ -550,7 +550,7 @@ summary {
   border-radius: 999px;
   background: var(--c-card);
   box-shadow: var(--shadow-card);
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 600;
   font-size: 0.875rem;
   margin-bottom: 20px;
@@ -591,7 +591,7 @@ summary {
 
 .button--light {
   background: var(--c-card);
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 
 .lp-trust {
@@ -1124,7 +1124,7 @@ summary {
   color: var(--c-sub);
 }
 .site-footer__links a:hover {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .site-footer__fine {
   margin: 0;
@@ -1310,7 +1310,7 @@ a.hiw-format:hover {
   height: 56px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -1510,7 +1510,7 @@ a.lp-way:hover {
   height: 30px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .pr-plan__ficon .icon {
   width: 18px;
@@ -1651,7 +1651,7 @@ a.lp-way:hover {
   height: 40px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .pr-terms__fine {
   margin: 14px 0 0;
@@ -2182,7 +2182,7 @@ a.lp-way:hover {
   border-radius: 999px;
   /* A lighter tint keeps the accent text above 4.5:1 (Lighthouse, October 28, 2026). */
   background: color-mix(in srgb, var(--c-a1) 6%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
   font: inherit;
   font-weight: 600;
   font-size: 0.9rem;
@@ -2241,7 +2241,7 @@ a.lp-way:hover {
   height: 44px;
   border-radius: 14px;
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .lp-more__icon .icon,
 .lp-where__icon .icon {
@@ -2389,7 +2389,7 @@ a.lp-way:hover {
 .lp-promise-chips .icon {
   width: 18px;
   height: 18px;
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .lp-promises {
   list-style: none;

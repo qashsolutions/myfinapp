@@ -61,7 +61,7 @@
   color: var(--c-sub);
 }
 .auth__fineprint a {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .auth__field {
   display: flex;
@@ -104,7 +104,7 @@
   border: 0;
   background: none;
   font: 600 var(--fs-body) var(--font-body);
-  color: var(--c-a1);
+  color: var(--c-link);
   cursor: pointer;
 }
 .auth__centre {
@@ -131,7 +131,7 @@
   border-radius: 18px;
   margin: 0;
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 
 /* Welcome bullets and passkey checklist */
@@ -166,7 +166,7 @@
   height: 40px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
   flex-shrink: 0;
 }
 .auth__point-text {
@@ -313,7 +313,7 @@
   font-weight: 600;
 }
 .auth__footer a:hover {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .auth__footer p {
   margin: 0;
@@ -389,7 +389,7 @@
   text-align: center;
 }
 .auth__note a {
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 600;
 }
 
@@ -459,7 +459,7 @@
 }
 .nobio__bt-icon {
   flex: none;
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .nobio__bt > span {
   display: grid;

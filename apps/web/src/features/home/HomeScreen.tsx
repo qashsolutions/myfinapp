@@ -78,6 +78,8 @@ export function HomeScreen() {
   const aside = home.setAside;
   const { info } = useSession();
   const monthHasEntries = (home.month.entries ?? []).length > 0;
+  // Still adding up: never "Nothing yet" to someone whose bank is linked (R5-2, November 29, 2026).
+  const monthLoading = home.month.entries === undefined || (monthHasEntries && !totals);
   const myJars = home.jars.filter((g) => g.group_id === null);
   // Set aside only means something once there's a target or a jar to put money in.
   const showSetAside = Boolean(aside && (aside.target_cents !== null || home.jars.length > 0));
@@ -129,11 +131,18 @@ export function HomeScreen() {
                       : "\u00a0"}
               </p>
               <HeroBars inCents={totals.in_cents} outCents={totals.out_cents} />
+              {/* Read aloud as the screen shows it: Over, never "Kept minus" (R5-3). */}
               <p className="home__numbers sr-only">
-                Got {formatCents(totals.in_cents)} · Spent {formatCents(totals.out_cents)} · Kept{" "}
-                {formatCents(totals.net_cents)}
+                Got {formatCents(totals.in_cents)} · Spent {formatCents(totals.out_cents)} ·{" "}
+                {totals.net_cents < 0
+                  ? `Over ${formatCents(-totals.net_cents)}`
+                  : `Kept ${formatCents(totals.net_cents)}`}
               </p>
             </>
+          ) : monthLoading ? (
+            <p className="home__verdict" role="status">
+              Adding up your month…
+            </p>
           ) : monthHasEntries ? (
             <>
               <p className="home__hero-number">Only transfers so far</p>

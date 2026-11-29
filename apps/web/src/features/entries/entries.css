@@ -129,7 +129,7 @@
 .chip-option:has(.segmented__input:checked) {
   border-color: var(--c-a1);
   background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .chip-option:has(.segmented__input:focus-visible) {
   outline: 2px solid var(--c-a1);
@@ -194,7 +194,7 @@
   color: var(--c-ink);
 }
 .tag-chip--offer {
-  color: var(--c-a1);
+  color: var(--c-link);
   cursor: pointer;
 }
 .tag-chip__remove {
@@ -213,7 +213,7 @@
   font: inherit;
 }
 .entry-tags {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 fieldset.tag-field__offers {
   border: 0;

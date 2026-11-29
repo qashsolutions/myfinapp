@@ -76,5 +76,5 @@
 }
 .not-counted-filter[aria-pressed="true"] {
   border-color: var(--c-a1);
-  color: var(--c-a1);
+  color: var(--c-link);
 }

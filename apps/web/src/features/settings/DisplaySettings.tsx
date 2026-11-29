@@ -1,17 +1,26 @@
 import "../../moments/moments.css";
+import "../entries/entries.css";
+import "./settings.css";
 
 import { List, Toggle } from "@stackd/ui";
-import { useTheme } from "../../app/ThemeProvider.tsx";
+import { type ModeSetting, useTheme } from "../../app/ThemeProvider.tsx";
 import { setMomentPref, useMomentPref } from "../../moments/prefs.ts";
 import { playSound } from "../../moments/sound.ts";
 
+/** Light, dark, or the device's own setting: one choice, never two switches (R5-5). */
+const MODES: Array<{ value: ModeSetting; label: string }> = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "Match my device" },
+];
+
 /**
- * Settings → Display: Dark mode, Match system, Simple layout (docs/spec.md "Settings spec").
- * Match system overrides Dark mode while it is on. Changes apply instantly and persist.
+ * Settings → Display: Appearance, Simple layout (docs/spec.md "Settings spec"). Appearance is one
+ * choice of Light, Dark or Match my device (R5-5, November 29, 2026: "Dark mode works only when
+ * Match system is off" — two switches fought each other). Changes apply instantly and persist.
  */
 export function DisplaySettings() {
-  const { mode, resolvedMode, simpleLayout, setMode, setSimpleLayout } = useTheme();
-  const matchSystem = mode === "system";
+  const { mode, simpleLayout, setMode, setSimpleLayout } = useTheme();
   const sounds = useMomentPref("sounds");
   const celebrations = useMomentPref("celebrations");
   return (
@@ -21,20 +30,23 @@ export function DisplaySettings() {
       </h2>
       <List card>
         <li className="sk-list__item">
-          <Toggle
-            label="Dark mode"
-            description={matchSystem ? "Following your device while Match system is on" : undefined}
-            checked={resolvedMode === "dark"}
-            disabled={matchSystem}
-            onChange={(on) => setMode(on ? "dark" : "light")}
-          />
-        </li>
-        <li className="sk-list__item">
-          <Toggle
-            label="Match system"
-            checked={matchSystem}
-            onChange={(on) => setMode(on ? "system" : resolvedMode)}
-          />
+          <fieldset className="display-mode">
+            <legend className="display-mode__legend">Appearance</legend>
+            <div className="segmented segmented--3">
+              {MODES.map((m) => (
+                <label className="segmented__option" key={m.value}>
+                  <input
+                    className="segmented__input"
+                    type="radio"
+                    name="display-mode"
+                    checked={mode === m.value}
+                    onChange={() => setMode(m.value)}
+                  />
+                  {m.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </li>
         <li className="sk-list__item">
           <Toggle

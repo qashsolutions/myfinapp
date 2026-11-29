@@ -8,6 +8,7 @@ import { Link, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import { failureText } from "../../data/api.ts";
+import { useDb } from "../../data/DbProvider.tsx";
 import { formatCents, formatDate, formatWholeDollars } from "../../lib/format.ts";
 import {
   buyPlanNative,
@@ -98,6 +99,7 @@ export function PlanScreen() {
   const ids = useId();
   const stepUp = useStepUp();
   const { billing, error, refresh } = useBilling();
+  const { db } = useDb();
   const { refresh: refreshEntitlements } = useEntitlements();
   const [params, setParams] = useSearchParams();
   const [interval, setInterval] = useState<Interval>("yearly");
@@ -272,7 +274,13 @@ export function PlanScreen() {
       preview.kind === "down" && preview.credit_after_cents > 0
         ? ` ${formatCents(preview.credit_after_cents)} credit goes to your next bills.`
         : "";
-    setStatus(`You're now on ${PLAN_NAMES[plan]} · ${iv}.${credit}`);
+    // Back on Connected with accounts a bank link left behind: say they need linking again
+    // (R4-4, November 29, 2026).
+    const relink =
+      plan === "connected" && (await db.accounts.toArray()).some((a) => !a.linked && a.institution)
+        ? " Link your banks again in Linked banks."
+        : "";
+    setStatus(`You're now on ${PLAN_NAMES[plan]} · ${iv}.${credit}${relink}`);
   }
 
   /** Tester tools: the admin's own plan, free, behind a passkey check like any plan change. */

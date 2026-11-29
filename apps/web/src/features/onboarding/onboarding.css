@@ -28,7 +28,7 @@
   height: 32px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 700;
 }
 .setup-hub__mark--done {

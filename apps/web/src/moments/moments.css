@@ -111,7 +111,7 @@
   border: var(--border-card);
   border-radius: 50%;
   background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
   cursor: pointer;
 }
 .sound-preview:active svg {

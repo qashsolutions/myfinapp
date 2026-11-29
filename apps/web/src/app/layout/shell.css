@@ -187,7 +187,7 @@
 }
 .rail__link--active {
   background: color-mix(in srgb, var(--c-a1) 11%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 
 @media (min-width: 600px) {

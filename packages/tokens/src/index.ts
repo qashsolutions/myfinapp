@@ -21,6 +21,9 @@ export interface Palette {
   ink: string;
   sub: string;
   line: string;
+  /** Accent-coloured text (links, link buttons, counts): the accent's hue shaded until it reads
+   * at least 4.5:1 on bg and card (R5-4, November 29, 2026). */
+  link: string;
 }
 
 export interface Accent {
@@ -86,6 +89,7 @@ export const VARIABLE_NAMES = [
   "--c-ink",
   "--c-sub",
   "--c-line",
+  "--c-link",
   "--c-a1",
   "--c-a2",
   "--c-a3",
@@ -135,6 +139,7 @@ export function themeVars(look: Look, mode: Mode): ThemeVars {
     "--c-ink": p.ink,
     "--c-sub": p.sub,
     "--c-line": p.line,
+    "--c-link": p.link,
     "--c-a1": l.accent.a1,
     "--c-a2": l.accent.a2,
     "--c-a3": l.accent.a3,

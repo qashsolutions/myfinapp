@@ -75,7 +75,7 @@
   height: 40px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .consent__agree {
   display: flex;
@@ -190,7 +190,7 @@
 }
 .trial__picon {
   display: inline-flex;
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .trial__after {
   font-size: var(--fs-small);
@@ -257,7 +257,7 @@
 }
 .trial-card__link {
   flex: none;
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 600;
   text-decoration: none;
 }
@@ -287,7 +287,7 @@
 }
 .plan-alert__link {
   font-weight: 700;
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .trial__choices {
   border: 0;
@@ -446,7 +446,7 @@
 }
 .every-plan__list svg {
   flex-shrink: 0;
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .every-plan__list strong {
   display: block;

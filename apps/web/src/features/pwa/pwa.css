@@ -165,7 +165,7 @@
   min-width: 40px;
   height: 36px;
   border-radius: 10px;
-  color: var(--c-a1);
+  color: var(--c-link);
   font-size: var(--fs-title);
 }
 .mock-menu {
@@ -207,7 +207,7 @@
 .mock-top__add {
   padding: 4px 10px;
   border-radius: 8px;
-  color: var(--c-a1);
+  color: var(--c-link);
   font-weight: 700;
 }
 .mock-url {
@@ -257,7 +257,7 @@
   font-size: var(--fs-small);
 }
 .install-pointer__arrow {
-  color: var(--c-a1);
+  color: var(--c-link);
   font-size: var(--fs-word);
   line-height: 1;
   animation: install-bounce 1.2s ease-in-out infinite;

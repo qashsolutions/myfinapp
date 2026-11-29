@@ -44,7 +44,7 @@ p {
   margin: 0;
 }
 a {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 
 :focus-visible {

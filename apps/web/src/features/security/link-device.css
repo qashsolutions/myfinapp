@@ -39,7 +39,7 @@
   text-align: center;
 }
 .link-device__icon {
-  color: var(--c-a1);
+  color: var(--c-link);
 }
 .link-device__title {
   margin: 4px 0 0;
