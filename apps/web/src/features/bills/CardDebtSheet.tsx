@@ -159,7 +159,7 @@ export function CardDebtSheet({
               else if (card.paired) void pairDebt(db, card.paired.id, null);
             }}
           />
-          <p className="auth__fineprint">Pick it and it counts once, at the bank's balance.</p>
+          <p className="auth__fineprint">Pick it so it counts once. We use the bank's balance.</p>
         </>
       ) : null}
       <Toggle

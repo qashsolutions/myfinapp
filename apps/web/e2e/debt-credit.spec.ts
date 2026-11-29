@@ -103,7 +103,7 @@ test("credit habits: a card with its own due day and a payment before it shows a
   const habits = page.getByRole("region", { name: /Credit habits/ });
   await expect(habits).toContainText("Steady");
   await expect(habits).toContainText("1 payment on time in a row");
-  await expect(habits).toContainText("Education only. Qash never sees or shows a credit score.");
+  await expect(habits).toContainText("For learning only. Qash never sees or shows credit scores.");
 
   await expect(habits.getByRole("img", { name: /^Due dates: .* on time/ })).toBeVisible();
 

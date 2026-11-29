@@ -24,7 +24,7 @@ import {
 } from "./useCreditCards.ts";
 
 /** Fixed, short, on every credit-habits surface (October 28, 2026). */
-export const CREDIT_DISCLAIMER = "Education only. Qash never sees or shows a credit score.";
+export const CREDIT_DISCLAIMER = "For learning only. Qash never sees or shows credit scores.";
 
 /** Suggested guides for the limit used; the person may take any whole percent 1 to 100
  * (signed off by the owner, October 29, 2026: 10 / 30 / 50, default 30). */
@@ -50,7 +50,7 @@ export function habitsWord(h: CreditHabits | null): string {
 }
 
 /** The short lines under the word, each straight from the rule's numbers. */
-export const NEEDS_BALANCE = "Set the card's balance to start checking";
+export const NEEDS_BALANCE = "Set the card's balance to start";
 
 /** Nothing could be checked because no balance is known on or before any due date. */
 export function needsBalance(h: CreditHabits): boolean {
@@ -126,7 +126,7 @@ export function CreditHabitsCard() {
           </ul>
         </>
       ) : (
-        <p className="sk-card__eyebrow">Set a payment due day on your card to start</p>
+        <p className="sk-card__eyebrow">Set your card's due day to start</p>
       )}
       <p>
         <Link to="/credit-habits" className="auth__link">
@@ -203,7 +203,7 @@ export function AdjustCreditSheet({
           },
         }}
       />
-      <p className="auth__hint">The limit-used bar marks this line. 30% is a common guide.</p>
+      <p className="auth__hint">The bar marks this line. 30% is a common goal.</p>
       {unlinked.map((c) => (
         <ChipsOrOwn
           key={c.account.id}
@@ -223,7 +223,7 @@ export function AdjustCreditSheet({
         />
       ))}
       {cards.length > unlinked.length ? (
-        <p className="auth__hint">Linked cards take their due dates from the bank.</p>
+        <p className="auth__hint">Linked cards get due dates from the bank.</p>
       ) : null}
       <Button block onClick={onClose}>
         Done
@@ -279,9 +279,7 @@ export function CreditHabitsScreen() {
                     <li key={l}>{l}</li>
                   ))}
                 {c.habits.missed.length > 1 ? (
-                  <li>
-                    {plural(c.habits.missed.length, "due date", "due dates")} missed in the window
-                  </li>
+                  <li>{plural(c.habits.missed.length, "due date", "due dates")} missed</li>
                 ) : null}
                 {c.habits.next_due_date ? (
                   <li>Next due {formatDay(c.habits.next_due_date)}</li>
@@ -319,16 +317,14 @@ export function CreditHabitsScreen() {
           Why these matter
         </h2>
         <ul className="habit-lines">
-          <li>Paying at least the minimum by each due date is what lenders look at most.</li>
+          <li>Pay at least the minimum on time. Lenders care about this most.</li>
           <li>
-            Using less of your limit shows you are not stretched; under {pctText(CREDIT_GUIDE_BPS)}{" "}
-            is a common guide.
+            Use only a small part of your limit. Under {pctText(CREDIT_GUIDE_BPS)} is a common goal.
           </li>
-          <li>Paying the whole statement means no interest on what you bought.</li>
+          <li>Pay the whole statement each month. Then you pay no interest.</li>
         </ul>
         <p className="auth__fineprint">
-          On time means payments after the last due date add up to the minimum (or more than $0 when
-          the minimum isn't known) by the due date. {CREDIT_DISCLAIMER}
+          On time: minimum paid by the due date. {CREDIT_DISCLAIMER}
         </p>
       </Card>
       {cards && cards.length > 0 ? (

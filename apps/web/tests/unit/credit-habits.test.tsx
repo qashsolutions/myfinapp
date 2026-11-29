@@ -98,7 +98,7 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     const habits = await screen.findByRole("region", { name: /Credit habits/ }, CARDS);
     await waitFor(() => expect(habits).toHaveTextContent("4 payments on time in a row"), CARDS);
     expect(habits).toHaveTextContent("Steady");
-    expect(habits).toHaveTextContent("Education only. Qash never sees or shows a credit score.");
+    expect(habits).toHaveTextContent("For learning only. Qash never sees or shows credit scores.");
     const spending = await screen.findByRole(
       "region",
       { name: "Card spending vs payments" },
@@ -117,7 +117,7 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     const card = await screen.findByRole("article", { name: "Visa ••4242" }, CARDS);
     await waitFor(() => expect(card).toHaveTextContent("4 payments on time in a row"), CARDS);
     expect(card).toHaveTextContent("Next due Nov 15");
-    expect(document.body).toHaveTextContent("under 30% is a common guide");
+    expect(document.body).toHaveTextContent("Under 30% is a common goal");
     expect(document.body).not.toHaveTextContent(/you should/i);
   });
 
@@ -147,10 +147,7 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     expect(card).not.toHaveTextContent("Missed");
 
     await db.balance_anchors.clear();
-    await waitFor(
-      () => expect(card).toHaveTextContent("Set the card's balance to start checking"),
-      CARDS,
-    );
+    await waitFor(() => expect(card).toHaveTextContent("Set the card's balance to start"), CARDS);
     expect(card).toHaveTextContent("Start");
     expect(card).not.toHaveTextContent("Missed");
     expect(within(card).getByRole("link", { name: "Set the balance in Accounts" })).toBeVisible();

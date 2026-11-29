@@ -99,8 +99,8 @@ export function ConsolidationCalc() {
         What if I moved these balances?
       </h2>
       <p className="auth__hint">
-        Type in an offer you are looking at, a balance transfer card or a consolidation loan, and
-        compare it with paying your debts as they are. The same payment each month either way.
+        Got a balance transfer or loan offer? Type its numbers here to compare. Both ways use the
+        same monthly payment.
       </p>
       {field("apr", "Rate after any intro period (APR %)", apr, setApr, "e.g. 11.99")}
       {field("fee", "Transfer or setup fee (%)", fee, setFee, "e.g. 3")}
@@ -160,20 +160,20 @@ export function ConsolidationCalc() {
             </p>
           ) : (
             <p className="insight__safe">
-              At this payment the balance never clears; try a higher monthly payment.
+              This payment never clears the balance. Try paying more each month.
             </p>
           )}
           {result.consolidated.balance_after_promo_cents ? (
             <p className="auth__hint">
-              {formatCents(result.consolidated.balance_after_promo_cents)} would still be owed when
-              the intro rate ends.
+              You still owe {formatCents(result.consolidated.balance_after_promo_cents)} after the
+              intro rate.
             </p>
           ) : null}
         </div>
       ) : null}
       <p className="auth__fineprint">
-        An illustration from the numbers you type, not advice or an offer. Approval, rates and fees
-        depend on the lender; read the terms, and a new account can affect your credit score.
+        Example only, not advice or an offer. The lender sets the real rates and fees. A new account
+        can change your credit score.
       </p>
     </Card>
   );

@@ -29,7 +29,7 @@ export function LinkedCards() {
         <CardFacts key={c.account.id} view={c} trend={trends.get(c.account.id)} />
       ))}
       <p className="auth__fineprint">
-        From your card issuer through your bank link, read-only. Qash never pays or moves money.
+        This comes from your card company. Qash can only read it. Qash never pays or moves money.
       </p>
     </section>
   );
@@ -92,7 +92,7 @@ function CardFacts({ view, trend }: { view: LinkedCardView; trend?: CardTrend })
             showText
             tone={pct >= 10000 ? "danger" : pct >= 3000 ? "warning" : "accent"}
           />
-          <p className="card-facts__hint">Lenders look at how much of your limit you use.</p>
+          <p className="card-facts__hint">Lenders check how much credit you use.</p>
         </div>
       ) : null}
 

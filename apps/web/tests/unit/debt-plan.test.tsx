@@ -61,7 +61,7 @@ describe("Debt payoff planner", () => {
     expect(plan).toHaveTextContent("Debt-free at this pace");
     expect(plan.querySelector(".word--good")).toBeNull();
     expect(plan).toHaveTextContent("at $40.00 a month");
-    expect(plan).toHaveTextContent("Minimums only.");
+    expect(plan).toHaveTextContent("You pay only the minimums.");
 
     let sheet = await openAdjust(user, plan);
     expect(within(sheet).getByRole("radio", { name: "Minimums only" })).toBeChecked();
@@ -72,10 +72,11 @@ describe("Debt payoff planner", () => {
     expect(await db.settings.get("debt.extra_cents")).toBeUndefined();
     await user.click(within(sheet).getByRole("button", { name: "Use these" }));
     await waitFor(() => expect(within(plan).getByRole("status")).toHaveTextContent("March 2027"));
-    expect(plan).toHaveTextContent("5 months at $90.00 a month · $15.45 in interest");
-    expect(plan).toHaveTextContent(
-      /With \$50\.00 extra: \d+ months sooner and \$[\d,.]+ less interest/,
-    );
+    expect(plan).toHaveTextContent("5 months at $90.00 a month.");
+    expect(plan).toHaveTextContent(/Your \$50\.00 extra saves \$[\d,.]+ in interest\./);
+    expect(plan).toHaveTextContent(/You finish \d+ months? sooner\./);
+    // The total interest stays one glance away, beside the order.
+    expect(plan).toHaveTextContent("$15.45 interest");
     expect(plan).toHaveTextContent("Card: paid off January 2027 · $8.01 interest");
     expect(plan).toHaveTextContent("Loan: paid off March 2027 · $7.44 interest");
     expect(
@@ -126,9 +127,7 @@ describe("Debt payoff planner", () => {
     await user.click(screen.getByRole("radio", { name: "Debt payoff" }));
     const plan = await screen.findByRole("region", { name: "Payoff plan" });
     await waitFor(() =>
-      expect(within(plan).getByRole("status")).toHaveTextContent(
-        /balances grow instead of shrinking/,
-      ),
+      expect(within(plan).getByRole("status")).toHaveTextContent(/your debt keeps growing/),
     );
     expect(plan).toHaveTextContent("Stalled");
     const sheet = await openAdjust(user, plan);

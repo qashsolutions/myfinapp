@@ -113,8 +113,7 @@ export function PayoffPlan() {
         <>
           <Word>Stalled</Word>
           <p role="status">
-            At these minimums the balances grow instead of shrinking. Add an extra amount each month
-            to make a plan.
+            At these payments, your debt keeps growing. Add extra each month to make a plan.
           </p>
         </>
       ) : (
@@ -134,14 +133,12 @@ export function PayoffPlan() {
               otherLabel={PAYOFF_ORDERS.find((o) => o.value === otherOrder)?.label}
             />
           ) : null}
+          {/* Short sentences, 8 words at most (owner, November 29, 2026). */}
           <p>
-            {monthsText(plan.months ?? 0)} at {formatCents(plan.monthly_budget_cents)} a month ·{" "}
-            {formatCents(plan.total_interest_cents ?? 0)} in interest.
+            {monthsText(plan.months ?? 0)} at {formatCents(plan.monthly_budget_cents)} a month.
             {sooner && (sooner.months > 0 || sooner.interest > 0)
-              ? ` With ${formatCents(extra)} extra: ${monthsText(sooner.months)} sooner and ${formatCents(sooner.interest)} less interest than minimums only.`
-              : extra === 0
-                ? " Minimums only."
-                : ""}
+              ? ` Your ${formatCents(extra)} extra saves ${formatCents(sooner.interest)} in interest. You finish ${monthsText(sooner.months)} sooner.`
+              : ` That's ${formatCents(plan.total_interest_cents ?? 0)} in interest.${extra === 0 ? " You pay only the minimums." : ""}`}
           </p>
           <ul className="sr-only" aria-label="Each debt">
             {plan.order.map((d) => (
@@ -179,8 +176,8 @@ export function PayoffPlan() {
         </ul>
       ) : null}
       <p className="sk-card__eyebrow">
-        Interest is estimated month by month from each balance and rate; your statements decide the
-        real figures. Nothing is moved, and nothing here is financial advice.
+        Interest here is an estimate. Your statements show the real numbers. This is not financial
+        advice.
       </p>
       <AdjustPayoffSheet
         open={adjusting}
