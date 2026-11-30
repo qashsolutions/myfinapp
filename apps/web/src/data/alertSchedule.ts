@@ -138,8 +138,9 @@ async function cardItems(db: StackdDb, sources: ScheduleSources): Promise<AlertI
       .filter((d) => d.carried === "paid_in_full")
       .map((d) => d.account_id),
   );
+  // A card added by hand: the person's own "I pay this in full each month" says the same.
   const cards = (await db.accounts.toArray()).filter(
-    (a) => a.type === "credit_card" && !(a.linked && paidInFull.has(a.id)),
+    (a) => a.type === "credit_card" && !(a.linked ? paidInFull.has(a.id) : a.pays_in_full === true),
   );
   if (!cards.length) return [];
   const salt = await tagSalt(db);

@@ -559,6 +559,63 @@ describe("Notifications", () => {
       expect(debt).toHaveLength(n);
     },
   );
+
+  it.each([
+    [true, 0],
+    [false, 1],
+  ] as const)(
+    "a card added by hand with 'I pay this in full' %s gets %i growing-debt alerts",
+    async (paysInFull, n) => {
+      // Owner decision, November 30, 2026: the person's own word stands in for the bank's.
+      const db = openDb("u1");
+      await seedDefaults(db);
+      await db.accounts.add({
+        id: "acct-visa",
+        label: "Visa",
+        type: "credit_card",
+        last4: "4242",
+        institution: null,
+        currency: "USD",
+        created_at: "2026-06-01T00:00:00Z",
+        pays_in_full: paysInFull,
+      });
+      const row = (id: string, date: string, cents: number, dir: "in" | "out") => ({
+        id,
+        date,
+        amount_cents: cents,
+        direction: dir,
+        merchant: "Shop",
+        clean_description: "SHOP",
+        raw_description: null,
+        category_id: null,
+        account_id: "acct-visa",
+        source: "manual" as const,
+        receipt_id: null,
+        import_id: null,
+        is_transfer: false,
+        transfer_pair_id: null,
+        split_parent_id: null,
+        is_recurring: false,
+        created_at: `${date}T10:00:00.000Z`,
+        updated_at: `${date}T10:00:00.000Z`,
+      });
+      await db.entries.bulkAdd([
+        row("v1", "2026-08-05", 30000, "out"),
+        row("v2", "2026-08-20", 10000, "in"),
+        row("v3", "2026-09-05", 25000, "out"),
+        row("v4", "2026-09-20", 20000, "in"),
+      ]);
+      const api = installFakeApi({ session: readySession() });
+      renderApp("/insights");
+      await screen.findByRole("navigation", { name: "Primary" });
+      const schedule = () =>
+        api.calls.filter((c) => c.method === "PUT" && c.path === "/api/alerts/schedule").at(-1)
+          ?.body as { items: Array<Record<string, unknown>> } | undefined;
+      await waitFor(() => expect(schedule()).toBeDefined(), { timeout: 4000 });
+      await new Promise((r) => setTimeout(r, 300));
+      expect(schedule()?.items.filter((i) => i.type === "debt_growing") ?? []).toHaveLength(n);
+    },
+  );
 });
 
 /** Outside its ISO dates, no key carries a run of 3 or more digits (an amount, an account). A

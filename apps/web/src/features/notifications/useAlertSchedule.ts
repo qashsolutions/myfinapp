@@ -45,6 +45,14 @@ export function useAlertSchedule(): void {
   // (November 30, 2026: the budget summary arriving mid-run was never scheduled).
   const again = useRef(false);
   const [rerun, setRerun] = useState(0);
+  // Gone (sign-out, a test's teardown): a run still out never starts another.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true; // a development build mounts, cleans up and mounts again
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const projection = forecast.projection;
   const upcoming = forecast.upcoming;
   const prefs = settings.data?.prefs;
@@ -72,7 +80,7 @@ export function useAlertSchedule(): void {
       .catch(() => null)
       .finally(() => {
         running.current = false;
-        if (again.current) {
+        if (again.current && mounted.current) {
           again.current = false;
           setRerun((n) => n + 1);
         }
