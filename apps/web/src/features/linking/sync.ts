@@ -407,7 +407,13 @@ async function applyOnce(
         (description || (direction === "in" ? "Money in" : "Money out")),
       clean_description: fp.clean_description,
       raw_description: description,
-      category_id: cat.is_transfer_hint || alwaysTransfer ? null : cat.category_id,
+      // A payment to a card keeps Debt payoff until pairing below says it went to one of the
+      // person's own linked cards (November 30, 2026: payments to unlinked cards were left
+      // uncategorized and asked about as savings).
+      category_id:
+        alwaysTransfer || (cat.is_transfer_hint && cat.category_id !== DEBT_PAYOFF)
+          ? null
+          : cat.category_id,
       account_id: account.id,
       source: "linked",
       receipt_id: null,
@@ -460,6 +466,10 @@ async function applyOnce(
     const paidIn = e.direction === "in" && e.transfer_hint && cardAccounts.has(e.account_id);
     if (ownCardPayments.has(e.id) || paidIn) {
       e.is_transfer = true;
+      e.category_id = null;
+      delete e.transfer_hint;
+    } else if (e.transfer_hint && e.direction === "out" && e.category_id === DEBT_PAYOFF) {
+      // Paid to a card that isn't linked: debt paid down, never "moved to savings?".
       delete e.transfer_hint;
     }
   }
@@ -752,6 +762,9 @@ async function pairTransfers(
   }
   return { others, count };
 }
+
+/** The default Debt payoff category (data/defaults.ts): where a card payment lands. */
+const DEBT_PAYOFF = "cat-debt-payoff";
 
 export const SYNC_EVERY_MS = 15 * 60 * 1000; // on open, then at most every 15 minutes (owner sign-off, October 27, 2026)
 
