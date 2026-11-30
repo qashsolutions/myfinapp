@@ -67,6 +67,21 @@ describe("manual entries live only on the device", () => {
     });
   });
 
+  it("a new entry is amount, merchant, category and Save; tags, note and receipt wait behind More", async () => {
+    // Owner, November 30, 2026: reduce friction. Editing keeps them open.
+    const user = userEvent.setup();
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await renderSignedIn("/add");
+    const more = await screen.findByRole("button", { name: "More: tags, note, receipt" });
+    expect(screen.queryByLabelText("Note")).toBeNull();
+    expect(screen.queryByRole("switch", { name: /Count in my spending/ })).toBeNull();
+    await user.click(more);
+    expect(screen.getByLabelText("Note")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: /Count in my spending/ })).toBeChecked();
+    expect(screen.queryByRole("button", { name: "More: tags, note, receipt" })).toBeNull();
+  });
+
   it("money in shows the income categories and a plus amount", async () => {
     const user = userEvent.setup();
     await renderSignedIn("/add");

@@ -348,11 +348,9 @@ describe("Settings + data rights", () => {
     installFakeApi({ session: readySession() });
     renderApp("/me/accounts");
     const card = await screen.findByRole("region", { name: "Plaid Checking" });
-    await waitFor(() =>
-      expect(card).toHaveTextContent("$110.00 · from First Platypus Bank · synced 5 min ago"),
-    );
-    expect(card).toHaveTextContent("Linked · synced 5 min ago");
-    expect(card).toHaveTextContent("Linked to First Platypus Bank");
+    // The balance is the big number; one line says where it comes from (November 30, 2026)
+    await waitFor(() => expect(card).toHaveTextContent("$110.00"));
+    expect(card).toHaveTextContent("Linked to First Platypus Bank · synced 5 min ago");
     expect(card).not.toHaveTextContent("you entered");
     expect(card).not.toHaveTextContent("Never imported");
     expect(card).not.toHaveTextContent("Manual balance");
@@ -420,7 +418,10 @@ describe("Settings + data rights", () => {
     installFakeApi({ session: readySession() });
     renderApp("/me/accounts");
     await screen.findByRole("navigation", { name: "Primary" });
-    expect(await screen.findByRole("region", { name: "Cash" })).toHaveTextContent("Not set");
+    const cash = await screen.findByRole("region", { name: "Cash" });
+    expect(cash).toHaveTextContent("Not set");
+    // Cash has no statement to import; a bank account does
+    expect(within(cash).queryByRole("link", { name: "Import" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "+ Add an account" }));
     const sheet = await screen.findByRole("dialog", { name: "Add an account" });
     await user.type(within(sheet).getByLabelText("Name"), "Everyday checking");
@@ -428,11 +429,12 @@ describe("Settings + data rights", () => {
     await user.click(within(sheet).getByRole("button", { name: "Add" }));
     const card = await screen.findByRole("region", { name: "Everyday checking" });
     expect(card).toHaveTextContent("Checking ••4821");
+    expect(within(card).getByRole("link", { name: "Import" })).toBeInTheDocument();
     await user.click(within(card).getByRole("button", { name: "Set balance" }));
     const balance = await screen.findByRole("dialog", { name: "Balance in Everyday checking" });
     await user.type(within(balance).getByLabelText("Balance"), "2,100");
     await user.click(within(balance).getByRole("button", { name: "Save balance" }));
-    await waitFor(() => expect(card).toHaveTextContent("$2,100.00 · you entered"));
+    await waitFor(() => expect(card).toHaveTextContent(/\$2,100\.00You entered/));
     const account = (await db.accounts.toArray()).find((a) => a.label === "Everyday checking");
     await db.entries.add({
       id: "e1",
