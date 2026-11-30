@@ -285,7 +285,10 @@ export function CreditHabitsScreen() {
                 {c.habits.missed.length > 1 ? (
                   <li>{plural(c.habits.missed.length, "due date", "due dates")} missed</li>
                 ) : null}
-                {c.habits.next_due_date ? (
+                {/* Nothing owed reads as the good news it is (owner, November 30, 2026). */}
+                {c.owedNowCents !== null && c.owedNowCents <= 0 ? (
+                  <li>$0 owed · nothing due</li>
+                ) : c.habits.next_due_date ? (
                   <li>Next due {formatDay(c.habits.next_due_date)}</li>
                 ) : null}
                 {needsBalance(c.habits) ? (

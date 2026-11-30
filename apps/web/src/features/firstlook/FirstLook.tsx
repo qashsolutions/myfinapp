@@ -12,8 +12,10 @@ import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { addDaysIso } from "../../lib/dates.ts";
 import { formatCents, formatDay, formatMonth, todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
+import { owesNothing } from "../bills/useLinkedCards.ts";
 import { alwaysTransfer, undoAlwaysTransfer } from "../entries/transferRules.ts";
 import { useLookups } from "../entries/useEntries.ts";
+import { paidHow, useMonthlyPay } from "../forecast/payLine.ts";
 import {
   confirmSuggestion,
   dismissSuggestion,
@@ -58,6 +60,7 @@ export function FirstLook() {
   // A paycheck was found but isn't Budget's pay yet: the forecast has no income, so it would
   // say Short to someone paid every two weeks (found by the timeline evaluation). Ask instead.
   const askPay = look.found?.paycheck ?? null;
+  const monthlyPay = useMonthlyPay(askPay);
   const short = !askPay && Boolean(projection?.shortfall) && !look.forecast.needsBalance;
 
   const payday = (
@@ -72,9 +75,14 @@ export function FirstLook() {
       {askPay ? (
         <>
           <Word>Pay</Word>
+          {/* The month's total first; how it arrives after (owner, November 30, 2026). */}
           <p className="fl-line">
-            Found <strong>{formatCents(askPay.expected_cents)}</strong>{" "}
-            {suggestionInterval(askPay.interval).toLowerCase()}
+            <strong>
+              {monthlyPay !== null
+                ? `${formatCents(monthlyPay)} a month`
+                : formatCents(askPay.expected_cents)}
+            </strong>{" "}
+            · {paidHow(askPay)}
           </p>
           <div className="fl-actions">
             <Button size="sm" onClick={() => void setPayFrom(db, askPay)}>
@@ -176,6 +184,11 @@ export function FirstLook() {
                 ? ` · pay it all, skip ${formatCents(look.card.interestCents)} interest`
                 : ""}
             </p>
+          </>
+        ) : owesNothing(look.card.view) ? (
+          <>
+            <Word>Clear</Word>
+            <p className="fl-line">$0 owed · nothing due</p>
           </>
         ) : (
           <>
@@ -317,7 +330,7 @@ function FoundCard({ found }: { found: FoundView }) {
       ? count(found.subscriptionCount, "subscription", "subscriptions")
       : null,
     found.bills.length > 0 ? count(found.bills.length, "bill", "bills") : null,
-    found.paycheck ? `paid ${suggestionInterval(found.paycheck.interval).toLowerCase()}` : null,
+    found.paycheck ? paidHow(found.paycheck) : null,
   ].filter((p): p is string => p !== null);
   if (parts.length === 0) return null;
   const items = found.cost?.items ?? [];

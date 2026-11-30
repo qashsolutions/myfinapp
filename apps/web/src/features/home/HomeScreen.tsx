@@ -16,6 +16,7 @@ import { nudgeCopy } from "../../moments/catalog.ts";
 import { publishWidgetSummary } from "../../native/widget.ts";
 import { useSession } from "../auth/useSession.tsx";
 import { TrialCard } from "../billing/TrialCard.tsx";
+import { CreditHabitsInsight } from "../credit/CreditInsightCard.tsx";
 import { EntryRow } from "../entries/EntryList.tsx";
 import { useLookups, useRecentEntries } from "../entries/useEntries.ts";
 import { shortfallLine } from "../forecast/ForecastScreen.tsx";
@@ -337,6 +338,8 @@ export function HomeScreen() {
         </Card>
       ) : null,
     debt_free: <DebtFreeCard today={today} />,
+    // What drives a score, never a score (owner, November 30, 2026); hidden with no card.
+    credit: <CreditHabitsInsight asOf={today} title="What lenders look at" />,
     streak: <StreakHomeCard today={today} />,
     budget: home.budget.budget ? (
       <BudgetHomeCard budget={home.budget.budget} summary={home.budget.summary} today={today} />

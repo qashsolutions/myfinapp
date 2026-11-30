@@ -280,9 +280,13 @@ describe("pay and bills on their days (invariant 49)", () => {
     installFakeApi({ session: readySession() });
     renderApp("/");
     const found = await screen.findByRole("region", { name: "Your paycheck, spotted" });
-    await user.click(
-      within(found).getByRole("button", { name: "Use $2,500.00 twice a month as my pay" }),
+    // Said as the month and its two days (owner, November 30, 2026)
+    await waitFor(() =>
+      expect(found).toHaveTextContent(
+        "Pay found: $5,000.00 a month · paid twice: 15th and last day",
+      ),
     );
+    await user.click(within(found).getByRole("button", { name: "Use it as my pay" }));
     await waitFor(async () =>
       expect((await db.settings.get("pay"))?.value).toMatchObject({
         amount_cents: 250000,

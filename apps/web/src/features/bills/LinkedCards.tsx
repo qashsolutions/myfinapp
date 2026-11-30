@@ -8,7 +8,7 @@ import { cardText, type MomentType } from "../../moments/catalog.ts";
 import { CardTrendLine } from "../credit/CreditHabits.tsx";
 import { useCreditCards } from "../credit/useCreditCards.ts";
 import { aprText } from "./DebtList.tsx";
-import { type LinkedCardView, useLinkedCards } from "./useLinkedCards.ts";
+import { type LinkedCardView, owesNothing, useLinkedCards } from "./useLinkedCards.ts";
 
 /**
  * Chunk 3.5 (Connected): each linked card as the issuer reports it. Visual first: the
@@ -74,7 +74,12 @@ function CardFacts({ view, trend }: { view: LinkedCardView; trend?: CardTrend })
     <Card as="article" aria-label={name} className="card-facts">
       <div className="card-facts__top">
         <span className="card-facts__name">{name}</span>
-        {dueChip(plan?.days_left ?? null, detail.is_overdue, plan?.status === "paid")}
+        {/* $0 owed now: Clear (owner, November 30, 2026), never a due date to worry about. */}
+        {owesNothing(view) && !detail.is_overdue ? (
+          <Chip tone="success">Clear</Chip>
+        ) : (
+          dueChip(plan?.days_left ?? null, detail.is_overdue, plan?.status === "paid")
+        )}
       </div>
       <p className="card-facts__balance">
         {detail.statement_balance_cents !== null

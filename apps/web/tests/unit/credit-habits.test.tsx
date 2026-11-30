@@ -125,6 +125,34 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     expect(document.body).not.toHaveTextContent(/you should/i);
   });
 
+  it("a card with nothing owed says so as good news, and Home shows what lenders look at", async () => {
+    // Owner, November 30, 2026: $0 owed is "nothing due", never a due date; what drives a
+    // score sits on Home as its own card, never a score.
+    const db = await seedCard();
+    await db.balance_anchors.add({
+      id: "anc-visa-now",
+      account_id: VISA.id,
+      as_of: "2026-10-20",
+      balance_cents: 0,
+      source: "user",
+      created_at: "2026-10-20T00:00:00Z",
+    });
+    installFakeApi({ session: readySession() });
+    renderApp("/credit-habits");
+    const card = await screen.findByRole("article", { name: "Visa ••4242" }, CARDS);
+    await waitFor(() => expect(card).toHaveTextContent("$0 owed · nothing due"), CARDS);
+    expect(card).not.toHaveTextContent("Next due");
+  });
+
+  it("Home has a What lenders look at card once there is a card, and none without", async () => {
+    await seedCard();
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    const home = await screen.findByRole("link", { name: /What lenders look at/ }, CARDS);
+    await waitFor(() => expect(home).toHaveTextContent("4 payments on time in a row"), CARDS);
+    expect(home).not.toHaveTextContent(/score/i);
+  });
+
   it("a bank's long official card name reads as Card, like Linked banks (round 6, finding a)", async () => {
     await seedCard();
     await openDb("u1").accounts.update(VISA.id, {
