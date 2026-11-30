@@ -329,6 +329,9 @@ function FoundCard({ found }: { found: FoundView }) {
       // Pay first: it is what Until payday needs (November 29, 2026).
       if (found.paycheck) await setPayFrom(db, found.paycheck);
       for (const s of found.bulk) await confirmSuggestion(db, s);
+    } catch (err) {
+      // Signed out (or the device's data erased) part way: the rest just stops.
+      ignoreClosed(err);
     } finally {
       setBusy(false);
     }

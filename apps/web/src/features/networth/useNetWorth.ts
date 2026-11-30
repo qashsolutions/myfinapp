@@ -4,6 +4,7 @@ import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import {
   type Account,
+  ignoreClosed,
   type NetWorthItem,
   type NetWorthSnapshot,
   newId,
@@ -269,7 +270,7 @@ export function useNetWorth(asOf: string): NetWorthView {
           rules_version: version,
           updated_at: new Date().toISOString(),
         });
-    })();
+    })().catch(ignoreClosed);
     return () => {
       alive = false;
     };

@@ -154,18 +154,20 @@ export function useBudget(asOf: string, carryForward: boolean): BudgetView {
       ruleLines,
       ruleEntries,
       budget.method === "50_30_20" ? (budget.split_bps ?? null) : null,
-    ).then(async (s) => {
-      if (!alive) return;
-      setSummary(s);
-      await db.computed_results.put({
-        id: `budget_summary:${s.start}`,
-        kind: "budget_summary",
-        as_of: s.start,
-        rules_version: engine.rulesVersion ?? "unknown",
-        payload: s,
-        computed_at: new Date().toISOString(),
-      });
-    });
+    )
+      .then(async (s) => {
+        if (!alive) return;
+        setSummary(s);
+        await db.computed_results.put({
+          id: `budget_summary:${s.start}`,
+          kind: "budget_summary",
+          as_of: s.start,
+          rules_version: engine.rulesVersion ?? "unknown",
+          payload: s,
+          computed_at: new Date().toISOString(),
+        });
+      })
+      .catch(ignoreClosed);
     return () => {
       alive = false;
     };
