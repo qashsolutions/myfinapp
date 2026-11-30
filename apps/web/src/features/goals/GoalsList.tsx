@@ -218,7 +218,9 @@ export function GoalsList() {
           <StreaksTab />
         )
       ) : null}
-      <p className="auth__fineprint">Jars are virtual. Logging money here never moves it.</p>
+      {desktop || tab === "jars" ? (
+        <p className="auth__fineprint">Jars are virtual. Logging money here never moves it.</p>
+      ) : null}
     </>
   );
 }

@@ -28,6 +28,8 @@ export function ConsolidationCalc() {
   const [payment, setPayment] = useState("");
   const [result, setResult] = useState<Consolidation | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Closed until asked for (November 30, 2026): five fields on Debt payoff were a wall.
+  const [open, setOpen] = useState(false);
 
   const list = debts ?? [];
   const minimums = list.reduce((sum, d) => sum + d.min_payment_cents, 0);
@@ -35,6 +37,12 @@ export function ConsolidationCalc() {
   async function compare() {
     setError(null);
     setResult(null);
+    if (!apr.trim()) {
+      // Never a dead button: say what's missing and go there.
+      setError("Enter the rate after any intro period.");
+      document.getElementById(`${ids}-apr`)?.focus();
+      return;
+    }
     let offer: { apr_bps: number; fee_bps: number; promo_months: number; promo_apr_bps: number };
     let paymentCents: number;
     try {
@@ -98,83 +106,95 @@ export function ConsolidationCalc() {
       <h2 className="sk-card__title" id={`${ids}-h`}>
         What if I moved these balances?
       </h2>
-      <p className="auth__hint">
-        Got a balance transfer or loan offer? Type its numbers here to compare. Both ways use the
-        same monthly payment.
-      </p>
-      {field("apr", "Rate after any intro period (APR %)", apr, setApr, "e.g. 11.99")}
-      {field("fee", "Transfer or setup fee (%)", fee, setFee, "e.g. 3")}
-      {field("promo-months", "Intro months (0 if none)", promoMonths, setPromoMonths, "e.g. 15")}
-      {field("promo-apr", "Intro rate (APR %)", promoApr, setPromoApr, "e.g. 0")}
-      {field(
-        "payment",
-        "Monthly payment",
-        payment,
-        setPayment,
-        `at least ${formatCents(minimums)}`,
+      <p className="auth__hint">Got a transfer or loan offer? Compare it here.</p>
+      {open ? null : (
+        <Button variant="secondary" block onClick={() => setOpen(true)}>
+          Compare an offer
+        </Button>
       )}
-      <Button block onClick={compare} disabled={!apr}>
-        Compare
-      </Button>
-      {error ? (
-        <p className="auth__error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {result ? (
-        <div role="status" aria-label="Comparison">
-          <ul className="insight__list">
-            <li className="insight__row">
-              <span>As they are</span>
-              <strong>
-                {monthsText(result.today.months)}
-                {result.today.interest_cents !== null
-                  ? ` · ${formatCents(result.today.interest_cents)} interest`
-                  : ""}
-              </strong>
-            </li>
-            <li className="insight__row">
-              <span>
-                Moved
-                {result.consolidated.fee_cents > 0 ? (
-                  <span className="insight__sub">
-                    includes a {formatCents(result.consolidated.fee_cents)} fee
-                  </span>
-                ) : null}
-              </span>
-              <strong>
-                {monthsText(result.consolidated.months)}
-                {result.consolidated.cost_cents !== null
-                  ? ` · ${formatCents(result.consolidated.cost_cents)} interest and fees`
-                  : ""}
-              </strong>
-            </li>
-          </ul>
-          {result.saves_cents !== null ? (
-            <p className="insight__safe">
-              {result.saves_cents > 0
-                ? `Moving would cost ${formatCents(result.saves_cents)} less.`
-                : result.saves_cents < 0
-                  ? `Moving would cost ${formatCents(-result.saves_cents)} more.`
-                  : "About the same either way."}
-            </p>
-          ) : (
-            <p className="insight__safe">
-              This payment never clears the balance. Try paying more each month.
-            </p>
+      {open ? (
+        <>
+          {field("apr", "Rate after any intro period (APR %)", apr, setApr, "e.g. 11.99")}
+          {field("fee", "Transfer or setup fee (%)", fee, setFee, "e.g. 3")}
+          {field(
+            "promo-months",
+            "Intro months (0 if none)",
+            promoMonths,
+            setPromoMonths,
+            "e.g. 15",
           )}
-          {result.consolidated.balance_after_promo_cents ? (
-            <p className="auth__hint">
-              You still owe {formatCents(result.consolidated.balance_after_promo_cents)} after the
-              intro rate.
+          {field("promo-apr", "Intro rate (APR %)", promoApr, setPromoApr, "e.g. 0")}
+          {field(
+            "payment",
+            "Monthly payment",
+            payment,
+            setPayment,
+            `at least ${formatCents(minimums)}`,
+          )}
+          <Button block onClick={compare}>
+            Compare
+          </Button>
+          {error ? (
+            <p className="auth__error" role="alert">
+              {error}
             </p>
           ) : null}
-        </div>
+          {result ? (
+            <div role="status" aria-label="Comparison">
+              <ul className="insight__list">
+                <li className="insight__row">
+                  <span>As they are</span>
+                  <strong>
+                    {monthsText(result.today.months)}
+                    {result.today.interest_cents !== null
+                      ? ` · ${formatCents(result.today.interest_cents)} interest`
+                      : ""}
+                  </strong>
+                </li>
+                <li className="insight__row">
+                  <span>
+                    Moved
+                    {result.consolidated.fee_cents > 0 ? (
+                      <span className="insight__sub">
+                        includes a {formatCents(result.consolidated.fee_cents)} fee
+                      </span>
+                    ) : null}
+                  </span>
+                  <strong>
+                    {monthsText(result.consolidated.months)}
+                    {result.consolidated.cost_cents !== null
+                      ? ` · ${formatCents(result.consolidated.cost_cents)} interest and fees`
+                      : ""}
+                  </strong>
+                </li>
+              </ul>
+              {result.saves_cents !== null ? (
+                <p className="insight__safe">
+                  {result.saves_cents > 0
+                    ? `Moving would cost ${formatCents(result.saves_cents)} less.`
+                    : result.saves_cents < 0
+                      ? `Moving would cost ${formatCents(-result.saves_cents)} more.`
+                      : "About the same either way."}
+                </p>
+              ) : (
+                <p className="insight__safe">
+                  This payment never clears the balance. Try paying more each month.
+                </p>
+              )}
+              {result.consolidated.balance_after_promo_cents ? (
+                <p className="auth__hint">
+                  You still owe {formatCents(result.consolidated.balance_after_promo_cents)} after
+                  the intro rate.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          <p className="auth__fineprint">
+            Example only, not advice or an offer. The lender sets the real rates and fees. A new
+            account can change your credit score.
+          </p>
+        </>
       ) : null}
-      <p className="auth__fineprint">
-        Example only, not advice or an offer. The lender sets the real rates and fees. A new account
-        can change your credit score.
-      </p>
     </Card>
   );
 }

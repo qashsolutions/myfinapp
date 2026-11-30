@@ -5,7 +5,7 @@ import "./whatif.css";
 
 import { Button, Card, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { AmountSlider } from "../../app/layout/AmountSlider.tsx";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
@@ -395,7 +395,8 @@ export function WhatIfScreen() {
   const today = todayIso();
   const [params] = useSearchParams();
   // The payoff plan's own debts, linked cards included (invariant 65).
-  const debts = usePlanDebts()?.debts;
+  const plan = usePlanDebts();
+  const debts = plan?.debts;
   const extra = useLiveQuery(
     async () => ((await db.settings.get(EXTRA_SETTING))?.value as number | undefined) ?? 0,
     [db],
@@ -426,6 +427,15 @@ export function WhatIfScreen() {
   const [debtId, setDebtId] = useState<string | null>(params.get("debt"));
   const [loanAdd, setLoanAdd] = useState(lever === "loan" ? (prefill ?? 10000) : 10000);
   const [halfBiweekly, setHalfBiweekly] = useState(false);
+  // No debt to try (November 30, 2026): open on Spend less rather than an empty loan lever,
+  // once, unless the address asked for a lever.
+  const startChecked = useRef(false);
+  useEffect(() => {
+    if (startChecked.current || debts === undefined) return;
+    startChecked.current = true;
+    if (debts.length === 0 && !asked)
+      setLever((l) => (l === "loan" || l === "debts" ? "spend" : l));
+  }, [debts, asked]);
   const [allAdd, setAllAdd] = useState(lever === "debts" ? (prefill ?? 10000) : 10000);
   const [categoryId, setCategoryId] = useState<string>(params.get("category") ?? "");
   const [spendAdd, setSpendAdd] = useState(lever === "spend" ? (prefill ?? 5000) : 5000);
@@ -526,11 +536,16 @@ export function WhatIfScreen() {
   }, [lever, jar, pace, debts, extra, spendAdd, today, order]);
 
   const noDebts = debts !== undefined && debts.length === 0;
-  const addDebt = (
-    <p>
-      Add a card or loan first. Use <Link to="/bills">Bills → Debt payoff</Link>.
-    </p>
-  );
+  // A card the bank says is paid in full isn't debt (invariant 102): say so, not "add one".
+  const paidCards = (plan?.cards ?? []).filter((c) => c.status === "paid_in_full").length;
+  const addDebt =
+    paidCards > 0 ? (
+      <p>No debt to try. Your card is paid in full.</p>
+    ) : (
+      <p>
+        Add a card or loan first. Use <Link to="/bills">Bills → Debt payoff</Link>.
+      </p>
+    );
 
   return (
     <>

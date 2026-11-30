@@ -206,6 +206,15 @@ describe("insights (fast-follow 8)", () => {
     renderApp("/bills");
     await user.click(await screen.findByRole("radio", { name: "Debt payoff" }));
     const calc = await screen.findByRole("region", { name: "What if I moved these balances?" });
+    // Closed until asked for (November 30, 2026)
+    expect(within(calc).queryByLabelText("Monthly payment")).toBeNull();
+    await user.click(within(calc).getByRole("button", { name: "Compare an offer" }));
+    // Never a dead button: Compare with no rate says so and focuses it
+    await user.click(within(calc).getByRole("button", { name: "Compare" }));
+    expect(await within(calc).findByRole("alert")).toHaveTextContent(
+      "Enter the rate after any intro period.",
+    );
+    expect(within(calc).getByLabelText("Rate after any intro period (APR %)")).toHaveFocus();
     const type = async (label: string, value: string) => {
       const input = within(calc).getByLabelText(label);
       await user.clear(input);

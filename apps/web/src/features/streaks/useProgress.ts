@@ -30,6 +30,7 @@ import {
   yourPath,
 } from "../../engine/bridge.ts";
 import { emitMoment } from "../../moments/bus.ts";
+import { readPlanDebts } from "../bills/debtPlan.ts";
 import { useCreditCards } from "../credit/useCreditCards.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { useForecast } from "../forecast/useForecast.ts";
@@ -424,9 +425,43 @@ export function useProgress(asOf: string): ProgressView {
   } | null>(null);
 
   const worthSummary = worth.loading ? undefined : worth.summary;
+  // A card the bank says is paid in full is not debt (invariant 102): Net worth still counts
+  // what it owes, so the path takes it back out, the same cards the payoff plan leaves out.
+  const paidInFull = useLiveQuery(
+    async () =>
+      new Set(
+        (await readPlanDebts(db)).cards
+          .filter((c) => c.status === "paid_in_full")
+          .map((c) => c.account.id),
+      ),
+    [db],
+  );
+  const paidInFullOwed =
+    worth.loading || !paidInFull
+      ? undefined
+      : sumOf(
+          worth.rows
+            .filter(
+              (r) =>
+                r.source === "account" &&
+                r.kind === "debt" &&
+                r.included &&
+                r.group !== "mortgage" &&
+                r.refId !== null &&
+                paidInFull.has(r.refId),
+            )
+            .map((r) => r.valueCents ?? 0),
+        );
 
   useEffect(() => {
-    if (!raw || !streaks.ready || forecast.loading || worthSummary === undefined) return;
+    if (
+      !raw ||
+      !streaks.ready ||
+      forecast.loading ||
+      worthSummary === undefined ||
+      paidInFullOwed === undefined
+    )
+      return;
     let alive = true;
     void (async () => {
       const { setting } = raw;
@@ -447,8 +482,13 @@ export function useProgress(asOf: string): ProgressView {
             ).runway_tenths
           : null;
       const groups = worthSummary?.groups ?? [];
-      const debtsCents = sumOf(
-        groups.filter((g) => g.kind === "debt" && g.group !== "mortgage").map((g) => g.total_cents),
+      const debtsCents = Math.max(
+        0,
+        sumOf(
+          groups
+            .filter((g) => g.kind === "debt" && g.group !== "mortgage")
+            .map((g) => g.total_cents),
+        ) - paidInFullOwed,
       );
       const laterCents = sumOf(
         groups
@@ -517,7 +557,7 @@ export function useProgress(asOf: string): ProgressView {
     return () => {
       alive = false;
     };
-  }, [db, raw, streaks, forecast.loading, forecast.start, worthSummary, asOf]);
+  }, [db, raw, streaks, forecast.loading, forecast.start, worthSummary, paidInFullOwed, asOf]);
 
   return {
     ...streaks,
