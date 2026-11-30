@@ -233,7 +233,10 @@ describe("Upcoming + forecast", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Next 30 days" }),
     ).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText("Lowest $1,836.76 · Oct 15")).toBeInTheDocument());
+    // Said once, by the status card (round 8: the line under the chart only repeated it)
+    const status = await screen.findByRole("region", { name: "Covered" });
+    await waitFor(() => expect(status).toHaveTextContent("Lowest $1,836.76 on Oct 15"));
+    expect(screen.queryByText("Lowest $1,836.76 · Oct 15")).toBeNull();
     expect(screen.queryByRole("region", { name: "Shortfall" })).toBeNull();
     const upcoming = screen.getByRole("region", { name: "Upcoming" });
     const rows = within(upcoming)
@@ -285,7 +288,8 @@ describe("Upcoming + forecast", () => {
     );
     // No confirmed series: everything is ordinary spending, $5,401.47 over the 89 days of history
     // = $60.69 a day (6069.07¢), so $2,000 falls to $2,000 − 30 × $60.69 = $179.30 by Nov 9
-    await waitFor(() => expect(screen.getByText(/^Lowest \$179\.30 · Nov 9$/)).toBeInTheDocument());
+    const covered = await screen.findByRole("region", { name: "Covered" });
+    await waitFor(() => expect(covered).toHaveTextContent("Lowest $179.30 on Nov 9"));
     const anchors = await db.balance_anchors.toArray();
     expect(anchors).toHaveLength(1);
     expect(anchors[0]).toMatchObject({
@@ -344,7 +348,10 @@ describe("Upcoming + forecast", () => {
       await screen.findByRole("img", { name: /2 paydays and 1 bill marked/ }),
     ).toBeInTheDocument();
 
-    const tryCard = screen.getByRole("region", { name: "What if" });
+    // The Try sliders wait behind one button (round 8)
+    expect(screen.queryByRole("region", { name: "What if" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try a change" }));
+    const tryCard = await screen.findByRole("region", { name: "What if" });
     fireEvent.change(within(tryCard).getByRole("slider", { name: /Spend less each day/ }), {
       target: { value: "1000" },
     });
@@ -382,6 +389,7 @@ describe("Upcoming + forecast", () => {
     });
     installFakeApi({ session: readySession() });
     renderApp("/forecast");
+    fireEvent.click(await screen.findByRole("button", { name: "Try a change" }));
     const tryCard = await screen.findByRole("region", { name: "What if" });
     fireEvent.change(within(tryCard).getByRole("slider", { name: /Spend less each day/ }), {
       target: { value: "1000" },

@@ -58,6 +58,27 @@ function pushCard() {
 }
 
 describe("Push on this device (invariant 93)", () => {
+  it("no service worker here (a dev server, or before it installs): Off at once, never a 15-second check", async () => {
+    installFakeApi({ session: readySession() });
+    Object.defineProperty(navigator, "serviceWorker", {
+      // ready waits for a worker that never comes; getRegistration answers at once
+      value: { ready: new Promise(() => {}), getRegistration: async () => undefined },
+      configurable: true,
+    });
+    Object.defineProperty(window, "PushManager", {
+      value: function PushManager() {},
+      configurable: true,
+    });
+    Object.defineProperty(window, "Notification", {
+      value: { permission: "default", requestPermission: vi.fn(async () => "granted") },
+      configurable: true,
+    });
+    renderApp("/me/notifications");
+    await waitFor(() => expect(pushCard()).toHaveTextContent("Push is off in this browser."), {
+      timeout: 2000,
+    });
+  });
+
   it("on in another browser but not this one: says so and offers Turn on, never a Turn off that does nothing", async () => {
     const api = installFakeApi({ session: readySession() });
     api.notifications.subscribed = true; // the account has push in some other browser

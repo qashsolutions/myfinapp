@@ -1,6 +1,6 @@
 import "../auth/auth.css";
 
-import { Button, Card, ProgressBar, Sheet, Toggle } from "@stackd/ui";
+import { Button, Card, Sheet, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
@@ -76,6 +76,10 @@ export function GoalExtras({
   const [milestones, setMilestones] = useState<MilestoneResult[] | null>(null);
   const [moveOpen, setMoveOpen] = useState(false);
   const [milestonesOpen, setMilestonesOpen] = useState(false);
+  const [moveWhy, setMoveWhy] = useState<string | null>(null);
+  // The reason goes once money arrives or a second jar exists.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: these are the triggers
+  useEffect(() => setMoveWhy(null), [savedCents, jars.length]);
   const canMilestone = goal.kind === "save" && !goal.is_ongoing && !!goal.target_cents;
   const [moveTo, setMoveTo] = useState<string>("");
   const [moveText, setMoveText] = useState("");
@@ -237,24 +241,19 @@ export function GoalExtras({
       {milestones ? (
         <Card as="section" aria-label="Milestones">
           <h2 className="sk-card__title">Milestones</h2>
-          {milestones.map((m) => (
-            <div className="milestone-row" key={m.bps}>
-              <span>
+          {/* One line for what's next; the hero already shows the progress (round 8). */}
+          <p className="milestone-next">{nextMilestoneLine(milestones, savedCents)}</p>
+          <ul className="milestone-chips" aria-label="Each milestone">
+            {milestones.map((m) => (
+              <li
+                key={m.bps}
+                className={m.reached ? "milestone-chip milestone-chip--done" : "milestone-chip"}
+              >
                 {m.reached ? "✓ " : ""}
                 {m.bps / 100}% · {formatCents(m.target_cents)}
-              </span>
-              <span className="sk-card__eyebrow">
-                {m.reached
-                  ? "Reached"
-                  : `${formatCents(Math.max(0, m.target_cents - savedCents))} to go`}
-              </span>
-            </div>
-          ))}
-          <ProgressBar
-            fraction={Math.min(1, goal.target_cents ? savedCents / goal.target_cents : 0)}
-            label="Progress to the target"
-            valueText={`${formatCents(savedCents)} of ${formatCents(goal.target_cents ?? 0)}`}
-          />
+              </li>
+            ))}
+          </ul>
           <Button size="sm" variant="ghost" onClick={() => setMilestonesOpen(true)}>
             Change milestones
           </Button>
@@ -269,15 +268,25 @@ export function GoalExtras({
           <Button variant="secondary" onClick={() => onPause(!goal.paused_at)}>
             {goal.paused_at ? "Resume jar" : "Pause jar"}
           </Button>
+          {/* Never a dead button: it says why it can't move anything yet. */}
           <Button
             variant="secondary"
-            onClick={() => setMoveOpen(true)}
-            disabled={jars.length === 0 || savedCents <= 0}
+            onClick={() => {
+              if (jars.length === 0) return setMoveWhy("Needs a second jar.");
+              if (savedCents <= 0) return setMoveWhy("Nothing in this jar to move yet.");
+              setMoveWhy(null);
+              setMoveOpen(true);
+            }}
           >
             Move money
           </Button>
         </div>
       )}
+      {moveWhy ? (
+        <p className="auth__error" role="alert">
+          {moveWhy}
+        </p>
+      ) : null}
       <Button
         variant={reached ? "secondary" : "ghost"}
         block
@@ -406,4 +415,12 @@ export function GoalExtras({
       </Sheet>
     </>
   );
+}
+
+/** "Next: 50% at $1,000.00 · $500.00 to go", or "All reached". */
+export function nextMilestoneLine(milestones: MilestoneResult[], savedCents: number): string {
+  const next = milestones.find((m) => !m.reached);
+  if (!next) return "All reached";
+  const left = Math.max(0, next.target_cents - savedCents);
+  return `Next: ${next.bps / 100}% at ${formatCents(next.target_cents)} · ${formatCents(left)} to go`;
 }

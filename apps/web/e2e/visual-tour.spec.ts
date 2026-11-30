@@ -100,6 +100,7 @@ test("@phone the forecast: Covered in one word, pay and bills on the line, a wha
   await expect(page.getByRole("img", { name: /paydays and 3 bills marked/ })).toBeVisible();
   await shot("forecast-month");
 
+  await page.getByRole("button", { name: "Try a change" }).click();
   const tryCard = page.getByRole("region", { name: "What if" });
   await tryCard.getByRole("slider", { name: /Set aside each payday/ }).fill("30000");
   await expect(tryCard.getByRole("status")).toContainText("You set aside");

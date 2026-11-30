@@ -111,7 +111,8 @@ describe("Budget alert in the moment", () => {
     renderApp("/budget");
     const wants = await screen.findByRole("region", { name: "Wants 30%" });
     await waitFor(() => expect(wants).toHaveTextContent(/^Close/));
-    expect(screen.getByRole("region", { name: "Needs 50%" })).toHaveTextContent(/^Steady/);
+    // Under its plan and not yet close: Room (round 8; "Steady" read wrong at 2% spent)
+    expect(screen.getByRole("region", { name: "Needs 50%" })).toHaveTextContent(/^Room/);
   });
 
   it("Alerts: Budget alert is on, Tell me at takes 90% / 100% or your own 50 to 150", async () => {
@@ -120,7 +121,9 @@ describe("Budget alert in the moment", () => {
     renderApp("/me/notifications");
     const list = await screen.findByRole("list", { name: "Alert types" });
     expect(within(list).getByRole("switch", { name: "Budget alert alerts" })).toBeChecked();
-    const group = within(list).getByRole("group", { name: "Budget alert options" });
+    await user.click(within(list).getByRole("button", { name: "Budget alert options" }));
+    const sheet = await screen.findByRole("dialog", { name: "Budget alert" });
+    const group = within(sheet).getByRole("group", { name: "Budget alert options" });
     expect(within(group).getByRole("radio", { name: "90%" })).toBeChecked();
     await user.click(within(group).getByRole("radio", { name: "100%" }));
     await waitFor(() =>
