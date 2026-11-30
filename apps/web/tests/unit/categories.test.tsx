@@ -79,6 +79,10 @@ describe("your categories (October 20, 2026)", () => {
     await seedDefaults(db);
     installFakeApi({ session: readySession() });
     renderApp("/me/categories");
+    // A built-in row says nothing extra; "Built-in" on every row was noise (November 30, 2026)
+    expect(await screen.findByRole("button", { name: /^Dining/ })).not.toHaveTextContent(
+      "Built-in",
+    );
     await user.click(await screen.findByRole("button", { name: /^Dining/ }));
     const sheet = await screen.findByRole("dialog", { name: "Edit Dining" });
     const name = within(sheet).getByLabelText("Name");
@@ -91,6 +95,9 @@ describe("your categories (October 20, 2026)", () => {
     const fun = await screen.findByRole("dialog", { name: "Edit Fun" });
     await user.click(within(fun).getByRole("switch", { name: "Show when picking a category" }));
     await waitFor(async () => expect((await db.categories.get("cat-fun"))?.hidden).toBe(true));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /^Fun/ })).toHaveTextContent("hidden"),
+    );
     const renamed = await db.categories.get("cat-dining");
     expect(renamed?.name).toBe("Eating out");
     expect(renamed?.updated_at).toBeTruthy();

@@ -117,8 +117,8 @@ export function ReviewScreen() {
           <Word>{skipped.length > 0 ? "Done" : "Sorted"}</Word>
           <p className="review__done">
             {skipped.length > 0
-              ? `Done for now. ${skipped.length} skipped; they'll be here next time.`
-              : "Everything is sorted."}
+              ? `${skipped.length} skipped. They'll wait here.`
+              : "Every entry has a category."}
           </p>
           <p>
             <Link to="/money">See where it went</Link>

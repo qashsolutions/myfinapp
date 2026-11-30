@@ -700,7 +700,9 @@ Settings lives under the **Me** tab (owner decision, October 18, 2026): a short 
 | Help & legal (`/me/help`) | Help & contact, Privacy policy, Terms of service, Data we never collect, Open-source licenses, app version | Policy and terms open as web pages |
 | Account (on the hub) | Log out, Delete account | See below |
 
-**Accounts & imports row.** Lists the user's accounts (label, type, last 4 digits), import history per account with rows added and skipped, saved CSV column mappings, a balance entry per account, and the user's category rules. Deleting an account removes its imported transactions after confirmation.
+**Accounts & imports row.** Lists the user's accounts (label, type, last 4 digits), import history per account with rows added and skipped, saved CSV column mappings, a balance entry per account, and the user's category rules. Deleting an account removes its imported transactions after confirmation. Since November 30, 2026 (owner: "reduce friction… less text") each account card leads with its balance as the big number ("Not set" until one exists) and one line on where its data comes from (linked to the bank and when it synced, the last import and rows added, or "You entered <date>"); the format row is gone, and a Cash account has no Import button.
+
+**Quieter screens (owner, November 30, 2026).** A new entry shows amount, merchant, date, account, category and Save; tags, note, the Count and Transfer switches and the receipt wait behind **More: tags, note, receipt** (open from the start when editing, or when opened from + → A receipt). Categories show only what says something under a name (Yours, hidden, the entry count), never "Built-in". Sort your spending's finished card reads "Every entry has a category." The Emergency fund's start reads "Start with $1,000. Then build to 3 months." with **Start the fund**, and its jar card says "$X of $Y set aside." with **Log money**.
 
 **Backup & devices row (Private and Connected).** Turn end-to-end encrypted backup on or off, see the last backup time, restore on a new device, save a recovery key, and list devices that sync. Free users see an export reminder instead.
 
