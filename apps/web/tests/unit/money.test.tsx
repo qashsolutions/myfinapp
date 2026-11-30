@@ -106,8 +106,9 @@ describe("Money in & out", () => {
     );
     expect(screen.getByText(/vs September: you kept/)).not.toHaveTextContent("transfers");
     expect(screen.getByText("$1,200.00 moved between your accounts")).toBeInTheDocument();
-    // Two weeks with entries so far: the weekly In vs Out bars show
-    expect(screen.getByRole("region", { name: "In vs out by week" })).toBeInTheDocument();
+    // Two weeks with entries so far: the weekly In vs Out bars show. They load after the month's
+    // totals, so wait for them (a sync check failed whenever the series came a beat later).
+    expect(await screen.findByRole("region", { name: "In vs out by week" })).toBeInTheDocument();
     const byCategory = screen.getByRole("region", { name: "By category" });
     expect(within(byCategory).getByText("Rent")).toBeInTheDocument();
     expect(within(byCategory).getByText("$1,650.00")).toBeInTheDocument();
