@@ -738,7 +738,14 @@ written against both.
     only what is stored on the device; the server session is untouched and is asked again on
     `online`. A drop later in a run keeps the server's last answer. Sign-out and a server
     "no session" forget it; Log out offline signs out on the server at the next open online.
-    Found when the app opened offline stayed on a blank screen.
+    Found when the app opened offline stayed on a blank screen. No answer includes a gateway
+    in front of the server answering 502 / 503 / 504 without our own error code (`api.ts`
+    `unreachable`; `failureOf` makes it status 0, code `offline`), so every screen says
+    offline, never that the bank's provider failed. Unlock always asks the server first and
+    falls back to this device only when it can't be reached, and the server's `locked` answer
+    clears the offline state, so a server that comes back never leaves a device-only unlock
+    that locks again at the next call (November 29, 2026: found when the local API was
+    stopped and restarted during the Connected test round).
     `offline-and-return.test.tsx` invariant 36 · `e2e/offline.spec.ts`
 37. **Signing in ends where the link that started it pointed** (October 29, 2026). A path
     opened signed out (query and `#k=` fragment too) is kept in this tab's `sessionStorage`

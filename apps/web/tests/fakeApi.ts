@@ -294,6 +294,12 @@ export interface FakeApi {
   verifyRateLimited?: boolean;
   /** No network: every request fails the way fetch does offline (a TypeError). */
   offline?: boolean;
+  /**
+   * The server is down behind a gateway (the dev proxy, CloudFront): every request answers 502
+   * with a plain-text body and no error code of ours, while the device stays online. A function
+   * picks the paths that meet it.
+   */
+  serverDown?: boolean | ((path: string) => boolean);
   /** This inbox may not buy again: a lost dispute or a fraud-warning refund (October 24, 2026). */
   purchaseBlocked?: boolean;
   passkeySignInUnknown: boolean;
@@ -618,6 +624,13 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     const path = new URL(request.url).pathname;
     const method = request.method;
     if (state.offline) throw new TypeError("Failed to fetch"); // nothing reaches the server
+    if (typeof state.serverDown === "function" ? state.serverDown(path) : state.serverDown) {
+      state.calls.push({ method, path, url: request.url, headers: {}, raw: "" });
+      return new Response("Bad Gateway", {
+        status: 502,
+        headers: { "content-type": "text/plain" },
+      });
+    }
     const raw = method === "GET" || method === "HEAD" ? "" : await request.text().catch(() => "");
     let body: unknown;
     if (method !== "GET" && method !== "DELETE" && raw) {

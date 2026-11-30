@@ -242,6 +242,10 @@
   display: grid;
   gap: 12px;
 }
+/* Check for new transactions keeps the cards' gap above it, not touching the last card. */
+.link-sync {
+  margin-top: 12px;
+}
 .link-bank__name {
   margin: 0;
   font-size: var(--fs-title);

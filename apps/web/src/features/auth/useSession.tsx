@@ -180,7 +180,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () =>
       onAuthSignal((signal) => {
         if (signal === "sign_in_required") setInfo((i) => (i ? { ...i, authenticated: false } : i));
-        if (signal === "locked") setClientLocked(true);
+        if (signal === "locked") {
+          // The server answered, so it is reachable again: the lock screen says so and the
+          // next unlock asks it (no stale "You're offline").
+          offlineRef.current = false;
+          setOffline(false);
+          setClientLocked(true);
+        }
       }),
     [],
   );
@@ -199,6 +205,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!clientLocked) lockSent.current = false; // unlocked: the next lock tells the server again
   }, [clientLocked]);
   const unlocked = useCallback((passkeyVerifiedAt: string) => {
+    // The server checked the passkey, so it is reachable.
+    offlineRef.current = false;
+    setOffline(false);
     setClientLocked(false);
     setInfo((i) =>
       i ? { ...i, locked: false, has_passkeys: true, passkey_verified_at: passkeyVerifiedAt } : i,

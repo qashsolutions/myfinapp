@@ -47,19 +47,19 @@ export function LockScreen() {
   async function unlock() {
     setBusy(true);
     setError(null);
-    // Known offline, or the server turned out unreachable now (the idle lock with the network
-    // gone): the passkey check runs on this device alone.
-    let local = offline;
+    // The server is asked first, even when the last check found it unreachable: it may be back,
+    // and a check on this device alone would open a session the server still holds locked, which
+    // locks again at the next call. Only when it can't be reached does the passkey check run on
+    // this device alone (no Touch ID prompt is shown before the server answers).
+    let local = false;
     try {
-      if (!local) {
-        try {
-          const at = await assertPasskey("unlock");
-          session.unlocked(at);
-          return;
-        } catch (err) {
-          if (!(err instanceof PasskeyError && err.code === "offline")) throw err;
-          local = true;
-        }
+      try {
+        const at = await assertPasskey("unlock");
+        session.unlocked(at);
+        return;
+      } catch (err) {
+        if (!(err instanceof PasskeyError && err.code === "offline")) throw err;
+        local = true;
       }
       await unlockOnDevice();
       session.unlockedOffline();

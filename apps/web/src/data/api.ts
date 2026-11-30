@@ -101,13 +101,33 @@ export interface ApiFailure {
   retryAfter?: number;
 }
 
+/** What a gateway in front of the server answers when it can't reach it. */
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+/**
+ * The call never reached Qash: no network (status 0), or a gateway in front of the server (the
+ * dev proxy, CloudFront) answering 502 / 503 / 504 without our own error body. Our own 503s
+ * (`busy`, `linking_unavailable`, `billing_unavailable`) carry a `detail` and count as answers.
+ * The session check reads it the same way (invariant 36).
+ */
+export function unreachable(result: { error?: unknown; response: Response }): boolean {
+  const { status } = result.response;
+  if (status === 0) return true;
+  if (!GATEWAY_STATUSES.has(status)) return false;
+  return (result.error as { detail?: unknown } | undefined)?.detail === undefined;
+}
+
+/**
+ * The failure of a call, or null when it worked. A call that never reached Qash (`unreachable`)
+ * is status 0 with code `offline`, whatever the gateway said, so every screen words it once.
+ */
 export function failureOf(result: { error?: unknown; response: Response }): ApiFailure | null {
   if (result.response.ok) return null;
+  if (unreachable(result)) return { status: 0, code: "offline" };
   const detail = (result.error as { detail?: unknown } | undefined)?.detail;
   let code = "error";
   let attemptsLeft: number | undefined;
-  if (result.response.status === 0) code = "offline";
-  else if (typeof detail === "string") code = detail;
+  if (typeof detail === "string") code = detail;
   else if (detail && typeof detail === "object" && "code" in detail) {
     code = String((detail as { code: unknown }).code);
     const left = (detail as { attempts_left?: unknown }).attempts_left;

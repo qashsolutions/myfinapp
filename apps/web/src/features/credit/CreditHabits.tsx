@@ -9,6 +9,7 @@ import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { CardTrend, CreditHabits } from "../../engine/bridge.ts";
+import { shortAccountName } from "../../lib/accountName.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { parseWholeNumber } from "../../lib/ownValues.ts";
 import { saveSetting } from "../bills/debtPlan.ts";
@@ -113,7 +114,7 @@ export function CreditHabitsCard() {
   return (
     <Card as="section" aria-labelledby="credit-habits-h">
       <h2 className="sk-card__title" id="credit-habits-h">
-        Credit habits{lead && cards.length > 1 ? ` · ${lead.account.label}` : ""}
+        Credit habits{lead && cards.length > 1 ? ` · ${shortAccountName(lead.account)}` : ""}
       </h2>
       <Word>{habitsWord(lead?.habits ?? null)}</Word>
       {lead?.habits ? (
@@ -160,7 +161,7 @@ export function CardSpending() {
 }
 
 function cardName(c: CreditCardView): string {
-  return `${c.account.label}${c.account.last4 ? ` ••${c.account.last4}` : ""}`;
+  return `${shortAccountName(c.account)}${c.account.last4 ? ` ••${c.account.last4}` : ""}`;
 }
 
 /**
@@ -213,7 +214,7 @@ export function AdjustCreditSheet({
           value={c.account.due_day ? String(c.account.due_day) : ""}
           onPick={(v) => void db.accounts.update(c.account.id, { due_day: v ? Number(v) : null })}
           own={{
-            label: `Own due day for ${c.account.label}, 1 to 31`,
+            label: `Own due day for ${shortAccountName(c.account)}, 1 to 31`,
             placeholder: "Day 1 to 31",
             parse: (text) => {
               const n = parseWholeNumber(text, 1, 31);

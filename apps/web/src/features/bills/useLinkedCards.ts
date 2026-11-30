@@ -10,6 +10,7 @@ import {
   payInFull,
   type Utilization,
 } from "../../engine/bridge.ts";
+import { shortAccountName } from "../../lib/accountName.ts";
 import { compareText } from "../../lib/order.ts";
 import { emitMoment } from "../../moments/bus.ts";
 import { payScheduleOf } from "../home/useHome.ts";
@@ -75,7 +76,7 @@ export function useLinkedCards(asOf: string): LinkedCardView[] | undefined {
         if (plan?.status === "paid")
           emitMoment(
             "card_paid",
-            { card: account.label },
+            { card: shortAccountName(account) },
             `${account.id}:${detail.statement_date}`,
           );
         out.push({ account, detail, utilization, plan });
