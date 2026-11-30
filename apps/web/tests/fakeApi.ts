@@ -430,6 +430,13 @@ export function defaultNotifications(): FakeApi["notifications"] {
         lead_days: null,
         threshold: null,
       },
+      debt_growing: {
+        enabled: true,
+        time_of_day: "09:00",
+        days: null,
+        lead_days: null,
+        threshold: null,
+      },
     },
     settings: {
       quiet_start: "21:00",

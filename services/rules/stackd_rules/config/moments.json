@@ -313,6 +313,12 @@
       "vars": [],
       "push": "A budget line is close to its plan. Open Qash to see which.",
       "settings": "Budget alert"
+    },
+    "debt_growing": {
+      "when": "A card's spending beat its payments in each of the last two whole months",
+      "vars": [],
+      "push": "Your card balance is growing. Open Qash to see a plan.",
+      "settings": "Card balance growing"
     }
   },
   "push_summary": "You have {n} updates waiting",

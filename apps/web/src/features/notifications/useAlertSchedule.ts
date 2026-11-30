@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { localStamp, syncAlertSchedule } from "../../data/alertSchedule.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { todayIso } from "../../lib/format.ts";
@@ -41,6 +41,10 @@ export function useAlertSchedule(): void {
     [db],
   );
   const running = useRef(false);
+  // A change that arrives while a run is out is not dropped: the run's end starts one more
+  // (November 30, 2026: the budget summary arriving mid-run was never scheduled).
+  const again = useRef(false);
+  const [rerun, setRerun] = useState(0);
   const projection = forecast.projection;
   const upcoming = forecast.upcoming;
   const prefs = settings.data?.prefs;
@@ -48,7 +52,11 @@ export function useAlertSchedule(): void {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: cards and alertOff are triggers; buildInputs reads the tables
   useEffect(() => {
-    if (forecast.loading || !goals || !prefs || !challenges || running.current) return;
+    if (forecast.loading || !goals || !prefs || !challenges) return;
+    if (running.current) {
+      again.current = true;
+      return;
+    }
     running.current = true;
     void syncAlertSchedule(db, {
       nowLocal: localStamp(new Date()),
@@ -64,6 +72,10 @@ export function useAlertSchedule(): void {
       .catch(() => null)
       .finally(() => {
         running.current = false;
+        if (again.current) {
+          again.current = false;
+          setRerun((n) => n + 1);
+        }
       });
   }, [
     db,
@@ -78,6 +90,7 @@ export function useAlertSchedule(): void {
     cards,
     alertOff,
     budget,
+    rerun,
   ]);
 }
 

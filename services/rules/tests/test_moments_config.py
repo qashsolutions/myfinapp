@@ -24,6 +24,7 @@ PUSH_TYPES = {
     "weekly_recap",
     "budget_pace",
     "split_activity",
+    "debt_growing",
 }
 
 

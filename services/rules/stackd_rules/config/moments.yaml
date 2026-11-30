@@ -218,6 +218,13 @@ events:
     push: "A budget line is close to its plan. Open Qash to see which."
     settings: "Budget alert"
 
+  # Owner decision, November 30, 2026: fixed words, never the card or an amount.
+  debt_growing:
+    when: "A card's spending beat its payments in each of the last two whole months"
+    vars: []
+    push: "Your card balance is growing. Open Qash to see a plan."
+    settings: "Card balance growing"
+
 # The budget alert's label once a category reaches its whole plan (the level is 100% or more;
 # proposed October 28, 2026). Fixed words: never the category, an amount or a percent.
 push_budget_reached: "A budget line has reached its plan."

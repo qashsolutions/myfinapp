@@ -89,7 +89,9 @@ describe("Notifications", () => {
     renderApp("/me/notifications");
     await screen.findByRole("navigation", { name: "Primary" });
     const list = await screen.findByRole("list", { name: "Alert types" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(9);
+    expect(within(list).getAllByRole("listitem")).toHaveLength(10);
+    // The growing-debt alert has its own switch, on by default (November 30, 2026)
+    expect(within(list).getByRole("switch", { name: "Card balance growing alerts" })).toBeChecked();
     expect(within(list).getByRole("switch", { name: "Group activity alerts" })).not.toBeChecked();
     await user.click(within(list).getByRole("switch", { name: "Group activity alerts" }));
     await waitFor(() =>
@@ -408,12 +410,82 @@ describe("Notifications", () => {
     // The tag's salt is the device's own random value, kept in settings
     expect((await db.settings.get("alerts.tag_salt"))?.value).toMatch(/^[0-9a-f]{32}$/);
   });
+
+  it("a card's balance growing two months running alerts once, as a month and a tag only", async () => {
+    // Owner decision, November 30, 2026. Today is October 10: the two whole months are August
+    // and September. The Visa spent more than it was paid both months; the Amex did not.
+    const db = openDb("u1");
+    await seedDefaults(db);
+    const card = (id: string, label: string, last4: string) => ({
+      id,
+      label,
+      type: "credit_card" as const,
+      last4,
+      institution: null,
+      currency: "USD" as const,
+      created_at: "2026-06-01T00:00:00Z",
+    });
+    await db.accounts.bulkAdd([
+      card("acct-visa", "Visa", "4242"),
+      card("acct-amex", "Amex", "1005"),
+    ]);
+    const row = (id: string, account: string, date: string, cents: number, dir: "in" | "out") => ({
+      id,
+      date,
+      amount_cents: cents,
+      direction: dir,
+      merchant: dir === "out" ? "Corner Mkt" : "Payment",
+      clean_description: dir === "out" ? "CORNER MKT" : "PAYMENT",
+      raw_description: null,
+      category_id: null,
+      account_id: account,
+      source: "manual" as const,
+      receipt_id: null,
+      import_id: null,
+      is_transfer: false,
+      transfer_pair_id: null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: `${date}T10:00:00.000Z`,
+      updated_at: `${date}T10:00:00.000Z`,
+    });
+    await db.entries.bulkAdd([
+      row("v1", "acct-visa", "2026-08-05", 30000, "out"),
+      row("v2", "acct-visa", "2026-08-20", 10000, "in"),
+      row("v3", "acct-visa", "2026-09-05", 25000, "out"),
+      row("v4", "acct-visa", "2026-09-20", 20000, "in"),
+      row("a1", "acct-amex", "2026-08-05", 5000, "out"),
+      row("a2", "acct-amex", "2026-08-20", 1000, "in"),
+      row("a3", "acct-amex", "2026-09-05", 5000, "out"),
+      row("a4", "acct-amex", "2026-09-20", 5000, "in"),
+    ]);
+    const api = installFakeApi({ session: readySession() });
+    renderApp("/insights");
+    await screen.findByRole("navigation", { name: "Primary" });
+    const schedule = () =>
+      api.calls.filter((c) => c.method === "PUT" && c.path === "/api/alerts/schedule").at(-1)
+        ?.body as { items: Array<Record<string, unknown>> } | undefined;
+    const debtItems = () => schedule()?.items.filter((i) => i.type === "debt_growing") ?? [];
+    await waitFor(() => expect(debtItems()).toHaveLength(1), { timeout: 4000 });
+    const item = debtItems()[0] as Record<string, unknown>;
+    expect(Object.keys(item).sort()).toEqual(["dedupe_key", "due_at", "type"]);
+    expect(String(item.dedupe_key)).toMatch(/^debt:2026-10:[a-p]{16}$/);
+    // 09:00 has passed at noon: due now
+    expect(new Date(String(item.due_at)).toISOString()).toBe(TODAY.toISOString());
+    const body = JSON.stringify(schedule());
+    expect(body).not.toMatch(/acct-|Visa|Amex|4242|1005|CORNER|30000|300\.00|25000/);
+    expectNoAmountInKeys(schedule()?.items ?? []);
+  });
 });
 
 /** Outside its ISO dates, no key carries a run of 3 or more digits (an amount, an account). A
  * budget alert's key is its own fixed shape: a month, a 16-letter tag and a level (invariant 29). */
 function expectNoAmountInKeys(items: Array<Record<string, unknown>>): void {
   for (const item of items) {
+    if (item.type === "debt_growing") {
+      expect(String(item.dedupe_key)).toMatch(/^debt:\d{4}-\d{2}:[a-p]{16}$/);
+      continue;
+    }
     if (item.type === "budget_pace") {
       expect(String(item.dedupe_key)).toMatch(/^budget:\d{4}-\d{2}:[a-p]{16}:\d{4,5}$/);
       continue;
