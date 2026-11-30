@@ -51,15 +51,15 @@ describe("Me: the hub, its groups and search", () => {
     );
   });
 
-  it("Alerts: each type shows when it comes, with its choices only while it is on", async () => {
+  it("Alerts: each type shows when it comes, with Options only while it is on", async () => {
     const user = userEvent.setup();
     renderApp("/me/notifications");
     const list = await screen.findByRole("list", { name: "Alert types" });
     const recap = within(list).getByText("Weekly recap").closest("li") as HTMLElement;
-    expect(within(recap).getByRole("group", { name: "Weekly recap options" })).toBeInTheDocument();
+    expect(within(recap).getByRole("button", { name: "Weekly recap options" })).toBeInTheDocument();
     await user.click(within(recap).getByRole("switch", { name: "Weekly recap alerts" }));
     await waitFor(() =>
-      expect(within(recap).queryByRole("group", { name: "Weekly recap options" })).toBeNull(),
+      expect(within(recap).queryByRole("button", { name: "Weekly recap options" })).toBeNull(),
     );
     expect(recap).toHaveTextContent("Off");
     expect(screen.getByRole("heading", { level: 2, name: "How often" })).toBeInTheDocument();

@@ -121,7 +121,13 @@ function urlBase64ToBytes(value: string): Uint8Array {
 
 export async function currentSubscription(): Promise<PushSubscription | null> {
   if (!pushSupported()) return null;
-  const registration = await withinTime(navigator.serviceWorker.ready, PUSH_STEP_TIMEOUT_MS);
+  // getRegistration answers at once; ready waits for a worker that may never come (no worker
+  // on a dev server, or before it installs), which held Alerts on "Checking" for 15 s.
+  const sw = navigator.serviceWorker;
+  const registration =
+    typeof sw.getRegistration === "function"
+      ? await withinTime(sw.getRegistration(), PUSH_STEP_TIMEOUT_MS)
+      : await withinTime(sw.ready, PUSH_STEP_TIMEOUT_MS);
   return registration ? registration.pushManager.getSubscription() : null;
 }
 

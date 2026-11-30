@@ -35,6 +35,9 @@ export function AddEntrySheet() {
   const { id: editId } = useParams();
   const [params] = useSearchParams();
   const withReceipt = params.get("with") === "receipt"; // opened from "+ → A receipt"
+  // A new entry is amount, merchant, category, Save; the extras wait behind More (November
+  // 30, 2026). Editing shows them all: they are often why the entry was opened.
+  const [moreOpen, setMoreOpen] = useState(Boolean(editId) || withReceipt);
   const navigate = useNavigate();
   const { db } = useDb();
   const ids = useId();
@@ -541,135 +544,153 @@ export function AddEntrySheet() {
           {correctionOffer ? (
             <Toggle
               label={`Always put ${existing?.merchant} in ${categoryName(categoryId)}`}
-              description="Becomes one of your category rules. Future imports use it. Past matching entries with no category move too."
+              description="Past and future entries like this too."
               checked={alwaysRule}
               onChange={setAlwaysRule}
             />
           ) : null}
         </div>
 
-        <div className="fields">
-          <TagField tags={tags} known={knownTags ?? []} onChange={setTags} />
-          <div className="field">
-            <label className="field__label" htmlFor={`${ids}-note`}>
-              Note
-            </label>
-            <textarea
-              id={`${ids}-note`}
-              className="field__input entry-note"
-              rows={2}
-              maxLength={NOTE_MAX}
-              placeholder="Anything to remember, only on this device"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </div>
-        </div>
-
-        {existing && renamed && alike > 0 ? (
-          <div className="fields">
-            <Toggle
-              label={`Rename all ${alike + 1} like this`}
-              description="Future statements and bank updates get this name"
-              checked={renameAll}
-              onChange={setRenameAll}
-            />
-          </div>
-        ) : null}
-        <div className="fields">
-          {direction === "in" && !isTransfer ? (
-            <Toggle
-              label="Paid back by a friend"
-              description="Settles a shared bill, so it isn't income"
-              checked={paidBack}
-              onChange={setPaidBack}
-            />
-          ) : null}
-          <Toggle
-            label="Count in my spending"
-            description="Off: left out of totals, budgets and insights. Still in your balance."
-            checked={isCounted}
-            onChange={setIsCounted}
-          />
-          <Toggle
-            label="Transfer between my accounts"
-            description="Not counted as money in or out"
-            checked={isTransfer}
-            onChange={(on) => {
-              setIsTransfer(on);
-              if (on) setSplitOpen(false);
-            }}
-          />
-        </div>
-        {existing && !isTransfer ? (
-          <div className="fields">
-            {splitOpen ? (
-              <div className="auth__field" style={{ padding: "10px 0" }}>
-                <label className="auth__label" htmlFor={`${ids}-split`}>
-                  Split off amount
+        {moreOpen ? (
+          <>
+            <div className="fields">
+              <TagField tags={tags} known={knownTags ?? []} onChange={setTags} />
+              <div className="field">
+                <label className="field__label" htmlFor={`${ids}-note`}>
+                  Note
                 </label>
-                <input
-                  id={`${ids}-split`}
-                  className="auth__input"
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  value={splitAmount}
-                  onChange={(e) => setSplitAmount(e.target.value)}
+                <textarea
+                  id={`${ids}-note`}
+                  className="field__input entry-note"
+                  rows={2}
+                  maxLength={NOTE_MAX}
+                  placeholder="Anything to remember, only on this device"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
                 />
-                <fieldset className="chips" style={{ border: 0, margin: 0, padding: "4px 0" }}>
-                  <legend className="sr-only">Category for the split part</legend>
-                  {visibleCategories.map((c) => (
-                    <label className="chip-option" key={`split-${c.id}`}>
-                      <input
-                        className="segmented__input"
-                        type="radio"
-                        name={`${ids}-split-category`}
-                        value={c.id}
-                        checked={splitCategoryId === c.id}
-                        onChange={() => setSplitCategoryId(c.id)}
-                      />
-                      {c.name}
-                    </label>
-                  ))}
-                </fieldset>
-                <p className="auth__hint">The rest stays with this entry.</p>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setSplitOpen(false)}>
-                  Don't split
-                </Button>
               </div>
-            ) : (
-              <>
-                <Button type="button" variant="ghost" onClick={() => setSplitOpen(true)}>
-                  Split this entry
-                </Button>
-                {direction === "out" && !existing.split_parent_id && !existing.split_bill ? (
-                  <Link
-                    to={`/splits/add?entry=${encodeURIComponent(existing.id)}`}
-                    className={buttonClass({ variant: "ghost" })}
-                  >
-                    Share it in a split group
-                  </Link>
-                ) : null}
-              </>
-            )}
-          </div>
-        ) : null}
-        <ReceiptCard
-          receiptId={receiptId}
-          onChange={(id) => {
-            const before = receiptId;
-            setReceiptId(id);
-            if (id) attachedHere.current.add(id);
-            if (before && before !== id && attachedHere.current.has(before))
-              void dropUnsavedReceipts(db, [before]);
-          }}
-          onSuggest={(s) => {
-            // Read off the photo on this device; the user checks each field before saving.
-            if (s.total) setAmount(s.total);
-            if (s.merchant) setMerchant(s.merchant);
-            if (s.date) setDate(s.date);
-          }}
-        />
+            </div>
+
+            {existing && renamed && alike > 0 ? (
+              <div className="fields">
+                <Toggle
+                  label={`Rename all ${alike + 1} like this`}
+                  description="Future ones get this name too."
+                  checked={renameAll}
+                  onChange={setRenameAll}
+                />
+              </div>
+            ) : null}
+            <div className="fields">
+              {direction === "in" && !isTransfer ? (
+                <Toggle
+                  label="Paid back by a friend"
+                  description="Settles a shared bill, so it isn't income"
+                  checked={paidBack}
+                  onChange={setPaidBack}
+                />
+              ) : null}
+              <Toggle
+                label="Count in my spending"
+                description="Off: left out of totals. Still in your balance."
+                checked={isCounted}
+                onChange={setIsCounted}
+              />
+              <Toggle
+                label="Transfer between my accounts"
+                description="Not counted as money in or out"
+                checked={isTransfer}
+                onChange={(on) => {
+                  setIsTransfer(on);
+                  if (on) setSplitOpen(false);
+                }}
+              />
+            </div>
+            {existing && !isTransfer ? (
+              <div className="fields">
+                {splitOpen ? (
+                  <div className="auth__field" style={{ padding: "10px 0" }}>
+                    <label className="auth__label" htmlFor={`${ids}-split`}>
+                      Split off amount
+                    </label>
+                    <input
+                      id={`${ids}-split`}
+                      className="auth__input"
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      value={splitAmount}
+                      onChange={(e) => setSplitAmount(e.target.value)}
+                    />
+                    <fieldset className="chips" style={{ border: 0, margin: 0, padding: "4px 0" }}>
+                      <legend className="sr-only">Category for the split part</legend>
+                      {visibleCategories.map((c) => (
+                        <label className="chip-option" key={`split-${c.id}`}>
+                          <input
+                            className="segmented__input"
+                            type="radio"
+                            name={`${ids}-split-category`}
+                            value={c.id}
+                            checked={splitCategoryId === c.id}
+                            onChange={() => setSplitCategoryId(c.id)}
+                          />
+                          {c.name}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <p className="auth__hint">The rest stays with this entry.</p>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSplitOpen(false)}
+                    >
+                      Don't split
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <Button type="button" variant="ghost" onClick={() => setSplitOpen(true)}>
+                      Split this entry
+                    </Button>
+                    {direction === "out" && !existing.split_parent_id && !existing.split_bill ? (
+                      <Link
+                        to={`/splits/add?entry=${encodeURIComponent(existing.id)}`}
+                        className={buttonClass({ variant: "ghost" })}
+                      >
+                        Share it in a split group
+                      </Link>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            ) : null}
+            <ReceiptCard
+              receiptId={receiptId}
+              onChange={(id) => {
+                const before = receiptId;
+                setReceiptId(id);
+                if (id) attachedHere.current.add(id);
+                if (before && before !== id && attachedHere.current.has(before))
+                  void dropUnsavedReceipts(db, [before]);
+              }}
+              onSuggest={(s) => {
+                // Read off the photo on this device; the user checks each field before saving.
+                if (s.total) setAmount(s.total);
+                if (s.merchant) setMerchant(s.merchant);
+                if (s.date) setDate(s.date);
+              }}
+            />
+          </>
+        ) : (
+          <Button
+            type="button"
+            variant="ghost"
+            aria-expanded={false}
+            onClick={() => setMoreOpen(true)}
+          >
+            More: tags, note, receipt
+          </Button>
+        )}
         {error ? (
           <p className="auth__error" role="alert">
             {error}

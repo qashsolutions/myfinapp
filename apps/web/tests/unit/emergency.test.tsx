@@ -170,7 +170,7 @@ describe("Emergency fund screen (fast-follow 1)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Emergency fund" }),
     ).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "Create the Emergency fund jar" }));
+    await user.click(await screen.findByRole("button", { name: "Start the fund" }));
     await waitFor(async () => expect(await db.goals.count()).toBe(1));
     expect((await db.goals.toArray())[0]).toMatchObject({
       kind: "save",
@@ -184,7 +184,7 @@ describe("Emergency fund screen (fast-follow 1)", () => {
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Milestones" })).toHaveTextContent("Starter fund"),
     );
-    await user.click(screen.getByRole("button", { name: "Open the jar to log a deposit" }));
+    await user.click(screen.getByRole("button", { name: "Log money" }));
     expect(
       await screen.findByRole("heading", { level: 1, name: "Emergency fund" }),
     ).toBeInTheDocument();
