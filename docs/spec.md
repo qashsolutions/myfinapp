@@ -1339,6 +1339,8 @@ services/api/app/               # thin server: no money data stored in readable 
 
 A static, fast-loading public site in the Modern look. It must be live before the PWA launches, because the privacy policy, terms and the public account-deletion page are required links. Recommended: Astro (static HTML, good for search, reuses `packages/tokens`). Confidence medium-high; any static-site tool works.
 
+**Privacy first and the debt calculator (owner decisions, November 30, 2026).** The landing page leads with privacy: the headline "Private by design." and "No AI. No ads or analytics. Can't move your money.", then "Where your data lives" (on your device, with us, never). "Looks out for you" lists alerts and reminders, What if, subscriptions, credit habits and split bills. `/debt-calculator` is free and needs no account: debts (name, balance, APR, minimum) and an optional extra each month give the debt-free month and total interest, highest rate first beside smallest balance first, and what the extra saves against minimums only; every number is `bills.payoff_plan` and `money.parse_amount` from `@stackd/rules`, run on the page; no request, beacon or storage (tested), "An illustration from your numbers, not advice." It is in the footer (the app's signed-out footer too).
+
 ```text
 apps/site/
 ├── astro.config.mjs
@@ -1354,6 +1356,7 @@ apps/site/
 │   │   ├── privacy.astro         # policy text (full sections shown once written)
 │   │   ├── terms.astro           # terms + subscription terms (full sections shown once written)
 │   │   ├── delete-account.astro  # public deletion request form (Google Play rule)
+│   │   ├── debt-calculator.astro # free debt payoff calculator: the app's bills.payoff_plan on the page, nothing sent
 │   │   ├── support.astro         # FAQ + contact
 │   │   └── 404.astro
 │   └── content/

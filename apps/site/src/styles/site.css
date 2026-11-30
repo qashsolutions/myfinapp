@@ -2457,3 +2457,72 @@ a.lp-way:hover {
     height: 36px;
   }
 }
+
+/* Debt payoff calculator (November 30, 2026): one card of debts, two orders side by side. */
+.calc__rows {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.calc__debt {
+  border: 1px solid color-mix(in srgb, var(--c-ink-2) 30%, transparent);
+  border-radius: 16px;
+  padding: 12px 14px 4px;
+  margin: 0;
+  display: grid;
+  gap: 0 12px;
+}
+@media (min-width: 640px) {
+  .calc__debt {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  }
+}
+.calc__debt legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.calc__debt .field input,
+.calc .field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.calc__add {
+  margin: 0 0 12px;
+}
+.calc__fine {
+  margin: 12px 0 0;
+}
+.calc__result {
+  margin-top: 24px;
+}
+.calc__result h2:focus {
+  outline: none;
+}
+.calc__orders {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .calc__orders {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.calc__order {
+  margin: 0;
+}
+.calc__word {
+  margin: 4px 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.calc__list {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  color: var(--c-sub);
+}
+.calc__extra {
+  margin-top: 14px;
+}

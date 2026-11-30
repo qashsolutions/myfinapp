@@ -39,6 +39,7 @@ export const NAV = [
 export const FOOTER_PRODUCT = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/debt-calculator", label: "Debt calculator" },
 ];
 /** Security and Support live here, not in the header; account deletion lives in the app
  * (Me → Delete account), and its public page is linked from the privacy policy and Support. */
