@@ -305,5 +305,11 @@ describe("Couples & household", () => {
     await user.click(screen.getByRole("button", { name: "Make an invite link" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Use letters, numbers and spaces.");
     expect(households.rows).toHaveLength(0);
+    // The product's own name is reserved (owner, November 30, 2026)
+    await user.clear(box);
+    await user.type(box, "Qash Support");
+    await user.click(screen.getByRole("button", { name: "Make an invite link" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Pick a different name.");
+    expect(households.rows).toHaveLength(0);
   });
 });

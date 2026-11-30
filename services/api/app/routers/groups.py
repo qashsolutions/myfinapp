@@ -442,7 +442,7 @@ def create_group(
             name = names.clean_name(body.name, max_len=60)
         except names.NameRefused as exc:
             raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_name"
+                status.HTTP_422_UNPROCESSABLE_CONTENT, detail=names.refusal_code(exc)
             ) from exc
     start, end = _dates_for(body)
     group = Group(

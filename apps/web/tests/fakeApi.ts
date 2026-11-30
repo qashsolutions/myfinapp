@@ -986,6 +986,8 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         });
         if (!name || name.length > 40 || hidden || /[[\]<>]|:\/\/|www\./i.test(name))
           return json({ detail: "invalid_name" }, 422);
+        if (/qash/i.test(name.replace(/[^a-z]/gi, "")))
+          return json({ detail: "reserved_name" }, 422);
         if (state.session.user)
           state.session = {
             ...state.session,

@@ -40,7 +40,11 @@ import { API_URL, DELETION_DAYS, NAME } from "../data/site.ts";
     works for 30 days.
   </p>
   <p>After that, delete {NAME} on that device. Or clear its data there.</p>
-  <script define:vars={{ apiUrl: API_URL }}>
+  <div id="deletion" data-api={API_URL} hidden></div>
+  <script>
+    // A bundled file, not an inline script, so the site's Content-Security-Policy needs no
+    // 'unsafe-inline' (round 7, November 30, 2026); the API's address comes from the page.
+    const apiUrl = document.getElementById("deletion")?.dataset.api ?? "";
     const send = document.getElementById("send");
     const verify = document.getElementById("verify");
     const note = document.getElementById("note");
