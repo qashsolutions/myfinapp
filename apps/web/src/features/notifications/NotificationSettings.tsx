@@ -2,10 +2,11 @@ import "../auth/auth.css";
 import "../entries/entries.css";
 import "../groups/groups.css";
 
-import { Button, Card, Toggle } from "@stackd/ui";
+import { Button, Card, Sheet, Toggle } from "@stackd/ui";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Link } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
+import { Word } from "../../app/layout/Word.tsx";
 import type { NotificationSettingsOut } from "../../data/api.ts";
 import { addDaysIso } from "../../lib/dates.ts";
 import { todayIso } from "../../lib/format.ts";
@@ -49,16 +50,21 @@ const TYPE_ORDER = [
 ];
 
 /**
- * Me → Alerts (mockup F6Notify): push on this device; what you get and when, one switch per
- * type with its "when" choices under it while it is on (low balance, milestones and group
- * activity: as it happens or one daily summary); how often (quiet hours, the daily
- * maximum, pause all); and the always-on security alerts note.
+ * Me → Alerts (mockup F6Notify; one row per alert, November 30, 2026): push on this device as
+ * one word (On / Off / Paused); what you get, one row per type with its summary line, its
+ * switch and, while on, Options, which opens its "when" choices in a sheet (low balance,
+ * milestones and group activity: as it happens or one daily summary); how often (quiet
+ * hours, the daily maximum, pause all) as three rows with a sheet each; and the always-on
+ * security alerts note.
  */
 export function NotificationSettings() {
   const ids = useId();
   const { data, error, update, refresh } = useNotificationSettings();
   const [prePrompt, setPrePrompt] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // The type whose options sheet is open, and the How often sheet.
+  const [options, setOptions] = useState<string | null>(null);
+  const [often, setOften] = useState<"quiet" | "max" | "pause" | null>(null);
   // This browser's own subscription (invariant 93); null in the native shell, or until known.
   const [here, setHere] = useState<boolean | null | undefined>(undefined);
   const checkHere = useCallback(async () => {
@@ -286,17 +292,22 @@ export function NotificationSettings() {
     }
   }
 
+  const pushOn = here ?? data.push.subscribed;
+  const where = here === null ? "device" : "browser";
+  const pausedText = paused
+    ? `Paused until ${new Date(s.paused_until as string).toLocaleDateString()}`
+    : "Not paused";
+  const optionsCopy = options ? TYPE_COPY[options] : null;
+
   return (
     <>
       <ScreenHeader title="Alerts" actions={null} back="/me" />
-      <Card as="section" aria-label="Push" id="alerts-push">
-        {here === undefined ? (
-          <p role="status">Checking this browser</p>
-        ) : (here ?? data.push.subscribed) ? (
+      <Card as="section" aria-label="Push" id="alerts-push" aria-busy={here === undefined}>
+        {here === undefined ? null : pushOn ? (
           <>
-            <p>
-              <strong>Push is on</strong> for this {here === null ? "device" : "browser"}.
-            </p>
+            <Word>{paused ? "Paused" : "On"}</Word>
+            <p>{`Push is on for this ${where}.`}</p>
+            {paused ? <p className="auth__hint">{`${pausedText}.`}</p> : null}
             <Button
               size="sm"
               variant="ghost"
@@ -304,7 +315,7 @@ export function NotificationSettings() {
                 setNote(null);
                 try {
                   await unsubscribeFromPush();
-                  setNote(`Push is off for this ${here === null ? "device" : "browser"}.`);
+                  setNote(`Push is off for this ${where}.`);
                 } catch {
                   setNote("Couldn't turn push off on this device. Try again in a minute.");
                 }
@@ -316,12 +327,11 @@ export function NotificationSettings() {
           </>
         ) : (
           <>
-            <p>
-              <strong>Push is off {here === null ? "on this device" : "in this browser"}.</strong>{" "}
-              {needsHomeScreen()
-                ? "On iPhone, add Qash to your Home Screen. Then push works."
-                : "Turn it on to get these alerts."}
-            </p>
+            <Word>Off</Word>
+            <p>{here === null ? "Push is off on this device." : "Push is off in this browser."}</p>
+            {needsHomeScreen() ? (
+              <p className="auth__hint">On iPhone, add Qash to Home Screen first.</p>
+            ) : null}
             {here === false && data.push.subscribed ? (
               <p className="auth__hint">It's on in another browser or device.</p>
             ) : null}
@@ -341,14 +351,13 @@ export function NotificationSettings() {
       </Card>
       <section aria-labelledby="what-h">
         <h2 className="section-title" id="what-h">
-          What you get and when
+          What you get
         </h2>
         <ul className="sk-list sk-list--card" aria-label="Alert types">
           {TYPE_ORDER.map((kind) => {
             const p = prefs[kind] ?? { enabled: false };
             const copy = TYPE_COPY[kind];
             if (!copy) return null;
-            const when = p.enabled ? whenFor(kind) : null;
             return (
               <li key={kind} className="sk-list__item alert-type" id={`alerts-${kind}`}>
                 <div className="sk-row">
@@ -356,7 +365,17 @@ export function NotificationSettings() {
                     <span className="sk-row__label">{copy.title}</span>
                     <span className="sk-row__sublabel">{p.enabled ? copy.sub(p) : "Off"}</span>
                   </span>
-                  <span className="sk-row__value">
+                  <span className="sk-row__value alert-type__controls">
+                    {p.enabled ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`${copy.title} options`}
+                        onClick={() => setOptions(kind)}
+                      >
+                        Options
+                      </Button>
+                    ) : null}
                     <Toggle
                       hideLabel
                       label={`${copy.title} alerts`}
@@ -367,12 +386,6 @@ export function NotificationSettings() {
                     />
                   </span>
                 </div>
-                {when ? (
-                  <fieldset className="alert-type__when">
-                    <legend className="sr-only">{`${copy.title} options`}</legend>
-                    {when}
-                  </fieldset>
-                ) : null}
               </li>
             );
           })}
@@ -382,124 +395,188 @@ export function NotificationSettings() {
         <h2 className="section-title" id="often-h">
           How often
         </h2>
-        <Card as="section" aria-label="Quiet hours and limits">
-          <div className="hero-split">
-            <span className="receipt-card__title">Quiet hours</span>
-            <span>
-              {clockText(s.quiet_start)} – {clockText(s.quiet_end)}
-            </span>
-          </div>
-          <div className="suggestion__actions">
-            <label className="auth__field">
-              <span className="auth__label">From</span>
-              <input
-                className="auth__input"
-                type="time"
-                aria-label="Quiet from"
-                defaultValue={s.quiet_start}
-                onBlur={(e) =>
-                  e.target.value && void update({ settings: { quiet_start: e.target.value } })
-                }
-              />
-            </label>
-            <label className="auth__field">
-              <span className="auth__label">Until</span>
-              <input
-                className="auth__input"
-                type="time"
-                aria-label="Quiet until"
-                defaultValue={s.quiet_end}
-                onBlur={(e) =>
-                  e.target.value && void update({ settings: { quiet_end: e.target.value } })
-                }
-              />
-            </label>
-          </div>
-          <div className="hero-split">
-            <span className="receipt-card__title">Most per day</span>
-            <span>
-              {s.daily_max === 0 ? "No limit" : `${s.daily_max} · extras go in one summary`}
-            </span>
-          </div>
-          <ChipsOrOwn
-            name={`${ids}-max`}
-            legend="Most alerts a day"
-            options={[
-              ["1", "1"],
-              ["3", "3"],
-              ["5", "5"],
-              ["0", "No limit"],
-            ]}
-            value={String(s.daily_max)}
-            onPick={(v) => void update({ settings: { daily_max: Number(v) } })}
-            own={{
-              label: "Your own most alerts a day, 1 to 20",
-              placeholder: "Or your own: 1 to 20",
-              parse: (t) => {
-                const n = parseWholeNumber(t, 1, 20);
-                return n === null ? { error: "Pick a number from 1 to 20." } : { value: String(n) };
-              },
-            }}
-          />
-          <div className="hero-split">
-            <span className="receipt-card__title">Pause all</span>
-            <span>
-              {paused
-                ? `Paused until ${new Date(s.paused_until as string).toLocaleDateString()}`
-                : "Not paused"}
-            </span>
-          </div>
-          <div className="install-actions">
-            {paused ? (
-              <Button
-                variant="secondary"
-                onClick={() => void update({ settings: { pause: "none" } })}
-              >
-                Resume
-              </Button>
-            ) : (
-              <>
+        <ul className="sk-list sk-list--card" aria-label="How often">
+          <li className="sk-list__item alert-type">
+            <div className="sk-row">
+              <span className="sk-row__text">
+                <span className="sk-row__label">Quiet hours</span>
+                <span className="sk-row__sublabel">
+                  {clockText(s.quiet_start)} – {clockText(s.quiet_end)}
+                </span>
+              </span>
+              <span className="sk-row__value">
                 <Button
-                  variant="secondary"
-                  onClick={() => void update({ settings: { pause: "day" } })}
+                  size="sm"
+                  variant="ghost"
+                  aria-label="Change quiet hours"
+                  onClick={() => setOften("quiet")}
                 >
-                  1 day
+                  Change
                 </Button>
+              </span>
+            </div>
+          </li>
+          <li className="sk-list__item alert-type">
+            <div className="sk-row">
+              <span className="sk-row__text">
+                <span className="sk-row__label">Most per day</span>
+                <span className="sk-row__sublabel">
+                  {s.daily_max === 0 ? "No limit" : `${s.daily_max} · extras go in one summary`}
+                </span>
+              </span>
+              <span className="sk-row__value">
                 <Button
-                  variant="secondary"
-                  onClick={() => void update({ settings: { pause: "week" } })}
+                  size="sm"
+                  variant="ghost"
+                  aria-label="Change most per day"
+                  onClick={() => setOften("max")}
                 >
-                  1 week
+                  Change
                 </Button>
-                <label className="auth__field">
-                  <span className="auth__label">Or until the end of</span>
-                  <input
-                    className="auth__input"
-                    type="date"
-                    aria-label="Pause until the end of this day"
-                    min={todayIso()}
-                    max={addDaysIso(todayIso(), MAX_PAUSE_DAYS - 1)}
-                    onChange={(e) =>
-                      e.target.value &&
-                      void update({ settings: { paused_until: pauseUntil(e.target.value) } })
-                    }
-                  />
-                </label>
-              </>
-            )}
-          </div>
-        </Card>
+              </span>
+            </div>
+          </li>
+          <li className="sk-list__item alert-type">
+            <div className="sk-row">
+              <span className="sk-row__text">
+                <span className="sk-row__label">Pause all</span>
+                <span className="sk-row__sublabel">{pausedText}</span>
+              </span>
+              <span className="sk-row__value">
+                {paused ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void update({ settings: { pause: "none" } })}
+                  >
+                    Resume
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Pause all alerts"
+                    onClick={() => setOften("pause")}
+                  >
+                    Pause
+                  </Button>
+                )}
+              </span>
+            </div>
+          </li>
+        </ul>
       </section>
       <Card as="section" aria-label="Security alerts">
         <p className="receipt-card__title">Security alerts are always on</p>
-        <p className="group-row__meta">
-          New sign-ins, passkey changes and exports. Email changes and deletion requests too. Sent
-          by email, and push if allowed.
-        </p>
+        <p className="group-row__meta">Sign-ins, passkeys, exports and deletion. By email too.</p>
       </Card>
-      <p className="auth__fineprint">
-        Alerts never include amounts or merchant names. Open the app to see details.
-      </p>
+      <p className="auth__fineprint">Alerts never show amounts or merchants.</p>
+      <Sheet
+        open={optionsCopy !== null}
+        onClose={() => setOptions(null)}
+        title={optionsCopy?.title ?? "Options"}
+      >
+        {options && optionsCopy ? (
+          <fieldset className="alert-type__when">
+            <legend className="sr-only">{`${optionsCopy.title} options`}</legend>
+            <p className="auth__hint">{optionsCopy.sub(prefs[options] ?? { enabled: true })}</p>
+            {whenFor(options)}
+            <Button onClick={() => setOptions(null)}>Done</Button>
+          </fieldset>
+        ) : null}
+      </Sheet>
+      <Sheet open={often === "quiet"} onClose={() => setOften(null)} title="Quiet hours">
+        <p className="auth__hint">Alerts wait until quiet hours end.</p>
+        <div className="suggestion__actions">
+          <label className="auth__field">
+            <span className="auth__label">From</span>
+            <input
+              className="auth__input"
+              type="time"
+              aria-label="Quiet from"
+              defaultValue={s.quiet_start}
+              onBlur={(e) =>
+                e.target.value && void update({ settings: { quiet_start: e.target.value } })
+              }
+            />
+          </label>
+          <label className="auth__field">
+            <span className="auth__label">Until</span>
+            <input
+              className="auth__input"
+              type="time"
+              aria-label="Quiet until"
+              defaultValue={s.quiet_end}
+              onBlur={(e) =>
+                e.target.value && void update({ settings: { quiet_end: e.target.value } })
+              }
+            />
+          </label>
+        </div>
+        <Button onClick={() => setOften(null)}>Done</Button>
+      </Sheet>
+      <Sheet open={often === "max"} onClose={() => setOften(null)} title="Most alerts a day">
+        <p className="auth__hint">Extras go in one summary.</p>
+        <ChipsOrOwn
+          name={`${ids}-max`}
+          legend="Most alerts a day"
+          options={[
+            ["1", "1"],
+            ["3", "3"],
+            ["5", "5"],
+            ["0", "No limit"],
+          ]}
+          value={String(s.daily_max)}
+          onPick={(v) => void update({ settings: { daily_max: Number(v) } })}
+          own={{
+            label: "Your own most alerts a day, 1 to 20",
+            placeholder: "Or your own: 1 to 20",
+            parse: (t) => {
+              const n = parseWholeNumber(t, 1, 20);
+              return n === null ? { error: "Pick a number from 1 to 20." } : { value: String(n) };
+            },
+          }}
+        />
+        <Button onClick={() => setOften(null)}>Done</Button>
+      </Sheet>
+      <Sheet open={often === "pause"} onClose={() => setOften(null)} title="Pause all alerts">
+        <p className="auth__hint">Security alerts still come.</p>
+        <div className="install-actions">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setOften(null);
+              void update({ settings: { pause: "day" } });
+            }}
+          >
+            1 day
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setOften(null);
+              void update({ settings: { pause: "week" } });
+            }}
+          >
+            1 week
+          </Button>
+          <label className="auth__field">
+            <span className="auth__label">Or until the end of</span>
+            <input
+              className="auth__input"
+              type="date"
+              aria-label="Pause until the end of this day"
+              min={todayIso()}
+              max={addDaysIso(todayIso(), MAX_PAUSE_DAYS - 1)}
+              onChange={(e) => {
+                if (!e.target.value) return;
+                setOften(null);
+                void update({ settings: { paused_until: pauseUntil(e.target.value) } });
+              }}
+            />
+          </label>
+        </div>
+      </Sheet>
       <NotificationPrePrompt
         open={prePrompt}
         onClose={() => setPrePrompt(false)}

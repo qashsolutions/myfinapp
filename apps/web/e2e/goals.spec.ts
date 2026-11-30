@@ -513,7 +513,7 @@ test("a challenge that starts later takes no progress yet, dates outside the win
   // The challenge's own goal holds a place on the plan: three jars fill it.
   for (const name of ["One", "Two", "Three"]) await quickJar(page, name);
   await page.goto("/goals");
-  await expect(page.getByText("Using 4 of 4 on your plan (1 is a challenge)")).toBeVisible();
+  await expect(page.getByText("Using 4 of 4 on your plan · 1 challenge")).toBeVisible();
   await page.goto("/goals/new");
   await page.getByRole("button", { name: "Create jar" }).click();
   await expect(page.getByRole("status", { name: "Plan limit" })).toContainText(

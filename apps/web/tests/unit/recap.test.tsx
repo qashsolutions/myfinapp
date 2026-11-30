@@ -180,7 +180,9 @@ describe("Weekly recap", () => {
     renderApp("/me/notifications");
     const list = await screen.findByRole("list", { name: "Alert types" });
     const row = within(list).getByText("Weekly recap").closest("li") as HTMLElement;
-    await user.click(await within(row).findByRole("link", { name: "See this week's recap" }));
+    await user.click(within(row).getByRole("button", { name: "Weekly recap options" }));
+    const sheet = await screen.findByRole("dialog", { name: "Weekly recap" });
+    await user.click(within(sheet).getByRole("link", { name: "See this week's recap" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Your week" })).toBeInTheDocument();
     const week = await screen.findByRole("region", { name: "The last 7 days" });
     await waitFor(() => expect(week).toHaveTextContent("Nothing logged these 7 days yet."));

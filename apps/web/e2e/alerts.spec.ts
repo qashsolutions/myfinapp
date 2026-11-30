@@ -36,25 +36,39 @@ test("@phone alerts: a type off, quiet hours, own daily most, pause and resume, 
   expect((await saved).ok()).toBe(true);
   await expect(recap).not.toBeChecked();
 
-  // Quiet hours, and one's own most alerts a day.
-  const from = page.getByLabel("Quiet from");
+  // Push status is one word, never a "Checking" wait.
+  const push = page.getByRole("region", { name: "Push" });
+  await expect(push.getByText(/^(On|Off)$/)).toBeVisible();
+
+  // Quiet hours, and one's own most alerts a day, each in its own sheet.
+  await page.getByRole("button", { name: "Change quiet hours" }).click();
+  const quiet = page.getByRole("dialog", { name: "Quiet hours" });
+  const from = quiet.getByLabel("Quiet from");
   await from.fill("21:30");
   await from.blur();
+  await quiet.getByRole("button", { name: "Done" }).click();
   await expect(page.getByText(/9:30\s?pm\s?–/i)).toBeVisible();
-  await page.getByLabel("Your own most alerts a day, 1 to 20").fill("7");
-  await page.getByLabel("Your own most alerts a day, 1 to 20").press("Enter");
+  await page.getByRole("button", { name: "Change most per day" }).click();
+  const most = page.getByRole("dialog", { name: "Most alerts a day" });
+  await most.getByLabel("Your own most alerts a day, 1 to 20").fill("7");
+  await most.getByLabel("Your own most alerts a day, 1 to 20").press("Enter");
+  await most.getByRole("button", { name: "Done" }).click();
   await expect(page.getByText("7 · extras go in one summary")).toBeVisible();
 
   // Pause for a week.
-  await page.getByRole("button", { name: "1 week" }).click();
-  await expect(page.getByText(/^Paused until /)).toBeVisible();
+  await page.getByRole("button", { name: "Pause all alerts" }).click();
+  await page
+    .getByRole("dialog", { name: "Pause all alerts" })
+    .getByRole("button", { name: "1 week" })
+    .click();
+  await expect(page.getByText(/^Paused until [^.]*$/)).toBeVisible();
 
   // All of it is the server's now: a reload shows the same.
   await page.reload();
   await expect(page.getByRole("switch", { name: "Weekly recap alerts" })).not.toBeChecked();
   await expect(page.getByText(/9:30\s?pm\s?–/i)).toBeVisible();
   await expect(page.getByText("7 · extras go in one summary")).toBeVisible();
-  await expect(page.getByText(/^Paused until /)).toBeVisible();
+  await expect(page.getByText(/^Paused until [^.]*$/)).toBeVisible();
   await page.getByRole("button", { name: "Resume" }).click();
   await expect(page.getByText("Not paused")).toBeVisible();
 

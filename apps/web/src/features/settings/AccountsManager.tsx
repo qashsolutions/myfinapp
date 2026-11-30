@@ -27,8 +27,8 @@ const TYPE_LABELS: Record<AccountType, string> = {
 };
 
 /**
- * Accounts & imports (mockup F6Accounts): every account with its balance, last import and
- * format; set a balance; add or remove an account (category rules and saved names are on Categories since October 23, 2026). Everything here lives
+ * Accounts & imports (mockup F6Accounts): every account with its balance as the big number and
+ * one line on where its data comes from (November 30, 2026); set a balance; add or remove an account (category rules and saved names are on Categories since October 23, 2026). Everything here lives
  * on this device; removing an account deletes its imported transactions after you confirm.
  */
 /** Suggested due days; any day 1 to 31 works (31 is the last day of a shorter month). */
@@ -46,7 +46,6 @@ export function AccountsManager() {
   const accounts = useLiveQuery(() => db.accounts.orderBy("created_at").toArray(), [db]);
   const anchors = useLiveQuery(() => db.balance_anchors.toArray(), [db]);
   const imports = useLiveQuery(() => db.statement_imports.toArray(), [db]);
-  const mappings = useLiveQuery(() => db.csv_mappings.toArray(), [db]);
   const categories = useLiveQuery(() => db.categories.toArray(), [db]);
   const [editing, setEditing] = useState<Account | "new" | null>(null);
   const [balanceFor, setBalanceFor] = useState<Account | null>(null);
@@ -211,11 +210,18 @@ export function AccountsManager() {
         const lastImport = [...(imports ?? [])]
           .filter((i) => i.account_id === a.id)
           .sort((x, y) => compareText(y.created_at, x.created_at))[0];
-        const mapping = mappings?.find((m) => m.account_id === a.id);
         const linked = linkedStatusText(
           a,
           (anchors ?? []).filter((x) => x.account_id === a.id),
         );
+        // One line under the balance (November 30, 2026): where the account's data comes from.
+        const status = linked
+          ? linked.replace(/^Linked/, `Linked to ${bankName(a)}`)
+          : lastImport
+            ? `Imported ${formatDay(dayOf(lastImport.created_at))} · ${lastImport.rows_added} added${lastImport.rows_skipped ? `, ${lastImport.rows_skipped} skipped` : ""}`
+            : latest
+              ? balanceSourceText(latest, a).replace(/^you/, "You")
+              : null;
         return (
           <Card as="section" key={a.id} aria-label={a.label}>
             <div className="goal-card__top">
@@ -225,40 +231,18 @@ export function AccountsManager() {
                 {a.last4 ? ` ••${a.last4}` : ""}
               </Chip>
             </div>
-            <dl className="forecast__how" style={{ margin: 0 }}>
-              <div className="hero-split">
-                <dt className="group-row__meta">Balance</dt>
-                <dd>
-                  {latest
-                    ? `${formatCents(latest.balance_cents)} · ${balanceSourceText(latest, a)}`
-                    : "Not set"}
-                </dd>
-              </div>
-              <div className="hero-split">
-                <dt className="group-row__meta">Last import</dt>
-                <dd>
-                  {lastImport
-                    ? `${formatDay(dayOf(lastImport.created_at))} · ${lastImport.rows_added} added${lastImport.rows_skipped ? `, ${lastImport.rows_skipped} skipped` : ""}`
-                    : (linked ?? "Never imported")}
-                </dd>
-              </div>
-              <div className="hero-split">
-                <dt className="group-row__meta">Format</dt>
-                <dd>
-                  {lastImport
-                    ? `${lastImport.format.toUpperCase()}${mapping ? " · mapping saved" : ""}`
-                    : a.linked
-                      ? `Linked to ${bankName(a)}`
-                      : latest
-                        ? "Manual balance"
-                        : "—"}
-                </dd>
-              </div>
-            </dl>
+            {latest ? (
+              <p className="sk-card__hero">{formatCents(latest.balance_cents)}</p>
+            ) : (
+              <p className="sk-card__hero sk-card__hero--empty">Not set</p>
+            )}
+            {status ? <p className="group-row__meta">{status}</p> : null}
             <div className="suggestion__actions">
-              <Link to="/import" className={buttonClass({ variant: "secondary", block: true })}>
-                Import new file
-              </Link>
+              {a.type === "cash" ? null : (
+                <Link to="/import" className={buttonClass({ variant: "secondary", block: true })}>
+                  Import
+                </Link>
+              )}
               <Button
                 variant="secondary"
                 block
@@ -280,10 +264,7 @@ export function AccountsManager() {
       <Button block variant="secondary" onClick={() => openEditor("new")}>
         + Add an account
       </Button>
-      <p className="auth__fineprint">
-        Everything here lives on this device. Removing an account deletes its imported entries. We
-        ask you first.
-      </p>
+      <p className="auth__fineprint">Lives on this device. Removing an account asks first.</p>
       <Sheet
         open={editing !== null}
         onClose={() => setEditing(null)}

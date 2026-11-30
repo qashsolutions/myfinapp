@@ -34,8 +34,9 @@ export function CategoriesScreen() {
 
   function row(c: Category) {
     const n = uses?.get(c.id) ?? 0;
+    // Only what says something (November 30, 2026): "Built-in" on every row was noise.
     const bits = [
-      c.is_default ? "Built-in" : "Yours",
+      c.is_default ? null : "Yours",
       c.hidden ? "hidden" : null,
       n ? `${n} ${n === 1 ? "entry" : "entries"}` : null,
     ].filter(Boolean);
@@ -43,7 +44,7 @@ export function CategoriesScreen() {
       <ListRow
         key={c.id}
         label={c.name}
-        sublabel={bits.join(" · ")}
+        sublabel={bits.length ? bits.join(" · ") : undefined}
         valueTone="sub"
         chevron
         onClick={() => setSheet({ id: c.id })}
@@ -100,9 +101,7 @@ export function CategoriesScreen() {
           <h2 className="sk-card__eyebrow" id={`${ids}-rules`}>
             Your rules
           </h2>
-          <p className="auth__fineprint">
-            Bank text with these words gets this category. This works now and on future imports.
-          </p>
+          <p className="auth__fineprint">Bank text with these words gets this category.</p>
           <List card>
             {rules.map((r) => (
               <ListRow
@@ -131,7 +130,7 @@ export function CategoriesScreen() {
               <ListRow
                 key={n.id}
                 label={n.name}
-                sublabel={`For “${n.match}” · removing keeps the names entries already have`}
+                sublabel={`For “${n.match}”`}
                 value="Remove"
                 valueTone="danger"
                 onClick={() => void forgetName(db, n.id)}

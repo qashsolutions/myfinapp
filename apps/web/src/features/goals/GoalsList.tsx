@@ -54,7 +54,7 @@ export function GoalsList() {
         <span>
           Using {caps.active} of {caps.max} on your plan
           {caps.challenges > 0
-            ? ` (${caps.challenges} ${caps.challenges === 1 ? "is a challenge" : "are challenges"})`
+            ? ` · ${caps.challenges} ${caps.challenges === 1 ? "challenge" : "challenges"}`
             : ""}
         </span>
         {caps.full ? (

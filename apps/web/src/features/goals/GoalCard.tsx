@@ -31,6 +31,18 @@ export function goalSentence(goal: Goal): string {
 }
 
 /**
+ * The card's one line (November 30, 2026): only what the title, the word and "$X of $Y" don't
+ * already say. The goal's own screen keeps the whole sentence (`goalSentence`).
+ */
+export function goalCardLine(goal: Goal): string | null {
+  if (goal.is_ongoing)
+    return `${formatCents(goal.per_period_cents ?? 0)} ${CADENCE_WORDS[goal.cadence ?? "monthly"]}`;
+  if (goal.kind === "spend_less") return "This month";
+  if (goal.kind === "habit") return `From ${formatDay(goal.start_date)}`;
+  return goal.end_date ? `By ${formatDay(goal.end_date)}` : null;
+}
+
+/**
  * "$200 of $500" (or days for a habit) and the pace line, from the engine's progress. A grows
  * jar's pace is its monthly amount from `growth.goal_plan` (`growMonthly`), never the flat
  * weekly pace of the future cost.
@@ -118,7 +130,7 @@ export function GoalCard({ goal, asOf }: { goal: Goal; asOf: string }) {
                 ? "Start"
                 : "Saving"}
       </Word>
-      <span className="goal-card__sub">{goalSentence(goal)}</span>
+      {goalCardLine(goal) ? <span className="goal-card__sub">{goalCardLine(goal)}</span> : null}
       {goal.why_text ? <span className="goal-card__sub goal-why">“{goal.why_text}”</span> : null}
       <ProgressBar
         fraction={fraction}

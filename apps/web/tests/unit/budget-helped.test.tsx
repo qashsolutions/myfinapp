@@ -121,7 +121,9 @@ describe("Budget alert in the moment", () => {
     renderApp("/me/notifications");
     const list = await screen.findByRole("list", { name: "Alert types" });
     expect(within(list).getByRole("switch", { name: "Budget alert alerts" })).toBeChecked();
-    const group = within(list).getByRole("group", { name: "Budget alert options" });
+    await user.click(within(list).getByRole("button", { name: "Budget alert options" }));
+    const sheet = await screen.findByRole("dialog", { name: "Budget alert" });
+    const group = within(sheet).getByRole("group", { name: "Budget alert options" });
     expect(within(group).getByRole("radio", { name: "90%" })).toBeChecked();
     await user.click(within(group).getByRole("radio", { name: "100%" }));
     await waitFor(() =>

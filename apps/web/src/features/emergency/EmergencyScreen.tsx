@@ -46,9 +46,9 @@ export function EmergencyScreen() {
       {goals && !jar ? (
         <Card as="section" aria-label="Start the fund">
           <Word>Start</Word>
-          <p>Begin with $1,000. Your runway grows with every deposit.</p>
+          <p>Start with $1,000. Then build to 3 months.</p>
           <Button block onClick={createJar}>
-            Create the Emergency fund jar
+            Start the fund
           </Button>
         </Card>
       ) : null}
@@ -57,16 +57,16 @@ export function EmergencyScreen() {
           <EmergencySection savedCents={saved} />
           <Card as="section" aria-label="The jar">
             <p>
-              {formatCents(saved)} set aside so far
-              {jar.target_cents ? ` of the jar's ${formatCents(jar.target_cents)} target` : ""}.
+              {formatCents(saved)}
+              {jar.target_cents ? ` of ${formatCents(jar.target_cents)}` : ""} set aside.
             </p>
             <Button block variant="secondary" onClick={() => navigate(`/goals/${jar.id}`)}>
-              Open the jar to log a deposit
+              Log money
             </Button>
           </Card>
         </>
       ) : null}
-      <p className="auth__fineprint">Runway and milestones are math on your numbers.</p>
+      <p className="auth__fineprint">Math on your own numbers.</p>
     </>
   );
 }

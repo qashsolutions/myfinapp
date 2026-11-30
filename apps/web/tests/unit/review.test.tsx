@@ -87,7 +87,7 @@ describe("Sort your spending (item 9, October 20, 2026)", () => {
     expect(within(next).getByRole("button", { name: /^Paycheck/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Skip for now" }));
-    expect(await screen.findByText(/Done for now\. 1 skipped/)).toBeInTheDocument();
+    expect(await screen.findByText("1 skipped. They'll wait here.")).toBeInTheDocument();
   });
 
   it("undo puts every sorted entry back and forgets the rule; transfers apply to all alike", async () => {
