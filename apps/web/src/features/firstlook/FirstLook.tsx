@@ -169,7 +169,9 @@ export function FirstLook() {
             <p className="fl-line">
               {look.card.view.plan.due_date && !staleDue(look.card.view.plan.due_date, today)
                 ? `By ${formatDay(look.card.view.plan.due_date)}`
-                : "Statement balance"}
+                : look.card.view.detail.statement_date
+                  ? `Last statement ${formatDay(look.card.view.detail.statement_date)}`
+                  : "Last statement"}
               {look.card.interestCents
                 ? ` · pay it all, skip ${formatCents(look.card.interestCents)} interest`
                 : ""}

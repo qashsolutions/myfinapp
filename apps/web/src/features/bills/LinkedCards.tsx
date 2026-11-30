@@ -81,7 +81,11 @@ function CardFacts({ view, trend }: { view: LinkedCardView; trend?: CardTrend })
           ? formatCents(detail.statement_balance_cents)
           : "No statement yet"}
         <span className="card-facts__sub">
-          {detail.statement_date ? `Statement ${formatDay(detail.statement_date)}` : "Statement"}
+          {/* The bank's last statement with its date, never read as today's balance (owner,
+              November 30, 2026) */}
+          {detail.statement_date
+            ? `Last statement ${formatDay(detail.statement_date)}`
+            : "Last statement"}
           {detail.due_date ? ` · due ${formatDay(detail.due_date)}` : ""}
         </span>
       </p>

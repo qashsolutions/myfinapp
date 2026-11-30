@@ -107,7 +107,11 @@ describe("linked card details (chunk 3.5)", () => {
     connected();
     const card = await openDebtTab();
     const c = within(card);
-    expect(card.querySelector(".card-facts__balance")?.textContent).toMatch(/^\$412\.00Statement/);
+    // The bank's last statement, said with its date, so it never reads as today's balance (owner,
+    // November 30, 2026)
+    expect(card.querySelector(".card-facts__balance")?.textContent).toBe(
+      "$412.00Last statement Oct 1 · due Oct 28",
+    );
     expect(c.getByText("Due in 16 days")).toBeTruthy();
     // 41,200 / 200,000 = 2060 bps -> 21%
     expect(await c.findByRole("progressbar", { name: "Card ••3333 limit used" })).toHaveAttribute(
