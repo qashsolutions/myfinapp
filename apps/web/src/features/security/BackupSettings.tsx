@@ -18,6 +18,7 @@ import {
   restoreWithRecoveryKey,
 } from "../../data/backup/sync.ts";
 import { useDb } from "../../data/DbProvider.tsx";
+import { ignoreClosed } from "../../data/db.ts";
 import { engine } from "../../engine/bridge.ts";
 import { shortDate, shortTime } from "../../lib/dates.ts";
 import { biometricName } from "../../lib/platform.ts";
@@ -91,7 +92,7 @@ export function BackupSettings() {
     setLastSync(last ?? null);
   }, [db]);
   useEffect(() => {
-    void load();
+    void load().catch(ignoreClosed);
   }, [load]);
 
   function explain(err: unknown): string {

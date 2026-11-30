@@ -28,6 +28,9 @@ export interface Account {
   /** A card's payment due day, 1-31 (31 = the month's last day), set by the person on a card
    * that isn't linked; Credit habits derives its due dates from it (October 28, 2026). */
   due_day?: number | null;
+  /** The person's word that they pay this card in full each month (a card not linked; owner
+   * decision, November 30, 2026): it then never gets the growing-debt alert. Unindexed. */
+  pays_in_full?: boolean | null;
 }
 
 export interface LinkedRef {

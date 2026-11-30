@@ -49,6 +49,10 @@ export const TYPE_COPY: Record<
         ? `When a line reaches ${p.threshold}% of its plan`
         : `At ${p.threshold ?? 90}% and 100% of a budget line's plan`,
   },
+  debt_growing: {
+    title: pushSettingsTitle("debt_growing"),
+    sub: (p) => `When a card grows two months · ${clockText(p.time_of_day ?? "09:00")}`,
+  },
   weekly_recap: {
     title: pushSettingsTitle("weekly_recap"),
     sub: (p) =>

@@ -66,10 +66,14 @@ URLS: dict[str, str] = {
     "weekly_recap": "/recap",
     "budget_pace": "/budget",
     "split_activity": "/splits",
+    "debt_growing": "/bills?tab=debt",
 }
 # A budget alert key: the month, a 16-letter tag the device made from a random value it keeps
 # and the category's id (never the category, its name or an amount), and the level in bps.
 BUDGET_KEY = re.compile(r"budget:[0-9]{4}-[0-9]{2}:[a-p]{16}:([0-9]{1,6})")
+# A growing-debt alert key: the month and the card's 16-letter tag, made on the device like a
+# budget line's: never the card, its last four or an amount (November 30, 2026).
+DEBT_KEY = re.compile(r"debt:[0-9]{4}-[0-9]{2}:[a-p]{16}")
 
 DEFAULT_PREFS: dict[str, dict] = {
     "upcoming_expense": {"enabled": True, "lead_days": 3, "time_of_day": "09:00"},
@@ -85,6 +89,8 @@ DEFAULT_PREFS: dict[str, dict] = {
     "budget_pace": {"enabled": True, "time_of_day": "09:00"},
     # Split bills (November 8, 2026): on, as it happens; reminders and joins use the same switch
     "split_activity": {"enabled": True, "delivery": "instant", "time_of_day": "19:00"},
+    # A card's spending beat its payments two months running (owner decision, November 30, 2026)
+    "debt_growing": {"enabled": True, "time_of_day": "09:00"},
 }
 MAX_SCHEDULE_ITEMS = 300
 

@@ -1,0 +1,9 @@
+{
+  "alerts": [
+    {
+      "type": "debt_growing",
+      "due_local": "2026-12-01T13:05",
+      "dedupe_key": "debt:2026-12:aaaabbbbccccdddd"
+    }
+  ]
+}

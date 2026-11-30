@@ -358,6 +358,61 @@ describe("Settings + data rights", () => {
     expect(card).not.toHaveTextContent("Manual balance");
   });
 
+  it("a card added by hand can say 'I pay this in full each month'; a linked card can't", async () => {
+    // Owner decision, November 30, 2026: off by default; on, the card never gets the
+    // growing-debt alert. A linked card's bank says it, so its sheet has no switch.
+    const user = userEvent.setup();
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.accounts.bulkAdd([
+      {
+        id: "acct-visa",
+        label: "Visa",
+        type: "credit_card",
+        last4: "4242",
+        institution: null,
+        currency: "USD",
+        created_at: "2026-06-01T00:00:00Z",
+      },
+      {
+        id: "acct-amex",
+        label: "Amex",
+        type: "credit_card",
+        last4: "1005",
+        institution: "First Platypus Bank",
+        currency: "USD",
+        created_at: "2026-06-01T00:00:00Z",
+        linked: { connection_id: "bc1", account_id: "acc-amex" },
+      },
+    ]);
+    const api = installFakeApi({ session: readySession() });
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2026-06-01T00:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: null,
+    });
+    renderApp("/me/accounts");
+    const visa = await screen.findByRole("region", { name: "Visa" });
+    await user.click(within(visa).getByRole("button", { name: "Edit or remove" }));
+    let edit = await screen.findByRole("dialog", { name: "Edit account" });
+    const full = within(edit).getByRole("switch", { name: /I pay this in full each month/ });
+    expect(full).not.toBeChecked();
+    expect(edit).toHaveTextContent("No card balance alert for it.");
+    await user.click(full);
+    await user.click(within(edit).getByRole("button", { name: "Save" }));
+    await waitFor(async () =>
+      expect((await db.accounts.get("acct-visa"))?.pays_in_full).toBe(true),
+    );
+
+    const amex = await screen.findByRole("region", { name: "Amex" });
+    await user.click(within(amex).getByRole("button", { name: "Edit or remove" }));
+    edit = await screen.findByRole("dialog", { name: "Edit account" });
+    expect(within(edit).queryByRole("switch", { name: /I pay this in full/ })).toBeNull();
+  });
+
   it("manages accounts: add, set a balance, remove with its transactions", async () => {
     const user = userEvent.setup();
     const db = openDb("u1");
