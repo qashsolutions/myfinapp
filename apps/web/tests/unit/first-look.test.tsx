@@ -333,6 +333,23 @@ describe("First look (owner, November 29, 2026)", () => {
     expect(within(card).queryByText(/Next due Oct 15/)).toBeNull();
   });
 
+  it("an old due date reads as the last statement, with its date (owner, November 30, 2026)", async () => {
+    // Plaid's sandbox card: a 2019 statement and a 2020 due date, still owed
+    const db = await seed(450000);
+    await db.card_details.update(CARD.id, {
+      statement_date: "2019-12-17",
+      due_date: "2020-01-15",
+      last_payment_cents: null,
+      last_payment_date: null,
+    });
+    linkedApi();
+    renderApp("/first-look");
+    const card = await screen.findByRole("region", { name: "Card ••3333" });
+    expect(await within(card).findByText("Due")).toBeTruthy();
+    expect(within(card).getByText(/^Last statement Dec 17, 2019/)).toBeTruthy();
+    expect(within(card).queryByText(/By Jan 15/)).toBeNull();
+  });
+
   it("is quiet: a moment never covers it with a toast", async () => {
     await seed(450000);
     linkedApi();
