@@ -167,10 +167,17 @@ describe("Couples & household", () => {
     });
     installFakeApi({ session: nameless, billing: connected(), households });
     let view = renderApp("/me/household");
-    await user.click(await screen.findByRole("button", { name: "Make an invite link" }));
+    // Inviting asks for a name now; this household stands for one made before that, with none
+    await user.type(
+      await screen.findByRole("textbox", { name: "Your name, as your partner sees it" }),
+      "Maya",
+    );
+    await user.click(screen.getByRole("button", { name: "Make an invite link" }));
     const linkText = (await screen.findByText(/\/household\/join\?code=/)).textContent ?? "";
     const url = new URL(linkText.replace("Invite link: ", "").trim(), "http://localhost");
     view.unmount();
+    const owner = households.rows[0]?.members[0];
+    if (owner) Object.assign(owner, { display_name: "Member", initial: "M", named: false });
 
     await switchUser("u2");
     installFakeApi({ session: dev(), billing: freeBilling(), households });
@@ -227,5 +234,58 @@ describe("Couples & household", () => {
     await waitFor(() => expect(together).toHaveTextContent("Together"));
     expect(together).toHaveTextContent("Over$500.00");
     expect(together).not.toHaveTextContent("−");
+  });
+
+  it("inviting or joining with no name asks for it first, and the partner sees it (round 6)", async () => {
+    const user = userEvent.setup();
+    const households: FakeHouseholds = emptyHouseholds();
+    const nameless = (id: string, email: string) =>
+      readySession({ user: { id, email, display_name: null, look: "modern" } });
+    const api = installFakeApi({
+      session: nameless("u1", "maya@example.com"),
+      billing: connected(),
+      households,
+    });
+    let view = renderApp("/me/household");
+    const box = await screen.findByRole("textbox", { name: "Your name, as your partner sees it" });
+    // Never a dead button: tapping with no name says so and puts the cursor in the box
+    await user.click(screen.getByRole("button", { name: "Make an invite link" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Add your name so your partner knows you.",
+    );
+    expect(box).toHaveFocus();
+    expect(households.rows).toHaveLength(0);
+    await user.type(box, "  Maya  ");
+    await user.click(screen.getByRole("button", { name: "Make an invite link" }));
+    const linkText = (await screen.findByText(/\/household\/join\?code=/)).textContent ?? "";
+    const url = new URL(linkText.replace("Invite link: ", "").trim(), "http://localhost");
+    expect(api.calls.find((c) => c.method === "PATCH" && c.path === "/api/account")?.body).toEqual({
+      display_name: "Maya",
+    });
+    view.unmount();
+
+    await switchUser("u2");
+    installFakeApi({
+      session: nameless("u2", "dev@example.com"),
+      billing: freeBilling(),
+      households,
+    });
+    view = renderApp(`/household/join?code=${url.searchParams.get("code")}${url.hash}`);
+    expect(await screen.findByText(/invited you to share a household/)).toHaveTextContent(
+      "Maya invited you",
+    );
+    await user.click(screen.getByRole("button", { name: "Join Maya's household" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Add your name so your partner knows you.",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Your name, as your partner sees it" }),
+      "Dev",
+    );
+    await user.click(screen.getByRole("button", { name: "Join Maya's household" }));
+    const members = await screen.findByRole("region", { name: "Household" });
+    expect(members).toHaveTextContent("Maya");
+    expect(members).toHaveTextContent("Dev (you)");
+    view.unmount();
   });
 });
