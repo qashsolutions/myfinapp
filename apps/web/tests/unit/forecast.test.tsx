@@ -177,6 +177,43 @@ describe("Upcoming + forecast", () => {
     expect(screen.queryByRole("region", { name: /Suggestion: CREDIT CARD 3333/ })).toBeNull();
   });
 
+  it("Bills leads with what it found: bills ticked, Select all, one Confirm", async () => {
+    // Owner, November 30, 2026: "we don't want a user to say 'yes, it's a bill' one after
+    // another 10+ times ... a checkbox at the top that selects all". $15.49 + $1,650.00 +
+    // $30.00 = $1,695.49 a month.
+    const user = userEvent.setup();
+    const db = await seedHistory(true);
+    installFakeApi({ session: readySession() });
+    renderApp("/bills");
+    const found = await screen.findByRole("region", { name: "Found in your history" });
+    await waitFor(() => expect(found).toHaveTextContent("3 bills · $1,695.49 a month · pay found"));
+    expect(within(found).getAllByRole("region", { name: /^Suggestion: / })).toHaveLength(4);
+    // Monthly bills start ticked; pay starts unticked (it's set with "Use it as my pay")
+    expect(within(found).getByRole("checkbox", { name: "Rent is a bill" })).toBeChecked();
+    expect(
+      within(found).getByRole("checkbox", { name: "Acme Payroll is income" }),
+    ).not.toBeChecked();
+    const all = within(found).getByRole("checkbox", { name: "Select all" });
+    expect(all).not.toBeChecked();
+    expect((all as HTMLInputElement).indeterminate).toBe(true);
+    // Never a dead button: with nothing ticked, Confirm says so
+    await user.click(all); // all on
+    await user.click(all); // all off
+    await user.click(within(found).getByRole("button", { name: "Confirm" }));
+    expect(await within(found).findByRole("alert")).toHaveTextContent("Tick at least one");
+    await user.click(within(found).getByRole("checkbox", { name: "Rent is a bill" }));
+    await user.click(within(found).getByRole("checkbox", { name: "Netflix.com is a bill" }));
+    await user.click(within(found).getByRole("checkbox", { name: "Gym is a bill" }));
+    await user.click(within(found).getByRole("button", { name: "Confirm 3" }));
+    await waitFor(async () =>
+      expect((await db.recurring_series.toArray()).map((r) => r.label).sort()).toEqual([
+        "Gym",
+        "Netflix.com",
+        "Rent",
+      ]),
+    );
+  });
+
   it("suggests recurring payees, confirms bills and income, adds one by hand, then forecasts 30 days", async () => {
     const user = userEvent.setup();
     const db = await seedHistory(true);
@@ -185,16 +222,19 @@ describe("Upcoming + forecast", () => {
     await screen.findByRole("navigation", { name: "Primary" });
 
     const rent = await screen.findByRole("region", { name: "Suggestion: Rent" });
-    expect(rent).toHaveTextContent("Rent · $1,650.00 monthly");
-    expect(rent).toHaveTextContent("next ~Oct 25");
-    await user.click(within(rent).getByRole("button", { name: "Yes, it's a bill" }));
-    const netflix = await screen.findByRole("region", { name: "Suggestion: Netflix.com" });
-    await user.click(within(netflix).getByRole("button", { name: "Yes, it's a bill" }));
-    const pay = await screen.findByRole("region", { name: "Suggestion: ACME PAYROLL" });
-    expect(pay).toHaveTextContent("$2,400.00 every 2 weeks");
-    await user.click(within(pay).getByRole("button", { name: "Yes, it's income" }));
+    // One compact row (November 30, 2026): the name, then amount · how often · next date
+    expect(rent).toHaveTextContent("Rent$1,650.00 · monthly · next Oct 25");
+    const pay = await screen.findByRole("region", { name: "Suggestion: Acme Payroll" });
+    expect(pay).toHaveTextContent("$2,400.00 · every 2 weeks");
+    // ✕ dismisses one for good, and a tick the person changed stays as they left it
+    await user.click(within(pay).getByRole("checkbox", { name: "Acme Payroll is income" }));
     const gym = await screen.findByRole("region", { name: "Suggestion: Gym" });
     await user.click(within(gym).getByRole("button", { name: "Not a bill" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Suggestion: Gym" })).toBeNull(),
+    );
+    expect(within(pay).getByRole("checkbox", { name: "Acme Payroll is income" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Confirm 3" }));
     await waitFor(() => expect(screen.queryByRole("region", { name: /Suggestion:/ })).toBeNull());
 
     const list = await screen.findByRole("list", { name: "Bills and income" });
@@ -247,7 +287,7 @@ describe("Upcoming + forecast", () => {
     expect(rows[0]).toContain("Car insurance");
     expect(rows[1]).toContain("Netflix.com");
     expect(rows[2]).toContain("Oct 16");
-    expect(rows[2]).toContain("ACME PAYROLL");
+    expect(rows[2]).toContain("Acme Payroll");
     expect(rows[2]).toContain("$2,400.00");
     expect(rows[3]).toContain("Rent");
     expect(rows[3]).toContain("$1,650.00");

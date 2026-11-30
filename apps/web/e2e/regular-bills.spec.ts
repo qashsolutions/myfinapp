@@ -30,8 +30,9 @@ test("@phone weekly shopping is regular spending; the person's own call and cate
   // Both are everyday spending on a schedule, not bills.
   await page.goto("/bills");
   const regular = page.getByRole("region", { name: "Regular spending, not bills" });
-  await expect(regular).toContainText("TRADER JOES #552");
-  await expect(regular).toContainText("CHIPOTLE 1234");
+  // Shown as names people read (November 30, 2026); entries keep the bank's own text.
+  await expect(regular).toContainText("Trader Joes");
+  await expect(regular).toContainText("Chipotle 1234");
 
   // Dining is not everyday for this person: Chipotle becomes a bill to look at.
   await page.getByRole("button", { name: "Adjust bills" }).click();
@@ -42,14 +43,12 @@ test("@phone weekly shopping is regular spending; the person's own call and cate
     "false",
   );
   await sheet.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByRole("region", { name: "Suggestion: CHIPOTLE 1234" })).toBeVisible();
-  await expect(regular).not.toContainText("CHIPOTLE");
+  await expect(page.getByRole("region", { name: "Suggestion: Chipotle 1234" })).toBeVisible();
+  await expect(regular).not.toContainText("Chipotle");
 
   // Trader Joe's is a bill by the person's own call: it joins the bills and the next 30 days.
-  await regular.getByRole("button", { name: "TRADER JOES #552: this is a bill" }).click();
-  await expect(page.getByRole("list", { name: "Bills and income" })).toContainText(
-    "TRADER JOES #552",
-  );
+  await regular.getByRole("button", { name: "Trader Joes: this is a bill" }).click();
+  await expect(page.getByRole("list", { name: "Bills and income" })).toContainText("Trader Joes");
   await page.goto("/forecast");
-  await expect(page.getByText("TRADER JOES #552").first()).toBeVisible();
+  await expect(page.getByText("Trader Joes").first()).toBeVisible();
 });

@@ -8,7 +8,7 @@ import "../auth/auth.css";
 
 import { Button, buttonClass, Card, Illustration, List, ListRow } from "@stackd/ui";
 import { useEffect, useId, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { type Debt, ignoreClosed, type RecurringSeries } from "../../data/db.ts";
@@ -33,6 +33,7 @@ import { ConsolidationCalc } from "./ConsolidationCalc.tsx";
 import { DebtList } from "./DebtList.tsx";
 import { DebtSheet } from "./DebtSheet.tsx";
 import { usePlanDebts } from "./debtPlan.ts";
+import { FoundBills } from "./FoundBills.tsx";
 import { LinkedCards } from "./LinkedCards.tsx";
 import { PayoffPlan } from "./PayoffPlan.tsx";
 
@@ -146,42 +147,7 @@ export function BillsScreen() {
         </>
       ) : (
         <>
-          {suggestions?.map((s) => (
-            <Card
-              className="suggestion"
-              as="section"
-              aria-label={`Suggestion: ${s.label}`}
-              key={`${s.payee}:${s.kind}`}
-            >
-              <p className="sk-card__eyebrow">Looks recurring · found in your history</p>
-              <div className="goal-card__top">
-                <span className="goal-card__title">
-                  {s.label} · {formatCents(s.expected_cents)}{" "}
-                  {suggestionInterval(s.interval).toLowerCase()}
-                </span>
-                <span className="up-row__kind">next ~{formatDay(s.next_date)}</span>
-              </div>
-              <div className="suggestion__actions">
-                <Button onClick={() => confirmSuggestion(db, s).catch(ignoreClosed)}>
-                  {s.kind === "income" ? "Yes, it's income" : "Yes, it's a bill"}
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => dismissSuggestion(db, s).catch(ignoreClosed)}
-                >
-                  {s.kind === "income" ? "Not income" : "Not a bill"}
-                </Button>
-                {canBeRegular(s) ? (
-                  <Button
-                    variant="secondary"
-                    onClick={() => markAsRegular(db, s).catch(ignoreClosed)}
-                  >
-                    This is regular spending
-                  </Button>
-                ) : null}
-              </div>
-            </Card>
-          ))}
+          {suggestions ? <FoundBills suggestions={suggestions} /> : null}
           {regular.length > 0 ? (
             <Card as="section" aria-labelledby="bills-regular">
               <p className="sk-card__eyebrow">Found in your history</p>
@@ -282,20 +248,28 @@ export function BillsScreen() {
 
 /** The way into Subscriptions from Bills: what they cost a year, one tap away. */
 function SubscriptionsLink({ today }: { today: string }) {
+  const navigate = useNavigate();
   const view = useSubscriptions(today);
   const count = view?.subscriptions.length ?? 0;
   return (
-    <Card>
-      <Link to="/subscriptions" className="auth__link">
-        Subscriptions
-      </Link>{" "}
-      <span className="sk-card__eyebrow">
-        {!view
-          ? ""
-          : count === 0
-            ? "· none counted yet"
-            : `· ${count} · ${formatCents(view.totals.yearly_cents)} a year`}
-      </span>
-    </Card>
+    // One row: the name, then what they cost a year (it read "· 3 · $353.64 a year").
+    <List card aria-label="Subscriptions">
+      <ListRow
+        href="/subscriptions"
+        onClick={(e) => {
+          e.preventDefault();
+          navigate("/subscriptions");
+        }}
+        label="Subscriptions"
+        sublabel={
+          !view
+            ? undefined
+            : count === 0
+              ? "None counted yet"
+              : `${count} · ${formatCents(view.totals.yearly_cents)} a year`
+        }
+        chevron
+      />
+    </List>
   );
 }

@@ -15,6 +15,8 @@ import {
   type StackdDb,
 } from "../../data/db.ts";
 import {
+  addDays,
+  addMonths,
   cleanDescription,
   type DetectedSeries,
   detectRecurring,
@@ -24,6 +26,7 @@ import {
   type SeriesInput,
 } from "../../engine/bridge.ts";
 import { byLabel, compareText } from "../../lib/order.ts";
+import { tidyName } from "../../lib/tidyName.ts";
 import { bankRows } from "../entries/splits.ts";
 import { ownCardLast4, paysOwnCard } from "../entries/transferRules.ts";
 
@@ -238,18 +241,22 @@ export function useFoundRuns(
       const seen = new Set(known.map((s) => `${keys.get(s.payee)}\u0000${s.kind}`));
       const byId = new Map(entries.map((e) => [e.id, e]));
       const ownCard = await paysOwnCardRows(db, detected, byId);
-      const fresh = detected
-        .filter((s) => !seen.has(`${s.payee}\u0000${s.kind}`))
-        // Paying your own card is moving money, never a bill (invariant 105).
-        .filter((s) => !ownCard.has(s.payee))
-        .map((s) => {
-          const latest = byId.get(s.entry_ids[s.entry_ids.length - 1] ?? "");
-          return {
-            ...s,
-            label: latest?.merchant || s.payee,
-            regular: isRegularSpending(s, byId, prefs),
-          };
-        });
+      const fresh = await Promise.all(
+        detected
+          .filter((s) => !seen.has(`${s.payee}\u0000${s.kind}`))
+          // Paying your own card is moving money, never a bill (invariant 105).
+          .filter((s) => !ownCard.has(s.payee))
+          .map(async (s) => {
+            const latest = byId.get(s.entry_ids[s.entry_ids.length - 1] ?? "");
+            return {
+              ...s,
+              next_date: await rollForward(s, asOf),
+              // A name people read, never the bank's ID tail (November 30, 2026).
+              label: tidyName(latest?.merchant || s.payee),
+              regular: isRegularSpending(s, byId, prefs),
+            };
+          }),
+      );
       if (alive)
         setFound({
           offered: fresh.filter((s) => !s.regular),
@@ -261,6 +268,45 @@ export function useFoundRuns(
     };
   }, [db, entries, known, asOf, prefs]);
   return found;
+}
+
+/** Months a month-based run steps; the rest step in days. */
+const STEP_MONTHS: Record<string, number> = { monthly: 1, quarterly: 3, yearly: 12 };
+const STEP_DAYS: Record<string, number> = { weekly: 7, biweekly: 14 };
+
+/**
+ * A found run's next date on or after today (November 30, 2026; found linking a real bank:
+ * "next ~Oct 10" on November 30). Steps whole periods from the date the rule gave, so a
+ * month-based run keeps its day; twice a month takes the first of its two days still ahead.
+ */
+export async function rollForward(
+  s: Pick<DetectedSeries, "interval" | "next_date" | "days">,
+  today: string,
+): Promise<string> {
+  if (compareText(s.next_date, today) >= 0) return s.next_date;
+  if (s.interval === "semimonthly" && s.days && s.days.length > 0) {
+    const [y, m] = today.split("-").map(Number) as [number, number];
+    for (const [yy, mm] of [[y, m], m === 12 ? [y + 1, 1] : [y, m + 1]] as const) {
+      for (const d of [...s.days].sort((a, b) => a - b)) {
+        const day = Math.min(d, daysInMonthOf(yy, mm));
+        const iso = `${String(yy).padStart(4, "0")}-${String(mm).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        if (compareText(iso, today) >= 0) return iso;
+      }
+    }
+    return s.next_date;
+  }
+  const months = STEP_MONTHS[s.interval];
+  const days = STEP_DAYS[s.interval];
+  for (let k = 1; k <= 520; k++) {
+    const next = months
+      ? await addMonths(s.next_date, months * k)
+      : days
+        ? await addDays(s.next_date, days * k)
+        : s.next_date;
+    if (next === s.next_date) return next;
+    if (compareText(next, today) >= 0) return next;
+  }
+  return s.next_date;
 }
 
 /** The payees of runs whose latest row pays one of the person's own cards: words the rules call

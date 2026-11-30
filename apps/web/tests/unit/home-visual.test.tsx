@@ -210,11 +210,12 @@ describe("Home, visual (October 19, 2026)", () => {
 
     renderApp("/bills");
     const regular = await screen.findByRole("region", { name: "Regular spending, not bills" });
-    for (const name of ["TRADER JOE'S", "CHIPOTLE 1234", "SHELL OIL 57444", "UBER EATS"])
+    // Shown as names people read (November 30, 2026); the payee keys stay the bank's
+    for (const name of ["Trader Joe's", "Chipotle 1234", "Shell Oil 57444", "Uber Eats"])
       expect(regular).toHaveTextContent(name);
     // Shown, never confirmable as it is: only the person's own "This is a bill"
     expect(within(regular).queryByRole("button", { name: /Yes, it's a bill/ })).toBeNull();
-    expect(screen.getByRole("region", { name: "Suggestion: SITTER CO" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Suggestion: Sitter Co" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: /Suggestion: TRADER JOE/ })).toBeNull();
   });
 
@@ -289,7 +290,7 @@ describe("Home, visual (October 19, 2026)", () => {
     const found = await screen.findByRole("region", { name: "Confirm to see what's coming" });
     // Rent and Chipotle (Dining is not everyday now); the sitter is regular by their call
     await waitFor(() => expect(found).toHaveTextContent("2bills"));
-    expect(found).not.toHaveTextContent("SITTER CO");
+    expect(found).not.toHaveTextContent("Sitter Co");
     await user.click(within(found).getByRole("button", { name: "Confirm 1 monthly" }));
     await waitFor(async () =>
       expect(await db.recurring_series.where("status").equals("confirmed").count()).toBe(1),
@@ -297,9 +298,9 @@ describe("Home, visual (October 19, 2026)", () => {
 
     renderApp("/bills");
     const regular = await screen.findByRole("region", { name: "Regular spending, not bills" });
-    expect(regular).toHaveTextContent("SITTER CO");
+    expect(regular).toHaveTextContent("Sitter Co");
     expect(regular).not.toHaveTextContent("CHIPOTLE");
-    await user.click(within(regular).getByRole("button", { name: "TRADER JOE'S: this is a bill" }));
+    await user.click(within(regular).getByRole("button", { name: "Trader Joe's: this is a bill" }));
     await waitFor(async () =>
       expect(await db.recurring_series.where("payee").equals("TRADER JOE'S").count()).toBe(1),
     );
@@ -310,7 +311,7 @@ describe("Home, visual (October 19, 2026)", () => {
 
     // Back again from the bill's own sheet
     const list = await screen.findByRole("list", { name: "Bills and income" });
-    await user.click(within(list).getByRole("button", { name: /TRADER JOE'S/ }));
+    await user.click(within(list).getByRole("button", { name: /Trader Joe's/ }));
     const sheet = await screen.findByRole("dialog", { name: "Edit" });
     await user.click(within(sheet).getByRole("button", { name: "This is regular spending" }));
     await waitFor(async () =>
@@ -319,7 +320,7 @@ describe("Home, visual (October 19, 2026)", () => {
     await waitFor(async () => expect((await db.entries.get("tj0"))?.is_recurring).toBe(false));
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Regular spending, not bills" })).toHaveTextContent(
-        "TRADER JOE'S",
+        "Trader Joe's",
       ),
     );
   });

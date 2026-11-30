@@ -7,7 +7,7 @@ import type { Suggestion } from "./useRecurring.ts";
 /**
  * A paycheck found in the statements or the bank, said as a month (owner, November 30, 2026:
  * "most users in the US get paid twice a month"; the month's total is what the person knows):
- * "$13,573.88 a month · paid twice: 15th and last day".
+ * "$5,400.00 a month · paid twice: 15th and last day".
  */
 const PAY_FREQUENCY: Record<string, PaySettings["frequency"] | undefined> = {
   weekly: "weekly",
