@@ -119,8 +119,7 @@ test("@phone lost every passkey: the household partner lets them back in with a 
   await setName(page, "Ana");
   const link = await inviteLink(page);
   const old = await (await browser.newContext()).newPage();
-  const benEmail = await joinFromInvite(old, link, "Ana");
-  await setName(old, "Ben");
+  const benEmail = await joinFromInvite(old, link, "Ana", "Ben");
 
   // Ben chooses Ana as the one who can let him back in.
   await old.goto("/me/household");
