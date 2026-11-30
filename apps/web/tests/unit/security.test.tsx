@@ -39,6 +39,12 @@ describe("Me → Sign-in & security", () => {
     expect(within(dev).getByText("Current")).toBeInTheDocument();
     expect(within(dev).getByRole("button", { name: "Sign out Chrome on Mac" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/me");
+    // A sentence that reads on every device (November 30, 2026: it said "a quick your
+    // fingerprint or face check" on Android, "a quick your passkey check" elsewhere)
+    expect(
+      screen.getByText("Removing passkeys or devices needs a check. So does the auto-lock."),
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/quick your/);
   });
 
   it("signing out another device needs a fresh passkey check (the step-up sheet)", async () => {

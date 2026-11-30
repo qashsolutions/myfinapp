@@ -62,7 +62,7 @@ function currentLine(billing: BillingOut, access: Access | null): string {
   if (billing.shared === "covered" && access?.state === "paused")
     return "Paused while a payment question is settled";
   if (access?.state === "trial" && access.trial_ends_at)
-    return `Free trial · until ${formatDate(access.trial_ends_at)}, no card needed`;
+    return `Free until ${formatDate(access.trial_ends_at)} · no card needed`;
   if (access?.state === "lapsed" && access.delete_at)
     return `Wrapped up · your account stays open until ${formatDate(access.delete_at)}`;
   if (access?.state === "paused") return "Paused while a payment is disputed";
@@ -623,12 +623,17 @@ export function PlanScreen() {
                         : "Active"}
         </Word>
         <p className="sk-card__hero sk-card__hero--empty">
+          {/* The word above already says Trial (November 30, 2026): the plan's name only. */}
           {access?.state === "trial"
-            ? `${access.plan === "connected" ? "Connected" : "Private"} trial`
+            ? access.plan === "connected"
+              ? "Connected"
+              : "Private"
             : access?.state === "choose" && access.trial_used
               ? "No plan yet"
               : billing.label}
-          {billing.interval && !covered ? ` · ${billing.interval}` : ""}
+          {billing.interval && !covered && access?.state !== "trial"
+            ? ` · ${billing.interval}`
+            : ""}
         </p>
         <p>{currentLine(billing, access)}</p>
         {ownPlan ? (

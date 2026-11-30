@@ -202,6 +202,8 @@ test("every screen", async ({ page }, info) => {
     "/me/plan",
     "/me/household",
     "/me/linking",
+    "/splits",
+    "/me/split-pay",
     "/install",
     "/nope",
   ];
