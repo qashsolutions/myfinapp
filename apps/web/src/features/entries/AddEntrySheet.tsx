@@ -104,9 +104,14 @@ export function AddEntrySheet() {
     }
   }, [existing, loadedId, db]);
 
+  // A new entry starts on the first account. An entry being edited keeps its own: the entry and
+  // the account list can arrive in one render, and this default then ran after the entry's own
+  // account was set and replaced it, so saving moved the entry (round 8, November 30, 2026).
   useEffect(() => {
-    if (!accountId && accounts?.[0]) setAccountId(accounts[0].id);
-  }, [accounts, accountId]);
+    if (editId || !accounts?.[0]) return;
+    const first = accounts[0].id;
+    setAccountId((current) => current || first);
+  }, [accounts, editId]);
 
   // A hidden built-in category stays offered only on an entry already in it.
   const visibleCategories = (categories ?? []).filter(
