@@ -171,13 +171,14 @@ export function RecoveryPartnerSwitch() {
 
   if (!setting?.possible) return null;
   const name = setting.partner_name ?? "your partner";
+  const Name = setting.partner_name ?? "Your partner";
   return (
     <Card as="section" aria-label="Getting back in">
       <Toggle
         checked={setting.on}
         onChange={(on) => void change(on)}
         label={`Let ${name} help me get back in`}
-        description={`Lost every passkey? ${name} can let you in with a code. Without this, it takes 24 hours.`}
+        description={`Lost every passkey? ${Name} can let you in with a code. Without this, it takes 24 hours.`}
       />
       {note ? (
         <p className="auth__error" role="alert">

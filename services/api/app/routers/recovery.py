@@ -323,7 +323,8 @@ def _setting(db: DbSession, user: User) -> PartnerSettingOut:
     return PartnerSettingOut(
         on=partner is not None and user.recovery_partner_id == partner.id,
         possible=partner is not None,
-        partner_name=_name(partner) if partner is not None else None,
+        # None when the partner never set a name: the app says "your partner" in its sentence.
+        partner_name=(partner.display_name or "").strip() or None if partner is not None else None,
     )
 
 

@@ -151,6 +151,8 @@ export function emptyLinking(): FakeLinking {
 export interface FakeHouseholdMember {
   user_id: string;
   display_name: string;
+  /** False when the person never set a name (the server's stand-in is "Member"). */
+  named?: boolean;
   initial: string;
   joined_at: string;
   left_at: string | null;
@@ -1236,6 +1238,7 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         members: members.map((m) => ({
           user_id: m.user_id,
           display_name: m.display_name,
+          named: m.named !== false,
           initial: m.initial,
           is_me: m.user_id === me,
           joined_at: m.joined_at,
@@ -1250,6 +1253,7 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     const memberRow = (): FakeHouseholdMember => ({
       user_id: me,
       display_name: myNameNow(),
+      named: !!state.session.user?.display_name,
       initial: myNameNow()[0]?.toUpperCase() ?? "?",
       joined_at: now,
       left_at: null,
@@ -1293,6 +1297,7 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
       const owner = h.members.find((m) => m.user_id === h.owner_id);
       return json({
         invited_by: owner?.display_name ?? "Former member",
+        invited_by_named: owner ? owner.named !== false : true,
         initial: owner?.initial ?? "-",
         expires_at: h.invite?.expires_at,
         // Like the server: the joiner's own renewing plan, so the screen can ask about it.

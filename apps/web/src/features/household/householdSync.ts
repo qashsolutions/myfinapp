@@ -40,6 +40,8 @@ export const LAST_PULL = "household.last_pull_at";
 export interface HouseholdMember {
   user_id: string;
   display_name: string;
+  /** False when they never set a name (see names.ts). */
+  named?: boolean;
   initial: string;
   is_me: boolean;
   joined_at: string;

@@ -101,3 +101,29 @@ def test_a_founding_holders_lost_dispute_tells_the_partner_only_that_their_cover
     assert _ended_email(ben_email) == SAYS["holder_lost"]
     assert (str(ben_id), PLAN_ENDED_LABEL) in pushed
     assert all(body == PLAN_ENDED_LABEL for who, body in pushed if who == str(ben_id))
+
+
+def test_the_ended_email_names_the_closing_day_in_the_persons_own_time_zone() -> None:
+    """Round 6 (November 29, 2026): the email printed the UTC day, so an evening end in the US
+    promised "open until December 7" for an account that closed on the evening of December 6.
+    The day is now the person's own (the time zone their alerts use)."""
+    from zoneinfo import ZoneInfo
+
+    from app.models.notification import NotificationSettings
+
+    now = datetime.now(UTC)
+    ended = now - timedelta(hours=1)
+    closes = ended + timedelta(days=7)
+    # One of these two is always on another calendar day than UTC at that instant.
+    tz = "Pacific/Pago_Pago" if closes.hour < 11 else "Pacific/Kiritimati"
+    local = closes.astimezone(ZoneInfo(tz))
+    assert local.date() != closes.date()
+    client, user_id, email = person("Asha")
+    assert client.post("/api/billing/trial", json={"plan": "connected"}).status_code == 200
+    with get_session_factory()() as db:
+        db.add(NotificationSettings(user_id=user_id, timezone=tz))
+        db.commit()
+    set_user(user_id, trial_ends_at=ended)
+    run(now, user_id)
+    body = next(m.text for m in reversed(outbox()) if m.to == email)
+    assert f"stays open until {local:%B} {local.day}, {local.year}." in body

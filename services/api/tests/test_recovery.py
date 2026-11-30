@@ -515,3 +515,14 @@ def test_a_passkey_made_after_the_owner_cancelled_is_told_recovery_closed() -> N
     assert _passkeys(uid) == 1
     r = lost.post("/api/security/passkeys/register/options")
     assert (r.status_code, r.json()["detail"]) == (409, "recovery_closed"), r.text
+
+
+def test_a_partner_with_no_name_is_sent_as_no_name() -> None:
+    """Round 6: the app words "your partner" itself, in the right case for its sentence."""
+    asha, key = new_client(), FakeAuthenticator()
+    sign_up(asha, f"anon-{uuid.uuid4().hex[:8]}@example.com", key)  # never sets a name
+    assert asha.post("/api/billing/trial", json={"plan": "connected"}).status_code == 200
+    ben, _, _, _ = _person("Ben")
+    household(asha, ben)
+    setting = ben.get("/api/account/recovery-partner").json()
+    assert setting == {"on": False, "possible": True, "partner_name": None}

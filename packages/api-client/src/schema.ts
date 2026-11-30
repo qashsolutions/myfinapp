@@ -3192,6 +3192,11 @@ export interface components {
              */
             joined_at: string;
             /**
+             * Named
+             * @default true
+             */
+            named: boolean;
+            /**
              * User Id
              * Format: uuid
              */
@@ -3355,6 +3360,11 @@ export interface components {
             is_me: boolean;
             /** Name */
             name: string;
+            /**
+             * Named
+             * @default true
+             */
+            named: boolean;
             /**
              * Outcome
              * @enum {string}
@@ -3720,6 +3730,11 @@ export interface components {
             initial: string;
             /** Invited By */
             invited_by: string;
+            /**
+             * Invited By Named
+             * @default true
+             */
+            invited_by_named: boolean;
             you_pay?: components["schemas"]["YouPayOut"] | null;
         };
         /** PriceOut */
