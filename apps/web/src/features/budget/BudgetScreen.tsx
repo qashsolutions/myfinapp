@@ -149,14 +149,17 @@ export function BudgetScreen() {
       <MonthPicker start={view.bounds.start} onShift={shift} />
       {summary && lookups ? (
         budget.method === "50_30_20" ? (
-          <RuleView
-            summary={summary}
-            categories={lookups.categories}
-            split={budget.split_bps ?? null}
-            pace={pace}
-            levelBps={marks.levelBps}
-            alerting={alerting}
-          />
+          // Two columns on a computer, one on a phone (round 8, November 30, 2026).
+          <div className="budget-buckets">
+            <RuleView
+              summary={summary}
+              categories={lookups.categories}
+              split={budget.split_bps ?? null}
+              pace={pace}
+              levelBps={marks.levelBps}
+              alerting={alerting}
+            />
+          </div>
         ) : (
           <ZeroBasedView
             summary={summary}

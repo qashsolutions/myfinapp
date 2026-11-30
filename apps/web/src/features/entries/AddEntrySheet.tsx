@@ -28,6 +28,9 @@ import { accountLabel } from "./useEntries.ts";
  * the amount is parsed by the rules engine so "1,234.56" means the same everywhere.
  * The receipt photo card keeps the photo on this device (chunk 1.9).
  */
+/** Category chips shown before More (round 8, November 30, 2026). */
+export const TOP_CHIPS = 6;
+
 export function AddEntrySheet() {
   const { id: editId } = useParams();
   const [params] = useSearchParams();
@@ -104,9 +107,14 @@ export function AddEntrySheet() {
     }
   }, [existing, loadedId, db]);
 
+  // A new entry starts on the first account. An entry being edited keeps its own: the entry and
+  // the account list can arrive in one render, and this default then ran after the entry's own
+  // account was set and replaced it, so saving moved the entry (round 8, November 30, 2026).
   useEffect(() => {
-    if (!accountId && accounts?.[0]) setAccountId(accounts[0].id);
-  }, [accounts, accountId]);
+    if (editId || !accounts?.[0]) return;
+    const first = accounts[0].id;
+    setAccountId((current) => current || first);
+  }, [accounts, editId]);
 
   // A hidden built-in category stays offered only on an entry already in it.
   const visibleCategories = (categories ?? []).filter(
@@ -114,6 +122,25 @@ export function AddEntrySheet() {
       c.kind === (direction === "out" ? "expense" : "income") &&
       (!c.hidden || c.id === existing?.category_id),
   );
+  // Six chips to scan, not thirteen (round 8, November 30, 2026): the person's most used, else
+  // the list's own order; More shows the rest, and the chosen one always shows.
+  const uses = useLiveQuery(async () => {
+    const counts = new Map<string, number>();
+    for (const c of categories ?? [])
+      counts.set(c.id, await db.entries.where("category_id").equals(c.id).count());
+    return counts;
+  }, [db, categories]);
+  const [allCategories, setAllCategories] = useState(false);
+  const topIds = new Set(
+    [...visibleCategories]
+      .sort((a, b) => (uses?.get(b.id) ?? 0) - (uses?.get(a.id) ?? 0))
+      .slice(0, TOP_CHIPS)
+      .map((c) => c.id),
+  );
+  const chipCategories = allCategories
+    ? visibleCategories
+    : visibleCategories.filter((c) => topIds.has(c.id) || c.id === categoryId);
+  const moreCount = visibleCategories.length - chipCategories.length;
   const [newCategory, setNewCategory] = useState<"main" | "split" | null>(null);
   const renamed = Boolean(existing && merchant.trim() && merchant.trim() !== existing.merchant);
   const title = editId ? "Edit entry" : withReceipt ? "Add entry from a receipt" : "Add entry";
@@ -489,7 +516,7 @@ export function AddEntrySheet() {
             hidden={isTransfer}
           >
             <legend className="sr-only">Category</legend>
-            {visibleCategories.map((c) => (
+            {chipCategories.map((c) => (
               <label className="chip-option" key={c.id}>
                 <input
                   className="segmented__input"
@@ -502,6 +529,11 @@ export function AddEntrySheet() {
                 {c.name}
               </label>
             ))}
+            {moreCount > 0 ? (
+              <button type="button" className="chip-option" onClick={() => setAllCategories(true)}>
+                More
+              </button>
+            ) : null}
             <button type="button" className="chip-option" onClick={() => setNewCategory("main")}>
               + New
             </button>

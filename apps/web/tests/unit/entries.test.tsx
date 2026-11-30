@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, vi } from "vitest";
-import { openDb } from "../../src/data/db.ts";
+import { openDb, seedDefaults } from "../../src/data/db.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
 
@@ -35,11 +35,11 @@ describe("manual entries live only on the device", () => {
 
     expect(screen.getByRole("radio", { name: "Money out" })).toBeChecked();
     const chips = screen.getByRole("group", { name: "Category" });
-    expect(
-      within(chips)
-        .getAllByRole("radio")
-        .map((r) => r.getAttribute("value")),
-    ).toHaveLength(12);
+    // Six to scan, then More for the rest (round 8, November 30, 2026)
+    expect(within(chips).getAllByRole("radio")).toHaveLength(6);
+    await user.click(within(chips).getByRole("button", { name: "More" }));
+    expect(within(chips).getAllByRole("radio")).toHaveLength(12);
+    expect(within(chips).getByRole("button", { name: "+ New" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Amount"), "1,234.56");
     await user.type(screen.getByLabelText("Merchant"), "Corner Market");
     expect(screen.getByLabelText("Account")).toHaveDisplayValue("Cash");
@@ -302,5 +302,50 @@ describe("manual entries live only on the device", () => {
       // @ts-expect-error test cleanup
       delete navigator.storage;
     }
+  });
+
+  it("opened straight from a link, the editor keeps the entry's own account (round 8)", async () => {
+    // The entry and the account list can arrive in one render: the editor's "first account"
+    // default then ran after the entry's own and won, so saving moved the entry to Cash.
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.accounts.add({
+      id: "acct-chk",
+      label: "Everyday checking",
+      type: "checking",
+      last4: null,
+      institution: null,
+      currency: "USD",
+      created_at: "2026-10-01T00:00:00Z",
+    } as never);
+    await db.entries.add({
+      id: "e-chk",
+      date: "2026-10-05",
+      amount_cents: 4217,
+      direction: "out",
+      merchant: "Corner Mkt",
+      clean_description: "CORNER MKT",
+      raw_description: null,
+      category_id: "cat-groceries",
+      account_id: "acct-chk",
+      source: "import",
+      receipt_id: null,
+      import_id: null,
+      is_transfer: false,
+      transfer_pair_id: null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: "2026-10-05T00:00:00Z",
+      updated_at: "2026-10-05T00:00:00Z",
+    } as never);
+    const user = userEvent.setup();
+    await renderSignedIn("/entries/e-chk");
+    await waitFor(() => expect(screen.getByDisplayValue("Corner Mkt")).toBeInTheDocument());
+    expect(screen.getByLabelText("Account")).toHaveValue("acct-chk");
+    await user.click(screen.getByRole("button", { name: /^Save/ }));
+    await waitFor(async () =>
+      expect((await db.entries.get("e-chk"))?.updated_at).not.toBe("2026-10-05T00:00:00Z"),
+    );
+    expect((await db.entries.get("e-chk"))?.account_id).toBe("acct-chk");
   });
 });

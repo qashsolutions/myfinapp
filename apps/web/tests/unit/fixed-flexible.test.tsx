@@ -108,6 +108,23 @@ describe("Fixed vs flexible", () => {
     expect(card).not.toHaveTextContent("%");
   });
 
+  it("Money in & out's card with no bills confirmed leads with Confirm, one line, no empty bar (round 8)", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.bulkAdd([
+      entry("pay", "2026-10-01", 100000, "in", "cat-paycheck"),
+      entry("shop", "2026-10-05", 50000, "out", "cat-shopping"),
+    ]);
+    installFakeApi({ session: readySession() });
+    renderApp("/money");
+    const card = await screen.findByRole("region", { name: "Fixed vs flexible" });
+    await waitFor(() => expect(within(card).getByText("Confirm")).toBeInTheDocument());
+    // Never "Kept" again under the month's own Kept, and no all-flexible bar
+    expect(within(card).queryByText("Kept")).toBeNull();
+    expect(card.querySelector(".fixed-bar")).toBeNull();
+    expect(within(card).getByRole("link", { name: "Confirm your bills" })).toBeInTheDocument();
+  });
+
   it("lists each category and the kept rate by month on the detail screen", async () => {
     await seed();
     installFakeApi({ session: readySession() });
