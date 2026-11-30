@@ -125,13 +125,22 @@ async function budgetItems(db: StackdDb, sources: ScheduleSources): Promise<Aler
 
 /**
  * The growing-debt alert's items (owner decision, November 30, 2026): every credit card on this
- * device, linked or added by hand, with its last two whole months of spent and paid from
+ * device, linked or added by hand (a linked card paid in full left out), with its last two whole months of spent and paid from
  * `credit.card_trend` (the same reading as Credit habits). The rule decides; only the card's
  * 16-letter tag reaches the schedule, never the card, its last four or an amount.
  */
 async function cardItems(db: StackdDb, sources: ScheduleSources): Promise<AlertInputs["cards"]> {
   if (!sources.prefs.debt_growing?.enabled) return [];
-  const cards = (await db.accounts.toArray()).filter((a) => a.type === "credit_card");
+  // A linked card the bank says was paid in full is not debt piling up (owner decision,
+  // November 30, 2026; invariant 102): it is left out. A card added by hand keeps the rule.
+  const paidInFull = new Set(
+    (await db.card_details.toArray())
+      .filter((d) => d.carried === "paid_in_full")
+      .map((d) => d.account_id),
+  );
+  const cards = (await db.accounts.toArray()).filter(
+    (a) => a.type === "credit_card" && !(a.linked && paidInFull.has(a.id)),
+  );
   if (!cards.length) return [];
   const salt = await tagSalt(db);
   const items: NonNullable<AlertInputs["cards"]> = [];

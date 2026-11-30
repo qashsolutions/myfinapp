@@ -476,6 +476,89 @@ describe("Notifications", () => {
     expect(body).not.toMatch(/acct-|Visa|Amex|4242|1005|CORNER|30000|300\.00|25000/);
     expectNoAmountInKeys(schedule()?.items ?? []);
   });
+
+  it.each([
+    ["paid_in_full", 0],
+    ["carried", 1],
+  ] as const)(
+    "a linked card the bank says is %s gets %i growing-debt alerts",
+    async (carried, n) => {
+      // Owner decision, November 30, 2026: a card paid in full each month is not debt piling up
+      // (invariant 102), whatever its spending did; a carried balance is.
+      const db = openDb("u1");
+      await seedDefaults(db);
+      await db.accounts.add({
+        id: "acct-visa",
+        label: "Visa",
+        type: "credit_card",
+        last4: "4242",
+        institution: "First Platypus Bank",
+        currency: "USD",
+        created_at: "2026-06-01T00:00:00Z",
+        linked: { connection_id: "bc1", account_id: "acc-cc" },
+      });
+      await db.card_details.put({
+        account_id: "acct-visa",
+        statement_balance_cents: 25000,
+        statement_date: "2026-09-28",
+        due_date: "2026-10-25",
+        minimum_cents: 2500,
+        last_payment_cents: 20000,
+        last_payment_date: "2026-09-20",
+        limit_cents: 500000,
+        apr_bps: 2499,
+        is_overdue: false,
+        carried,
+        updated_at: "2026-10-09T00:00:00Z",
+      });
+      const row = (id: string, date: string, cents: number, dir: "in" | "out") => ({
+        id,
+        date,
+        amount_cents: cents,
+        direction: dir,
+        merchant: "Shop",
+        clean_description: "SHOP",
+        raw_description: null,
+        category_id: null,
+        account_id: "acct-visa",
+        source: "manual" as const,
+        receipt_id: null,
+        import_id: null,
+        is_transfer: false,
+        transfer_pair_id: null,
+        split_parent_id: null,
+        is_recurring: false,
+        created_at: `${date}T10:00:00.000Z`,
+        updated_at: `${date}T10:00:00.000Z`,
+      });
+      await db.entries.bulkAdd([
+        row("v1", "2026-08-05", 30000, "out"),
+        row("v2", "2026-08-20", 10000, "in"),
+        row("v3", "2026-09-05", 25000, "out"),
+        row("v4", "2026-09-20", 20000, "in"),
+      ]);
+      const api = installFakeApi({ session: readySession() });
+      // The bank still lists the connection, so the card stays linked
+      api.linking.connections.push({
+        id: "bc1",
+        institution_name: "First Platypus Bank",
+        created_at: "2026-06-01T00:00:00Z",
+        status: "ok",
+        updates_available: false,
+        last_synced_at: null,
+      });
+      renderApp("/insights");
+      await screen.findByRole("navigation", { name: "Primary" });
+      const schedule = () =>
+        api.calls.filter((c) => c.method === "PUT" && c.path === "/api/alerts/schedule").at(-1)
+          ?.body as { items: Array<Record<string, unknown>> } | undefined;
+      await waitFor(() => expect(schedule()).toBeDefined(), { timeout: 4000 });
+      // Let the schedule settle (a later run replaces an earlier one)
+      await new Promise((r) => setTimeout(r, 300));
+      const debt = schedule()?.items.filter((i) => i.type === "debt_growing") ?? [];
+      expect(debt).toHaveLength(n);
+    },
+  );
 });
 
 /** Outside its ISO dates, no key carries a run of 3 or more digits (an amount, an account). A
