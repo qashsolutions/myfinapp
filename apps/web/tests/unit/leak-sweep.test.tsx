@@ -29,6 +29,7 @@ import { syncConnection } from "../../src/features/linking/sync.ts";
 import { addBill, createSplitGroup } from "../../src/features/splits/useSplits.ts";
 import { applyMapping, guessMapping } from "../../src/importers/csv.ts";
 import { type FakeApi, fakeMember, installFakeApi, mayasGroup, readySession } from "../fakeApi.ts";
+import { readableIn } from "../leaks.ts";
 import { renderApp } from "../render.tsx";
 
 const TODAY = new Date("2026-10-10T12:00:00");
@@ -105,8 +106,12 @@ function sweep(api: Pick<FakeApi, "calls">) {
       const body = call.body as { ciphertext?: string } | undefined;
       expect(body?.ciphertext, `${call.path} must carry base64url ciphertext`).toMatch(B64URL);
     }
+    // An encrypted upload is long runs of base64url: a short value ("4321") turns up inside one
+    // by chance, so there only a value standing on its own counts (`readableIn`), as the other
+    // blob checks do; everywhere else any occurrence is a leak (round 8: a split ledger flaked).
     for (const s of SENTINELS)
-      if (text.includes(s)) leaks.push(`${call.method} ${call.path}: ${s}`);
+      if (isBlob ? readableIn(text, s) : text.includes(s))
+        leaks.push(`${call.method} ${call.path}: ${s}`);
     if (
       /amount_cents|merchant|raw_description|account_number|balance_cents/i.test(
         `${urlText(call.url)} ${JSON.stringify(call.headers)} ${call.raw}`,
@@ -134,6 +139,19 @@ describe("the sweep itself", () => {
         call({ method: "POST", path: "/api/alerts/schedule", raw: `merchant=${RAW}` }),
       ],
     });
+    // An encrypted upload whose random letters happen to contain a value is not a leak; the same
+    // value readable beside it is.
+    const blob = (ciphertext: string, extra = "") =>
+      call({
+        method: "PUT",
+        path: "/api/splits/sg1/blobs/ledger",
+        body: { ciphertext, version: 2 },
+        raw: JSON.stringify({ ciphertext, version: 2 }) + extra,
+      });
+    expect(sweep({ calls: [blob("AbCd4321EfGh")] })).toEqual([]);
+    expect(sweep({ calls: [blob("AbCdEfGh", " note=4321")] })).toEqual([
+      "PUT /api/splits/sg1/blobs/ledger: 4321",
+    ]);
     expect(leaks).toEqual([
       `GET /api/groups: ${MERCHANT}`,
       "GET /api/linking: Kiwi note 7Z",

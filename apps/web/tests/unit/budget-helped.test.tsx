@@ -111,7 +111,8 @@ describe("Budget alert in the moment", () => {
     renderApp("/budget");
     const wants = await screen.findByRole("region", { name: "Wants 30%" });
     await waitFor(() => expect(wants).toHaveTextContent(/^Close/));
-    expect(screen.getByRole("region", { name: "Needs 50%" })).toHaveTextContent(/^Steady/);
+    // Under its plan and not yet close: Room (round 8; "Steady" read wrong at 2% spent)
+    expect(screen.getByRole("region", { name: "Needs 50%" })).toHaveTextContent(/^Room/);
   });
 
   it("Alerts: Budget alert is on, Tell me at takes 90% / 100% or your own 50 to 150", async () => {

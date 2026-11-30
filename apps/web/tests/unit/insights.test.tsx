@@ -5,7 +5,7 @@
  * engines; these check the wiring, the wording and that nothing leaves the device.
  */
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Entry, openDb, type RecurringSeries, seedDefaults } from "../../src/data/db.ts";
 import { type FakeApi, installFakeApi, readySession } from "../fakeApi.ts";
@@ -114,6 +114,10 @@ describe("insights (fast-follow 8)", () => {
       ),
     );
     expect(chart).toHaveTextContent("Your usual spending is already counted.");
+    // No cushion yet: one short ask, opening the cushion sheet (round 8)
+    expect(chart).toHaveTextContent("No cushion set.");
+    fireEvent.click(within(chart).getByRole("button", { name: "Set one" }));
+    expect(await screen.findByRole("dialog", { name: "Your cushion" })).toBeInTheDocument();
 
     const bigger = await screen.findByRole("region", { name: "Bigger months ahead" });
     // Oct and Nov inclusive: round_div(78000, 2) = 39000

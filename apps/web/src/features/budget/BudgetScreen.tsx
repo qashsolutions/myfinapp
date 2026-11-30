@@ -143,7 +143,8 @@ export function BudgetScreen() {
     <>
       <ScreenHeader
         title="Budget"
-        eyebrow={`${month} · ${formatCents(budget.take_home_cents)} take-home · ${styleName}`}
+        // The month picker below says the month; this line says take-home and the style.
+        eyebrow={`${formatCents(budget.take_home_cents)} take-home · ${styleName}`}
         actions={inOut}
       />
       <MonthPicker start={view.bounds.start} onShift={shift} />
