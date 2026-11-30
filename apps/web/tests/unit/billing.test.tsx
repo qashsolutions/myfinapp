@@ -3,8 +3,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { openDb, seedDefaults } from "../../src/data/db.ts";
 import { billingState } from "../../src/features/billing/billing.ts";
-import { BILLING_LINES } from "../../src/features/billing/PlanScreen.tsx";
 import { FREE_ENTITLEMENTS, resetEntitlements } from "../../src/features/billing/entitlements.ts";
+import { BILLING_LINES } from "../../src/features/billing/PlanScreen.tsx";
 import { createGoal } from "../../src/features/goals/useGoals.ts";
 import {
   type FakeBilling,
