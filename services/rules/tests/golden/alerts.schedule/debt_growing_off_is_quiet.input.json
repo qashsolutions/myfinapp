@@ -1,0 +1,32 @@
+{
+  "inputs": {
+    "upcoming": [],
+    "shortfall": null,
+    "challenges": [],
+    "goals": [],
+    "milestones": [],
+    "now_local": "2026-11-30T08:00",
+    "prefs": {
+      "debt_growing": {
+        "enabled": false
+      }
+    },
+    "cards": [
+      {
+        "tag": "lekdgdiedlbpekao",
+        "months": [
+          {
+            "month": "2026-09",
+            "spent_cents": 2,
+            "paid_cents": 1
+          },
+          {
+            "month": "2026-10",
+            "spent_cents": 2,
+            "paid_cents": 1
+          }
+        ]
+      }
+    ]
+  }
+}

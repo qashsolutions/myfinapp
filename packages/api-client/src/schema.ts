@@ -3834,7 +3834,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "upcoming_expense" | "shortfall_risk" | "challenge_checkin" | "goal_behind_pace" | "milestone_reached" | "weekly_recap" | "budget_pace";
+            type: "upcoming_expense" | "shortfall_risk" | "challenge_checkin" | "goal_behind_pace" | "milestone_reached" | "weekly_recap" | "budget_pace" | "debt_growing";
         };
         /** ScheduleOut */
         ScheduleOut: {

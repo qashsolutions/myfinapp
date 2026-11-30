@@ -1481,6 +1481,11 @@ export interface AlertInputs {
   milestones: Array<{ goal_id: string; key: string }>;
   /** Crossed budget levels: a 16-letter tag (alerts.tag), never the category or an amount. */
   budget: Array<{ tag: string; level_bps: number }>;
+  /** Each credit card's whole months (credit.card_trend), keyed by a 16-letter tag only. */
+  cards?: Array<{
+    tag: string;
+    months: Array<{ month: string; spent_cents: number; paid_cents: number }>;
+  }>;
   prefs: Record<
     string,
     { enabled: boolean; lead_days?: number; time?: string; periods?: number; day?: number }

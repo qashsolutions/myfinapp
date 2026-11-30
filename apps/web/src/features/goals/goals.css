@@ -98,10 +98,29 @@
   box-shadow: var(--shadow-card);
   margin-bottom: 8px;
 }
-.milestone-row {
+/* Milestones (round 8): one line for what's next, then a chip per milestone. */
+.milestone-next {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.milestone-chips {
   display: flex;
-  justify-content: space-between;
-  padding: 4px 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.milestone-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--c-bg);
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.milestone-chip--done {
+  color: var(--c-success);
+  font-weight: 600;
 }
 
 /* Goals tab groups (October 18, 2026): plan usage, the one-line jars, folded Paused / Reached. */

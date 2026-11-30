@@ -42,7 +42,7 @@ function shownStreaks(v: StreaksView): Shown[] {
       ? "Fresh start"
       : s.current > 0
         ? weeksWord(s.current)
-        : "Start";
+        : "Not yet";
     out.push({ id, word, current: s.current, weekly: s });
   }
   if (v.onTime) {
@@ -55,7 +55,7 @@ function shownStreaks(v: StreaksView): Shown[] {
           ? payments(v.onTime.current)
           : v.onTime.best > 0
             ? "Fresh start"
-            : "Start",
+            : "Not yet",
       current: v.onTime.current,
       weekly: null,
     });
@@ -93,6 +93,12 @@ export function StreakHomeCard({ today }: { today: string }) {
   const shown = shownStreaks(view);
   const lead = leadOf(shown);
   if (!lead) return null;
+  // Nothing to show until some streak has a week (or a past best): a new person's Home is
+  // not another empty card (round 8, November 30, 2026). Goals → Streaks still lists them.
+  const anything = shown.some(
+    (s) => s.current > 0 || s.word === "Fresh start" || (s.weekly?.best ?? 0) > 0,
+  );
+  if (!anything && !view.paused) return null;
   const others = shown.filter((s) => s.id !== lead.id);
 
   let line: string;

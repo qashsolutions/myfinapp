@@ -3985,7 +3985,8 @@
               "goal_behind_pace",
               "milestone_reached",
               "weekly_recap",
-              "budget_pace"
+              "budget_pace",
+              "debt_growing"
             ],
             "title": "Type",
             "type": "string"

@@ -15,6 +15,7 @@ export const TYPES = [
   "weekly_recap",
   "budget_pace",
   "split_activity",
+  "debt_growing",
 ] as const;
 export type AlertType = (typeof TYPES)[number];
 

@@ -58,7 +58,8 @@ export function RuleView({
                   ? "Over"
                   : pace?.get(bucketLineId(b.bucket)) === "Close"
                     ? "Close"
-                    : "Steady"}
+                    : // Under plan and not yet close: money left to use (round 8; was "Steady").
+                      "Room"}
             </Word>
             <div className="bucket__top">
               <span className="bucket__title">
@@ -92,7 +93,14 @@ export function RuleView({
               <span
                 className={`bucket__status ${over ? "bucket__status--over" : "bucket__status--left"}`}
               >
-                {over ? `${formatCents(-b.left_cents)} over` : `${formatCents(b.left_cents)} left`}
+                {b.bucket === "save"
+                  ? // Saving: what's still to put away, never "left" (which reads as spendable).
+                    over
+                    ? `${formatCents(-b.left_cents)} extra`
+                    : `${formatCents(b.left_cents)} to set aside`
+                  : over
+                    ? `${formatCents(-b.left_cents)} over`
+                    : `${formatCents(b.left_cents)} left`}
               </span>
             </div>
           </Card>

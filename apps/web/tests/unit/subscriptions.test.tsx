@@ -134,4 +134,29 @@ describe("Subscriptions", () => {
     const stored = await db.computed_results.get("subscriptions:2026-10-10");
     expect(stored?.rules_version).toMatch(/^\d+\.\d+\.\d+$/);
   });
+
+  it("empty, it leads with the next step and never points at nothing (round 8)", async () => {
+    const user = userEvent.setup();
+    const db = openDb("u1");
+    await seedDefaults(db);
+    installFakeApi({ session: readySession() });
+    // No bills at all: Subscriptions sends you to Bills, where adding one comes first
+    const view = renderApp("/subscriptions");
+    const empty = await screen.findByRole("group", { name: "No subscriptions yet" });
+    expect(empty).toHaveTextContent("Confirm your bills first.");
+    expect(empty).not.toHaveTextContent("below");
+    await user.click(within(empty).getByRole("link", { name: "Go to Bills" }));
+    const start = await screen.findByRole("group", { name: "No bills yet" });
+    expect(start).toHaveTextContent("Add rent, phone or streaming.");
+    await user.click(within(start).getByRole("button", { name: "+ Add a bill" }));
+    expect(await screen.findByRole("dialog", { name: /bill/i })).toBeInTheDocument();
+    view.unmount();
+
+    // A bill that isn't a subscription yet: the line points at it, below
+    await db.recurring_series.put(series("s-gym", "Gym", { subscription: false }));
+    renderApp("/subscriptions");
+    const some = await screen.findByRole("group", { name: "No subscriptions yet" });
+    await waitFor(() => expect(some).toHaveTextContent("Tap “It's a subscription” below."));
+    expect(within(some).queryByRole("link", { name: "Go to Bills" })).toBeNull();
+  });
 });

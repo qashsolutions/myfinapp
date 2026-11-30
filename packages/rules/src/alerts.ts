@@ -1,6 +1,6 @@
 /** Port of stackd_rules/alerts.py: the device-side alert schedule (dates, types, keys only). */
 
-import { addDays, type Day, daysUntil, iso, parseDate, weekday } from "./dates.ts";
+import { addDays, addMonths, type Day, daysUntil, iso, parseDate, weekday } from "./dates.ts";
 import { RuleError } from "./errors.ts";
 import { fnv1a64 } from "./fingerprint.ts";
 import { assertInt, mul, roundDiv } from "./money.ts";
@@ -161,6 +161,34 @@ export function schedule(inputs: unknown): { alerts: ScheduledAlert[] } {
       const level = assertInt(item.level_bps);
       if (level <= 0) throw new RuleError("invalid_inputs");
       add("budget_pace", due, `budget:${month}:${label}:${level}`);
+    }
+  }
+
+  const growing = pref(prefs, "debt_growing");
+  if (growing.enabled) {
+    const atTime = at(today, opt(growing, "time", SEND_TIME));
+    const due = compareLocal(atTime, now) >= 0 ? atTime : now;
+    const thisMonth = parseDate(`${iso(today).slice(0, 7)}-01`);
+    const wanted = [
+      iso(addMonths(thisMonth, -2)).slice(0, 7),
+      iso(addMonths(thisMonth, -1)).slice(0, 7),
+    ];
+    for (const card of list(inputs.cards)) {
+      if (!isRecord(card)) throw new RuleError("invalid_inputs");
+      const label = card.tag;
+      if (typeof label !== "string" || !TAG.test(label)) throw new RuleError("invalid_inputs");
+      const byMonth = new Map<string, [number, number]>();
+      for (const m of list(card.months)) {
+        if (!isRecord(m) || typeof m.month !== "string") throw new RuleError("invalid_inputs");
+        byMonth.set(m.month, [assertInt(m.spent_cents), assertInt(m.paid_cents)]);
+      }
+      if (
+        wanted.every((k) => {
+          const v = byMonth.get(k);
+          return v !== undefined && v[0] > v[1];
+        })
+      )
+        add("debt_growing", due, `debt:${iso(today).slice(0, 7)}:${label}`);
     }
   }
 

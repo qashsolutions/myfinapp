@@ -479,7 +479,8 @@ export function GoalBuilder() {
     };
     const cadenceBlank: SentencePart = {
       key: "cadence",
-      label: cadence ? (CADENCE_WORDS[cadence] ?? cadence) : "just by the date",
+      // No cadence picked yet: the blank asks plainly (round 8; was "just by the date").
+      label: cadence ? (CADENCE_WORDS[cadence] ?? cadence) : "how often?",
       change: "Change how often",
       onClick: () => setOpen("cadence"),
     };

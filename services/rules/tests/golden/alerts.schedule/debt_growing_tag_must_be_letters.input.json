@@ -1,0 +1,21 @@
+{
+  "inputs": {
+    "upcoming": [],
+    "shortfall": null,
+    "challenges": [],
+    "goals": [],
+    "milestones": [],
+    "now_local": "2026-11-30T08:00",
+    "prefs": {
+      "debt_growing": {
+        "enabled": true
+      }
+    },
+    "cards": [
+      {
+        "tag": "acct-visa-4242",
+        "months": []
+      }
+    ]
+  }
+}

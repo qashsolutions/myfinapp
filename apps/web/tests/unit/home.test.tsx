@@ -11,6 +11,7 @@ import {
 } from "../../src/features/home/HomeCards.tsx";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
+import { setViewportWidth } from "../setup.ts";
 
 const TODAY = new Date("2026-10-10T12:00:00");
 
@@ -117,11 +118,12 @@ describe("Home", () => {
 
     // Save target: 20% of $5,200 take-home = $1,040
     const aside = screen.getByRole("link", { name: "Set aside this month, open Goals" });
-    // Nothing set aside yet: Start, never a green Saved at $0 (owner, November 17, 2026)
+    // Nothing set aside yet: a plain "Not yet", never a green Saved at $0 (owner, November 17,
+    // 2026), and never the same "Start" as every other empty card (round 8, November 30, 2026)
     await waitFor(() =>
       expect(aside).toHaveTextContent("$0.00 of $1,040.00 · 0 of 1 payday so far"),
     );
-    expect(within(aside).getByText("Start")).toHaveClass("word--plain");
+    expect(within(aside).getByText("Not yet")).toHaveClass("word--plain");
     expect(within(aside).queryByText("Saved")).toBeNull();
 
     // Payday today: 20% of the $2,400 paycheck
@@ -184,6 +186,29 @@ describe("Home", () => {
     expect(next).toHaveTextContent("$900.00 to go");
   });
 
+  it("on a computer, Next 30 days and Budget sit in the side pane so the panes balance (round 8)", async () => {
+    setViewportWidth(1280);
+    await seedPayAndBudget();
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    const budget = await screen.findByRole("link", { name: "Open Budget" });
+    const next30 = await screen.findByRole("link", { name: "Open the next 30 days" });
+    expect(budget.closest(".pane--side")).not.toBeNull();
+    expect(next30.closest(".pane--side")).not.toBeNull();
+    // The rest stays in the main pane, and Recent entries stays in the side pane under them
+    expect(
+      screen.getByRole("link", { name: /Kept this month|This month/ }).closest(".pane--main"),
+    ).not.toBeNull();
+  });
+
+  it("on a phone, Next 30 days and Budget stay in the one column", async () => {
+    await seedPayAndBudget();
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    const budget = await screen.findByRole("link", { name: "Open Budget" });
+    expect(budget.closest(".pane--main")).not.toBeNull();
+  });
+
   it("what the person set up leads Home: Budget and Jars each with a word, a line and a picture", async () => {
     const db = await seedPayAndBudget();
     await db.entries.bulkAdd([entry("e1", "2026-10-03", 20000, "Shoes")]);
@@ -192,7 +217,8 @@ describe("Home", () => {
     renderApp("/");
     const budget = await screen.findByRole("link", { name: "Open Budget" });
     // 50/30/20 of $5,200: needs $2,600 + wants $1,560 = $4,160 to spend, $200 of wants used.
-    await waitFor(() => expect(budget).toHaveTextContent("$3,960.00 left · 22 days to go"));
+    // "left of plan", so it never reads as the hero's "kept" (round 8, November 30, 2026)
+    await waitFor(() => expect(budget).toHaveTextContent("$3,960.00 left of plan · 22 days to go"));
     expect(budget).toHaveTextContent("On track");
     expect(budget.querySelector(".bucket-bars")).not.toBeNull();
 
@@ -215,12 +241,12 @@ describe("Home", () => {
     expect(at("Jars")).toBeLessThan(at("Where it went"));
   });
 
-  it("never shows a green word before there is progress: jars and a challenge at $0 say Start", async () => {
+  it("never shows a green word before there is progress: each card says its own plain state", async () => {
     await seedPayAndBudget();
     installFakeApi({ session: readySession() });
     renderApp("/");
     const jars = await screen.findByRole("region", { name: "Jars · 1" });
-    expect(within(jars).getByText("Start")).toHaveClass("word--plain");
+    expect(within(jars).getByText("Empty")).toHaveClass("word--plain");
     expect(jars).toHaveTextContent("Nothing in yet · tap a jar to add");
     expect(within(jars).queryByText("Saving")).toBeNull();
 
@@ -237,13 +263,32 @@ describe("Home", () => {
       </MemoryRouter>,
     );
     const card = screen.getByRole("link", { name: "Open challenge October save" });
-    expect(within(card).getByText("Start")).toHaveClass("word--plain");
+    expect(within(card).getByText("Not yet")).toHaveClass("word--plain");
     rerender(
       <MemoryRouter>
         <ChallengeHomeCard group={{ ...group, my_progress_bps: 2500 }} today="2026-10-10" />
       </MemoryRouter>,
     );
     expect(within(card).getByText("Saving")).toHaveClass("word--good");
+    // Its last day says so, and a finished one says Ended, whatever the percent
+    rerender(
+      <MemoryRouter>
+        <ChallengeHomeCard group={group} today="2026-10-31" />
+      </MemoryRouter>,
+    );
+    expect(within(card).getByText("Last day")).toBeInTheDocument();
+    rerender(
+      <MemoryRouter>
+        <ChallengeHomeCard group={{ ...group, my_progress_bps: 2500 }} today="2026-11-01" />
+      </MemoryRouter>,
+    );
+    expect(within(card).getByText("Ended")).toBeInTheDocument();
+    rerender(
+      <MemoryRouter>
+        <ChallengeHomeCard group={{ ...group, my_progress_bps: 10000 }} today="2026-11-01" />
+      </MemoryRouter>,
+    );
+    expect(within(card).getByText("Reached")).toHaveClass("word--good");
   });
 
   it("counts the days left in a month and a challenge's day", () => {

@@ -50,7 +50,7 @@ describe("Custom-goal extras (fast-follow 3)", () => {
     renderApp("/goals/new");
     await screen.findByRole("heading", { level: 1, name: "New goal" });
     expect(screen.getByRole("button", { name: "Change how often" })).toHaveTextContent(
-      "just by the date",
+      "how often?",
     );
     await user.click(screen.getByRole("button", { name: "Change how often" }));
     const sheet = await screen.findByRole("dialog", { name: "How often?" });
@@ -112,6 +112,12 @@ describe("Custom-goal extras (fast-follow 3)", () => {
     const milestones = await screen.findByRole("region", { name: "Milestones" });
     await waitFor(() => expect(milestones).toHaveTextContent("✓ 25% · $500.00"));
     expect(milestones).toHaveTextContent("50% · $1,000.00");
+    // One line for what's next (round 8), never three "to go" rows over a bar
+    expect(milestones).toHaveTextContent("Next: 50% at $1,000.00 · $400.00 to go");
+    expect(within(milestones).queryByRole("progressbar")).toBeNull();
+    // The main action comes first, right under the hero
+    const log = screen.getByRole("region", { name: "Log money you set aside" });
+    expect(log.compareDocumentPosition(milestones) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await waitFor(async () =>
       expect((await db.goal_milestones.get(`${jar.id}:2500`))?.reached_at).toBe("2026-10-10"),
     );
@@ -285,5 +291,21 @@ describe("Custom-goal extras (fast-follow 3)", () => {
     await user.click(screen.getByRole("link", { name: "Home" }));
     const card = await screen.findByRole("region", { name: /Catch up on Behind/ });
     expect(card).toHaveTextContent(/behind pace/);
+  });
+
+  it("Move money on the only jar stays tappable and says why (round 8)", async () => {
+    const user = userEvent.setup();
+    const jar = await seedJar();
+    const db = openDb("u1");
+    await addGoalEvent(db, jar.id, "deposit", "2026-10-05", 60000);
+    installFakeApi({ session: readySession() });
+    renderApp(`/goals/${jar.id}`);
+    await screen.findByRole("heading", { level: 1, name: "Travel" });
+    await screen.findByRole("img", { name: "30 percent" }); // the $600 is in
+    const move = await screen.findByRole("button", { name: "Move money" });
+    expect(move).toBeEnabled();
+    await user.click(move);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Needs a second jar.");
+    expect(screen.queryByRole("dialog", { name: "Move money to another jar" })).toBeNull();
   });
 });

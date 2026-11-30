@@ -56,6 +56,7 @@ const ALERT_WORDS: Record<string, string> = {
   challenge_checkin: "challenge check-in daily reminder",
   goal_behind_pace: "goal behind pace jar",
   budget_pace: "budget category line bucket plan close over spending limit percent",
+  debt_growing: "card credit debt balance growing interest payoff owe",
   milestone_reached: "milestone jar goal reached daily summary digest",
   group_activity: "group challenge joins members daily summary digest",
   split_activity: "split bills friends housemates reminder balance owe owed daily summary digest",
