@@ -260,6 +260,41 @@ describe("a card paid in full isn't debt (owner, November 29, 2026)", () => {
     expect(within(card).getByText("Paid", { selector: ".sk-chip" })).toBeTruthy();
   });
 
+  it("Your path counts a card paid in full as no debt, like the plan (invariant 102)", async () => {
+    // Found November 30, 2026: Path said "$350.00 left" from Net worth's owed balance while
+    // Debt payoff and What if said there was no debt.
+    const { db } = await transactor();
+    await pullCards(db, "bc1", new Date("2026-11-28T12:00:00"));
+    renderApp("/path");
+    const step = (await screen.findByText("Debts gone, except the home")).closest(
+      "li",
+    ) as HTMLElement;
+    await waitFor(() => expect(step).not.toHaveTextContent("Add"));
+    expect(step).not.toHaveTextContent("$350.00 left");
+  });
+
+  it("What if with only a card paid in full: opens on Spend less and says why there's no debt", async () => {
+    const user = userEvent.setup();
+    const { db } = await transactor();
+    await pullCards(db, "bc1", new Date("2026-11-28T12:00:00"));
+    renderApp("/what-if");
+    await waitFor(() => expect(screen.getByRole("radio", { name: "Spend less" })).toBeChecked());
+    await user.click(screen.getByRole("radio", { name: "One loan" }));
+    expect(await screen.findByText("No debt to try. Your card is paid in full.")).toBeTruthy();
+    // Picking One loan by hand stays there
+    expect(screen.getByRole("radio", { name: "One loan" })).toBeChecked();
+  });
+
+  it("Your path still counts a card carrying a balance", async () => {
+    const { db } = await transactor(true);
+    await pullCards(db, "bc1", new Date("2026-11-28T12:00:00"));
+    renderApp("/path");
+    const step = (await screen.findByText("Debts gone, except the home")).closest(
+      "li",
+    ) as HTMLElement;
+    await waitFor(() => expect(step).toHaveTextContent("$1,125.00 left"));
+  });
+
   it("a card carrying a balance stays in the plan", async () => {
     const { db } = await transactor(true);
     await pullCards(db, "bc1", new Date("2026-11-28T12:00:00"));

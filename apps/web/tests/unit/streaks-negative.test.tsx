@@ -100,6 +100,8 @@ describe("streaks when things go wrong (invariant 94)", () => {
     await waitFor(() => expect(word(aside)).toBe("3 weeks"));
     expect(aside).toHaveTextContent("Best 3 weeks");
     expect(await screen.findByRole("link", { name: "Your path, open Your path" })).toBeVisible();
+    // The jars footnote belongs to Jars, not Streaks (November 30, 2026)
+    expect(screen.queryByText(/Jars are virtual/)).toBeNull();
   });
 
   it("a deposit dated ahead never counts for a week that hasn't come", async () => {

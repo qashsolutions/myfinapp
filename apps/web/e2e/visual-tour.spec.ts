@@ -49,7 +49,8 @@ test("@phone the visual screens: Bills, the weekly recap, Goals and the Plan scr
   await expect(page.getByRole("img", { name: /^[1-9]\d* percent$/ })).toBeVisible();
 
   await page.goto("/recap");
-  await expect(page.getByText("Got $2,000.00")).toBeVisible();
+  // $2,000.00 in, $12.50 out: the amount kept is the big number (November 30, 2026)
+  await expect(page.getByText("$1,987.50 kept")).toBeVisible();
   await expect(page.getByText("Rent")).toBeVisible(); // coming up
   await shot("recap");
 

@@ -903,8 +903,11 @@ written against both.
     full"). `credit.carried` decides from the card's own entries and latest balance whether the
     last payment cleared its statement; the card sync keeps the answer on `card_details.carried`
     and `readPlanDebts` leaves a paid-in-full card out of every debt figure, with its reason. A
-    paid statement is never Past due.
-    `tests/golden/credit.carried` · `linked-cards.test.tsx` (a card paid in full isn't debt)
+    paid statement is never Past due. Your path's "Debts gone" step leaves the same cards out of
+    Net worth's owed total (November 30, 2026: it said "$350.00 left" while Debt payoff and What
+    if said there was no debt); What if says "Your card is paid in full" instead of "Add a card".
+    `tests/golden/credit.carried` · `linked-cards.test.tsx` (a card paid in full isn't debt; Your
+    path and What if agree)
 103. **Money moved to your own account elsewhere is asked about once, then never spending**
     (November 29, 2026; owner decision the same day; found by the timeline evaluation: $400 a
     month moved to savings at a bank that isn't linked has no other side to pair with, so it

@@ -48,7 +48,7 @@ describe("Bills & debt: the debt payoff tab", () => {
       "href",
       "/goals/new",
     );
-    expect(screen.queryByText(/balance transfer or loan offer/)).toBeNull();
+    expect(screen.queryByText(/transfer or loan offer/)).toBeNull();
     expect(screen.queryByRole("link", { name: /more on one loan/ })).toBeNull();
     await user.click(within(start).getByRole("button", { name: "Add a card or loan" }));
     await screen.findByRole("dialog");
@@ -58,7 +58,7 @@ describe("Bills & debt: the debt payoff tab", () => {
     await waitFor(() =>
       expect(screen.queryByRole("group", { name: "Start your debt plan" })).toBeNull(),
     );
-    expect(await screen.findByText(/balance transfer or loan offer/)).toBeInTheDocument();
+    expect(await screen.findByText(/transfer or loan offer/)).toBeInTheDocument();
     await addDebt(user, "Store card", "600", "24.90", "25");
     await addDebt(user, "Card A", "2,400", "27.99", "72");
 

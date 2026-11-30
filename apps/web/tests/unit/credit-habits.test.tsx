@@ -107,6 +107,8 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     // credit.card_trend: Jul 9000/5000, Aug 8000/5000, Sep 12000/5000 → growing three months running.
     await waitFor(() => expect(spending).toHaveTextContent("Growing"), CARDS);
     expect(spending).toHaveTextContent("Spent $120.00, paid $50.00 last month");
+    // Its heading already says it: no second label
+    expect(spending).not.toHaveTextContent("Spending vs payments");
   });
 
   it("/credit-habits explains each card and says why, with no score and no advice", async () => {
@@ -117,6 +119,8 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     const card = await screen.findByRole("article", { name: "Visa ••4242" }, CARDS);
     await waitFor(() => expect(card).toHaveTextContent("4 payments on time in a row"), CARDS);
     expect(card).toHaveTextContent("Next due Nov 15");
+    // One word for the habits; the spending trend sits under its own label (November 30, 2026)
+    await waitFor(() => expect(card).toHaveTextContent("Spending vs payments"), CARDS);
     expect(document.body).toHaveTextContent("Under 30% is a common goal");
     expect(document.body).not.toHaveTextContent(/you should/i);
   });
@@ -286,8 +290,11 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     const shown = await screen.findByRole("article", { name: "Visa ••4242" }, CARDS);
     await waitFor(() => expect(shown).toHaveTextContent("1 payment on time in a row"), CARDS);
     expect(shown).toHaveTextContent("Paid in full 1 month");
-    // 15000 of a 100000 limit: 15% · under 30%.
-    expect(shown).toHaveTextContent("15% of your limit used · under 30%");
+    // 15000 of a 100000 limit: 15%, said by the gauge.
+    expect(within(shown).getByRole("progressbar", { name: "Limit used" })).toHaveAttribute(
+      "aria-valuetext",
+      "15% of the limit used · Guide 30%",
+    );
     // In the export, and in the encrypted backup so the history follows to a new device.
     const files = await collectExport(db, null, NOW.toISOString());
     const settings = JSON.parse(

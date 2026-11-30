@@ -110,10 +110,13 @@ function HowItWent({ review }: { review: MonthReview }) {
       </p>
       {/* The hero already says Kept: the line says what share of what came in, then the month
           before, so "kept" is never said three times over. */}
-      {now.kept_rate_bps !== null || compare ? (
+      {/* Over is an amount, never a negative percent (November 30, 2026). */}
+      {(now.kept_rate_bps !== null && now.kept_rate_bps >= 0) || compare ? (
         <p className="review-month__line">
-          {now.kept_rate_bps !== null ? `${ratePct(now.kept_rate_bps)} of what came in` : null}
-          {now.kept_rate_bps !== null && compare ? " · " : null}
+          {now.kept_rate_bps !== null && now.kept_rate_bps >= 0
+            ? `${ratePct(now.kept_rate_bps)} of what came in`
+            : null}
+          {now.kept_rate_bps !== null && now.kept_rate_bps >= 0 && compare ? " · " : null}
           {compare ? <span className="review-month__compare">{compare}</span> : null}
         </p>
       ) : null}
@@ -376,7 +379,7 @@ function SubscriptionsSection({ review }: { review: MonthReview }) {
     >
       <CountChip
         count={asked.length}
-        label={`to check of ${subs.subscriptions.length === 1 ? "1 subscription" : `${subs.subscriptions.length} subscriptions`}`}
+        label={`of ${subs.subscriptions.length === 1 ? "1 subscription" : `${subs.subscriptions.length} subscriptions`}`}
       />
       <p>
         <Link to="/subscriptions" className="auth__link">
@@ -501,7 +504,6 @@ function OneChange({
           </Link>
         )}
       </p>
-      <p className="auth__fineprint">{DISCLAIMER}</p>
     </Card>
   );
 }

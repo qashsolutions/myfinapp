@@ -191,7 +191,11 @@ describe("visual and adjustable debt, credit and budget (October 29, 2026)", () 
     renderApp("/credit-habits");
     const shown = await screen.findByRole("article", { name: "Visa ••4242" });
     // 15,000 of a 100,000 limit: 15%, under the default 30% guide.
-    await waitFor(() => expect(shown).toHaveTextContent("15% of your limit used · under 30%"));
+    // The gauge says it once; no line repeats it (November 30, 2026)
+    await waitFor(() =>
+      expect(within(shown).getByRole("progressbar", { name: "Limit used" })).toBeInTheDocument(),
+    );
+    expect(shown).not.toHaveTextContent("of your limit used");
     expect(
       // The issuer's due day makes the card monthly (November 29, 2026): today is October 20,
       // so the next due date is October 25.
@@ -214,7 +218,12 @@ describe("visual and adjustable debt, credit and budget (October 29, 2026)", () 
       expect((await db.settings.get("credit.guide_bps"))?.value).toBe(1000),
     );
     // The rule reads the person's guide: 15% is now over it.
-    await waitFor(() => expect(shown).toHaveTextContent("15% of your limit used · over 10%"));
+    await waitFor(() =>
+      expect(within(shown).getByRole("progressbar", { name: "Limit used" })).toHaveAttribute(
+        "aria-valuetext",
+        "15% of the limit used · Guide 10%",
+      ),
+    );
     // A linked card's due dates come from the bank: no due-day picker for it.
     expect(within(sheet).queryByLabelText(/Own due day/)).toBeNull();
   });
