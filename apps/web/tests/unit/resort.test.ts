@@ -145,6 +145,38 @@ describe("a new table also settles likely transfers already on this device", () 
     expect(deposit?.transfer_pair_id).toBe("refund");
   });
 
+  it("a card payment the bank cut short pairs with checking's side, never income", async () => {
+    // "AUTOMATIC PAYMENT - THANK" (November 30, 2026): offered as income every 3 months.
+    const db = await seeded();
+    await db.entries.bulkAdd([
+      row("thank", "AUTOMATIC PAYMENT - THANK", {
+        account_id: "acct-card",
+        direction: "in",
+        date: "2026-10-10",
+        amount_cents: 19080,
+      }),
+      row("autopay", "EXAMPLE CREDIT CRD AUTOPAY PPD ID: ••9224", {
+        account_id: "acct-chk",
+        date: "2026-10-13",
+        amount_cents: 19080,
+      }),
+      row("alone", "AUTOMATIC PAYMENT - THANK", {
+        account_id: "acct-card",
+        direction: "in",
+        date: "2026-07-10",
+        amount_cents: 19080,
+      }),
+    ]);
+    await resortUnsorted(db);
+    expect(await db.entries.get("thank")).toMatchObject({
+      is_transfer: true,
+      transfer_pair_id: "autopay",
+    });
+    expect(await db.entries.get("autopay")).toMatchObject({ is_transfer: true });
+    // No other side recorded: still a transfer, never income
+    expect((await db.entries.get("alone"))?.is_transfer).toBe(true);
+  });
+
   it("money to a brokerage is asked about once, like savings", async () => {
     const db = await seeded();
     await db.entries.add(row("fid", "Fidelity", { account_id: "acct-chk", amount_cents: 30000 }));

@@ -69,6 +69,10 @@ export async function resortUnsorted(db: StackdDb): Promise<string[]> {
     }
   }
   const now = new Date().toISOString();
+  // A payment into a card is never income (invariant 107): with no other side, still a transfer.
+  const cards = new Set(
+    (await db.accounts.toArray()).filter((a) => a.type === "credit_card").map((a) => a.id),
+  );
   const { findTransferPartner } = await import("./transfers.ts");
   const partners = new Map<string, string>();
   for (const [id, change] of found) {
@@ -113,6 +117,12 @@ export async function resortUnsorted(db: StackdDb): Promise<string[]> {
           category_id: change.category_id ?? null,
           updated_at: now,
         });
+      } else if (
+        change.hint === true &&
+        current.direction === "in" &&
+        cards.has(current.account_id)
+      ) {
+        await db.entries.update(id, { is_transfer: true, updated_at: now });
       } else if (change.hint === true) {
         await db.entries.update(id, { transfer_hint: true, updated_at: now });
       } else if (change.category_id) {

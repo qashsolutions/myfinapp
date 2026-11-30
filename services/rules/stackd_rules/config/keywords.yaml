@@ -17,6 +17,9 @@ transfer:
   - CARD PAYMENT
   - AUTOPAY PAYMENT
   - PAYMENT - THANK YOU
+  # The bank can cut it short ("AUTOMATIC PAYMENT - THANK", November 30, 2026, found linking a
+  # real bank: offered as income every 3 months). A payment into a card is never income.
+  - PAYMENT - THANK
   - ONLINE TRANSFER
   - TRANSFER TO
   - TRANSFER FROM
