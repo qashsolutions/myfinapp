@@ -28,6 +28,7 @@ from app.routers import (
 from app.security.cors import PublicCors
 from app.security.headers import SecurityHeaders
 from app.security.origin_verify import OriginVerify
+from app.security.text_guard import TextGuard
 from app.services.ops_alerts import ReportErrors
 from app.webhooks import apple as apple_webhooks
 from app.webhooks import google as google_webhooks
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     )
     # Innermost: an error escaping a route emails the admins, then answers 500 as before.
     app.add_middleware(ReportErrors)
+    app.add_middleware(TextGuard)  # no NUL in any body (invariant 112)
     app.add_middleware(SecurityHeaders, hsts=settings.is_prod)
     app.add_middleware(PublicCors, site_origin=settings.site_origin)
     app.add_middleware(  # a turn each before any route touches the database

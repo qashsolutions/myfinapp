@@ -15,8 +15,17 @@ export interface ExportFile {
 
 const encoder = new TextEncoder();
 
+/** A plain number ("-12.34", "1500") stays a number; anything else starting like a formula
+ * doesn't. */
+const NUMBER = /^-?\d+(\.\d+)?$/;
+
 function csvCell(value: unknown): string {
-  const text = value === null || value === undefined ? "" : String(value);
+  let text = value === null || value === undefined ? "" : String(value);
+  // A bank's text (a merchant, a payment memo) comes from outside. Opened in a spreadsheet, a cell
+  // starting with = + - @, a tab or a carriage return would run as a formula and could send the
+  // other cells anywhere (OWASP "CSV injection"; round 7, November 30, 2026): a leading ' keeps it
+  // text, as the spreadsheets themselves do.
+  if (/^[=+\-@\t\r]/.test(text) && !NUMBER.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

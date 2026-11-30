@@ -6,7 +6,6 @@ import { Button, Card } from "@stackd/ui";
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
-import { failureText } from "../../data/api.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { customJar, EngineError, monthBounds, parseAmount } from "../../engine/bridge.ts";
 import { formatMonth, todayIso } from "../../lib/format.ts";
@@ -16,7 +15,13 @@ import { PlanLimit } from "../billing/PlanLimit.tsx";
 import { hasRoomForGoal, useGoalCaps } from "../goals/useGoalCaps.ts";
 import { TARGET_PRESETS, TargetField } from "./TargetField.tsx";
 import { nextSaturday, TEMPLATES, type TemplateKey, templateOf } from "./templates.ts";
-import { createGroup, isFailure, setDisplayName } from "./useGroups.ts";
+import {
+  createGroup,
+  isFailure,
+  NAME_RULE_TEXT,
+  nameFailureText,
+  setDisplayName,
+} from "./useGroups.ts";
 
 /**
  * Start a monthly savings challenge (docs/spec.md "Groups"): a name, your own target for the
@@ -91,7 +96,7 @@ export function CreateGroup() {
         }
         const failure = await setDisplayName(trimmed);
         if (failure) {
-          setError(failureText(failure, "Couldn't save your name. Try again."));
+          setError(nameFailureText(failure, "Couldn't save your name. Try again."));
           return;
         }
         await session.refresh();
@@ -108,9 +113,11 @@ export function CreateGroup() {
         setError(
           result.code === "plan_required"
             ? "Starting a challenge needs Private or Connected. Joining one is on every plan."
-            : result.status === 0
-              ? "You're offline. Try again when connected."
-              : "Couldn't start it.",
+            : result.code === "invalid_name"
+              ? `Challenge name: ${NAME_RULE_TEXT}`
+              : result.status === 0
+                ? "You're offline. Try again when connected."
+                : "Couldn't start it.",
         );
         return;
       }

@@ -4,8 +4,9 @@ import { Button, List, ListRow, Sheet } from "@stackd/ui";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
-import { api, failureOf, failureText } from "../../data/api.ts";
+import { api, failureOf } from "../../data/api.ts";
 import { useSession } from "../auth/useSession.tsx";
+import { nameFailureText } from "../groups/useGroups.ts";
 import { usePlanLine } from "./SettingsScreen.tsx";
 
 /** Me → Account & plan: your plan, the name group members see, and your email. */
@@ -32,7 +33,7 @@ export function AccountSettings() {
     const r = await api.PATCH("/api/account", { body: { display_name: trimmed } });
     const failure = failureOf(r);
     if (failure) {
-      setNameError(failureText(failure, "Couldn't save your name. Try again."));
+      setNameError(nameFailureText(failure, "Couldn't save your name. Try again."));
       return;
     }
     await session.refresh();

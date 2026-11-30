@@ -35,6 +35,7 @@ from app.security.csrf import same_site_only
 from app.security.principal import Caller, require_unlocked
 from app.security.rate_limit import rate_limited, session_or_ip
 from app.services import alerts as alerts_svc
+from app.services import names
 
 router = APIRouter(prefix="/api/groups", tags=["groups"], dependencies=[Depends(same_site_only)])
 
@@ -434,10 +435,19 @@ def create_group(
 ) -> GroupDetail:
     """Start a challenge of the chosen type; the creator is its first member."""
     require_feature(db, caller.user.id, "groups_create")  # Free joins; Private and up create
+    # Members see the name: the same rule as a person's name (round 7), empty = the template's.
+    name = DEFAULT_NAMES[body.template_key]
+    if body.name.strip():
+        try:
+            name = names.clean_name(body.name, max_len=60)
+        except names.NameRefused as exc:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_name"
+            ) from exc
     start, end = _dates_for(body)
     group = Group(
         owner_id=caller.user.id,
-        name=body.name.strip() or DEFAULT_NAMES[body.template_key],
+        name=name,
         template_key=body.template_key,
         invite_code=_new_code(db),
         start_date=start,
