@@ -1,4 +1,5 @@
 import "../auth/auth.css";
+import { forgetCurrent } from "../../lib/keptAccount.ts";
 import "../billing/billing.css";
 
 import { Button, Card } from "@stackd/ui";
@@ -79,6 +80,7 @@ export function DeleteAccount() {
       navigate("/deleted", { replace: true });
       clearLocalPreferences();
       if (userId) {
+        forgetCurrent(userId);
         closeDb(userId);
         await deleteDb(userId);
       }

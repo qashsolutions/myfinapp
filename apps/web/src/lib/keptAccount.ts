@@ -55,6 +55,24 @@ export async function rememberCurrent(userId: string, email: string): Promise<vo
   }
 }
 
+/** A deletion the person asked for: this account's id and email hash leave the device too
+ * (round 7: "Your data is gone from this device" kept them). A plan that ended keeps them, for
+ * bringing the kept data back. */
+export function forgetCurrent(userId: string): void {
+  try {
+    const raw = localStorage.getItem(CURRENT);
+    const v = raw ? (JSON.parse(raw) as { user_id?: string }) : null;
+    if (!v || v.user_id === userId) localStorage.removeItem(CURRENT);
+  } catch {
+    // storage unavailable, or a damaged value: remove it
+    try {
+      localStorage.removeItem(CURRENT);
+    } catch {
+      // nothing more to do
+    }
+  }
+}
+
 export function currentHashFor(userId: string): string | null {
   try {
     const raw = localStorage.getItem(CURRENT);

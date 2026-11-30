@@ -114,7 +114,7 @@ describe("Settings + data rights", () => {
     await user.click(await screen.findByRole("button", { name: "Download all my data" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent(
-        /stackd-export-2026-10-10\.zip \(7 files\)/,
+        /qash-export-2026-10-10\.zip \(7 files\)/,
       ),
     );
     expect(api.calls.filter((c) => c.path === "/api/account/export")).toHaveLength(1);
@@ -273,6 +273,8 @@ describe("Settings + data rights", () => {
     expect(screen.getByRole("region", { name: "What is deleted" })).toHaveTextContent(
       "Former member",
     );
+    // The session remembered this account's id and email hash (for a plan that ends later)
+    await waitFor(() => expect(localStorage.getItem("qash.account_hash")).not.toBeNull());
     const button = screen.getByRole("button", { name: "Delete forever" });
     expect(button).toBeDisabled();
     await user.click(
@@ -290,6 +292,8 @@ describe("Settings + data rights", () => {
     });
     expect(await Dexie.exists(dbName("u1"))).toBe(false);
     expect(localStorage.getItem("stackd.mode")).toBeNull();
+    // A deletion they asked for: not even the id and email hash stay (round 7)
+    expect(localStorage.getItem("qash.account_hash")).toBeNull();
   });
 
   it("changes the email with a code sent to the new address", async () => {
