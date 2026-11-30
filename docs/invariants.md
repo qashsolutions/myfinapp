@@ -915,8 +915,13 @@ written against both.
     transfer and that found no partner carries `entries.transfer_hint`; First look's Heads up asks
     "moved to savings?" for the biggest such merchant; Don't count it marks every past row with
     that merchant key a transfer and keeps the key in `settings` `transfer.always`, and the sync
-    makes each future row like it a transfer; Undo reverses both.
-    `linked-sync.test.tsx` (always a transfer) · `first-look.test.tsx` (moved to savings)
+    makes each future row like it a transfer; Undo reverses both. Found linking a real bank in
+    production (November 30, 2026): Zelle pays people, so it is no longer a transfer word (it
+    was asked about as "moved to savings?"); money to a brokerage (Fidelity, Vanguard, Schwab…)
+    is, so it is asked about once; a payment to a card that isn't linked is Debt payoff and never
+    asked; a card's CREDIT BALANCE REFUND pairs with the deposit it became.
+    `linked-sync.test.tsx` (always a transfer; Zelle, a card elsewhere, the refund pair) ·
+    `first-look.test.tsx` (moved to savings)
 104. **A card's past months count from its own payments, marked estimated** (November 29, 2026;
     owner decision the same day; found by the timeline evaluation: a card linked with a year of
     history read "1 payment on time in a row"). A linked card's due day is its issuer's;
@@ -963,7 +968,11 @@ written against both.
     no category, not a transfer or a likely transfer and not a split part through the import's
     categoriser (the person's rules, then the table) once (`entries/resort.ts`, `settings`
     `categories.resorted_with`, on open in `DbProvider`). An entry typed by hand, a category the
-    person chose, and a row they clear again are never changed. `resort.test.ts`
+    person chose, and a row they clear again are never changed. Since November 30, 2026 it also
+    settles likely transfers already on the device by the new table: a row it no longer calls a
+    transfer loses the question and is sorted, a card payment elsewhere becomes Debt payoff, and
+    a row it now calls a transfer pairs with its recorded other side (`findTransferPartner`) or
+    is asked about once; a row the person sorted or marked is never touched. `resort.test.ts`
 109. **The app can always change or cancel a plan** (November 29, 2026; found testing billing in
     the browser: a subscription a Stripe Dashboard schedule controlled could not be cancelled, and
     the person only saw "Couldn't change your plan"). When Stripe refuses a change because a

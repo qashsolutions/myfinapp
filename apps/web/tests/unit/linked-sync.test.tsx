@@ -162,6 +162,65 @@ describe("linked sync (chunk 3.3)", () => {
     expect(row.transfer_hint).toBeUndefined();
   });
 
+  // Found linking a real bank in production (November 30, 2026).
+  it("Zelle to a person is spending, never asked about as savings", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({ added: [txn({ description: "Zelle payment to Sam ••4321", amount_cents: 5000 })] }),
+      NOW,
+    );
+    const row = (await db.entries.toArray())[0] as Entry;
+    expect(row.is_transfer).toBe(false);
+    expect(row.transfer_hint).toBeUndefined();
+  });
+
+  it("a payment to a card that isn't linked is Debt payoff, not a savings question", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({
+        added: [
+          txn({ description: "CITI AUTOPAY PAYMENT 0042 WEB ID: CITICARDAP", amount_cents: 50000 }),
+        ],
+      }),
+      NOW,
+    );
+    const row = (await db.entries.toArray())[0] as Entry;
+    expect(row).toMatchObject({ is_transfer: false, category_id: "cat-debt-payoff" });
+    expect(row.transfer_hint).toBeUndefined();
+  });
+
+  it("a card's credit balance refund pairs with the deposit it became", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({
+        added: [
+          txn({
+            transaction_id: "r1",
+            account_id: "acc-cc",
+            date: "2026-10-04",
+            description: "CREDIT BALANCE REFUND",
+            amount_cents: 442853,
+          }),
+          txn({
+            transaction_id: "d1",
+            date: "2026-10-06",
+            direction: "in",
+            description: "EXAMPLE BANK PAYMENT PPD ID: 3001",
+            amount_cents: 442853,
+          }),
+        ],
+      }),
+      NOW,
+    );
+    const rows = await db.entries.toArray();
+    expect(rows).toHaveLength(2);
+    for (const r of rows) expect(r.is_transfer).toBe(true);
+    expect(rows[0]?.transfer_pair_id).toBe(rows[1]?.id);
+  });
+
   // Invariant 107 (November 29, 2026; found testing Connected in the browser): a payment into a
   // card ("PAYMENT THANK YOU-MOBILE" +$2,835.80) counted as income when the account it was paid
   // from isn't linked. Money into a card whose words say payment is never income.
@@ -228,7 +287,10 @@ describe("linked sync (chunk 3.3)", () => {
     expect(await markCardPaymentsIn(db)).toEqual([]);
   });
 
-  it("a card payment naming a card that isn't mine stays a question", async () => {
+  // Was "stays a question" until November 30, 2026: the owner decided a payment to a card that
+  // isn't linked is debt paid down (found linking a real bank: they sat unsorted and were asked
+  // about as savings). It still never counts as a transfer.
+  it("a card payment naming a card that isn't mine is Debt payoff, never a transfer", async () => {
     await applySync(
       db,
       "bc1",
@@ -236,7 +298,8 @@ describe("linked sync (chunk 3.3)", () => {
       NOW,
     );
     const row = (await db.entries.toArray())[0] as Entry;
-    expect(row).toMatchObject({ is_transfer: false, transfer_hint: true });
+    expect(row).toMatchObject({ is_transfer: false, category_id: "cat-debt-payoff" });
+    expect(row.transfer_hint).toBeUndefined();
   });
 
   it("rows synced before are put right once, and a person's own category is left alone", async () => {
