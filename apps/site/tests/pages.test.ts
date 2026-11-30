@@ -61,7 +61,27 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     expect(page("pricing.html")).toContain(
       '<link rel="canonical" href="https://qash.solutions/pricing">',
     );
-    expect(page("delete-account.html")).toContain("/api/public/account/delete/send");
-    expect(page("delete-account.html")).not.toMatch(/stripe|googleapis|analytics/i);
+    const deletion = scriptsOf("delete-account.html");
+    expect(deletion).toContain("/api/public/account/delete/send");
+    expect(page("delete-account.html") + deletion).not.toMatch(/stripe|googleapis|analytics/i);
+  });
+
+  it("no page carries an inline script or event handler, so the CSP allows this origin's files only", () => {
+    // Round 7 (November 30, 2026): the website's Content-Security-Policy is script-src 'self'.
+    for (const name of REQUIRED.filter((n) => n.endsWith(".html"))) {
+      const html = page(name);
+      const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].filter(
+        (m) => (m[1] ?? "").trim() !== "",
+      );
+      expect(inline, name).toEqual([]);
+      expect(html, name).not.toMatch(/\son[a-z]+="/);
+    }
   });
 });
+
+/** The text of every script file a built page loads (from this origin's /_astro/). */
+function scriptsOf(name: string): string {
+  return [...page(name).matchAll(/<script[^>]*\bsrc="\/([^"]+)"/g)]
+    .map((m) => readFileSync(resolve(dist, m[1] ?? ""), "utf8"))
+    .join("\n");
+}

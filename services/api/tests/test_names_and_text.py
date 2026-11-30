@@ -49,6 +49,12 @@ REFUSED = {
     "markup": "<b>Sam</b>",
     "no letter or number": "--- ...",
     "spaces only": "   ",
+    "the product's name": "Qash Support",
+    "lower case": "qash team",
+    "spaced out": "Q a s h",
+    "dotted": "Q.A.S.H Help",
+    "lookalike letters": "Qаѕh Support",
+    "inside a word": "MyQashHelp",
 }
 KEPT = {
     "accents": "José Núñez",
@@ -56,6 +62,8 @@ KEPT = {
     "punctuation": "Mary-Jane O'Neil Jr.",
     "another script": "李雷",
     "initial": "Dev P.",
+    "close to the product's name": "Ali Q. Ashford",
+    "another close one": "Sasha Quash",
 }
 
 
@@ -64,7 +72,7 @@ def test_a_name_others_see_carries_no_link_markup_or_hidden_character(label: str
     client, _ = person()
     r = client.patch("/api/account", json={"display_name": REFUSED[label]})
     assert r.status_code == 422, (label, r.text)
-    assert r.json()["detail"] in ("invalid_name", "invalid_text")
+    assert r.json()["detail"] in ("invalid_name", "invalid_text", "reserved_name")
 
 
 @pytest.mark.parametrize("label", list(KEPT))
@@ -73,6 +81,12 @@ def test_ordinary_names_in_any_language_are_kept(label: str) -> None:
     r = client.patch("/api/account", json={"display_name": KEPT[label]})
     assert r.status_code == 200, (label, r.text)
     assert client.get("/api/auth/session").json()["user"]["display_name"] == KEPT[label]
+
+
+def test_the_products_own_name_is_refused_as_reserved() -> None:
+    client, _ = person()
+    r = client.patch("/api/account", json={"display_name": "Qash Support"})
+    assert r.status_code == 422 and r.json()["detail"] == "reserved_name", r.text
 
 
 def test_spaces_inside_a_name_are_tidied() -> None:

@@ -20,6 +20,7 @@ import {
   isFailure,
   NAME_RULE_TEXT,
   nameFailureText,
+  RESERVED_NAME_TEXT,
   setDisplayName,
 } from "./useGroups.ts";
 
@@ -115,9 +116,11 @@ export function CreateGroup() {
             ? "Starting a challenge needs Private or Connected. Joining one is on every plan."
             : result.code === "invalid_name"
               ? `Challenge name: ${NAME_RULE_TEXT}`
-              : result.status === 0
-                ? "You're offline. Try again when connected."
-                : "Couldn't start it.",
+              : result.code === "reserved_name"
+                ? `Challenge name: ${RESERVED_NAME_TEXT}`
+                : result.status === 0
+                  ? "You're offline. Try again when connected."
+                  : "Couldn't start it.",
         );
         return;
       }

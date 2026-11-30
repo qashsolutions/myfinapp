@@ -155,7 +155,7 @@ def update_account(
             name = names.clean_name(body.display_name)
         except names.NameRefused as exc:
             raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_name"
+                status.HTTP_422_UNPROCESSABLE_CONTENT, detail=names.refusal_code(exc)
             ) from exc
         caller.user.display_name = name
     if body.look is not None:

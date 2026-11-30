@@ -9,4 +9,7 @@ export default defineConfig({
   build: { format: "file" },
   compressHTML: true,
   image: { service: { entrypoint: "astro/assets/services/noop" } },
+  // Every script is its own file, never inlined into the page, so the Content-Security-Policy
+  // allows scripts from this origin only (round 7, November 30, 2026).
+  vite: { build: { assetsInlineLimit: 0 } },
 });

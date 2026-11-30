@@ -106,8 +106,12 @@ export const NAME_RULE_TEXT = "Use letters, numbers and spaces.";
 
 /** A failed name save in plain words: the rule when the name was refused, else `otherwise`. */
 export function nameFailureText(failure: ApiFailure, otherwise: string): string {
+  if (failure.code === "reserved_name") return RESERVED_NAME_TEXT;
   return failure.code === "invalid_name" ? NAME_RULE_TEXT : failureText(failure, otherwise);
 }
+
+/** The product's own name (owner decision, November 30, 2026: nobody is "Qash Support"). */
+export const RESERVED_NAME_TEXT = "Pick a different name.";
 
 export async function setDisplayName(name: string): Promise<ApiFailure | null> {
   const r = await api.PATCH("/api/account", { body: { display_name: name } });
