@@ -57,7 +57,10 @@ describe("Notifications", () => {
     const item = await screen.findByText("Milestone reached", { selector: ".sk-row__label" });
     const row = item.closest("li") as HTMLElement;
     expect(row).toHaveTextContent("When a jar hits a milestone · as it happens");
-    const options = within(row).getByRole("group", { name: "Milestone reached options" });
+    // Options open in a sheet; the row keeps its summary line (November 30, 2026)
+    await user.click(within(row).getByRole("button", { name: "Milestone reached options" }));
+    const sheet = await screen.findByRole("dialog", { name: "Milestone reached" });
+    const options = within(sheet).getByRole("group", { name: "Milestone reached options" });
     expect(within(options).getByRole("radio", { name: "As it happens" })).toBeChecked();
     await user.click(within(options).getByRole("radio", { name: "One daily summary" }));
     await waitFor(() =>
@@ -76,10 +79,15 @@ describe("Notifications", () => {
       { prefs: { milestone_reached: { time_of_day: "18:30" } } },
     ]);
     // Bills keep their own timing; only the three event alerts offer the summary
+    await user.click(within(sheet).getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     const bills = screen
       .getByText("Upcoming expense", { selector: ".sk-row__label" })
       .closest("li") as HTMLElement;
-    expect(within(bills).queryByRole("radio", { name: "One daily summary" })).toBeNull();
+    await user.click(within(bills).getByRole("button", { name: "Upcoming expense options" }));
+    const billSheet = await screen.findByRole("dialog", { name: "Upcoming expense" });
+    expect(billSheet).toHaveTextContent("Days before");
+    expect(within(billSheet).queryByRole("radio", { name: "One daily summary" })).toBeNull();
   });
 
   it("shows every type with its switch, saves changes, and turns push on after the explainer", async () => {
@@ -100,12 +108,26 @@ describe("Notifications", () => {
     expect(
       api.calls.find((c) => c.method === "PUT" && c.path === "/api/notifications/settings")?.body,
     ).toEqual({ prefs: { group_activity: { enabled: true } } });
-    await user.click(screen.getByRole("radio", { name: "5" }));
+    // An off type has no Options; How often is three rows, each with its own sheet
+    expect(
+      within(list).queryByRole("button", { name: "Card balance growing options" }),
+    ).not.toBeNull();
+    await user.click(within(list).getByRole("switch", { name: "Group activity alerts" }));
+    await waitFor(() =>
+      expect(within(list).queryByRole("button", { name: "Group activity options" })).toBeNull(),
+    );
+    await user.click(screen.getByRole("button", { name: "Change most per day" }));
+    const most = await screen.findByRole("dialog", { name: "Most alerts a day" });
+    await user.click(within(most).getByRole("radio", { name: "5" }));
     await waitFor(() =>
       expect(screen.getByText("5 · extras go in one summary")).toBeInTheDocument(),
     );
-    await user.click(screen.getByRole("button", { name: "1 week" }));
-    await waitFor(() => expect(screen.getByText(/Paused until/)).toBeInTheDocument());
+    await user.click(within(most).getByRole("button", { name: "Done" }));
+    await user.click(screen.getByRole("button", { name: "Pause all alerts" }));
+    const pause = await screen.findByRole("dialog", { name: "Pause all alerts" });
+    await user.click(within(pause).getByRole("button", { name: "1 week" }));
+    await waitFor(() => expect(screen.getAllByText(/Paused until/).length).toBeGreaterThan(0));
+    expect(screen.getByRole("region", { name: "Push" })).toBeInTheDocument();
     expect(screen.getByText("Security alerts are always on")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Turn on notifications" }));
@@ -247,7 +269,9 @@ describe("Notifications", () => {
     const list = await screen.findByRole("list", { name: "Alert types" });
     const row = within(list).getByText("Weekly recap").closest("li") as HTMLElement;
     expect(row).toHaveTextContent("Sundays 9:00 am · push");
-    const options = within(row).getByRole("group", { name: "Weekly recap options" });
+    await user.click(within(row).getByRole("button", { name: "Weekly recap options" }));
+    const sheet = await screen.findByRole("dialog", { name: "Weekly recap" });
+    const options = within(sheet).getByRole("group", { name: "Weekly recap options" });
     await user.click(within(options).getByRole("radio", { name: "Email" }));
     await waitFor(() => expect(row).toHaveTextContent("Sundays 9:00 am · email"));
     expect(

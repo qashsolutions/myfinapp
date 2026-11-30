@@ -59,15 +59,20 @@
   }
 }
 
-/* Alerts: a type's "when" choices sit under its row while it is on. */
+/* Alerts: one row per type; its "when" choices open in a sheet (November 30, 2026). */
 .alert-type .sk-row {
   border: 0;
+}
+.alert-type__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .alert-type__when {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 0 16px 14px;
+  gap: 12px;
+  padding: 0;
 }
 fieldset.alert-type__when {
   margin: 0;
