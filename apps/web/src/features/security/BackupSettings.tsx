@@ -1,7 +1,7 @@
 import "../auth/auth.css";
 
 import { Button, Card, List, ListRow, Sheet } from "@stackd/ui";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { api, failureOf } from "../../data/api.ts";
@@ -68,12 +68,26 @@ export function BackupSettings() {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Reads finish after awaits: once the screen has closed, nothing is set (a late set after a
+  // test's page was torn down failed CI as an unhandled error, November 29, 2026).
+  const mounted = useRef(true);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
   const load = useCallback(async () => {
     const r = await api.GET("/api/backup");
+    if (!mounted.current) return;
     if (!failureOf(r) && r.data) setStatus(r.data as Status);
-    setHasKey((await localKey(db)) !== null);
-    setRecovery(((await db.settings.get(RECOVERY_SETTING))?.value as string | undefined) ?? null);
-    setLastSync(((await db.settings.get(LAST_SYNC_SETTING))?.value as string | undefined) ?? null);
+    const key = await localKey(db);
+    const recovery = (await db.settings.get(RECOVERY_SETTING))?.value as string | undefined;
+    const last = (await db.settings.get(LAST_SYNC_SETTING))?.value as string | undefined;
+    if (!mounted.current) return;
+    setHasKey(key !== null);
+    setRecovery(recovery ?? null);
+    setLastSync(last ?? null);
   }, [db]);
   useEffect(() => {
     void load();
