@@ -199,9 +199,15 @@ export async function setName(page: Page, name: string): Promise<void> {
 
 /**
  * A household invite opened signed out on a fresh device: sign up from it (email code, then a
- * passkey) and join the inviter's household. Returns the new account's email.
+ * passkey), give the name the partner will see (asked before joining, round 6) and join the
+ * inviter's household. Returns the new account's email.
  */
-export async function joinFromInvite(page: Page, link: string, inviter: string): Promise<string> {
+export async function joinFromInvite(
+  page: Page,
+  link: string,
+  inviter: string,
+  yourName: string,
+): Promise<string> {
   await ownAddress(page);
   await addPasskeyDevice(page);
   await page.goto(link.replace(/^https?:\/\/[^/]+/, ""));
@@ -218,6 +224,7 @@ export async function joinFromInvite(page: Page, link: string, inviter: string):
     .first()
     .click();
   await expect(page.getByText(`${inviter} invited you to share a household.`)).toBeVisible();
+  await page.getByLabel("Your name, as your partner sees it").fill(yourName);
   await page.getByRole("button", { name: `Join ${inviter}'s household` }).click();
   await expect(page.getByText("Started the household")).toBeVisible();
   return email;

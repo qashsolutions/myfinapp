@@ -1,6 +1,8 @@
 import "./household.css";
 import { Word } from "../../app/layout/Word.tsx";
+import { saveYourName } from "../splits/yourName.ts";
 import { partnerName } from "./names.ts";
+import { YourNameField } from "./YourNameField.tsx";
 import "../auth/auth.css";
 import "../groups/groups.css";
 
@@ -35,7 +37,12 @@ import {
  */
 export function HouseholdScreen() {
   const { db } = useDb();
-  const { info } = useSession();
+  const session = useSession();
+  const { info } = session;
+  // Your partner sees you by name: asked here, before the invite, when the account has none.
+  const needsName = !info?.user?.display_name;
+  const [yourName, setYourName] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
   const navigate = useNavigate();
   const userId = info?.user?.id ?? "";
   const { entitlements } = useEntitlements();
@@ -135,6 +142,16 @@ export function HouseholdScreen() {
 
   async function invite() {
     setNote(null);
+    if (needsName) {
+      const problem = await saveYourName(yourName, "Add your name so your partner knows you.");
+      if (problem) {
+        setNameError(problem);
+        document.getElementById("household-your-name")?.focus();
+        return;
+      }
+      setNameError(null);
+      await session.refresh();
+    }
     setBusy(true);
     const result = await createInvite(db);
     setBusy(false);
@@ -227,6 +244,16 @@ export function HouseholdScreen() {
             Shared jars are encrypted on this device. The key travels only in the invite link.
             Everything else stays private to each of you.
           </p>
+          {needsName ? (
+            <YourNameField
+              value={yourName}
+              error={nameError}
+              onChange={(v) => {
+                setYourName(v);
+                setNameError(null);
+              }}
+            />
+          ) : null}
           <Button block onClick={invite} disabled={busy}>
             Make an invite link
           </Button>
@@ -276,9 +303,21 @@ export function HouseholdScreen() {
               </Button>
             </>
           ) : (
-            <Button block onClick={invite} disabled={busy}>
-              Make an invite link
-            </Button>
+            <>
+              {needsName ? (
+                <YourNameField
+                  value={yourName}
+                  error={nameError}
+                  onChange={(v) => {
+                    setYourName(v);
+                    setNameError(null);
+                  }}
+                />
+              ) : null}
+              <Button block onClick={invite} disabled={busy}>
+                Make an invite link
+              </Button>
+            </>
           )}
         </Card>
       ) : null}

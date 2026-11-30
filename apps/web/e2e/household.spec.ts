@@ -34,12 +34,11 @@ test("@phone household: invite by link, one plan covers both, a shared jar shows
   // Ben opens it signed out, signs up from it, and joins without picking a trial.
   const ben = await (await browser.newContext()).newPage();
   watch(ben, seen);
-  await joinFromInvite(ben, link, "Ana");
+  await joinFromInvite(ben, link, "Ana", "Ben");
 
   // One plan for two: Ben's is Ana's, with nothing to buy.
   await ben.goto("/me/plan");
   await expect(ben.getByText(/Covered by Ana's|Shared with Ana/).first()).toBeVisible();
-  await setName(ben, "Ben");
 
   // Ana sees Ben, and shares a new jar with him.
   await page.goto("/me/household");
