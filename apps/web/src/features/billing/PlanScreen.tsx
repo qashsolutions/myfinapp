@@ -54,6 +54,32 @@ function yearlySavingPercent(billing: BillingOut): number {
   return best;
 }
 
+/** How billing works, one fact a line, at most 8 plain words (owner, November 30, 2026). */
+export const BILLING_LINES = [
+  "All prices are in US dollars.",
+  "Yearly plans renew each year until cancelled.",
+  "Monthly plans renew each month until cancelled.",
+  "Cancel here in the app, any time.",
+  "Switch up: pay only the price difference.",
+  "That difference covers only the time left.",
+  "Switch down 30 days after starting or switching.",
+  "A switch down happens right away.",
+  "Unused money becomes credit for your next bills.",
+  "Cancel: your plan runs until paid time ends.",
+  "Cancelling refunds nothing.",
+  "Delete your account: we keep this month's charge.",
+  "Yearly plan: used months cost the monthly price.",
+  "This month counts as a used month.",
+  "The rest of the year is refunded.",
+  "Refunds take off Stripe's fee.",
+  "Card fee: 2.9% plus 30¢.",
+  "Bank account fee: 0.8%, up to $5.",
+  "Changing plans never deletes anything.",
+  "Jars over a smaller plan's limit become read-only.",
+  "Every plan gets shortfall alerts and security.",
+  "Every plan has the same data rights.",
+] as const;
+
 function currentLine(billing: BillingOut, access: Access | null): string {
   const { plan, interval, renews_at, ends_at, cancel_at_period_end, founding } = billing;
   // A household of two is one plan (owner decision, October 29, 2026; invariant 54).
@@ -62,7 +88,7 @@ function currentLine(billing: BillingOut, access: Access | null): string {
   if (billing.shared === "covered" && access?.state === "paused")
     return "Paused while a payment question is settled";
   if (access?.state === "trial" && access.trial_ends_at)
-    return `Free trial · until ${formatDate(access.trial_ends_at)}, no card needed`;
+    return `Free until ${formatDate(access.trial_ends_at)} · no card needed`;
   if (access?.state === "lapsed" && access.delete_at)
     return `Wrapped up · your account stays open until ${formatDate(access.delete_at)}`;
   if (access?.state === "paused") return "Paused while a payment is disputed";
@@ -623,12 +649,17 @@ export function PlanScreen() {
                         : "Active"}
         </Word>
         <p className="sk-card__hero sk-card__hero--empty">
+          {/* The word above already says Trial (November 30, 2026): the plan's name only. */}
           {access?.state === "trial"
-            ? `${access.plan === "connected" ? "Connected" : "Private"} trial`
+            ? access.plan === "connected"
+              ? "Connected"
+              : "Private"
             : access?.state === "choose" && access.trial_used
               ? "No plan yet"
               : billing.label}
-          {billing.interval && !covered ? ` · ${billing.interval}` : ""}
+          {billing.interval && !covered && access?.state !== "trial"
+            ? ` · ${billing.interval}`
+            : ""}
         </p>
         <p>{currentLine(billing, access)}</p>
         {ownPlan ? (
@@ -954,41 +985,16 @@ export function PlanScreen() {
               </Card>
             )}
           </div>
-          {/* The billing terms, every sentence kept, one per line (October 28, 2026). */}
-          <section className="terms" aria-labelledby="terms-h">
-            <h2 className="sk-card__title" id="terms-h">
-              How billing works
-            </h2>
+          {/* The billing terms, every fact kept, one short line each, folded behind a tap
+              (owner, November 30, 2026: 6 to 8 plain words a line). */}
+          <details className="terms">
+            <summary className="sk-card__title">How billing works</summary>
             <ul className="terms__list">
-              <li>Prices in US dollars.</li>
-              <li>
-                A yearly plan renews yearly until you cancel. A monthly plan renews each month. You
-                can cancel here any time.
-              </li>
-              <li>Switching up costs only the difference. It covers just the time left.</li>
-              <li>
-                Wait 30 days after you start or switch. Then switching down happens at once. The
-                unused part becomes credit for next bills.
-              </li>
-              <li>Cancelling runs until your paid period ends. It refunds nothing.</li>
-              <li>Deleting your account? We keep the current month.</li>
-              <li>
-                Yearly plan: months used cost the monthly price. This month counts as used. The rest
-                of the year comes back.
-              </li>
-              <li>
-                Refunds are less Stripe's fee. That's 2.9% + 30¢ on a card. On a bank account: 0.8%,
-                up to $5.
-              </li>
-              <li>
-                Changing plans never deletes anything. Jars past a smaller plan's limit turn
-                read-only.
-              </li>
-              <li>
-                Every plan gets shortfall alerts and security. Your data rights are the same too.
-              </li>
+              {BILLING_LINES.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
             </ul>
-          </section>
+          </details>
         </>
       )}
 

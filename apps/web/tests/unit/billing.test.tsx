@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { openDb, seedDefaults } from "../../src/data/db.ts";
 import { billingState } from "../../src/features/billing/billing.ts";
 import { FREE_ENTITLEMENTS, resetEntitlements } from "../../src/features/billing/entitlements.ts";
+import { BILLING_LINES } from "../../src/features/billing/PlanScreen.tsx";
 import { createGoal } from "../../src/features/goals/useGoals.ts";
 import {
   type FakeBilling,
@@ -50,6 +51,24 @@ async function agree(user: ReturnType<typeof userEvent.setup>, line: string) {
 }
 
 describe("Plans & billing", () => {
+  it("How billing works is folded, one short plain line a fact", async () => {
+    // Owner, November 30, 2026: fold it, every fact kept, 6 to 8 words a line
+    const user = userEvent.setup();
+    installFakeApi({ session: readySession(), billing: freeBilling() });
+    renderApp("/me/plan");
+    const summary = await screen.findByText("How billing works", { selector: "summary" });
+    const fold = summary.closest("details") as HTMLDetailsElement;
+    expect(fold.open).toBe(false);
+    await user.click(summary);
+    expect(fold.open).toBe(true);
+    expect(within(fold).getAllByRole("listitem")).toHaveLength(BILLING_LINES.length);
+    for (const line of BILLING_LINES) expect(line.split(" ").length).toBeLessThanOrEqual(8);
+    // The facts that matter most are all still there
+    expect(fold).toHaveTextContent("Cancelling refunds nothing.");
+    expect(fold).toHaveTextContent("Card fee: 2.9% plus 30¢.");
+    expect(fold).toHaveTextContent("Bank account fee: 0.8%, up to $5.");
+  });
+
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(TODAY);
@@ -171,7 +190,7 @@ describe("Plans & billing", () => {
     expect(founding).toHaveTextContent("Save $110 over 4 years · one payment, no renewal");
     expect(founding).toHaveTextContent("147 of 250 places left");
     expect(screen.queryByText("Receipts & invoices")).not.toBeInTheDocument();
-    expect(screen.getByText(/how to cancel|You can cancel here any time/)).toBeInTheDocument();
+    expect(screen.getByText("Cancel here in the app, any time.")).toBeInTheDocument();
     // What every plan promises, above the plans; Connected says its bank data isn't kept
     // (owner, November 24, 2026).
     const every = screen.getByRole("region", { name: "On every plan" });

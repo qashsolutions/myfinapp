@@ -8,8 +8,15 @@
     "TRANSFER TO",
     "TRANSFER FROM",
     "XFER",
-    "ZELLE",
-    "VENMO CASHOUT"
+    "VENMO CASHOUT",
+    "CREDIT BALANCE REFUND",
+    "FIDELITY",
+    "VANGUARD",
+    "SCHWAB",
+    "ROBINHOOD",
+    "BETTERMENT",
+    "WEALTHFRONT",
+    "ACORNS"
   ],
   "keywords": [
     {
@@ -865,6 +872,151 @@
     {
       "match": "DAVE & BUSTER'S",
       "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "CARD PAYMENT",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "AUTOPAY PAYMENT",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "PAYMENT TO CARD",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "CARD ONLINE PAYMENT",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "CITI CARD",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "CITI AUTOPAY",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "CREDIT CRD",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "APPLE CARD",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "STORE CARD",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "SYNCHRONY",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "BRIDGECREST",
+      "category_id": "cat-debt-payoff",
+      "direction": "out"
+    },
+    {
+      "match": "ANTHROPIC",
+      "category_id": "cat-subscriptions",
+      "direction": "out"
+    },
+    {
+      "match": "WALGREENS",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "CVS",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "CVS PHARMACY",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "ULTA",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "ULTA BEAUTY",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "FRONTIER COMMUNICATIONS",
+      "category_id": "cat-utilities",
+      "direction": "out"
+    },
+    {
+      "match": "NTTA",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "E-ZPASS",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "EZPASS",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "SUNPASS",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "FASTRAK",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "7-ELEVEN",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "HOLIDAY INN",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "MARRIOTT",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "HILTON",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "HYATT",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "TOM THUMB",
+      "category_id": "cat-groceries",
       "direction": "out"
     }
   ],

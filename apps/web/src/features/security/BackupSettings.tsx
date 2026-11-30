@@ -105,11 +105,11 @@ export function BackupSettings() {
         return "Another device backed up while you restored. Try again.";
       if (err.code === "recently_recovered") return err.message;
       if (err.code === "wrong_passkey")
-        return `This ${biometricName()} can't open the backup here. Enter your recovery key instead.`;
+        return "This passkey can't open the backup here. Enter your recovery key instead.";
       return "Couldn't reach the backup server. Try again.";
     }
     if (err instanceof PasskeyError)
-      return err.code === "cancelled" ? "Cancelled." : `${biometricName()} didn't complete.`;
+      return err.code === "cancelled" ? "Cancelled." : "The check didn't complete.";
     return "Something went wrong. Try again.";
   }
 

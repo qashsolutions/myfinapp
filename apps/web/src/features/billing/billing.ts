@@ -217,7 +217,8 @@ export function summaryLine(b: BillingOut): string {
   if (b.shared === "covered" && access?.state === "subscribed")
     return `Shared with ${b.shared_by ?? "your partner"} · one price covers you both`;
   if (access?.state === "trial" && access.trial_ends_at)
-    return `Free trial until ${formatDate(access.trial_ends_at)}`;
+    // The row's title already says "trial" (November 30, 2026): say it once.
+    return `Free until ${formatDate(access.trial_ends_at)}`;
   if (access?.state === "lapsed" && access.delete_at)
     return `Wrapped up · open until ${formatDate(access.delete_at)}`;
   // Locked to the plan screen: say so, never a price or limits nothing can use now.

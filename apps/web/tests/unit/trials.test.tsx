@@ -67,7 +67,10 @@ describe("trials", () => {
     const priv = await screen.findByRole("article", { name: "Private" });
     // A trial has nothing to cancel and no receipts yet.
     expect(screen.queryByText("Cancel plan")).toBeNull();
-    expect(screen.getByRole("region", { name: "Current plan" })).toHaveTextContent("Private trial");
+    // "Trial" once, as the word; then the plan's name and the date (November 30, 2026)
+    const current = screen.getByRole("region", { name: "Current plan" });
+    expect(current).toHaveTextContent(/^Current planTrialPrivateFree until /);
+    expect(current).not.toHaveTextContent("yearly");
     await user.click(within(priv).getByRole("button", { name: "Choose Private" }));
     const sheet = await screen.findByRole("dialog", { name: "Before you subscribe" });
     expect(sheet).toHaveTextContent(/Free until .+, then \$20\.00 every year\./);
@@ -86,7 +89,8 @@ describe("trials", () => {
     };
     renderApp("/me");
     const row = await screen.findByRole("link", { name: /Private trial/ });
-    expect(row).toHaveTextContent("Free trial until Nov 28, 2026");
+    expect(row).toHaveTextContent("Free until Nov 28, 2026");
+    expect(row).not.toHaveTextContent(/trial.*trial/i);
     expect(row).not.toHaveTextContent("$");
     expect(row).toHaveAttribute("href", "/me/account");
   });

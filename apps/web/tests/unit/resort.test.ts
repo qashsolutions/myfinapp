@@ -58,3 +58,115 @@ it("sorts unsorted imported and linked rows once per table; never the person's o
   await db.settings.put({ key: RESORTED_WITH, value: "older", updated_at: "x" });
   expect(await resortUnsorted(db)).toEqual(["lidl"]);
 });
+
+/**
+ * Found linking a real bank in production (November 30, 2026): Zelle to a person was asked about
+ * as "moved to savings?", payments to cards that aren't linked sat unsorted, a card's credit
+ * balance refund wasn't paired with the deposit it became, and money to a brokerage counted as
+ * spending. A new table fixes rows already here too, once, never what the person decided.
+ */
+describe("a new table also settles likely transfers already on this device", () => {
+  async function seeded() {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    const at = "2026-10-01T00:00:00Z";
+    await db.accounts.bulkAdd([
+      {
+        id: "acct-chk",
+        label: "Checking",
+        type: "checking",
+        last4: "1111",
+        institution: null,
+        currency: "USD",
+        created_at: at,
+      },
+      {
+        id: "acct-card",
+        label: "Card",
+        type: "credit_card",
+        last4: "2222",
+        institution: null,
+        currency: "USD",
+        created_at: at,
+      },
+    ]);
+    return db;
+  }
+
+  it("Zelle to a person is no longer a likely transfer", async () => {
+    const db = await seeded();
+    await db.entries.add(
+      row("zelle", "Zelle payment to Sam ••4321", { account_id: "acct-chk", transfer_hint: true }),
+    );
+    await resortUnsorted(db);
+    const z = await db.entries.get("zelle");
+    expect(z?.transfer_hint).toBeUndefined();
+    expect(z?.is_transfer).toBe(false);
+  });
+
+  it("a payment to a card that isn't linked is Debt payoff, not a savings question", async () => {
+    const db = await seeded();
+    await db.entries.bulkAdd([
+      row("citi", "CITI AUTOPAY PAYMENT ••0042 WEB ID: CITICARDAP", {
+        account_id: "acct-chk",
+        transfer_hint: true,
+        amount_cents: 50000,
+      }),
+      row("store", "Example Store Card", { account_id: "acct-chk", amount_cents: 24040 }),
+    ]);
+    await resortUnsorted(db);
+    const citi = await db.entries.get("citi");
+    expect(citi?.category_id).toBe("cat-debt-payoff");
+    expect(citi?.transfer_hint).toBeUndefined();
+    expect((await db.entries.get("store"))?.category_id).toBe("cat-debt-payoff");
+  });
+
+  it("a card's credit balance refund pairs with the deposit it became", async () => {
+    const db = await seeded();
+    await db.entries.bulkAdd([
+      row("refund", "CREDIT BALANCE REFUND", {
+        account_id: "acct-card",
+        date: "2026-10-04",
+        amount_cents: 442853,
+      }),
+      row("deposit", "EXAMPLE BANK PAYMENT PPD ID: ••3001", {
+        account_id: "acct-chk",
+        date: "2026-10-06",
+        direction: "in",
+        amount_cents: 442853,
+      }),
+    ]);
+    await resortUnsorted(db);
+    const refund = await db.entries.get("refund");
+    const deposit = await db.entries.get("deposit");
+    expect(refund?.is_transfer).toBe(true);
+    expect(deposit?.is_transfer).toBe(true);
+    expect(refund?.transfer_pair_id).toBe("deposit");
+    expect(deposit?.transfer_pair_id).toBe("refund");
+  });
+
+  it("money to a brokerage is asked about once, like savings", async () => {
+    const db = await seeded();
+    await db.entries.add(row("fid", "Fidelity", { account_id: "acct-chk", amount_cents: 30000 }));
+    await resortUnsorted(db);
+    const fid = await db.entries.get("fid");
+    expect(fid?.transfer_hint).toBe(true);
+    expect(fid?.category_id).toBeNull();
+  });
+
+  it("never touches a row the person decided", async () => {
+    const db = await seeded();
+    await db.entries.bulkAdd([
+      row("kept", "Zelle payment to Sam ••4321", {
+        account_id: "acct-chk",
+        transfer_hint: true,
+        category_id: "cat-fun",
+      }),
+      row("marked", "Fidelity", { account_id: "acct-chk", is_transfer: true }),
+    ]);
+    await resortUnsorted(db);
+    expect((await db.entries.get("kept"))?.category_id).toBe("cat-fun");
+    expect((await db.entries.get("kept"))?.transfer_hint).toBe(true);
+    expect((await db.entries.get("marked"))?.transfer_hint).toBeUndefined();
+  });
+});
