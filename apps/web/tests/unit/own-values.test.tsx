@@ -77,7 +77,9 @@ describe("own values", () => {
     const puts = () =>
       api.calls.filter((c) => c.method === "PUT" && c.path === "/api/notifications/settings");
 
-    const days = screen.getByLabelText("Your own number of days before, 0 to 14");
+    await user.click(screen.getByRole("button", { name: "Upcoming expense options" }));
+    const bills = await screen.findByRole("dialog", { name: "Upcoming expense" });
+    const days = within(bills).getByLabelText("Your own number of days before, 0 to 14");
     await user.type(days, "15");
     await user.click(days.parentElement?.querySelector("button") as HTMLElement);
     expect(screen.getByRole("alert")).toHaveTextContent("0 to 14");
@@ -87,7 +89,7 @@ describe("own values", () => {
       expect(puts().at(-1)?.body).toEqual({ prefs: { upcoming_expense: { lead_days: 10 } } }),
     );
 
-    const time = screen.getByLabelText("Alert time");
+    const time = within(bills).getByLabelText("Alert time");
     expect(time).toHaveValue("09:00");
     await user.clear(time);
     await user.type(time, "07:30");
@@ -98,13 +100,22 @@ describe("own values", () => {
       }),
     );
 
-    await user.type(screen.getByLabelText("Your own most alerts a day, 1 to 20"), "12{Enter}");
+    await user.click(within(bills).getByRole("button", { name: "Done" }));
+    await user.click(screen.getByRole("button", { name: "Change most per day" }));
+    const most = await screen.findByRole("dialog", { name: "Most alerts a day" });
+    await user.type(
+      within(most).getByLabelText("Your own most alerts a day, 1 to 20"),
+      "12{Enter}",
+    );
     await waitFor(() =>
       expect(screen.getByText("12 · extras go in one summary")).toBeInTheDocument(),
     );
 
-    await user.type(screen.getByLabelText("Pause until the end of this day"), "2026-10-20");
-    await waitFor(() => expect(screen.getByText(/Paused until/)).toBeInTheDocument());
+    await user.click(within(most).getByRole("button", { name: "Done" }));
+    await user.click(screen.getByRole("button", { name: "Pause all alerts" }));
+    const pause = await screen.findByRole("dialog", { name: "Pause all alerts" });
+    await user.type(within(pause).getByLabelText("Pause until the end of this day"), "2026-10-20");
+    await waitFor(() => expect(screen.getAllByText(/Paused until/).length).toBeGreaterThan(0));
     const last = puts().at(-1)?.body as { settings: { paused_until: string } };
     const until = last.settings.paused_until;
     expect(new Date(until).getTime()).toBe(new Date("2026-10-21T00:00:00").getTime());
