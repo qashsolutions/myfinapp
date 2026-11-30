@@ -107,10 +107,10 @@ describe("a new table also settles likely transfers already on this device", () 
   it("a payment to a card that isn't linked is Debt payoff, not a savings question", async () => {
     const db = await seeded();
     await db.entries.bulkAdd([
-      row("citi", "CITI AUTOPAY PAYMENT ••0042 WEB ID: CITICARDAP", {
+      row("citi", "CITI AUTOPAY PAYMENT ••1234 WEB ID: EXAMPLECO", {
         account_id: "acct-chk",
         transfer_hint: true,
-        amount_cents: 50000,
+        amount_cents: 35000,
       }),
       row("store", "Example Store Card", { account_id: "acct-chk", amount_cents: 24040 }),
     ]);
@@ -127,13 +127,13 @@ describe("a new table also settles likely transfers already on this device", () 
       row("refund", "CREDIT BALANCE REFUND", {
         account_id: "acct-card",
         date: "2026-10-04",
-        amount_cents: 442853,
+        amount_cents: 250000,
       }),
-      row("deposit", "EXAMPLE BANK PAYMENT PPD ID: ••3001", {
+      row("deposit", "EXAMPLE BANK PAYMENT PPD ID: ••1234", {
         account_id: "acct-chk",
         date: "2026-10-06",
         direction: "in",
-        amount_cents: 442853,
+        amount_cents: 250000,
       }),
     ]);
     await resortUnsorted(db);
@@ -153,18 +153,18 @@ describe("a new table also settles likely transfers already on this device", () 
         account_id: "acct-card",
         direction: "in",
         date: "2026-10-10",
-        amount_cents: 19080,
+        amount_cents: 15000,
       }),
-      row("autopay", "EXAMPLE CREDIT CRD AUTOPAY PPD ID: ••9224", {
+      row("autopay", "EXAMPLE CREDIT CRD AUTOPAY PPD ID: ••4321", {
         account_id: "acct-chk",
         date: "2026-10-13",
-        amount_cents: 19080,
+        amount_cents: 15000,
       }),
       row("alone", "AUTOMATIC PAYMENT - THANK", {
         account_id: "acct-card",
         direction: "in",
         date: "2026-07-10",
-        amount_cents: 19080,
+        amount_cents: 15000,
       }),
     ]);
     await resortUnsorted(db);

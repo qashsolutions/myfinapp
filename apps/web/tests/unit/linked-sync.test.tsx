@@ -181,7 +181,7 @@ describe("linked sync (chunk 3.3)", () => {
       "bc1",
       page({
         added: [
-          txn({ description: "CITI AUTOPAY PAYMENT 0042 WEB ID: CITICARDAP", amount_cents: 50000 }),
+          txn({ description: "CITI AUTOPAY PAYMENT 1234 WEB ID: EXAMPLECO", amount_cents: 35000 }),
         ],
       }),
       NOW,
@@ -202,14 +202,14 @@ describe("linked sync (chunk 3.3)", () => {
             account_id: "acc-cc",
             date: "2026-10-04",
             description: "CREDIT BALANCE REFUND",
-            amount_cents: 442853,
+            amount_cents: 250000,
           }),
           txn({
             transaction_id: "d1",
             date: "2026-10-06",
             direction: "in",
-            description: "EXAMPLE BANK PAYMENT PPD ID: 3001",
-            amount_cents: 442853,
+            description: "EXAMPLE BANK PAYMENT PPD ID: 1234",
+            amount_cents: 250000,
           }),
         ],
       }),

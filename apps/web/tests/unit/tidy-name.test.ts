@@ -3,10 +3,12 @@ import { tidyName } from "../../src/lib/tidyName.ts";
 /** Bank text as a name people read (November 30, 2026); made-up examples. */
 describe("tidyName", () => {
   it("drops the network's ID tail, masked digits and reference numbers", () => {
-    expect(tidyName("EXAMPLE PAYROLL PPD ID: ••1103")).toBe("Example Payroll");
-    expect(tidyName("CHASE CREDIT CRD AUTOPAY PPD ID: ••9224")).toBe("Chase Credit Crd Autopay");
-    expect(tidyName("CITI CARD ONLINE PAYMENT ••2871 WEB ID: CITICTP")).toBe(
-      "Citi Card Online Payment",
+    expect(tidyName("EXAMPLE PAYROLL PPD ID: ••1234")).toBe("Example Payroll");
+    expect(tidyName("EXAMPLE CREDIT CRD AUTOPAY PPD ID: ••4321")).toBe(
+      "Example Credit Crd Autopay",
+    );
+    expect(tidyName("EXAMPLE CARD ONLINE PAYMENT ••5678 WEB ID: EXAMPLECO")).toBe(
+      "Example Card Online Payment",
     );
     expect(tidyName("Online Transfer from CHK ...3363 transaction#: ••3809")).toBe(
       "Online Transfer from CHK ...3363",

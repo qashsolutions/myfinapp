@@ -1,6 +1,6 @@
 /**
  * A bank's description as a name people read (November 30, 2026; found linking a real bank:
- * "VIRTUSA PAYROLL PPD ID: ••1103"). Drops the transfer network's tail (PPD / CCD / WEB / TEL ID
+ * "EXAMPLE PAYROLL PPD ID: ••1234"). Drops the transfer network's tail (PPD / CCD / WEB / TEL ID
  * and what follows), masked digits ("••1234"), reference numbers ("#123", "transaction#: 99"),
  * and Title Cases text written all in capitals. Display only: matching always uses the bank's
  * own text (`db.bankText`), never this.
