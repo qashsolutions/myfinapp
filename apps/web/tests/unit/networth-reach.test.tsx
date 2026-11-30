@@ -78,11 +78,17 @@ describe("Ahead", () => {
     expect(ahead).toHaveTextContent("An illustration, not a prediction or advice.");
   });
 
-  it("says how to start when nothing could grow", async () => {
-    await own([["vehicle", "Car", 1000000]]);
+  it("with nothing that could grow, one next step replaces two filler cards (round 8)", async () => {
+    await own([
+      ["savings", "Rainy day", 100000],
+      ["vehicle", "Car", 1000000],
+    ]);
     renderApp("/net-worth");
     const ahead = await screen.findByRole("region", { name: "Net worth ahead" });
-    expect(ahead).toHaveTextContent("StartAdd investments or retirement. See how they could grow.");
+    expect(ahead).toHaveTextContent("NextAdd investments to see them grow.");
+    expect(within(ahead).getByRole("button", { name: "+ Add investments" })).toBeInTheDocument();
+    // The cash-only "Ready … within days" card repeated What you own, so it's gone
+    expect(screen.queryByRole("region", { name: "What you could reach" })).toBeNull();
   });
 
   it("shows a net worth below zero with its sign", async () => {

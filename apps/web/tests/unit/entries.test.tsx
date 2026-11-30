@@ -35,11 +35,11 @@ describe("manual entries live only on the device", () => {
 
     expect(screen.getByRole("radio", { name: "Money out" })).toBeChecked();
     const chips = screen.getByRole("group", { name: "Category" });
-    expect(
-      within(chips)
-        .getAllByRole("radio")
-        .map((r) => r.getAttribute("value")),
-    ).toHaveLength(12);
+    // Six to scan, then More for the rest (round 8, November 30, 2026)
+    expect(within(chips).getAllByRole("radio")).toHaveLength(6);
+    await user.click(within(chips).getByRole("button", { name: "More" }));
+    expect(within(chips).getAllByRole("radio")).toHaveLength(12);
+    expect(within(chips).getByRole("button", { name: "+ New" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Amount"), "1,234.56");
     await user.type(screen.getByLabelText("Merchant"), "Corner Market");
     expect(screen.getByLabelText("Account")).toHaveDisplayValue("Cash");

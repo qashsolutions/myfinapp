@@ -1,4 +1,4 @@
-import { Card } from "@stackd/ui";
+import { Button, Card } from "@stackd/ui";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
@@ -41,6 +41,9 @@ export function ReachCard({ summary }: { summary: NetWorthSummary }) {
   const parts = reachOf(summary);
   const total = parts.reduce((n, p) => n + p.cents, 0);
   if (total <= 0) return null;
+  // Nothing in investments or retirement: Reach only repeats What you own, so Ahead's one next
+  // step stands alone (round 8, November 30, 2026).
+  if ((parts[1]?.cents ?? 0) + (parts[2]?.cents ?? 0) <= 0) return null;
   const within = (parts[0]?.cents ?? 0) + (parts[1]?.cents ?? 0);
   return (
     <Card as="section" aria-label="What you could reach" className="worth-reach">
@@ -156,13 +159,25 @@ const dollars = (cents: number) => `${cents < 0 ? "−" : ""}${formatWholeDollar
 
 const pct = (bps: number) => `${(bps / 100).toFixed(bps % 100 === 0 ? 0 : 1)}%`;
 
-export function AheadCard({ summary }: { summary: NetWorthSummary }) {
+export function AheadCard({
+  summary,
+  onAdd,
+}: {
+  summary: NetWorthSummary;
+  /** Opens Add something you own on investments: the one next step (round 8). */
+  onAdd?: () => void;
+}) {
   const { points, rates, invested } = useAhead(summary);
   if (invested <= 0)
     return (
       <Card as="section" aria-label="Net worth ahead" className="worth-ahead">
-        <Word>Start</Word>
-        <p className="worth-ahead__line">Add investments or retirement. See how they could grow.</p>
+        <Word>Next</Word>
+        <p className="worth-ahead__line">Add investments to see them grow.</p>
+        {onAdd ? (
+          <Button variant="secondary" size="sm" onClick={onAdd}>
+            + Add investments
+          </Button>
+        ) : null}
       </Card>
     );
   if (!points || !rates) return null;

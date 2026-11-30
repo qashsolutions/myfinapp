@@ -1,4 +1,5 @@
 import { daysInMonthOf, utcMs } from "@stackd/rules/dates";
+import { compareText } from "@stackd/rules/text";
 import { Card, List, ProgressBar } from "@stackd/ui";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
@@ -83,7 +84,8 @@ export function BudgetHomeCard({
       ? over
       : budget.method === "zero_based" && unassigned > 0
         ? `${formatCents(unassigned)} left to assign`
-        : `${formatCents(spendable)} left · ${days} ${days === 1 ? "day" : "days"} to go`;
+        : // "of plan": never read as the hero's "kept" (round 8, November 30, 2026)
+          `${formatCents(spendable)} left of plan · ${days} ${days === 1 ? "day" : "days"} to go`;
   return (
     <Link to="/budget" className="card-link" aria-label="Open Budget">
       <Card as="section" aria-labelledby="home-budget">
@@ -117,7 +119,8 @@ export function JarsHomeCard({
       <h2 className="sk-card__title" id="home-jars">
         Jars · {jars.length}
       </h2>
-      <Word>{behind ? "Behind" : started ? "Saving" : "Start"}</Word>
+      {/* Each empty card says its own state, never the same "Start" (round 8). */}
+      <Word>{behind ? "Behind" : started ? "Saving" : "Empty"}</Word>
       <p className="sk-card__eyebrow">
         {behind
           ? `${behind.title} is ${formatCents(behind.behind_cents)} behind its pace`
@@ -141,6 +144,17 @@ export function ChallengeHomeCard({ group, today }: { group: GroupSummary; today
   const reached = group.my_progress_bps >= 10000;
   const started = group.my_progress_bps > 0;
   const [day, total] = challengeDay(today, group.start_date, group.end_date);
+  // Its own state (round 8): the last day and the end say so; 0% is "Not yet", never "Start".
+  const ended = compareText(today, group.end_date) > 0;
+  const word = reached
+    ? "Reached"
+    : ended
+      ? "Ended"
+      : today === group.end_date
+        ? "Last day"
+        : started
+          ? "Saving"
+          : "Not yet";
   return (
     <Link
       to={`/groups/${group.id}`}
@@ -151,9 +165,10 @@ export function ChallengeHomeCard({ group, today }: { group: GroupSummary; today
         <h2 className="sk-card__title" id="home-challenge">
           Challenge
         </h2>
-        <Word>{reached ? "Reached" : started ? "Saving" : "Start"}</Word>
+        <Word>{word}</Word>
         <p className="sk-card__eyebrow">
-          {group.name} · {percentText(group.my_progress_bps)} · day {day} of {total}
+          {group.name} · {percentText(group.my_progress_bps)}
+          {ended ? "" : ` · day ${day} of ${total}`}
         </p>
         <ProgressBar
           fraction={Math.max(0, Math.min(1, group.my_progress_bps / 10000))}

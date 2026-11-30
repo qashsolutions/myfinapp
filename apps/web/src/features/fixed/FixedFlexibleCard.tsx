@@ -159,6 +159,23 @@ export function FixedFlexibleMonthCard({
   const view = useFixedFlexible(asOf, today);
   const lookups = useLookups();
   if (!view || view.word === "Start") return null;
+  // No bills confirmed: all of it reads flexible, so a bar and "Kept" add nothing under the
+  // month's own Kept. One word, one line, the one action (round 8, November 30, 2026).
+  if (!inReview && noBills(view.current))
+    return (
+      <Card as="section" aria-labelledby="money-fixed">
+        <h2 className="sk-card__title" id="money-fixed">
+          Fixed vs flexible
+        </h2>
+        <Word>Confirm</Word>
+        <p className="fixed-line">See what's fixed each month.</p>
+        <p className="fixed-more">
+          <Link to="/bills" className="auth__link">
+            Confirm your bills
+          </Link>
+        </p>
+      </Card>
+    );
   return (
     <Card as="section" aria-labelledby="money-fixed">
       <h2 className="sk-card__title" id="money-fixed">

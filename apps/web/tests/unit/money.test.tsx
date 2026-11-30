@@ -100,9 +100,14 @@ describe("Money in & out", () => {
     await waitFor(() => expect(within(stats).getByText("$412.00")).toBeInTheDocument());
     expect(within(stats).getByText("+$5,200.00")).toBeInTheDocument();
     expect(within(stats).getByText("−$4,788.00")).toBeInTheDocument();
+    // One idea a line, and money moved never reads like money lost (round 8, November 30, 2026)
     expect(screen.getByText(/vs September: you kept/)).toHaveTextContent(
-      "vs September: you kept $96.00 more · transfers excluded ($1,200.00)",
+      "vs September: you kept $96.00 more",
     );
+    expect(screen.getByText(/vs September: you kept/)).not.toHaveTextContent("transfers");
+    expect(screen.getByText("$1,200.00 moved between your accounts")).toBeInTheDocument();
+    // Two weeks with entries so far: the weekly In vs Out bars show
+    expect(screen.getByRole("region", { name: "In vs out by week" })).toBeInTheDocument();
     const byCategory = screen.getByRole("region", { name: "By category" });
     expect(within(byCategory).getByText("Rent")).toBeInTheDocument();
     expect(within(byCategory).getByText("$1,650.00")).toBeInTheDocument();
@@ -125,6 +130,19 @@ describe("Money in & out", () => {
     await waitFor(() => expect(within(stats).getByText("Over")).toBeInTheDocument());
     expect(within(stats).getByText("$588.00")).toBeInTheDocument();
     expect(within(stats).queryByText("Kept")).toBeNull();
+  });
+
+  it("one week of entries draws no one-bar chart (round 8)", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.bulkAdd([
+      entry("w1", "2026-10-09", 240000, "in", "cat-paycheck", "acct-cash"),
+      entry("w2", "2026-10-10", 4217, "out", "cat-groceries", "acct-cash"),
+    ]);
+    await renderSignedIn("/money");
+    const stats = await screen.findByRole("group", { name: "This month" });
+    await waitFor(() => expect(within(stats).getByText("+$2,400.00")).toBeInTheDocument());
+    expect(screen.queryByRole("region", { name: "In vs out by week" })).toBeNull();
   });
 
   it("never compares with a month the data only partly covers: two days of September (invariant 51)", async () => {
