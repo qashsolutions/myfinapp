@@ -151,12 +151,13 @@ test("@phone a jar of my own: wrong values said in the sheet, deposits, pause, m
   const progress = page.getByRole("region", { name: "Progress" });
   await expect(progress.getByRole("img", { name: "0 percent" })).toBeVisible();
   await expect(progress).toContainText(`Save $300.00 for Bike fund by ${dayLabel(due)}`);
-  // Milestones are on by default at 25%, 50% and 75% of the target.
+  // Milestones are on by default at 25%, 50% and 75% of the target: one line says what's next.
   const milestones = page.getByRole("region", { name: "Milestones" });
-  await expect(milestones).toContainText("25% · $75.00");
+  await expect(milestones).toContainText("Next: 25% at $75.00");
   await expect(milestones).toContainText("75% · $225.00");
-  // Nothing saved yet: no money to move.
-  await expect(page.getByRole("button", { name: "Move money" })).toBeDisabled();
+  // Nothing saved yet: Move money says why instead of greying out (never a dead button).
+  await page.getByRole("button", { name: "Move money" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Nothing in this jar to move yet.");
 
   // A quick chip, then Other amount: garbage is said, a real amount logs.
   await page.getByRole("button", { name: "+$100.00" }).click();

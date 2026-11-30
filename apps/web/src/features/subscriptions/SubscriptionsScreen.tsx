@@ -5,7 +5,7 @@ import "../pwa/pwa.css";
 import "../receipts/receipts.css";
 import "./subscriptions.css";
 
-import { Button, Card, Chip, Illustration, ProgressBar, Sheet } from "@stackd/ui";
+import { Button, buttonClass, Card, Chip, Illustration, ProgressBar, Sheet } from "@stackd/ui";
 import { useState } from "react";
 import { Link } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
@@ -59,13 +59,20 @@ export function SubscriptionsScreen() {
       {!view ? (
         <p className="auth__hint">Adding it up…</p>
       ) : view.subscriptions.length === 0 ? (
-        <Card>
+        // Empty: the next step, never a sentence pointing at nothing (round 8).
+        <Card as="div" role="group" aria-label="No subscriptions yet">
           <Illustration name="card" tone="a2" />
-          <Word>None</Word>
-          <p>
-            No subscriptions yet. Confirm bills Qash finds in your statements. Or count one of your
-            bills below.
-          </p>
+          <Word>Start</Word>
+          {view.others.length > 0 ? (
+            <p>Tap “It's a subscription” below.</p>
+          ) : (
+            <>
+              <p>Confirm your bills first.</p>
+              <Link className={buttonClass({ variant: "secondary" })} to="/bills">
+                Go to Bills
+              </Link>
+            </>
+          )}
         </Card>
       ) : (
         <Card as="section" aria-label="A year of subscriptions">
