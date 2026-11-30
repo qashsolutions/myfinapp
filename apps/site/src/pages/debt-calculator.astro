@@ -1,0 +1,188 @@
+---
+import PageHero from "../components/PageHero.astro";
+import Base from "../layouts/Base.astro";
+import { MAX_DEBTS } from "../calc/debtCalc.ts";
+import { NAME } from "../data/site.ts";
+
+// A free debt payoff calculator (owner decision, November 30, 2026): the app's own engine,
+// bills.payoff_plan, run on this page. No request leaves it and nothing is stored
+// (tests/pages.test.ts checks its script for any way to send).
+const START_ROWS = 3;
+---
+
+<Base title="Debt payoff calculator" description={`See your debt-free month, free. Highest rate first or smallest balance first, side by side. It runs on this page and nothing is sent. The same math as the ${NAME} app.`}>
+  <PageHero pill="Free tool" title="Debt payoff" accent="calculator" lede="See your debt-free month. Runs on this page. Nothing is sent." />
+
+  <form id="calc" class="card calc" aria-label="Your debts" novalidate>
+    <ol id="calc-rows" class="calc__rows">
+      {
+        Array.from({ length: START_ROWS }, (_, i) => (
+          <li class="calc__row">
+            <fieldset class="calc__debt">
+              <legend>Debt {i + 1}</legend>
+              <div class="field">
+                <label for={`name-${i}`}>Name (optional)</label>
+                <input id={`name-${i}`} autocomplete="off" maxlength="40" />
+              </div>
+              <div class="field">
+                <label for={`balance-${i}`}>Balance, $</label>
+                <input id={`balance-${i}`} inputmode="decimal" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for={`apr-${i}`}>Rate (APR), %</label>
+                <input id={`apr-${i}`} inputmode="decimal" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for={`minimum-${i}`}>Minimum a month, $</label>
+                <input id={`minimum-${i}`} inputmode="decimal" autocomplete="off" />
+              </div>
+            </fieldset>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="calc__add">
+      <button id="calc-add" class="button button--secondary" type="button" data-max={MAX_DEBTS}>+ Add a debt</button>
+    </p>
+    <div class="field">
+      <label for="extra">Extra each month, $ (optional)</label>
+      <input id="extra" inputmode="decimal" autocomplete="off" />
+    </div>
+    <p id="calc-error" class="notice notice--danger" role="alert" hidden></p>
+    <button class="button" type="submit">See my plan</button>
+    <p class="fine calc__fine">Runs on this page. Nothing is sent.</p>
+  </form>
+
+  <noscript><p class="notice">This calculator needs JavaScript turned on.</p></noscript>
+
+  <section id="calc-result" class="calc__result" aria-labelledby="calc-result-h" aria-live="polite" hidden>
+    <h2 id="calc-result-h" tabindex="-1">Your plan</h2>
+    <div class="calc__orders">
+      <div class="card calc__order">
+        <p class="eyebrow">Highest rate first</p>
+        <p class="calc__word" data-out="avalanche-month"></p>
+        <p data-out="avalanche-interest"></p>
+        <ol class="calc__list" data-out="avalanche-list"></ol>
+      </div>
+      <div class="card calc__order">
+        <p class="eyebrow">Smallest balance first</p>
+        <p class="calc__word" data-out="snowball-month"></p>
+        <p data-out="snowball-interest"></p>
+        <ol class="calc__list" data-out="snowball-list"></ol>
+      </div>
+    </div>
+    <p class="notice calc__extra" data-out="extra"></p>
+    <p class="fine">An illustration from your numbers, not advice.</p>
+  </section>
+
+  <h2>How it works</h2>
+  <p>Each month every debt pays its minimum. The extra goes to one debt first. A paid-off debt's minimum then moves on.</p>
+  <p>Interest is the rate split into 12 months. Your lender's math may differ a little.</p>
+  <p>The {NAME} app does this with your debts. It updates as you pay.</p>
+
+  <script>
+    // A bundled file, never inline (the site's CSP allows scripts from this origin only).
+    import { compare, MAX_DEBTS, money, monthName, todayIso } from "../calc/debtCalc.ts";
+    import type { PlanSummary } from "../calc/debtCalc.ts";
+
+    const form = document.getElementById("calc") as HTMLFormElement | null;
+    const rowsEl = document.getElementById("calc-rows");
+    const addBtn = document.getElementById("calc-add") as HTMLButtonElement | null;
+    const errorEl = document.getElementById("calc-error");
+    const result = document.getElementById("calc-result");
+
+    const value = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
+    const rowCount = () => rowsEl?.children.length ?? 0;
+    const out = (key: string) => result?.querySelector<HTMLElement>(`[data-out="${key}"]`) ?? null;
+
+    function say(message: string, field: string) {
+      if (!errorEl) return;
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+      (document.getElementById(field) as HTMLInputElement | null)?.focus();
+    }
+
+    addBtn?.addEventListener("click", () => {
+      const n = rowCount();
+      if (!rowsEl || n >= MAX_DEBTS) {
+        // Never a dead button: say why instead of greying it out
+        say(`Up to ${MAX_DEBTS} debts.`, "balance-0");
+        return;
+      }
+      const first = rowsEl.firstElementChild;
+      if (!first) return;
+      const row = first.cloneNode(true) as HTMLElement;
+      for (const legend of row.querySelectorAll("legend")) legend.textContent = `Debt ${n + 1}`;
+      for (const input of row.querySelectorAll("input")) {
+        const key = input.id.replace(/-\d+$/, "");
+        input.id = `${key}-${n}`;
+        input.value = "";
+      }
+      for (const label of row.querySelectorAll("label")) {
+        const key = (label.getAttribute("for") ?? "").replace(/-\d+$/, "");
+        label.setAttribute("for", `${key}-${n}`);
+      }
+      rowsEl.appendChild(row);
+      (document.getElementById(`balance-${n}`) as HTMLInputElement | null)?.focus();
+    });
+
+    form?.addEventListener("input", () => {
+      if (errorEl) errorEl.hidden = true;
+    });
+
+    function fill(key: "avalanche" | "snowball", plan: PlanSummary) {
+      const month = out(`${key}-month`);
+      const interest = out(`${key}-interest`);
+      const list = out(`${key}-list`);
+      if (!month || !interest || !list) return;
+      if (plan.stalled || !plan.debtFreeMonth) {
+        month.textContent = "Stuck";
+        interest.textContent = "A minimum doesn't cover its interest. Pay more each month.";
+        list.replaceChildren();
+        return;
+      }
+      month.textContent = monthName(plan.debtFreeMonth);
+      interest.textContent = `${money(plan.interestCents ?? 0)} interest`;
+      list.replaceChildren(
+        ...plan.order.map((d) => {
+          const li = document.createElement("li");
+          li.textContent = d.payoffMonth ? `${d.label}: paid by ${monthName(d.payoffMonth)}` : d.label;
+          return li;
+        }),
+      );
+    }
+
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const rows = Array.from({ length: rowCount() }, (_, i) => ({
+        name: value(`name-${i}`),
+        balance: value(`balance-${i}`),
+        apr: value(`apr-${i}`),
+        minimum: value(`minimum-${i}`),
+      }));
+      const answer = compare(rows, value("extra"), todayIso());
+      if ("problem" in answer) {
+        say(answer.problem.message, answer.problem.field);
+        return;
+      }
+      if (errorEl) errorEl.hidden = true;
+      const r = answer.result;
+      fill("avalanche", r.avalanche);
+      fill("snowball", r.snowball);
+      const extra = out("extra");
+      if (extra) {
+        const base = r.minimumsOnly;
+        const best = r.avalanche;
+        if (r.extraCents === 0) extra.textContent = "Add an extra amount to see what it saves.";
+        else if (base.stalled || base.months === null)
+          extra.textContent = `With ${money(r.extraCents)} extra, you get there. Minimums alone never do.`;
+        else if (best.months !== null && best.interestCents !== null && base.interestCents !== null)
+          extra.textContent = `${money(r.extraCents)} extra saves ${money(base.interestCents - best.interestCents)} and ${base.months - best.months} months.`;
+      }
+      if (result) {
+        result.hidden = false;
+        result.querySelector("h2")?.focus();
+      }
+    });
+  </script>
+</Base>

@@ -12,6 +12,7 @@ import { UpdateToast } from "../pwa/UpdateToast.tsx";
 const FOOTER_PRODUCT = [
   ["How it works", "/how-it-works"],
   ["Pricing", "/pricing"],
+  ["Debt calculator", "/debt-calculator"],
 ] as const;
 const FOOTER_LEGAL = [
   ["Security", "/security"],
