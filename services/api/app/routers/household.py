@@ -72,6 +72,9 @@ BlobKind = Literal["jars", "summary"]
 class HouseholdMemberOut(BaseModel):
     user_id: uuid.UUID
     display_name: str
+    # False when the person never set a name and `display_name` is the stand-in: the app then
+    # says "your partner" / "You" in its own sentence (round 6, November 29, 2026).
+    named: bool = True
     initial: str
     is_me: bool
     joined_at: datetime
@@ -112,6 +115,7 @@ class YouPayOut(BaseModel):
 
 class PreviewOut(BaseModel):
     invited_by: str
+    invited_by_named: bool = True
     initial: str
     expires_at: datetime
     you_pay: YouPayOut | None = None
@@ -122,6 +126,7 @@ class LeaveOutcomeOut(BaseModel):
 
     user_id: uuid.UUID
     name: str
+    named: bool = True
     is_me: bool
     outcome: Literal["keeps", "own_plan", "seven_days", "same_end", "paused", "unchanged"]
     plan: Literal["private", "connected", "founding"] | None
@@ -197,6 +202,13 @@ def _pending_invite(
     )
 
 
+def _named(user: User | None) -> bool:
+    """Whether the person set a name of their own (deleted people read "Former member")."""
+    if user is None or user.deleted_at is not None:
+        return True
+    return bool((user.display_name or "").strip())
+
+
 def _out(db: DbSession, household: Household, me: uuid.UUID) -> HouseholdOut:
     now = _now()
     members = []
@@ -207,6 +219,7 @@ def _out(db: DbSession, household: Household, me: uuid.UUID) -> HouseholdOut:
             HouseholdMemberOut(
                 user_id=m.user_id,
                 display_name=name,
+                named=_named(user),
                 initial=initial,
                 is_me=m.user_id == me,
                 joined_at=m.joined_at,
@@ -327,6 +340,7 @@ def lookup(
     name, initial = _shown_name(owner) if owner else ("Former member", "-")
     return PreviewOut(
         invited_by=name,
+        invited_by_named=_named(owner),
         initial=initial,
         expires_at=row.expires_at,
         you_pay=_you_pay(db, caller, household) if household else None,
@@ -477,7 +491,11 @@ def leave_preview(
         found = leave_outcome(db, person, now=now)
         out.append(
             LeaveOutcomeOut(
-                user_id=person.id, name=name, is_me=person.id == caller.user.id, **found
+                user_id=person.id,
+                name=name,
+                named=_named(person),
+                is_me=person.id == caller.user.id,
+                **found,
             )
         )
     return out

@@ -320,7 +320,8 @@ def _shared(db: DbSession, caller: Caller) -> dict[str, Any]:
     _, own = effective_plan(db, caller.user.id, tester=False)
     return {
         "shared": shared,
-        "shared_by": _shown_name(person)[0] if person else None,
+        # None when the partner never set a name: the app says "your partner" (round 6).
+        "shared_by": (person.display_name or "").strip() or None if person else None,
         "own_plan": own.plan if own is not None and state["state"] == "subscribed" else None,
     }
 

@@ -3,7 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { closeDb, deleteDb, openDb, seedDefaults } from "../../src/data/db.ts";
 import { resetEntitlements } from "../../src/features/billing/entitlements.ts";
 import { addGoalEvent, createGoal } from "../../src/features/goals/useGoals.ts";
-import { syncHousehold } from "../../src/features/household/householdSync.ts";
+import {
+  HOUSEHOLD_ID,
+  HOUSEHOLD_KEY,
+  PARTNER_SUMMARY,
+  SHARE_SUMMARY,
+  syncHousehold,
+} from "../../src/features/household/householdSync.ts";
 import {
   emptyHouseholds,
   type FakeHouseholds,
@@ -151,5 +157,75 @@ describe("Couples & household", () => {
       households.rows[0]?.members.filter((m) => m.left_at === null).map((m) => m.user_id),
     ).toEqual(["u2"]);
     view.unmount();
+  });
+
+  it("someone with no name reads as your partner, never the stand-in Member (round 6)", async () => {
+    const user = userEvent.setup();
+    const households: FakeHouseholds = emptyHouseholds();
+    const nameless = readySession({
+      user: { id: "u1", email: "maya@example.com", display_name: null, look: "modern" },
+    });
+    installFakeApi({ session: nameless, billing: connected(), households });
+    let view = renderApp("/me/household");
+    await user.click(await screen.findByRole("button", { name: "Make an invite link" }));
+    const linkText = (await screen.findByText(/\/household\/join\?code=/)).textContent ?? "";
+    const url = new URL(linkText.replace("Invite link: ", "").trim(), "http://localhost");
+    view.unmount();
+
+    await switchUser("u2");
+    installFakeApi({ session: dev(), billing: freeBilling(), households });
+    view = renderApp(`/household/join?code=${url.searchParams.get("code")}${url.hash}`);
+    expect(await screen.findByText(/invited you to share a household/)).toHaveTextContent(
+      "Your partner invited you to share a household.",
+    );
+    expect(screen.queryByText(/Member/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Join your partner's household" }));
+    const members = await screen.findByRole("region", { name: "Household" });
+    expect(members).toHaveTextContent("Your partner");
+    expect(members).toHaveTextContent("Dev P. (you)");
+    expect(members).not.toHaveTextContent("Member");
+    view.unmount();
+
+    // Back as the nameless owner: "You", the partner's name, and the month together
+    await switchUser("u1");
+    const api = installFakeApi({ session: nameless, billing: connected(), households });
+    api.recovery.setting = { on: false, possible: true, partner_name: null };
+    const db = openDb("u1");
+    await seedDefaults(db);
+    const at = new Date().toISOString();
+    const d = new Date();
+    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+    await db.settings.bulkPut([
+      { key: HOUSEHOLD_ID, value: households.rows[0]?.id, updated_at: at },
+      { key: HOUSEHOLD_KEY, value: url.hash.replace(/^#k=/, ""), updated_at: at },
+      { key: SHARE_SUMMARY, value: true, updated_at: at },
+      {
+        key: PARTNER_SUMMARY,
+        value: {
+          version: 1,
+          member_id: "u2",
+          month,
+          in_cents: 100000,
+          out_cents: 150000,
+          updated_at: at,
+        },
+        updated_at: at,
+      },
+    ]);
+    renderApp("/me/household");
+    const mine = await screen.findByRole("region", { name: "Household" });
+    expect(mine).toHaveTextContent("You");
+    expect(mine).not.toHaveTextContent("Member");
+    // The server sends no partner name when there is none: lower case mid-sentence, capital first
+    const help = await screen.findByRole("switch", {
+      name: "Let your partner help me get back in",
+    });
+    expect(help.closest("label")?.parentElement ?? document.body).toHaveTextContent(
+      "Lost every passkey? Your partner can let you in",
+    );
+    const together = await screen.findByRole("region", { name: "Month together" });
+    await waitFor(() => expect(together).toHaveTextContent("Together"));
+    expect(together).toHaveTextContent("Over$500.00");
+    expect(together).not.toHaveTextContent("−");
   });
 });

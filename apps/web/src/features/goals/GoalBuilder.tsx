@@ -1,4 +1,5 @@
 import "./goals.css";
+import { partnerName } from "../household/names.ts";
 import "../entries/entries.css";
 import "../auth/auth.css";
 
@@ -698,7 +699,7 @@ export function GoalBuilder() {
           <Toggle
             checked={share}
             onChange={setShare}
-            label={`Share with ${partner.display_name}`}
+            label={`Share with ${partnerName(partner)}`}
             description="Both of you can log deposits. The jar shows who added what."
           />
         </Card>

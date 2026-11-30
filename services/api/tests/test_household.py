@@ -248,3 +248,29 @@ def test_one_person_is_in_one_household_at_most() -> None:
         with pytest.raises(sqlalchemy.exc.IntegrityError):
             db.flush()
         db.rollback()
+
+
+def test_a_person_with_no_name_is_flagged_so_the_app_says_your_partner() -> None:
+    """Round 6 (November 29, 2026): with no name set, the stand-in "Member" read as "Join
+    Member's household". Each place a name is sent says whether it is the person's own."""
+    maya, _ = member("Maya R.", "connected")
+    client = new_client()
+    sign_up(client, f"anon+{uuid.uuid4().hex[:6]}@example.com", FakeAuthenticator())
+    code = maya.post("/api/household/invites").json()["code"]
+
+    preview = client.post("/api/household/lookup", json={"code": code}).json()
+    assert preview["invited_by_named"] is True
+
+    nameless_owner = new_client()
+    sign_up(nameless_owner, f"anon2+{uuid.uuid4().hex[:6]}@example.com", FakeAuthenticator())
+    grant_plan(nameless_owner.get("/api/auth/session").json()["user"]["id"], "connected")
+    code2 = nameless_owner.post("/api/household/invites").json()["code"]
+    preview = client.post("/api/household/lookup", json={"code": code2}).json()
+    assert preview["invited_by_named"] is False
+
+    assert client.post("/api/household/join", json={"code": code2}).status_code == 200
+    members = client.get("/api/household").json()["household"]["members"]
+    assert [m["named"] for m in members] == [False, False]
+    lines = client.get("/api/household/leave/preview").json()
+    assert {line["named"] for line in lines} == {False}
+    assert client.get("/api/billing").json()["shared_by"] is None

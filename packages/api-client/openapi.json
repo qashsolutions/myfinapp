@@ -2261,6 +2261,11 @@
             "title": "Joined At",
             "type": "string"
           },
+          "named": {
+            "default": true,
+            "title": "Named",
+            "type": "boolean"
+          },
           "user_id": {
             "format": "uuid",
             "title": "User Id",
@@ -2692,6 +2697,11 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "named": {
+            "default": true,
+            "title": "Named",
+            "type": "boolean"
           },
           "outcome": {
             "enum": [
@@ -3715,6 +3725,11 @@
           "invited_by": {
             "title": "Invited By",
             "type": "string"
+          },
+          "invited_by_named": {
+            "default": true,
+            "title": "Invited By Named",
+            "type": "boolean"
           },
           "you_pay": {
             "anyOf": [

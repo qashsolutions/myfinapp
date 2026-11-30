@@ -1,4 +1,5 @@
 import "./household.css";
+import { partnerName, partnerPossessive } from "./names.ts";
 import "../auth/auth.css";
 
 import { Button, Card } from "@stackd/ui";
@@ -26,6 +27,7 @@ export function JoinHousehold() {
   const key = new URLSearchParams(hash.replace(/^#/, "")).get("k") ?? "";
   const [preview, setPreview] = useState<{
     invited_by: string;
+    invited_by_named?: boolean;
     initial: string;
     you_pay?: { label: string; source: "stripe" | "apple" | "google" } | null;
   } | null>(null);
@@ -83,6 +85,10 @@ export function JoinHousehold() {
     navigate(stopMine ? "/me/plan?stop=1" : "/me/household", { replace: true });
   }
 
+  const inviter = preview
+    ? { display_name: preview.invited_by, named: preview.invited_by_named }
+    : null;
+
   return (
     <>
       <ScreenHeader title="Join a household" actions={null} back="/me" />
@@ -100,7 +106,7 @@ export function JoinHousehold() {
             <span className="avatar" aria-hidden="true" style={{ marginRight: 8 }}>
               {preview.initial}
             </span>
-            <strong>{preview.invited_by}</strong> invited you to share a household.
+            <strong>{partnerName(inviter, true)}</strong> invited you to share a household.
           </p>
           <p className="auth__hint">
             One price covers you both. Their plan covers you, no trial or card. It ends for both,
@@ -147,7 +153,7 @@ export function JoinHousehold() {
               onClick={() => void join()}
               disabled={busy || !key || local?.householdId !== null}
             >
-              Join {preview.invited_by}'s household
+              Join {partnerPossessive(inviter)} household
             </Button>
           )}
         </Card>

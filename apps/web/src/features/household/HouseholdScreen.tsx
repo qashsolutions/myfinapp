@@ -1,4 +1,6 @@
 import "./household.css";
+import { Word } from "../../app/layout/Word.tsx";
+import { partnerName } from "./names.ts";
 import "../auth/auth.css";
 import "../groups/groups.css";
 
@@ -191,7 +193,7 @@ export function HouseholdScreen() {
   const nameOf = (id: string) =>
     id === userId
       ? "You"
-      : (household?.members.find((m) => m.user_id === id)?.display_name ?? "Partner");
+      : partnerName(household?.members.find((m) => m.user_id === id) ?? null, true);
 
   // A partner on any plan sees the household they are in; starting one needs Connected.
   if (!entitlements.household && status && !household) {
@@ -244,7 +246,13 @@ export function HouseholdScreen() {
                     {m.initial}
                   </span>
                 }
-                label={m.is_me ? `${m.display_name} (you)` : m.display_name}
+                label={
+                  m.is_me
+                    ? m.named === false
+                      ? "You"
+                      : `${m.display_name} (you)`
+                    : partnerName(m, true)
+                }
                 sublabel={m.user_id === household.owner_id ? "Started the household" : "Partner"}
               />
             ))}
@@ -283,26 +291,37 @@ export function HouseholdScreen() {
               checked={local?.shareSummary ?? false}
               onChange={(on) => void setShareSummary(db, userId, on)}
               label="Share my month totals"
-              description={`${partner.display_name} sees your month's In and Out. They never see an entry. Both must share to see it together.`}
+              description={`${partnerName(partner, true)} sees your month's In and Out. They never see an entry. Both must share to see it together.`}
             />
             {together ? (
-              <div className="together" style={{ marginTop: 12 }}>
-                <div>
-                  <div className="together__label">In</div>
-                  <div className="together__value">{formatCents(together.in_cents)}</div>
+              <>
+                <Word>Together</Word>
+                <p className="sk-card__eyebrow">{formatMonth(today)}, both of you</p>
+                <div className="together" style={{ marginTop: 12 }}>
+                  <div>
+                    <div className="together__label">In</div>
+                    <div className="together__value">{formatCents(together.in_cents)}</div>
+                  </div>
+                  <div>
+                    <div className="together__label">Out</div>
+                    <div className="together__value">{formatCents(together.out_cents)}</div>
+                  </div>
+                  <div>
+                    {/* Home's words: "Over" with the amount, never a minus "Kept" */}
+                    <div className="together__label">
+                      {together.net_cents < 0 ? "Over" : "Kept"}
+                    </div>
+                    <div className="together__value">
+                      {formatCents(
+                        together.net_cents < 0 ? -together.net_cents : together.net_cents,
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div className="together__label">Out</div>
-                  <div className="together__value">{formatCents(together.out_cents)}</div>
-                </div>
-                <div>
-                  <div className="together__label">Kept</div>
-                  <div className="together__value">{formatCents(together.net_cents)}</div>
-                </div>
-              </div>
+              </>
             ) : local?.shareSummary ? (
               <p className="sk-card__eyebrow" style={{ marginTop: 8 }}>
-                {formatMonth(today)} together appears once {partner.display_name} shares too.
+                {formatMonth(today)} together appears once {partnerName(partner)} shares too.
               </p>
             ) : null}
           </Card>
@@ -313,7 +332,7 @@ export function HouseholdScreen() {
             {shared && shared.length === 0 ? (
               <Card>
                 <p>
-                  No shared jars yet. New jars can be shared with {partner.display_name}.{" "}
+                  No shared jars yet. New jars can be shared with {partnerName(partner)}.{" "}
                   <Link to="/goals/new" className="auth__link">
                     New jar
                   </Link>
@@ -378,6 +397,7 @@ export function HouseholdScreen() {
 type LeaveOutcome = {
   user_id: string;
   name: string;
+  named?: boolean;
   is_me: boolean;
   outcome: "keeps" | "own_plan" | "seven_days" | "same_end" | "paused" | "unchanged";
   plan: "private" | "connected" | "founding" | null;
@@ -390,28 +410,30 @@ const PLAN_LABELS = { private: "Private", connected: "Connected", founding: "Fou
 export function outcomeLine(o: LeaveOutcome): string {
   const plan = o.plan ? PLAN_LABELS[o.plan] : "";
   const until = o.until ? formatDate(o.until) : "";
+  // Every line about the other person starts with their name.
+  const name = partnerName({ display_name: o.name, named: o.named }, true);
   switch (o.outcome) {
     case "keeps":
-      return o.is_me ? `You keep ${plan}.` : `${o.name} keeps ${plan}.`;
+      return o.is_me ? `You keep ${plan}.` : `${name} keeps ${plan}.`;
     case "own_plan":
       return o.is_me
         ? `You go back to your own ${plan}.`
-        : `${o.name} goes back to their own ${plan}.`;
+        : `${name} goes back to their own ${plan}.`;
     case "seven_days":
       return o.is_me
         ? `You have 7 days, until ${until}. Pick a plan or download your data.`
-        : `${o.name} has 7 days, until ${until}. They pick a plan or download their data.`;
+        : `${name} has 7 days, until ${until}. They pick a plan or download their data.`;
     case "same_end":
       return o.is_me
         ? `Your plan already ended. You keep the same date, ${until}.`
-        : `${o.name}'s plan already ended. They keep the same date, ${until}.`;
+        : `${name}'s plan already ended. They keep the same date, ${until}.`;
     case "paused":
       return o.is_me
         ? "Your plan stays paused until its payment settles. Then you have 7 days."
-        : `${o.name}'s plan stays paused until its payment settles. Then they have 7 days.`;
+        : `${name}'s plan stays paused until its payment settles. Then they have 7 days.`;
     default:
       return o.is_me
         ? "Your own plan carries on as it is."
-        : `${o.name}'s own plan carries on as it is.`;
+        : `${name}'s own plan carries on as it is.`;
   }
 }

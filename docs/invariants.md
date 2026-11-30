@@ -967,6 +967,12 @@ written against both.
     subscription schedule controls it, `stripe_billing._update_subscription` releases the
     schedule and tries once more (cancel, resume and every switch). `test_billing_cancel.py`
     "a subscription under a schedule is released, then cancelled"
+110. **A day promised in an email is the person's own day** (November 29, 2026; found testing
+    the household in the browser: leaving said "until Dec 6" on screen and the email said "stays
+    open until December 7", the UTC day of an evening end in the US). `plan_lifecycle._day`
+    prints every plan email's date in the time zone the person's alerts use (UTC when unset),
+    as the consent lines already did (`consent_text.day`). Security alerts name UTC outright.
+    `test_plan_end.py` "names the closing day in the person's own time zone"
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

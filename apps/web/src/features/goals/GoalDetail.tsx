@@ -1,4 +1,5 @@
 import "./goals.css";
+import { partnerName } from "../household/names.ts";
 import "../auth/auth.css";
 
 import { Button, Card, Chip } from "@stackd/ui";
@@ -351,9 +352,11 @@ export function GoalDetail() {
                   ? ` · ${
                       !e.member_id || e.member_id === userId
                         ? "you"
-                        : (householdStatus?.household?.members.find(
-                            (m) => m.user_id === e.member_id,
-                          )?.display_name ?? "partner")
+                        : partnerName(
+                            householdStatus?.household?.members.find(
+                              (m) => m.user_id === e.member_id,
+                            ) ?? null,
+                          )
                     }`
                   : ""}
               </span>

@@ -36,7 +36,9 @@ from sqlalchemy.orm import Session as DbSession
 from app.models.billing import Subscription
 from app.models.household import HouseholdMember
 from app.models.linking import BankConnection
+from app.models.notification import NotificationSettings
 from app.models.user import User
+from app.rules_server import notify as notify_rules
 from app.rules_server.entitlements import (
     access,
     active_subscription,
@@ -61,8 +63,15 @@ from app.services.plan_end import end_reason
 from app.services.stripe_billing import is_blocked
 
 
-def _day(when: datetime) -> str:
-    return f"{when:%B} {when.day}, {when.year}"
+def _day(db: DbSession, user: User, when: datetime) -> str:
+    """The calendar day in the person's own time zone (the one alerts use; UTC when they never
+    set one). In UTC an evening end in the US read as the next day, promising a day more than
+    the account had (round 6, November 29, 2026)."""
+    tz = db.scalar(
+        select(NotificationSettings.timezone).where(NotificationSettings.user_id == user.id)
+    )
+    local = when.astimezone(notify_rules.zone(tz or "UTC"))
+    return f"{local:%B} {local.day}, {local.year}"
 
 
 def _ending(db: DbSession, user: User, now: datetime) -> tuple[datetime, bool] | None:
@@ -225,7 +234,7 @@ def _one(
             sender.send(
                 email.plan_ending_message(
                     user.email,
-                    _day(end),
+                    _day(db, user, end),
                     plan_link(),
                     trial,
                     shared=shared,
@@ -302,28 +311,35 @@ def _one(
     elif user.lapsed_notice_for != ended:
         founding = reason == "founding"
         if blocked:
-            sender.send(email.plan_ended_payment_returned_message(user.email, _day(delete_at)))
+            sender.send(
+                email.plan_ended_payment_returned_message(user.email, _day(db, user, delete_at))
+            )
         elif reason == "holder_lost":
             sender.send(
-                email.household_plan_ended_message(user.email, _day(delete_at), plan_link())
+                email.household_plan_ended_message(
+                    user.email, _day(db, user, delete_at), plan_link()
+                )
             )
         elif reason in ("cover_ended", "cover_switched"):
             sender.send(
                 email.household_cover_ended_message(
-                    user.email, _day(delete_at), plan_link(), switched=reason == "cover_switched"
+                    user.email,
+                    _day(db, user, delete_at),
+                    plan_link(),
+                    switched=reason == "cover_switched",
                 )
             )
         elif founding:
             sender.send(
                 email.founding_ended_message(
-                    user.email, _day(delete_at), plan_link(), shared=shared
+                    user.email, _day(db, user, delete_at), plan_link(), shared=shared
                 )
             )
         else:
             sender.send(
                 email.plan_ended_message(
                     user.email,
-                    _day(delete_at),
+                    _day(db, user, delete_at),
                     plan_link(),
                     trial=reason == "trial",
                     shared=shared,
@@ -342,7 +358,7 @@ def _one(
         days_left = max(1, -(-int((delete_at - now).total_seconds()) // 86400))
         sender.send(
             email.plan_lapsed_reminder_message(
-                user.email, _day(delete_at), days_left, plan_link(), shared=shared
+                user.email, _day(db, user, delete_at), days_left, plan_link(), shared=shared
             )
         )
         user.lapsed_reminded_on = now.date()
@@ -379,7 +395,7 @@ def _founding_reminder(
     sender.send(
         email.founding_ending_message(
             user.email,
-            _day(sub.ends_at),
+            _day(db, user, sub.ends_at),
             plan_link(),
             tomorrow=left <= timedelta(days=1),
             shared=shared or covered,
@@ -420,7 +436,7 @@ def _covered_notices(
         sender.send(
             email.plan_ending_message(
                 user.email,
-                _day(end),
+                _day(db, user, end),
                 plan_link(),
                 trial,
                 shared=True,
