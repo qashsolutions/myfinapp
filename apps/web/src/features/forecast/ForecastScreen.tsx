@@ -111,6 +111,7 @@ export function ForecastScreen() {
   const [whatIfLine, setWhatIfLine] = useState<Projection["days"] | null>(null);
   const onWhatIf = useCallback((d: Projection["days"] | null) => setWhatIfLine(d), []);
   const safe = useSafeToSpend(view, today);
+  const [trying, setTrying] = useState(false);
   const suggestions = useRecurringSuggestions(today);
   const [open, setOpen] = useState<"balance" | "buffer" | null>(null);
   // List or calendar, remembered on this device (October 20, 2026).
@@ -246,9 +247,16 @@ export function ForecastScreen() {
                   whatIf={whatIfLine?.length === p.days.length ? whatIfLine : null}
                 />
                 <SafeToSpendLine value={safe} />
-                <p className={`forecast__lowest${p.shortfall ? " forecast__lowest--bad" : ""}`}>
-                  Lowest {formatCents(p.lowest_cents)} · {formatDay(p.lowest_date)}
-                </p>
+                {/* No cushion yet: safe to spend assumes $0 is fine, so ask once (round 8). The
+                    lowest point is said by the status card; the line here only repeated it. */}
+                {view.bufferCents <= 0 ? (
+                  <p className="forecast__cushion-ask">
+                    No cushion set.{" "}
+                    <button type="button" className="auth__link" onClick={() => setOpen("buffer")}>
+                      Set one
+                    </button>
+                  </p>
+                ) : null}
                 <details className="forecast__how">
                   <summary>How we calculated this</summary>
                   <dl>
@@ -291,7 +299,20 @@ export function ForecastScreen() {
           </>
         );
       case "try":
-        return <>{whatIfInput ? <WhatIf input={whatIfInput} onLine={onWhatIf} /> : null}</>;
+        // The sliders wait behind one button, so the screen leads with the answer (round 8).
+        return (
+          <>
+            {whatIfInput ? (
+              trying ? (
+                <WhatIf input={whatIfInput} onLine={onWhatIf} />
+              ) : (
+                <Button variant="secondary" block onClick={() => setTrying(true)}>
+                  Try a change
+                </Button>
+              )
+            ) : null}
+          </>
+        );
       case "upcoming":
         return (
           <Card as="section" aria-label="Upcoming">

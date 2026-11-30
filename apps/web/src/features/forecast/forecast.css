@@ -19,12 +19,11 @@
   font-size: var(--fs-caption);
   color: var(--c-sub);
 }
-.forecast__lowest {
-  font-weight: 700;
-  font-variant-numeric: var(--numeric-data);
-}
-.forecast__lowest--bad {
-  color: var(--c-danger);
+/* No cushion yet: one short ask under safe to spend (round 8). */
+.forecast__cushion-ask {
+  margin: 4px 0 0;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
 }
 .forecast__how summary {
   cursor: pointer;

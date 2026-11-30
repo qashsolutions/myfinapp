@@ -188,49 +188,7 @@ export function GoalDetail() {
         </div>
       </Card>
 
-      {isEmergencyJar(goal) && p ? <EmergencySection savedCents={p.current} /> : null}
-
-      {goal.kind === "save" && goal.grow && p ? (
-        <GrowCard goal={goal} savedCents={p.current} today={today} />
-      ) : null}
-
-      <GoalExtras
-        goal={goal}
-        events={view.events}
-        savedCents={p?.current ?? 0}
-        today={today}
-        memberId={goal.household_id ? userId : null}
-        onPause={(paused) => setPaused(db, goal, paused, today)}
-        onMove={(toId, cents) =>
-          moveMoney(db, goal.id, toId, cents, today, goal.household_id ? userId : null)
-        }
-        onStamp={async (results) => {
-          const stamped = await stampMilestones(db, goal, results, today);
-          for (const id of stamped) {
-            const bps = Number(id.slice(id.lastIndexOf(":") + 1));
-            emitMoment("milestone_reached", { jar: goal.title, percent: `${bps / 100}%` }, id);
-          }
-          return stamped;
-        }}
-        onSaveTemplate={(name, months) => saveTemplate(db, name, templatePayload(goal, months))}
-        reached={goal.status === "reached" || p?.status === "reached"}
-        onRemove={async () => {
-          await db.goals.update(goal.id, {
-            status: "archived",
-            updated_at: new Date().toISOString(),
-          });
-          navigate("/goals", { replace: true });
-        }}
-        jars={(allGoals ?? []).filter(
-          (g) =>
-            g.id !== goal.id &&
-            g.kind === "save" &&
-            g.status !== "archived" &&
-            challengeOpen(g, today),
-        )}
-        closed={overCap || !challengeOpen(goal, today)}
-      />
-
+      {/* The main action first, right under the hero (round 8, November 30, 2026). */}
       {ended ? (
         <Card as="section" aria-label="Challenge ended">
           <Word>Ended</Word>
@@ -282,7 +240,7 @@ export function GoalDetail() {
               {error}
             </p>
           ) : null}
-          <p className="sk-card__eyebrow">This records it in Qash. Your money stays where it is.</p>
+          <p className="sk-card__eyebrow">Jars are virtual. Logging money here never moves it.</p>
         </Card>
       ) : null}
 
@@ -299,6 +257,49 @@ export function GoalDetail() {
           </p>
         </Card>
       ) : null}
+
+      {isEmergencyJar(goal) && p ? <EmergencySection savedCents={p.current} /> : null}
+
+      {goal.kind === "save" && goal.grow && p ? (
+        <GrowCard goal={goal} savedCents={p.current} today={today} />
+      ) : null}
+
+      <GoalExtras
+        goal={goal}
+        events={view.events}
+        savedCents={p?.current ?? 0}
+        today={today}
+        memberId={goal.household_id ? userId : null}
+        onPause={(paused) => setPaused(db, goal, paused, today)}
+        onMove={(toId, cents) =>
+          moveMoney(db, goal.id, toId, cents, today, goal.household_id ? userId : null)
+        }
+        onStamp={async (results) => {
+          const stamped = await stampMilestones(db, goal, results, today);
+          for (const id of stamped) {
+            const bps = Number(id.slice(id.lastIndexOf(":") + 1));
+            emitMoment("milestone_reached", { jar: goal.title, percent: `${bps / 100}%` }, id);
+          }
+          return stamped;
+        }}
+        onSaveTemplate={(name, months) => saveTemplate(db, name, templatePayload(goal, months))}
+        reached={goal.status === "reached" || p?.status === "reached"}
+        onRemove={async () => {
+          await db.goals.update(goal.id, {
+            status: "archived",
+            updated_at: new Date().toISOString(),
+          });
+          navigate("/goals", { replace: true });
+        }}
+        jars={(allGoals ?? []).filter(
+          (g) =>
+            g.id !== goal.id &&
+            g.kind === "save" &&
+            g.status !== "archived" &&
+            challengeOpen(g, today),
+        )}
+        closed={overCap || !challengeOpen(goal, today)}
+      />
 
       {goal.kind === "spend_less" ? (
         <Card as="section" aria-label="This month">

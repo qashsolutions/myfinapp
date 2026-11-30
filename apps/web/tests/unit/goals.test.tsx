@@ -62,7 +62,7 @@ describe("Goals", () => {
       await screen.findByRole("heading", { level: 1, name: "Emergency fund" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("This records it in Qash. Your money stays where it is."),
+      screen.getByText("Jars are virtual. Logging money here never moves it."),
     ).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("img", { name: "0 percent" })).toBeInTheDocument());
     await user.click(await screen.findByRole("button", { name: "+$192.31" }));

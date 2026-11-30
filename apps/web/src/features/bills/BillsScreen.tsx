@@ -211,10 +211,16 @@ export function BillsScreen() {
             </Card>
           ) : null}
           {series && series.length === 0 ? (
-            <Card>
+            // Empty: adding a bill comes first (round 8); found ones show above to confirm.
+            <Card as="div" role="group" aria-label="No bills yet">
               <Illustration name="calendar" tone="a1" />
-              <Word>None</Word>
-              <p>No bills yet. Confirm the ones Qash finds. Or tap + Add.</p>
+              <Word>Start</Word>
+              <p>
+                {suggestions && suggestions.length > 0
+                  ? "Confirm what Qash found above."
+                  : "Add rent, phone or streaming."}
+              </p>
+              <Button onClick={() => setEditing("new")}>+ Add a bill</Button>
             </Card>
           ) : null}
           {forecast.upcoming ? (

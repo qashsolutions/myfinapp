@@ -218,9 +218,7 @@ export function GoalsList() {
           <StreaksTab />
         )
       ) : null}
-      <p className="auth__fineprint">
-        Jars are only labels. A deposit is just noted here. Your money stays where it is.
-      </p>
+      <p className="auth__fineprint">Jars are virtual. Logging money here never moves it.</p>
     </>
   );
 }

@@ -102,9 +102,7 @@ describe("Budget", () => {
     expect(screen.getByRole("radio", { name: /Needs · wants · save/ })).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(
-      await screen.findByText("October 2026 · $5,200.00 take-home · 50/30/20"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("$5,200.00 take-home · 50/30/20")).toBeInTheDocument();
     const needs = await screen.findByRole("region", { name: "Needs 50%" });
     await waitFor(() => expect(needs).toHaveTextContent("$3,062.00 of $2,600.00"));
     expect(needs).toHaveTextContent("$462.00 over");
@@ -121,7 +119,7 @@ describe("Budget", () => {
       "$400.00 of $1,040.00",
     );
     expect(screen.getByRole("region", { name: "Save + pay down 20%" })).toHaveTextContent(
-      "$640.00 left",
+      "$640.00 to set aside",
     );
     const insight = await screen.findByRole("region", { name: "Needs are $462.00 over plan" });
     expect(insight).toHaveTextContent(
@@ -161,9 +159,7 @@ describe("Budget", () => {
     await waitFor(() => expect(screen.getByText("Needs $3,120.00")).toBeInTheDocument());
     expect(screen.getByText("Save $780.00")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(
-      await screen.findByText("October 2026 · $5,200.00 take-home · 60/25/15"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("$5,200.00 take-home · 60/25/15")).toBeInTheDocument();
     const needs = await screen.findByRole("region", { name: "Needs 60%" });
     await waitFor(() => expect(needs).toHaveTextContent("of $3,120.00"));
     expect((await db.budgets.toArray())[0]?.split_bps).toEqual({
@@ -225,14 +221,12 @@ describe("Budget", () => {
     const db = await seedOctober();
     await createBudget(db, "2026-10", "50_30_20", 520000);
     await renderSignedIn("/budget");
-    await screen.findByText("October 2026 · $5,200.00 take-home · 50/30/20");
+    await screen.findByText("$5,200.00 take-home · 50/30/20");
     await user.click(screen.getByRole("button", { name: "Change budget style" }));
     await user.click(await screen.findByRole("radio", { name: /Zero-based/ }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(
-      await screen.findByText("October 2026 · $5,200.00 take-home · Zero-based"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("$5,200.00 take-home · Zero-based")).toBeInTheDocument();
     const left = await screen.findByRole("region", { name: "Left to assign" });
     await waitFor(() => expect(left).toHaveTextContent("$5,200.00"));
     const planned = screen.getByRole("region", { name: "Planned by category" });
@@ -313,9 +307,7 @@ describe("Budget", () => {
     const db = await seedOctober();
     await createBudget(db, "2026-09", "50_30_20", 520000);
     await renderSignedIn("/budget");
-    expect(
-      await screen.findByText("October 2026 · $5,200.00 take-home · 50/30/20"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("$5,200.00 take-home · 50/30/20")).toBeInTheDocument();
     expect(await db.budgets.count()).toBe(2);
     expect((await db.budgets.where("month").equals("2026-10").first())?.take_home_cents).toBe(
       520000,
@@ -337,21 +329,21 @@ describe("Budget", () => {
     await createBudget(db, "2026-09", "50_30_20", 520000);
     await createBudget(db, "2026-10", "50_30_20", 520000);
     await renderSignedIn("/budget");
-    await screen.findByText("October 2026 · $5,200.00 take-home · 50/30/20");
+    await screen.findByText("October 2026", { selector: ".entries-month__label" });
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Needs 50%" })).toHaveTextContent(
         "$3,062.00 of $2,600.00",
       ),
     );
     await user.click(screen.getByRole("button", { name: "Previous month" }));
-    await screen.findByText("September 2026 · $5,200.00 take-home · 50/30/20");
+    await screen.findByText("September 2026", { selector: ".entries-month__label" });
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Needs 50%" })).toHaveTextContent(
         "$1,750.00 of $2,600.00",
       ),
     );
     await user.click(screen.getByRole("button", { name: "Next month" }));
-    await screen.findByText("October 2026 · $5,200.00 take-home · 50/30/20");
+    await screen.findByText("October 2026", { selector: ".entries-month__label" });
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Needs 50%" })).toHaveTextContent(
         "$3,062.00 of $2,600.00",
