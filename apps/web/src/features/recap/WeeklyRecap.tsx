@@ -67,27 +67,26 @@ export function WeeklyRecap() {
         {totals && hasEntries ? (
           <>
             <Word className="home__hero-word">{totals.net_cents < 0 ? "Over" : "Kept"}</Word>
+            {/* The amount once, big; the bars say in and out (November 30, 2026). */}
+            <p className="sk-card__hero">
+              {formatCents(Math.abs(totals.net_cents))}{" "}
+              <span className="sk-card__hero-unit">{totals.net_cents < 0 ? "over" : "kept"}</span>
+            </p>
             {/* In green, Out red, as on Home (October 23, 2026). */}
             <HeroBars inCents={totals.in_cents} outCents={totals.out_cents} />
-            <p className="home__numbers">
-              <span>Got {formatCents(totals.in_cents)}</span>
-              <span aria-hidden="true">·</span>
-              <span>Spent {formatCents(totals.out_cents)}</span>
-              <span aria-hidden="true">·</span>
-              <span>Kept {formatCents(totals.net_cents)}</span>
-            </p>
-            <p className="home__verdict" role="status">
-              {totals.net_cents >= 0
-                ? `You spent less than you got. ${formatCents(totals.net_cents)} is yours to keep.`
-                : `You spent ${formatCents(-totals.net_cents)} more than you got.`}
+            {/* The bars are pictures only: their numbers, for screen readers. */}
+            <p className="sr-only">
+              Got {formatCents(totals.in_cents)} · Spent {formatCents(totals.out_cents)} · Kept{" "}
+              {formatCents(totals.net_cents)}
             </p>
             {week.delta !== null && week.previous && week.previous.count > 0 ? (
-              <p className="auth__hint">
+              // On the accent card: the verdict's colour, readable there (the hint's was not).
+              <p className="home__verdict" role="status">
                 {week.delta === 0
                   ? "Same as the week before."
                   : week.delta > 0
-                    ? `vs the week before: you kept ${formatCents(week.delta)} more.`
-                    : `vs the week before: you kept ${formatCents(-week.delta)} less.`}
+                    ? `${formatCents(week.delta)} more than the week before.`
+                    : `${formatCents(-week.delta)} less than the week before.`}
               </p>
             ) : null}
           </>

@@ -59,7 +59,7 @@ describe("Weekly recap", () => {
     renderApp("/recap");
     const week = await screen.findByRole("region", { name: "The last 7 days" });
     await waitFor(() => expect(week).toHaveTextContent("Got $1,500.00"));
-    expect(week).not.toHaveTextContent("vs the week before");
+    expect(week).not.toHaveTextContent("the week before");
   });
 
   it("sums the last 7 days on the device, compares with the week before, and lists jar deposits", async () => {
@@ -149,9 +149,10 @@ describe("Weekly recap", () => {
     await waitFor(() => expect(week).toHaveTextContent("Got $1,500.00"));
     expect(week).toHaveTextContent("Spent $67.17"); // 42.17 + 25.00; the transfer is left out
     expect(week).toHaveTextContent("Kept $1,432.83");
-    expect(week).toHaveTextContent("$1,432.83 is yours to keep.");
+    // The amount once, big (November 30, 2026)
+    expect(week.querySelector(".sk-card__hero")).toHaveTextContent("$1,432.83 kept");
     // the week before kept −$99.99, so this week kept $1,532.82 more
-    expect(week).toHaveTextContent("vs the week before: you kept $1,532.82 more.");
+    expect(week).toHaveTextContent("$1,532.82 more than the week before.");
 
     const where = screen.getByRole("region", { name: "Where it went" });
     const rows = within(where).getAllByRole("listitem");

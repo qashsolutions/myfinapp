@@ -40,6 +40,10 @@ const SCREENS: Array<[string, string]> = [
   ["networth", "/net-worth"],
   ["streaks", "/goals?tab=streaks"],
   ["month", "/month-review"],
+  ["whatif", "/what-if"],
+  ["later", "/insights/later"],
+  ["recap", "/recap"],
+  ["path", "/path"],
 ];
 
 function iso(d: Date): string {

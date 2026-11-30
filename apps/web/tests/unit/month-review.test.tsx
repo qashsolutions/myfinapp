@@ -174,7 +174,9 @@ describe("Your month", () => {
     await waitFor(() =>
       expect(change).toHaveTextContent("Dining $120 less a month → $1,440 a year"),
     );
-    expect(change).toHaveTextContent("not advice");
+    // Said once for the whole screen, not again inside the card (November 30, 2026)
+    expect(change).not.toHaveTextContent("not advice");
+    expect(screen.getAllByText(/not advice/)).toHaveLength(1);
     const year = within(change).getByRole("list", { name: "A month against a year" });
     expect(year).toHaveTextContent("A month$120");
     expect(year).toHaveTextContent("A year$1,440");

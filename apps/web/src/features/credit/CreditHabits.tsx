@@ -87,13 +87,15 @@ export function trendWord(t: CardTrend): string | null {
 }
 
 /** A card's spending against payments: one word, last month's two numbers, then the months as
- * paired bars (October 29, 2026). */
-export function CardTrendLine({ trend }: { trend: CardTrend }) {
+ * paired bars (October 29, 2026). Its own small label (November 30, 2026), so its word never
+ * reads as a second word for the habits above it; left off under a heading that says it. */
+export function CardTrendLine({ trend, label = true }: { trend: CardTrend; label?: boolean }) {
   const last = trend.last_month;
   if (!last) return null;
   const word = trendWord(trend);
   return (
     <div className="card-facts__use">
+      {label ? <p className="sk-card__eyebrow">Spending vs payments</p> : null}
       <div className="card-trend">
         {word ? <Word>{word}</Word> : null}
         <span className="card-facts__sub">
@@ -153,7 +155,7 @@ export function CardSpending() {
       {shown.map((c) => (
         <div key={c.account.id}>
           <p className="card-facts__name">{cardName(c)}</p>
-          <CardTrendLine trend={c.trend} />
+          <CardTrendLine trend={c.trend} label={false} />
         </div>
       ))}
     </Card>
@@ -275,7 +277,8 @@ export function CreditHabitsScreen() {
               <DueDots habits={c.habits} />
               <ul className="habit-lines">
                 {habitLines(c.habits, c.guideBps)
-                  .filter((l) => !l.startsWith("Paid in full"))
+                  // The gauge and the chip below say these (November 30, 2026)
+                  .filter((l) => !l.startsWith("Paid in full") && !l.includes("of your limit used"))
                   .map((l) => (
                     <li key={l}>{l}</li>
                   ))}
