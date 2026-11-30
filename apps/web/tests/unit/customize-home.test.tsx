@@ -27,7 +27,7 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     // Your month; Streaks after Set aside, November 19, 2026), eleven moves up
     for (let i = 0; i < 11; i++)
       await user.click(within(sheet).getByRole("button", { name: "Move Next 30 days up" }));
-    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 16");
+    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 17");
 
     // Switch "Make Qash yours" off
     await user.click(within(sheet).getByRole("switch", { name: /Make Qash yours/ }));

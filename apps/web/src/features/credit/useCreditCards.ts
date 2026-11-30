@@ -18,6 +18,8 @@ export interface CreditCardView {
   trend: CardTrend;
   /** The guide the limit used is read against: the person's own, else the config's. */
   guideBps: number;
+  /** Owed now from the latest balance (a card's anchor is negative); null without one. */
+  owedNowCents: number | null;
 }
 
 /** Thresholds from config/insights.yaml (signed off by the owner, October 29, 2026). */
@@ -93,6 +95,24 @@ export function useCreditCards(asOf: string): CreditCardView[] | undefined {
           account.due_day ?? (detail?.due_date ? Number(detail.due_date.slice(8, 10)) : null);
         let habits: CreditHabits | null = null;
         let streakDues: CreditHabits["dues"] = [];
+        const newest = source.anchors
+          .filter((a) => a.account_id === account.id)
+          .sort(
+            (a, b) => compareText(b.as_of, a.as_of) || compareText(b.created_at, a.created_at),
+          )[0];
+        // Owed now: the newest balance point plus everything on the card after it (a charge
+        // adds to what is owed, a payment takes it off), the way forecast.start_balance reads it.
+        const owedNowCents = newest
+          ? -(
+              newest.balance_cents +
+              mine
+                .filter((e) => compareText(e.date, newest.as_of) > 0)
+                .reduce(
+                  (sum, e) => sum + (e.direction === "in" ? e.amount_cents : -e.amount_cents),
+                  0,
+                )
+            )
+          : null;
         if (dues.length > 0 || dueDay !== null) {
           const latest = source.anchors
             .filter((a) => a.account_id === account.id)
@@ -150,7 +170,7 @@ export function useCreditCards(asOf: string): CreditCardView[] | undefined {
           // 2026); Credit habits itself stays a 12-month view.
           streakDues = (await creditHabits({ ...input, months: HISTORY_MONTHS })).dues;
         }
-        out.push({ account, habits, streakDues, trend, guideBps: source.guideBps });
+        out.push({ account, habits, streakDues, trend, guideBps: source.guideBps, owedNowCents });
       }
       if (alive) setViews(out);
     })().catch(ignoreClosed);

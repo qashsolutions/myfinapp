@@ -333,6 +333,55 @@ describe("First look (owner, November 29, 2026)", () => {
     expect(within(card).queryByText(/Next due Oct 15/)).toBeNull();
   });
 
+  it("a card with nothing owed reads Clear, with no due date to worry about", async () => {
+    // Owner, November 30, 2026: a $0 card is good news, never "Next due".
+    const db = await seed(450000);
+    await db.card_details.update(CARD.id, {
+      last_payment_cents: 41200,
+      last_payment_date: "2026-10-05",
+      due_date: "2026-11-15",
+    });
+    await db.balance_anchors.update("anc2", { balance_cents: 0 });
+    linkedApi();
+    renderApp("/first-look");
+    const card = await screen.findByRole("region", { name: "Card ••3333" });
+    await waitFor(() => expect(card).toHaveTextContent("Clear$0 owed · nothing due"));
+    expect(within(card).queryByText(/Next due/)).toBeNull();
+  });
+
+  it("pay twice a month is found and said as the month: the 15th and the last day", async () => {
+    // Owner, November 30, 2026: "most users in the US get paid twice a month".
+    const db = await seed(20000);
+    await db.entries.filter((e) => e.merchant === "ACME PAYROLL").delete();
+    const days = [
+      "2026-07-15",
+      "2026-07-31",
+      "2026-08-14",
+      "2026-08-31",
+      "2026-09-15",
+      "2026-09-30",
+      "2026-10-15",
+    ];
+    await db.entries.bulkPut(
+      days.map((d) => entry(d, 270000, "ACME PAYROLL", "cat-paycheck", "in")),
+    );
+    linkedApi();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderApp("/first-look");
+    const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
+    // $2,700 twice a month = $5,400.00 a month
+    await waitFor(() =>
+      expect(payday).toHaveTextContent("$5,400.00 a month · paid twice: 15th and last day"),
+    );
+    await user.click(within(payday).getByRole("button", { name: "Use it as my pay" }));
+    await waitFor(async () =>
+      expect((await db.settings.get("pay"))?.value).toMatchObject({
+        frequency: "semimonthly",
+        days: [15, 31],
+      }),
+    );
+  });
+
   it("an old due date reads as the last statement, with its date (owner, November 30, 2026)", async () => {
     // Plaid's sandbox card: a 2019 statement and a 2020 due date, still owed
     const db = await seed(450000);
@@ -390,7 +439,8 @@ describe("First look (owner, November 29, 2026)", () => {
     renderApp("/first-look");
     const payday = await screen.findByRole("region", { name: /Until payday|Next 30 days/ });
     const use = await within(payday).findByRole("button", { name: "Use it as my pay" });
-    expect(within(payday).getByText(/\$1,800\.00/)).toBeTruthy();
+    // The month's total first (owner, November 30, 2026): $1,800 × 26 ÷ 12 = $3,900.00
+    await waitFor(() => expect(payday).toHaveTextContent("$3,900.00 a month · paid every 2 weeks"));
     expect(within(payday).queryByText("Short")).toBeNull();
     await user.click(use);
     await waitFor(async () => expect(await db.settings.get("pay")).toBeTruthy());

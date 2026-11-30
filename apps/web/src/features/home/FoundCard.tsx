@@ -7,6 +7,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, type PayFrequency, type PaySettings } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
+import { paidHow, useMonthlyPay } from "../forecast/payLine.ts";
 import {
   confirmSuggestion,
   dismissSuggestion,
@@ -50,6 +51,12 @@ export function FoundCard({ asOf }: { asOf: string }) {
     [db],
   );
   const [busy, setBusy] = useState(false);
+  // The month's pay for the paycheck offered below (hooks before any return).
+  const monthlyPay = useMonthlyPay(
+    (suggestions ?? [])
+      .filter((s) => s.kind === "income" && PAY_FREQUENCY[s.interval])
+      .sort((a, b) => b.expected_cents - a.expected_cents)[0] ?? null,
+  );
   if (!suggestions || suggestions.length === 0) return null;
   const bills = suggestions.filter((s) => s.kind === "bill");
   // Confirm all takes monthly-or-longer bills only; weekly ones are reviewed one by one on Bills.
@@ -142,10 +149,20 @@ export function FoundCard({ asOf }: { asOf: string }) {
         </ul>
       ) : null}
       {offerPay && paycheck ? (
-        <Button block variant={bills.length > 0 ? "secondary" : "primary"} onClick={usePay}>
-          Use {formatCents(paycheck.expected_cents)}{" "}
-          {suggestionInterval(paycheck.interval).toLowerCase()} as my pay
-        </Button>
+        <>
+          <p className="found__meta">
+            Pay found:{" "}
+            <strong>
+              {monthlyPay !== null
+                ? `${formatCents(monthlyPay)} a month`
+                : formatCents(paycheck.expected_cents)}
+            </strong>{" "}
+            · {paidHow(paycheck)}
+          </p>
+          <Button block variant={bills.length > 0 ? "secondary" : "primary"} onClick={usePay}>
+            Use it as my pay
+          </Button>
+        </>
       ) : null}
       {bills.length > 0 ? (
         <div className="install-actions">

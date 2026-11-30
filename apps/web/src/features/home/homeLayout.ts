@@ -26,6 +26,7 @@ export const HOME_CARDS = [
   ["move", "Next move", "One thing worth doing now"],
   ["next30", "Next 30 days", "Safe to spend and your balance"],
   ["debt_free", "Debt payoff", "When your debts are paid off"],
+  ["credit", "What lenders look at", "Your card habits, never a score"],
   ["sub_check", "Subscription check", "Still using it? Only when there's a question"],
   ["setup", "Make Qash yours", "Your next steps, if you want them"],
   ["recent", "Recent entries", "The latest money in and out"],

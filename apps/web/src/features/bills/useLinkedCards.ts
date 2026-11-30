@@ -20,6 +20,19 @@ export interface LinkedCardView {
   detail: CardDetail;
   utilization: Utilization;
   plan: PayInFull | null;
+  /** Owed now, from the bank's latest balance (the limit used reads the statement); null
+   * before the first one. */
+  owed_cents: number | null;
+}
+
+/**
+ * Nothing owed now and nothing left on the statement (owner, November 30, 2026: a card at $0
+ * reads as a positive, "Clear", with no due date to worry about). New charges since a paid
+ * statement are owed, so that card still shows its due date.
+ */
+export function owesNothing(view: Pick<LinkedCardView, "owed_cents" | "plan">): boolean {
+  const now = view.owed_cents;
+  return now !== null && now <= 0 && !(view.plan && view.plan.remaining_cents > 0);
 }
 
 /**
@@ -79,7 +92,7 @@ export function useLinkedCards(asOf: string): LinkedCardView[] | undefined {
             { card: shortAccountName(account) },
             `${account.id}:${detail.statement_date}`,
           );
-        out.push({ account, detail, utilization, plan });
+        out.push({ account, detail, utilization, plan, owed_cents: owed });
       }
       if (alive) setViews(out);
     })().catch(ignoreClosed);

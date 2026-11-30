@@ -8,9 +8,7 @@ import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { ratioBps } from "../../engine/bridge.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { useBudget } from "../budget/useBudget.ts";
-import { habitLines, habitsWord } from "../credit/CreditHabits.tsx";
-import { DueDots } from "../credit/CreditPictures.tsx";
-import { leadCard, useCreditCards } from "../credit/useCreditCards.ts";
+import { CreditHabitsInsight } from "../credit/CreditInsightCard.tsx";
 import { FixedFlexibleInsight } from "../fixed/FixedFlexibleCard.tsx";
 import { useForecast } from "../forecast/useForecast.ts";
 import { useRecurringSeries } from "../forecast/useRecurring.ts";
@@ -73,8 +71,6 @@ export function InsightsHub() {
   const avgNet = average?.avg_net_cents ?? 0;
   const often = useTopSpending("Month", asOf, 3).result;
   const topMerchant = often?.merchants[0];
-  const creditCards = useCreditCards(asOf);
-  const creditLead = creditCards ? leadCard(creditCards) : null;
 
   // Share of this month's entries sorted into a category (transfers aren't spending).
   const spending = (month.entries ?? []).filter((e) => !e.is_transfer && !e.not_counted);
@@ -336,32 +332,7 @@ export function InsightsHub() {
         );
       case "credit":
         // Only once there is a credit card account (October 28, 2026).
-        if (!creditCards || creditCards.length === 0) return null;
-        return (
-          <InsightCard
-            title="Credit habits"
-            to="/credit-habits"
-            word={habitsWord(creditLead?.habits ?? null)}
-            line={
-              creditLead?.habits
-                ? (habitLines(creditLead.habits, creditLead.guideBps)[0] ?? "Nothing due yet")
-                : "Set a payment due day to start"
-            }
-          >
-            {creditLead?.habits ? (
-              <>
-                <DueDots habits={creditLead.habits} compact />
-                <span className="inout__legend">
-                  {habitLines(creditLead.habits, creditLead.guideBps)
-                    .slice(1)
-                    .map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                </span>
-              </>
-            ) : null}
-          </InsightCard>
-        );
+        return <CreditHabitsInsight asOf={asOf} title="Credit habits" />;
       case "month_review":
         return <MonthReviewInsight today={asOf} />;
       case "whatif":

@@ -101,9 +101,11 @@ describe("Home, visual (October 19, 2026)", () => {
     expect(found).toHaveTextContent("1paycheck");
 
     // The paycheck becomes Budget's pay in one tap, and isn't also kept as a second income series
-    await user.click(
-      within(found).getByRole("button", { name: "Use $2,450.00 every 2 weeks as my pay" }),
+    // The month's total first (owner, November 30, 2026): $2,450 × 26 ÷ 12 = $5,308.33
+    await waitFor(() =>
+      expect(found).toHaveTextContent("Pay found: $5,308.33 a month · paid every 2 weeks"),
     );
+    await user.click(within(found).getByRole("button", { name: "Use it as my pay" }));
     await waitFor(async () =>
       expect((await db.settings.get("pay"))?.value).toMatchObject({
         amount_cents: 245000,

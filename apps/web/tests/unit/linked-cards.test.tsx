@@ -295,6 +295,18 @@ describe("a card paid in full isn't debt (owner, November 29, 2026)", () => {
     await waitFor(() => expect(step).toHaveTextContent("$1,125.00 left"));
   });
 
+  it("a card with nothing owed now reads Clear on Debt payoff (owner, November 30, 2026)", async () => {
+    const { db } = await transactor();
+    await pullCards(db, "bc1", new Date("2026-11-28T12:00:00"));
+    await db.balance_anchors.update("a-cc", { balance_cents: 0 });
+    renderApp("/bills?tab=debt");
+    const card = await screen.findByRole("article", { name: "Card ••3333" });
+    await waitFor(() =>
+      expect(within(card).getByText("Clear", { selector: ".sk-chip" })).toBeTruthy(),
+    );
+    expect(within(card).queryByText("Paid", { selector: ".sk-chip" })).toBeNull();
+  });
+
   it("a card carrying a balance stays in the plan", async () => {
     const { db } = await transactor(true);
     await pullCards(db, "bc1", new Date("2026-11-28T12:00:00"));
