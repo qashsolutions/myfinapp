@@ -1,7 +1,6 @@
 import "./security.css";
 
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
-import { biometricName } from "../../lib/platform.ts";
 import { ActiveDevices } from "./ActiveDevices.tsx";
 import { AutoLockSetting } from "./AutoLockSetting.tsx";
 import { BackupSettings } from "./BackupSettings.tsx";
@@ -21,8 +20,7 @@ export function SecurityScreen() {
       <ActiveDevices />
       <RecentActivity />
       <p className="auth__fineprint">
-        Removing a passkey needs a quick {biometricName()} check. So does signing out a device.
-        Changing the auto-lock does too.
+        Removing passkeys or devices needs a check. So does the auto-lock.
       </p>
     </>
   );

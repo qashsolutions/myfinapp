@@ -192,6 +192,9 @@ a {
   display: grid;
   gap: 8px;
 }
+.terms > summary {
+  cursor: pointer;
+}
 .terms__list {
   margin: 0;
   padding-left: 1.1rem;
