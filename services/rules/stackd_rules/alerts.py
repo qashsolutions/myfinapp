@@ -13,6 +13,10 @@ and a dedupe key. Nothing here carries an amount or a merchant.
 - weekly_recap      the chosen weekday and time, next occurrence
 - budget_pace       each crossed budget level (from `budget.pace`), at `time` today or now if
                     that passed; keyed by month, a 16-letter tag (never the category) and level
+- debt_growing      a card whose money out beat its money in (`credit.card_trend` months) in
+                    each of the two complete months before today's month, at `time` today or
+                    now if that passed; keyed by this month and the card's 16-letter tag, so at
+                    most once per card per month (owner decision, November 30, 2026)
 """
 
 from __future__ import annotations
@@ -176,6 +180,28 @@ def schedule(inputs: object) -> dict:
             if level <= 0:
                 raise RuleError("invalid_inputs")
             add("budget_pace", due, f"budget:{month}:{label}:{level}")
+
+    growing = _pref(prefs, "debt_growing")
+    if growing["enabled"]:
+        due = max(_at(today, growing.get("time", SEND_TIME)), now)
+        this_month = today.replace(day=1)
+        wanted = [
+            dates.add_months(this_month, -2).isoformat()[:7],
+            dates.add_months(this_month, -1).isoformat()[:7],
+        ]
+        for card in _list(inputs.get("cards")):
+            if not isinstance(card, dict):
+                raise RuleError("invalid_inputs")
+            label = card.get("tag")
+            if not isinstance(label, str) or not _TAG.fullmatch(label):
+                raise RuleError("invalid_inputs")
+            by_month: dict[str, tuple[int, int]] = {}
+            for m in _list(card.get("months")):
+                if not isinstance(m, dict) or not isinstance(m.get("month"), str):
+                    raise RuleError("invalid_inputs")
+                by_month[m["month"]] = (_int(m.get("spent_cents")), _int(m.get("paid_cents")))
+            if all(k in by_month and by_month[k][0] > by_month[k][1] for k in wanted):
+                add("debt_growing", due, f"debt:{today.isoformat()[:7]}:{label}")
 
     recap = _pref(prefs, "weekly_recap")
     if recap["enabled"]:

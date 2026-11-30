@@ -47,8 +47,9 @@ export function MoneySummary({
         ) : previousStart ? (
           <>No entries in {formatMonth(previousStart).split(" ")[0]} to compare</>
         ) : null}
-        {transferNote ? ` · ${transferNote}` : ""}
       </p>
+      {/* Its own line: one idea a line (round 8, November 30, 2026). */}
+      {transferNote ? <p className="compare">{transferNote}</p> : null}
     </>
   );
 }

@@ -35,6 +35,7 @@ ALERT_TYPES = (
     "weekly_recap",
     "budget_pace",
     "split_activity",
+    "debt_growing",
 )
 PLATFORMS = ("web", "ios", "android")
 CHANNELS = ("push", "email", "summary")

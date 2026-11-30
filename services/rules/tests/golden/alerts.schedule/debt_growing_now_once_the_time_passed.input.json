@@ -1,0 +1,33 @@
+{
+  "inputs": {
+    "upcoming": [],
+    "shortfall": null,
+    "challenges": [],
+    "goals": [],
+    "milestones": [],
+    "now_local": "2026-12-01T13:05",
+    "prefs": {
+      "debt_growing": {
+        "enabled": true,
+        "time": "09:30"
+      }
+    },
+    "cards": [
+      {
+        "tag": "aaaabbbbccccdddd",
+        "months": [
+          {
+            "month": "2026-10",
+            "spent_cents": 5,
+            "paid_cents": 0
+          },
+          {
+            "month": "2026-11",
+            "spent_cents": 7,
+            "paid_cents": 6
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,7 +2,10 @@ import "./networth.css";
 import "../auth/auth.css";
 import "../insights/insights.css";
 
+import { addDays, iso, parseDate } from "@stackd/rules/dates";
+import { compareText } from "@stackd/rules/text";
 import { Button, Card, Chip, List, ListRow, Sheet, Toggle } from "@stackd/ui";
+import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
@@ -209,6 +212,17 @@ export function NetWorthScreen() {
   const view = useNetWorth(today);
   const { range, setRange, back, setBack } = useRange("networth", "Year");
   const ranged = useNetWorthRange(view.rows, range, today, back);
+  // Under a month of history there is nothing to compare: no ranges and no "Steady", just
+  // today's total (round 8, November 30, 2026). The earliest balance or entry decides.
+  const historyFrom = useLiveQuery(async () => {
+    const anchors = (await db.balance_anchors.toArray()).map((a) => a.as_of);
+    const entry = await db.entries.orderBy("date").first();
+    const dates = [...anchors, entry?.date].filter((d): d is string => Boolean(d));
+    return dates.sort(compareText)[0] ?? null;
+  }, [db]);
+  const monthAgo = iso(addDays(parseDate(today), -30));
+  const shortHistory =
+    historyFrom !== undefined && (historyFrom === null || compareText(historyFrom, monthAgo) > 0);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ownBox = useRef<HTMLInputElement>(null);
@@ -314,14 +328,20 @@ export function NetWorthScreen() {
         <Card as="section" aria-labelledby={`${ids}-total`} className="worth__hero">
           {s ? (
             <Word>
-              {(s.change_cents ?? 0) > 0 ? "Up" : (s.change_cents ?? 0) < 0 ? "Down" : "Steady"}
+              {shortHistory
+                ? "Today"
+                : (s.change_cents ?? 0) > 0
+                  ? "Up"
+                  : (s.change_cents ?? 0) < 0
+                    ? "Down"
+                    : "Steady"}
             </Word>
           ) : null}
           <p className="sk-card__eyebrow">What you own minus what you owe</p>
           <p className="worth__total" id={`${ids}-total`}>
             {s ? formatCents(s.net_cents) : "…"}
           </p>
-          {change !== null ? (
+          {change !== null && !shortHistory ? (
             <Chip tone={change > 0 ? "success" : change < 0 ? "danger" : "neutral"}>
               {change > 0 ? "▲ " : change < 0 ? "▼ " : ""}
               {formatCents(Math.abs(change))}
@@ -332,8 +352,12 @@ export function NetWorthScreen() {
             </Chip>
           ) : null}
           {s ? <WorthBars assets={s.assets_cents} debts={s.debts_cents} /> : null}
-          <RangePicker value={range} onChange={setRange} label="Net worth over" />
-          <RangeStepper bounds={ranged.bounds} onBack={setBack} />
+          {shortHistory ? null : (
+            <>
+              <RangePicker value={range} onChange={setRange} label="Net worth over" />
+              <RangeStepper bounds={ranged.bounds} onBack={setBack} />
+            </>
+          )}
           <WorthChart points={ranged.points} />
           {ranged.partial ? (
             <p className="worth__stale" role="note">
@@ -354,7 +378,20 @@ export function NetWorthScreen() {
         </Card>
 
         {s ? <ReachCard summary={s} /> : null}
-        {s ? <AheadCard summary={s} /> : null}
+        {s ? (
+          <AheadCard
+            summary={s}
+            onAdd={() =>
+              setEditing({
+                kind: "asset",
+                group: "investments",
+                label: "",
+                amount: "",
+                ownKind: "",
+              })
+            }
+          />
+        ) : null}
 
         <section aria-labelledby={`${ids}-own`}>
           <h2 className="worth__h" id={`${ids}-own`}>

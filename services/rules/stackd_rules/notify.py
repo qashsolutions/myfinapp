@@ -26,6 +26,7 @@ TYPES = (
     "weekly_recap",
     "budget_pace",
     "split_activity",
+    "debt_growing",
 )
 _LOCAL = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}")
 _CLOCK = re.compile(r"[0-9]{2}:[0-9]{2}")

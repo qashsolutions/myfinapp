@@ -41,6 +41,7 @@ const TYPE_ORDER = [
   "challenge_checkin",
   "goal_behind_pace",
   "budget_pace",
+  "debt_growing",
   "milestone_reached",
   "group_activity",
   "split_activity",
@@ -210,6 +211,29 @@ export function NotificationSettings() {
           <>
             <BudgetAlertOptions prefs={prefs} update={update} />
             <p className="auth__hint">Pick lines under Budget → Adjust budget alerts.</p>
+          </>
+        );
+      case "debt_growing":
+        return (
+          <>
+            <label className="auth__field">
+              <span className="auth__label">Card alert time</span>
+              <input
+                className="auth__input"
+                type="time"
+                defaultValue={prefs.debt_growing?.time_of_day ?? "09:00"}
+                onBlur={(e) =>
+                  e.target.value &&
+                  void update({ prefs: { debt_growing: { time_of_day: e.target.value } } })
+                }
+              />
+            </label>
+            <p className="auth__hint">
+              Once a month per card. Never an amount.{" "}
+              <Link to="/bills?tab=debt" className="auth__link">
+                See your payoff plan
+              </Link>
+            </p>
           </>
         );
       case "weekly_recap":

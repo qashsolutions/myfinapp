@@ -3,7 +3,7 @@ import "../auth/auth.css";
 import "../groups/groups.css";
 import "../entries/entries.css";
 
-import { Button, buttonClass, Card, Chip, List, ListRow, Sheet } from "@stackd/ui";
+import { Button, buttonClass, Card, Chip, List, ListRow, Sheet, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useId, useState } from "react";
 import { Link } from "react-router";
@@ -54,6 +54,8 @@ export function AccountsManager() {
   const [type, setType] = useState<AccountType>("checking");
   const [last4, setLast4] = useState("");
   const [dueDay, setDueDay] = useState(""); // "" = none; "1".."31" (31 = the month's last day)
+  // A card not linked: "I pay this in full each month" (owner decision, November 30, 2026)
+  const [paysInFull, setPaysInFull] = useState(false);
   const [balanceText, setBalanceText] = useState("");
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +67,7 @@ export function AccountsManager() {
     setType(target === "new" ? "checking" : target.type);
     setLast4(target === "new" ? "" : (target.last4 ?? ""));
     setDueDay(target === "new" || !target.due_day ? "" : String(target.due_day));
+    setPaysInFull(target !== "new" && target.pays_in_full === true);
     setError(null);
   }
 
@@ -77,6 +80,7 @@ export function AccountsManager() {
     // Credit habits (October 28, 2026): only a card that isn't linked keeps its own due day.
     const linked = editing !== "new" && Boolean(editing?.linked);
     const due_day = type === "credit_card" && !linked && dueDay ? Number(dueDay) : null;
+    const pays_in_full = type === "credit_card" && !linked ? paysInFull : null;
     if (editing === "new") {
       await db.accounts.add({
         id: newId(),
@@ -87,9 +91,16 @@ export function AccountsManager() {
         currency: "USD",
         created_at: new Date().toISOString(),
         due_day,
+        pays_in_full,
       });
     } else if (editing) {
-      await db.accounts.update(editing.id, { label: label.trim(), type, last4: digits, due_day });
+      await db.accounts.update(editing.id, {
+        label: label.trim(),
+        type,
+        last4: digits,
+        due_day,
+        pays_in_full,
+      });
     }
     setEditing(null);
   }
@@ -329,6 +340,14 @@ export function AccountsManager() {
                 return n === null ? { error: "Pick a day from 1 to 31." } : { value: String(n) };
               },
             }}
+          />
+        ) : null}
+        {type === "credit_card" && !(editing && editing !== "new" && editing.linked) ? (
+          <Toggle
+            checked={paysInFull}
+            onChange={setPaysInFull}
+            label="I pay this in full each month"
+            description="No card balance alert for it."
           />
         ) : null}
         {error ? (

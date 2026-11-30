@@ -9,7 +9,7 @@ import { collapseSpaces, trimSpaces } from "@stackd/rules/text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type ApiFailure, api, clientFor, failureOf } from "../../data/api.ts";
 import { useDb } from "../../data/DbProvider.tsx";
-import type { StackdDb } from "../../data/db.ts";
+import { ignoreClosed, type StackdDb } from "../../data/db.ts";
 import {
   type SplitMethod,
   type SplitRepeat,
@@ -128,7 +128,7 @@ export function useSplits(options: { background?: boolean } = {}): {
     return r.data;
   }, [background]);
   useEffect(() => {
-    void refresh();
+    void refresh().catch(ignoreClosed);
   }, [refresh]);
   return { splits, error, refresh };
 }
@@ -239,7 +239,7 @@ export function useSplitGroup(groupId: string | undefined) {
     setError(next ? null : { status: 0, code: "offline" });
   }, [db, groupId]);
   useEffect(() => {
-    void refresh();
+    void refresh().catch(ignoreClosed);
     return () => {
       latest.current++; // gone: any refresh still out is out of date
     };

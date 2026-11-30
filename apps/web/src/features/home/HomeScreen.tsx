@@ -11,6 +11,7 @@ import { Word } from "../../app/layout/Word.tsx";
 import type { NextMove } from "../../engine/bridge.ts";
 import { APP_NAME } from "../../lib/brand.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
+import { DESKTOP_QUERY, useMediaQuery } from "../../lib/useMediaQuery.ts";
 import { nudgeCopy } from "../../moments/catalog.ts";
 import { publishWidgetSummary } from "../../native/widget.ts";
 import { useSession } from "../auth/useSession.tsx";
@@ -69,6 +70,7 @@ export function HomeScreen() {
   const home = useHome(today);
   const layout = useHomeLayout();
   const [params] = useSearchParams();
+  const desktop = useMediaQuery(DESKTOP_QUERY);
   // "Arrange your Home" in Make Qash yours opens the editor straight away.
   const [customizing, setCustomizing] = useState(params.get("customize") === "1");
   const totals = home.month.totals;
@@ -183,7 +185,7 @@ export function HomeScreen() {
             Set aside this month
           </h2>
           {/* A word of progress only once something is set aside (owner, November 17, 2026). */}
-          <Word>{aside && aside.set_aside_cents > 0 ? "Saved" : "Start"}</Word>
+          <Word>{aside && aside.set_aside_cents > 0 ? "Saved" : "Not yet"}</Word>
           <p className="sk-card__eyebrow">
             {!aside
               ? "Working it out…"
@@ -351,8 +353,16 @@ export function HomeScreen() {
   );
   // A low-balance warning is never hidden: with Next move off it still leads.
   if (projection?.shortfall && hidden.has("move")) shown.unshift("move");
-  const homeCards = (layout.ready ? shown : [])
-    .filter((id) => cards[id])
+  // On a computer the side pane carries Next 30 days and the Budget tile above Recent entries,
+  // so the two panes balance (round 8, November 30, 2026). The same cards, the person's own
+  // order; below 900px everything stays in one column in that order.
+  const sideIds: ReadonlySet<string> = desktop ? new Set(["next30", "budget"]) : new Set();
+  const visible = (layout.ready ? shown : []).filter((id) => cards[id]);
+  const homeCards = visible
+    .filter((id) => !sideIds.has(id))
+    .map((id) => <Fragment key={id}>{cards[id]}</Fragment>);
+  const sideCards = visible
+    .filter((id) => sideIds.has(id))
     .map((id) => <Fragment key={id}>{cards[id]}</Fragment>);
 
   return (
@@ -376,6 +386,7 @@ export function HomeScreen() {
           </Button>
         </div>
         <div className="pane pane--side">
+          {sideCards}
           {!layout.ready || hidden.has("recent") ? null : (
             <section aria-labelledby="home-recent">
               <div className="entries-month">
