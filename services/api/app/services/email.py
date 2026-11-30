@@ -19,6 +19,7 @@ from importlib.resources import files
 from typing import Protocol
 
 from app.config import get_settings
+from app.services.names import for_email
 
 log = logging.getLogger(__name__)
 
@@ -240,6 +241,9 @@ def split_invite_message(
     """A split-bill invite (November 8, 2026): who asks, never a group's name or an amount. The
     link works only after signing in with the code sent to this inbox. A reminder (November 11,
     2026) is the same message with a new link."""
+    # The name is the organizer's own text going to a stranger: never a link (round 7), and one
+    # stored before the name rule reads as a stand-in.
+    name = for_email(name)
     return Message(
         to=to,
         subject=f"{'Reminder: ' if reminder else ''}{name} invited you to split bills on Qash",

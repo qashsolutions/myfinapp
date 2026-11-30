@@ -30,6 +30,7 @@ import { api, backgroundApi, onAuthSignal, type SessionInfo } from "../../data/a
 import { closeDb, deleteDb } from "../../data/db.ts";
 import {
   currentHashFor,
+  forgetCurrent,
   keptAccount,
   rememberCurrent,
   rememberKept,
@@ -47,6 +48,7 @@ import { forgetSearchRecents } from "../search/recents.ts";
 
 /** Erase this device's copy of a deleted account: its database and every `stackd.` key. */
 async function wipeDevice(userId: string): Promise<void> {
+  forgetCurrent(userId);
   try {
     closeDb(userId);
     await deleteDb(userId);

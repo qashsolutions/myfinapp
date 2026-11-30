@@ -983,6 +983,16 @@ written against both.
     database under it. Tests wait for the work they start to finish.
     `first-look.test.tsx` / `home-visual.test.tsx` "Confirm all stopped by the database
     closing" · `closed-db-background.test.tsx` · `linked-sync-closed.test.tsx`
+112. **Text from outside is never code, a link or a crash** (November 30, 2026; found attacking
+    the local API as an outsider). A name others see is ordinary text in any language, never a
+    link, markup, a control or an invisible character (`names.clean_name`, one rule for people
+    and challenges); an email never links a person's name (a stored one that fails reads "A Qash
+    member"); no request body carries NUL (`security/text_guard.py`, 422 `invalid_text`); the
+    export's CSV never starts a cell with a formula character. Found as: a split invite email
+    whose sender's name was `[Your bank is locked](https://…)` showed a Qash-coloured link to
+    a stranger; "Sam\u0000" answered 500; a bank memo `=HYPERLINK(…)` ran in a spreadsheet.
+    `test_names_and_text.py` · `settings-data.test.tsx` "never lets a spreadsheet run" ·
+    `household.test.tsx` "a name with a link is refused"
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

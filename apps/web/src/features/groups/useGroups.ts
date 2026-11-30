@@ -5,6 +5,7 @@ import {
   api,
   clientFor,
   failureOf,
+  failureText,
   type GroupDetail,
   type GroupPreview,
   type GroupSummary,
@@ -98,6 +99,14 @@ export function useGroupGoal(groupId: string | undefined): Goal | null | undefin
 export async function lookupGroup(code: string): Promise<GroupPreview | ApiFailure> {
   const r = await api.POST("/api/groups/lookup", { body: { code } });
   return failureOf(r) ?? (r.data as GroupPreview);
+}
+
+/** Why the server refused a name (round 7: no links, markup or hidden characters). */
+export const NAME_RULE_TEXT = "Use letters, numbers and spaces.";
+
+/** A failed name save in plain words: the rule when the name was refused, else `otherwise`. */
+export function nameFailureText(failure: ApiFailure, otherwise: string): string {
+  return failure.code === "invalid_name" ? NAME_RULE_TEXT : failureText(failure, otherwise);
 }
 
 export async function setDisplayName(name: string): Promise<ApiFailure | null> {

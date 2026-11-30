@@ -196,12 +196,15 @@ describe("trials", () => {
   it("a device whose account was deleted elsewhere erases what it kept", async () => {
     localStorage.setItem("stackd.entitlements.u1", "{}");
     localStorage.setItem("stackd.last_account", "{}");
+    localStorage.setItem("qash.account_hash", JSON.stringify({ user_id: "u1", hash: "h1" }));
     installFakeApi({
       session: { ...signedOut(), deleted_user_id: "u1", deleted_reason: "requested" },
     });
     renderApp("/welcome");
     await waitFor(() => expect(localStorage.getItem("stackd.last_account")).toBeNull());
     expect(localStorage.getItem("stackd.entitlements.u1")).toBeNull();
+    // Not even its id and email hash stay (round 7)
+    expect(localStorage.getItem("qash.account_hash")).toBeNull();
   });
 
   it("a plan that ended keeps the data on the phone until the person decides", async () => {

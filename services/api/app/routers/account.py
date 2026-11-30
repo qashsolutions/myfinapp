@@ -33,8 +33,8 @@ from app.security.client import client_ip
 from app.security.csrf import same_site_only
 from app.security.principal import Caller, require_step_up, require_unlocked
 from app.security.rate_limit import rate_limited, session_or_ip
+from app.services import names, stripe_billing
 from app.services import sessions as sessions_svc
-from app.services import stripe_billing
 from app.services.deletion import soft_delete
 from app.services.email import get_sender, otp_message
 from app.services.otp import (
@@ -151,9 +151,12 @@ def update_account(
     if body.display_name is None and body.look is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="nothing_to_change")
     if body.display_name is not None:
-        name = body.display_name.strip()
-        if not name:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_name")
+        try:
+            name = names.clean_name(body.display_name)
+        except names.NameRefused as exc:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_name"
+            ) from exc
         caller.user.display_name = name
     if body.look is not None:
         caller.user.look = body.look

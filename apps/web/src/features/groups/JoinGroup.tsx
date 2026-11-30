@@ -17,7 +17,7 @@ import { PlanLimit } from "../billing/PlanLimit.tsx";
 import { hasRoomForGoal, useGoalCaps } from "../goals/useGoalCaps.ts";
 import { TARGET_PRESETS, TargetField } from "./TargetField.tsx";
 import { templateOf } from "./templates.ts";
-import { isFailure, joinGroup, lookupGroup, setDisplayName } from "./useGroups.ts";
+import { isFailure, joinGroup, lookupGroup, nameFailureText, setDisplayName } from "./useGroups.ts";
 
 const CODE = /^STK-[A-Z0-9]{4}$/;
 
@@ -113,7 +113,7 @@ export function JoinGroup() {
         }
         const failure = await setDisplayName(trimmed);
         if (failure) {
-          setError(failureText(failure, "Couldn't save your name. Try again."));
+          setError(nameFailureText(failure, "Couldn't save your name. Try again."));
           return;
         }
         await session.refresh();

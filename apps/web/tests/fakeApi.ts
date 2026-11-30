@@ -972,7 +972,20 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
       }
       if (b.display_name !== undefined) {
         const name = String(b.display_name ?? "").trim();
-        if (!name || name.length > 40) return json({ detail: "invalid_name" }, 422);
+        // Like the server's names.clean_name (round 7): no link, markup or hidden character.
+        const hidden = [...name].some((ch) => {
+          const c = ch.codePointAt(0) ?? 0;
+          return (
+            c < 0x20 ||
+            (c >= 0x7f && c <= 0x9f) ||
+            (c >= 0x200b && c <= 0x200f) ||
+            (c >= 0x202a && c <= 0x202e) ||
+            (c >= 0x2060 && c <= 0x2064) ||
+            c === 0xfeff
+          );
+        });
+        if (!name || name.length > 40 || hidden || /[[\]<>]|:\/\/|www\./i.test(name))
+          return json({ detail: "invalid_name" }, 422);
         if (state.session.user)
           state.session = {
             ...state.session,

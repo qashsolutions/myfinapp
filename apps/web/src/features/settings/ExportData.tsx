@@ -49,7 +49,7 @@ export function ExportData({
       const at = new Date();
       const files = await collectExport(db, server, at.toISOString());
       const zip = zipStore(files, at);
-      const name = `stackd-export-${todayIso()}.zip`;
+      const name = `qash-export-${todayIso()}.zip`;
       exportState.lastZip = zip;
       exportState.lastName = name;
       const saved = downloadBytes(zip, name);
