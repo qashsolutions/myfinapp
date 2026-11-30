@@ -2,6 +2,7 @@ import { RULES_VERSION } from "@stackd/rules";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { openDb, seedDefaults } from "../../src/data/db.ts";
+import { createGoal } from "../../src/features/goals/useGoals.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
 
@@ -111,6 +112,29 @@ describe("Goals", () => {
     expect(await screen.findByText(/^Using 0 of \d+ on your plan$/)).toBeInTheDocument();
     expect((await db.goals.toArray())[0]?.status).toBe("archived");
     expect((await db.goal_templates.toArray()).map((t) => t.name)).toEqual(["Emergency fund"]);
+  });
+
+  it("the top jar's card says only what its title and amount don't: the date", async () => {
+    // November 30, 2026: "Save $2,000.00 for Travel by Apr 1, 2027" repeated the card itself.
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await createGoal(db, {
+      kind: "save",
+      title: "Travel",
+      target_cents: 200000,
+      target_days: null,
+      label: null,
+      category_id: null,
+      start_date: "2026-10-01",
+      end_date: "2027-04-01",
+      baseline_cents: null,
+      group_id: null,
+    });
+    await renderSignedIn("/goals");
+    const card = await screen.findByRole("link", { name: "Travel" });
+    await waitFor(() => expect(card).toHaveTextContent("$0.00 of $2,000.00"));
+    expect(card).toHaveTextContent(/By Apr 1, 2027/);
+    expect(card).not.toHaveTextContent("Save $2,000.00 for Travel");
   });
 
   it("pay off: the latest balance drives progress", async () => {

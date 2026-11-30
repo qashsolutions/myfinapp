@@ -1,7 +1,7 @@
 /**
  * Invariant 56 (October 29, 2026): an ended challenge is over. The owner's test found one past
  * its last day still offered "Your target this month" to join, carried no Ended word, offered
- * "Log a deposit", and kept its jar in a place on the plan ("Using 2 of 10 … 1 is a challenge").
+ * "Log a deposit", and kept its jar in a place on the plan ("Using 2 of 10 … · 1 challenge").
  */
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -110,7 +110,7 @@ describe("An ended challenge (invariant 56)", () => {
     renderApp("/goals");
     const usage = await screen.findByText(/Using \d+ of 10 on your plan/);
     expect(usage).toHaveTextContent("Using 0 of 10 on your plan");
-    expect(usage).not.toHaveTextContent("is a challenge");
+    expect(usage).not.toHaveTextContent("challenge");
     await user.click(screen.getByRole("radio", { name: "Challenges" }));
     const fold = await screen.findByText("Ended · 1");
     expect(fold.closest("details")).not.toHaveAttribute("open");
