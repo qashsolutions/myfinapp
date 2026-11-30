@@ -107,7 +107,7 @@ export function MoneyScreen() {
 
   const transferNote =
     view.totals && view.totals.transfers_out_cents > 0
-      ? `transfers excluded (${formatCents(view.totals.transfers_out_cents)})`
+      ? `${formatCents(view.totals.transfers_out_cents)} moved between your accounts`
       : null;
 
   const card = (id: MoneyCardId) => {
@@ -126,7 +126,10 @@ export function MoneyScreen() {
       case "weeks":
         return (
           <>
-            {weeks && weeks.count > 0 ? (
+            {/* One bar compares nothing: the chart waits for a second week (round 8). */}
+            {weeks &&
+            weeks.count > 0 &&
+            weeks.steps.filter((s) => s.in_cents > 0 || s.out_cents > 0).length > 1 ? (
               <Card as="section" aria-label="In vs out by week">
                 <div className="range-key" aria-hidden="true">
                   <span>In</span>

@@ -278,3 +278,18 @@
   flex-direction: column;
   gap: 4px;
 }
+
+/* 50/30/20's bucket cards: one column on a phone, two on a computer (round 8, November 30, 2026). */
+.budget-buckets {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .budget-buckets {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+[data-simple="1"] .budget-buckets {
+  grid-template-columns: 1fr;
+}

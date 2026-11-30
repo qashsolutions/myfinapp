@@ -70,6 +70,50 @@ describe("Streaks, Your path and milestones (invariant 94)", () => {
     expect(screen.queryByRole("link", { name: "Streaks, open Streaks" })).toBeNull();
   });
 
+  it("Home's card waits until a streak has a count: a new jar adds no empty Streaks card (round 8)", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await seedJar(db, "2026-11-16", []); // a jar, nothing in it yet
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    await screen.findByRole("region", { name: /^Jars/ });
+    // The card draws once the streaks are read: give it that time, then expect none.
+    await expect(
+      screen.findByRole("link", { name: "Streaks, open Streaks" }, { timeout: 2000 }),
+    ).rejects.toThrow();
+  });
+
+  it("Home's tile for a streak with no weeks yet says Not yet, never Start (round 8)", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await seedJar(db, "2026-11-02", ["2026-11-03", "2026-11-10", "2026-11-18"]);
+    await db.entries.add({
+      id: "e-unsorted",
+      date: "2026-11-17",
+      amount_cents: 1500,
+      direction: "out",
+      merchant: "Someplace",
+      clean_description: "SOMEPLACE",
+      raw_description: "SOMEPLACE",
+      category_id: null,
+      account_id: "acct-cash",
+      source: "manual",
+      receipt_id: null,
+      import_id: null,
+      is_transfer: false,
+      transfer_pair_id: null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: "2026-11-17T10:00:00Z",
+      updated_at: "2026-11-17T10:00:00Z",
+    });
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    const card = await screen.findByRole("link", { name: "Streaks, open Streaks" });
+    await waitFor(() => expect(card).toHaveTextContent("3 weeks"));
+    expect(card).not.toHaveTextContent("Start");
+  });
+
   it("Home's card counts weeks in a row with this week's deposit day, and celebrates once", async () => {
     const user = userEvent.setup();
     const db = openDb("u1");

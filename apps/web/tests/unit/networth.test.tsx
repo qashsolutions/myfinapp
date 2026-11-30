@@ -135,6 +135,26 @@ describe("Net worth (owner decision, October 19, 2026)", () => {
     ).toBeInTheDocument();
   });
 
+  it("a day of history shows today's total only: no ranges, no Steady (round 8)", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.balance_anchors.add({
+      id: "b-today",
+      account_id: "acct-cash",
+      as_of: todayIso(),
+      balance_cents: 210000,
+      source: "user",
+      created_at: NOW,
+    });
+    installFakeApi({ session: readySession() });
+    renderApp("/net-worth");
+    const hero = await screen.findByRole("region", { name: "$2,100.00" });
+    await waitFor(() => expect(within(hero).getByText("Today")).toBeInTheDocument());
+    expect(within(hero).queryByText("Steady")).toBeNull();
+    expect(within(hero).queryByRole("radiogroup")).toBeNull();
+    expect(within(hero).queryByRole("button", { name: /Earlier/ })).toBeNull();
+  });
+
   it("leaving an account out and adding something by hand both change the total", async () => {
     const user = userEvent.setup();
     const db = await seed();
