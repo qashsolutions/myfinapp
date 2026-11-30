@@ -55,18 +55,29 @@ const more = [
   { icon: "couple", t: "Couples", d: "Share jars with your partner. One Connected plan covers you both." },
 ] as const;
 
+// What it watches and works out for you (owner, November 30, 2026: alerts, What if and the rest
+// were missing from the site). Each line is checked against what is built.
+const watches = [
+  { icon: "bell", t: "Alerts & reminders", d: "Bills, card due dates, budgets and short weeks. At your times, never amounts." },
+  { icon: "whatif", t: "What if", d: "Pay more on a debt or save each payday. See it first." },
+  { icon: "repeat", t: "Subscriptions", d: "Found for you. Price rises spotted. How to cancel." },
+  { icon: "credit", t: "Credit habits", d: "On-time streak, paid in full, limit used. Never a score." },
+  { icon: "split", t: "Split bills", d: "Free for friends. Qash never moves money." },
+] as const;
+
 // Where each kind of data lives (docs/security, the privacy page). "Kept on your device", never
 // "never leaves" for every plan: on Connected, bank data passes through our server to the device.
 const onPhone = ["Transactions and statements", "Receipt photos", "Budgets, jars and net worth", "Notes and tags"];
 const onServer = ["Your email and plan", "Your challenge percentage", "Alert dates, never amounts", "Optional backup, locked on your device first"];
-const neverKept = ["Bank passwords", "Ads or trackers", "Selling your data", "AI services"];
+const neverKept = ["Bank passwords", "Ads, trackers or analytics", "Selling your data", "AI"];
 
 // The promises most apps don't make, up front (owner, October 20, 2026). Word for word true:
-// "No AI services" (the on-device category table is fixed, not a service), read-only by design,
-// cancel in the app with the plan running to the end of what was paid, unused months refunded on
-// deletion less Stripe's card fee (terms: "Refunds").
+// no AI (no model judges or sorts money; categories come from a fixed word table and the
+// person's own rules; the one exception, reading a receipt's letters on the device when asked,
+// never sees an account), read-only by design, cancel in the app with the plan running to the end
+// of what was paid, unused months refunded on deletion less Stripe's card fee (terms: "Refunds").
 const promises = [
-  { icon: "noai", t: "No AI services", d: "Your money is never sent to an AI. Not to chat, not to train." },
+  { icon: "noai", t: "No AI", d: "Your money is never sent to an AI." },
   { icon: "bank", t: "Read-only", d: "Qash can't move money. Not a cent, ever." },
   { icon: "cancel", t: "Cancel in the app", d: "No calls, no forms. Your plan runs until your paid time ends." },
   { icon: "refund", t: "Unused months back", d: "Delete your account, get unused months refunded. Less the card fee." },
@@ -90,19 +101,19 @@ const always = [
 ] as const;
 ---
 
-<Base title={NAME} description="See money in and out, spot a shortfall before it happens, save into jars. Private by design: statements are read on your device, we never see your bank password, and no AI services.">
+<Base title={NAME} description="A budget app that's private by design. No AI, no ads or analytics, and it can't move your money. Your money data is kept on your device; we never see your bank password.">
   <section class="lp-hero">
     <div class="lp-hero__copy">
       <p class="lp-pill">Private or connected. Your choice.</p>
-      <h1 class="lp-title">Keep more of <span class="lp-grad">what you earn.</span></h1>
-      <p class="lp-lede">See it, plan it, keep it. Upload a statement or link bank and cards.</p>
+      <h1 class="lp-title">Private <span class="lp-grad">by design.</span></h1>
+      <p class="lp-lede">No AI. No ads or analytics. Can't move your money.</p>
       <p class="lp-actions">
         {APP_LIVE ? <a class="button button--lg" href={APP_URL}>Start your free trial</a> : <a class="button button--lg" href={INSTALL_URL}>Install the app</a>}
         <a class="button button--secondary button--lg" href="/how-it-works">How it works</a>
       </p>
       <ul class="lp-promise-chips" aria-label="Our promises">
-        <li><Icon name="noai" />No AI services</li>
-        <li><Icon name="bank" />Can't move your money</li>
+        <li><Icon name="device" />Kept on your device</li>
+        <li><Icon name="key" />Never your bank password</li>
         <li><Icon name="refund" />Unused months refunded</li>
       </ul>
       <ul class="lp-trust" aria-label="Works on">
@@ -114,6 +125,35 @@ const always = [
     <div class="lp-hero__art">
       <HeroPhone />
     </div>
+  </section>
+
+  <section class="lp-section" aria-labelledby="where">
+    <h2 id="where" class="lp-h2">Where your data lives</h2>
+    <div class="lp-where">
+      <div class="lp-where__col lp-where__col--phone">
+        <span class="lp-where__icon"><Icon name="device" /></span>
+        <h3>On your device</h3>
+        <ul>{onPhone.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div class="lp-where__col lp-where__col--server">
+        <span class="lp-where__icon"><Icon name="lock" /></span>
+        <h3>With us</h3>
+        <ul>{onServer.map((x) => <li>{x}</li>)}</ul>
+        <p class="lp-where__note">We can't open your backup. Only you hold the key.</p>
+      </div>
+      <div class="lp-where__col lp-where__col--never">
+        <span class="lp-where__icon"><Icon name="nosell" /></span>
+        <h3>Never</h3>
+        <ul>{neverKept.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+    <p class="lp-where__connected">
+      On Connected, bank data passes through us. It reaches your device. We don't keep it.
+    </p>
+    <p class="lp-where__proof">
+      <span class="lp-where__proof-icon"><Icon name="check" /></span>
+      Automated tests check this on every app change.
+    </p>
   </section>
 
   <section class="lp-section" aria-labelledby="promises">
@@ -151,6 +191,26 @@ const always = [
     </div>
   </section>
 
+  <section class="lp-section lp-more" aria-labelledby="watches">
+    <h2 id="watches" class="lp-h2">Looks out for you</h2>
+    <ul class="lp-more__grid">
+      {
+        watches.map((m) => (
+          <li class="lp-more__item">
+            <span class="lp-more__icon">
+              <Icon name={m.icon} />
+            </span>
+            <span>
+              <strong>{m.t}</strong>
+              <span class="lp-more__d">{m.d}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="lp-center"><a href="/debt-calculator">Try the free debt calculator</a></p>
+  </section>
+
   <section class="lp-section lp-more" aria-labelledby="more">
     <h2 id="more" class="lp-h2">And plenty more</h2>
     <ul class="lp-more__grid">
@@ -186,35 +246,6 @@ const always = [
         ))
       }
     </ol>
-  </section>
-
-  <section class="lp-section" aria-labelledby="where">
-    <h2 id="where" class="lp-h2">Where your data lives</h2>
-    <div class="lp-where">
-      <div class="lp-where__col lp-where__col--phone">
-        <span class="lp-where__icon"><Icon name="device" /></span>
-        <h3>On your device</h3>
-        <ul>{onPhone.map((x) => <li>{x}</li>)}</ul>
-      </div>
-      <div class="lp-where__col lp-where__col--server">
-        <span class="lp-where__icon"><Icon name="lock" /></span>
-        <h3>With us</h3>
-        <ul>{onServer.map((x) => <li>{x}</li>)}</ul>
-        <p class="lp-where__note">We can't open your backup. Only you hold the key.</p>
-      </div>
-      <div class="lp-where__col lp-where__col--never">
-        <span class="lp-where__icon"><Icon name="nosell" /></span>
-        <h3>Never</h3>
-        <ul>{neverKept.map((x) => <li>{x}</li>)}</ul>
-      </div>
-    </div>
-    <p class="lp-where__connected">
-      On Connected, bank data passes through us. It reaches your device. We don't keep it.
-    </p>
-    <p class="lp-where__proof">
-      <span class="lp-where__proof-icon"><Icon name="check" /></span>
-      Automated tests check this on every app change.
-    </p>
   </section>
 
   <section class="lp-section" aria-labelledby="ways">

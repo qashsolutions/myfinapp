@@ -12,6 +12,7 @@ const REQUIRED = [
   "privacy.html",
   "terms.html",
   "delete-account.html",
+  "debt-calculator.html",
   "support.html",
   "licenses.html",
   "404.html",
@@ -64,6 +65,18 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     const deletion = scriptsOf("delete-account.html");
     expect(deletion).toContain("/api/public/account/delete/send");
     expect(page("delete-account.html") + deletion).not.toMatch(/stripe|googleapis|analytics/i);
+  });
+
+  it("the debt calculator sends nothing and keeps nothing: no request, beacon or storage", () => {
+    // Owner decision, November 30, 2026: it runs on the page. Its script (and every module it
+    // pulls in) never calls the network or the browser's storage.
+    const html = page("debt-calculator.html");
+    expect(html).toContain("Runs on this page. Nothing is sent.");
+    const code = scriptsOf("debt-calculator.html");
+    expect(code.length).toBeGreaterThan(0);
+    expect(code).not.toMatch(
+      /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|document\.cookie/,
+    );
   });
 
   it("no page carries an inline script or event handler, so the CSP allows this origin's files only", () => {
