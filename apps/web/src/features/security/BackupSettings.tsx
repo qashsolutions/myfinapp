@@ -71,12 +71,13 @@ export function BackupSettings() {
   // Reads finish after awaits: once the screen has closed, nothing is set (a late set after a
   // test's page was torn down failed CI as an unhandled error, November 29, 2026).
   const mounted = useRef(true);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Set on every mount: a development build mounts, cleans up and mounts again.
+    mounted.current = true;
+    return () => {
       mounted.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
   const load = useCallback(async () => {
     const r = await api.GET("/api/backup");
     if (!mounted.current) return;
