@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import type { PayFrequency, PaySettings } from "../../data/db.ts";
+import { ignoreClosed, type PayFrequency, type PaySettings } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
 import {
@@ -68,6 +68,9 @@ export function FoundCard({ asOf }: { asOf: string }) {
     setBusy(true);
     try {
       for (const s of bulk) await confirmSuggestion(db, s);
+    } catch (err) {
+      // Signed out (or the device's data erased) part way: the rest just stops.
+      ignoreClosed(err);
     } finally {
       setBusy(false);
     }

@@ -973,6 +973,16 @@ written against both.
     prints every plan email's date in the time zone the person's alerts use (UTC when unset),
     as the consent lines already did (`consent_text.day`). Security alerts name UTC outright.
     `test_plan_end.py` "names the closing day in the person's own time zone"
+111. **Work that outlives the database just stops** (November 29, 2026; found chasing CI's
+    intermittent "DatabaseClosedError" after every test passed). The database closes on
+    sign-out, deletion and between tests while a screen may still be saving. Every database
+    read or write started without an `await` that someone handles (an effect, a background
+    sync, a button's async handler, a loop like Confirm all) ends in `ignoreClosed`, so a closed
+    database stops it quietly and any other error still surfaces. The CI case: First look's
+    Confirm all kept confirming after its test ended, and the next test's setup closed the
+    database under it. Tests wait for the work they start to finish.
+    `first-look.test.tsx` / `home-visual.test.tsx` "Confirm all stopped by the database
+    closing" · `closed-db-background.test.tsx` · `linked-sync-closed.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Account, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
+import { type Account, closeDb, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import { FIRST_LOOK_SEEN } from "../../src/features/firstlook/seen.ts";
 import { pickHeadsUp } from "../../src/features/firstlook/useFirstLook.ts";
 import { emitMoment } from "../../src/moments/bus.ts";
@@ -249,11 +249,40 @@ describe("First look (owner, November 29, 2026)", () => {
     const found = await screen.findByRole("region", { name: "Subscriptions" });
     await user.click(within(found).getByRole("button", { name: "Confirm all" }));
     await waitFor(async () => expect(await db.settings.get("pay")).toBeTruthy());
-    // Pay is set first, then the bills: wait for both.
+    // Pay is set first, then the bills: wait for both, and for Confirm all to finish, so its
+    // last writes never run into the next test (they closed its database: round 6).
     await waitFor(async () =>
       expect((await db.recurring_series.toArray()).length).toBeGreaterThanOrEqual(2),
     );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Confirm all" })?.hasAttribute("disabled") ?? false,
+      ).toBe(false),
+    );
     expect(await screen.findByRole("region", { name: "Until payday" })).toBeTruthy();
+  });
+
+  it("Confirm all stopped by the database closing (sign-out) leaves nothing unhandled", async () => {
+    // Round 6 (November 29, 2026): CI's intermittent "DatabaseClosedError" after every test
+    // passed. Confirm all kept confirming after the test above ended, the next test's setup
+    // closed the database, and the loop's next write rejected with nothing to catch it.
+    const db = await seed(450000);
+    linkedApi();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderApp("/first-look");
+    const found = await screen.findByRole("region", { name: "Subscriptions" });
+    const escaped: unknown[] = [];
+    const onRejection = (reason: unknown) => escaped.push(reason);
+    process.on("unhandledRejection", onRejection);
+    try {
+      await user.click(within(found).getByRole("button", { name: "Confirm all" }));
+      closeDb("u1");
+      for (let i = 0; i < 60; i++) await new Promise((r) => setImmediate(r));
+    } finally {
+      process.off("unhandledRejection", onRejection);
+    }
+    expect(db.isOpen()).toBe(false);
+    expect(escaped).toEqual([]);
   });
 
   it("short: Until payday leads in red with the heads-up under it", async () => {

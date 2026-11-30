@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
+import { ignoreClosed } from "../../data/db.ts";
 import { SYNC_EVERY_MS, syncIfDue } from "./sync.ts";
 
 /**
@@ -14,9 +15,15 @@ export function LinkedSync() {
     const run = () => {
       if (running || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
       running = true;
-      void syncIfDue(db).finally(() => {
-        running = false;
-      });
+      // Like the backup and household syncs: the database closes on sign-out, deletion and
+      // between tests, and a background sync then just stops; any other failure waits for the
+      // next run (a person-started sync shows its own message).
+      void syncIfDue(db)
+        .catch(ignoreClosed)
+        .catch(() => null)
+        .finally(() => {
+          running = false;
+        });
     };
     const onVisible = () => {
       if (document.visibilityState === "visible") run();

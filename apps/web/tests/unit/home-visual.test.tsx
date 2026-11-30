@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
+import { closeDb, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import {
   isRegularSpending,
   REGULAR_CALLS_KEY,
@@ -120,6 +120,30 @@ describe("Home, visual (October 19, 2026)", () => {
     await waitFor(() =>
       expect(screen.queryByRole("region", { name: "Confirm to see what's coming" })).toBeNull(),
     );
+  });
+
+  it("Confirm all stopped by the database closing (sign-out) leaves nothing unhandled", async () => {
+    // Round 6 (November 29, 2026), the sibling of First look's Confirm all: the loop's next
+    // write met a closed database and nothing caught it.
+    const user = userEvent.setup();
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.bulkAdd(statement());
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    const found = await screen.findByRole("region", { name: "Confirm to see what's coming" });
+    const confirm = await within(found).findByRole("button", { name: /^Confirm all/ });
+    const escaped: unknown[] = [];
+    const onRejection = (reason: unknown) => escaped.push(reason);
+    process.on("unhandledRejection", onRejection);
+    try {
+      await user.click(confirm);
+      closeDb("u1");
+      for (let i = 0; i < 60; i++) await new Promise((r) => setImmediate(r));
+    } finally {
+      process.off("unhandledRejection", onRejection);
+    }
+    expect(escaped).toEqual([]);
   });
 
   it("once Budget has pay, the paycheck is neither offered nor counted", async () => {
