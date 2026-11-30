@@ -468,7 +468,7 @@ export function WhatIfScreen() {
     };
     // Written at once (one small row on this device): a delay would lose the last try when the
     // page is left or reloaded before it ran, and no unmount runs on a page unload.
-    void saveLast(db, value);
+    void saveLast(db, value).catch(ignoreClosed);
   }, [applied, db, lever, loanAdd, allAdd, spendAdd, savingsUse, debtId, categoryId]);
 
   const debt = debts?.find((d) => d.id === debtId) ?? debts?.[0] ?? null;

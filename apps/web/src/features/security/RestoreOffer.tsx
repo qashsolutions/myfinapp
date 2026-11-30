@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { api, failureOf } from "../../data/api.ts";
 import { localKey } from "../../data/backup/sync.ts";
 import { useDb } from "../../data/DbProvider.tsx";
+import { ignoreClosed } from "../../data/db.ts";
 import { useEntitlements } from "../billing/entitlements.ts";
 
 const DISMISSED = "backup.restore_offer_dismissed";
@@ -30,7 +31,7 @@ export function RestoreOffer() {
       if (!alive || failureOf(r) || !r.data) return;
       const status = r.data as { enabled: boolean; latest: unknown };
       setShow(status.enabled && status.latest !== null);
-    })();
+    })().catch(ignoreClosed);
     return () => {
       alive = false;
     };

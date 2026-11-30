@@ -11,7 +11,7 @@ import { useEffect, useId, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import type { Debt, RecurringSeries } from "../../data/db.ts";
+import { type Debt, ignoreClosed, type RecurringSeries } from "../../data/db.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { CardSpending, CreditHabitsCard } from "../credit/CreditHabits.tsx";
 import {
@@ -162,14 +162,20 @@ export function BillsScreen() {
                 <span className="up-row__kind">next ~{formatDay(s.next_date)}</span>
               </div>
               <div className="suggestion__actions">
-                <Button onClick={() => confirmSuggestion(db, s)}>
+                <Button onClick={() => confirmSuggestion(db, s).catch(ignoreClosed)}>
                   {s.kind === "income" ? "Yes, it's income" : "Yes, it's a bill"}
                 </Button>
-                <Button variant="secondary" onClick={() => dismissSuggestion(db, s)}>
+                <Button
+                  variant="secondary"
+                  onClick={() => dismissSuggestion(db, s).catch(ignoreClosed)}
+                >
                   {s.kind === "income" ? "Not income" : "Not a bill"}
                 </Button>
                 {canBeRegular(s) ? (
-                  <Button variant="secondary" onClick={() => markAsRegular(db, s)}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => markAsRegular(db, s).catch(ignoreClosed)}
+                  >
                     This is regular spending
                   </Button>
                 ) : null}
@@ -195,7 +201,7 @@ export function BillsScreen() {
                       size="sm"
                       variant="secondary"
                       aria-label={`${s.label}: this is a bill`}
-                      onClick={() => markAsBill(db, s)}
+                      onClick={() => markAsBill(db, s).catch(ignoreClosed)}
                     >
                       This is a bill
                     </Button>

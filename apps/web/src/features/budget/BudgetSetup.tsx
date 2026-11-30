@@ -2,7 +2,12 @@ import { Button, Card, Chip } from "@stackd/ui";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import type { BudgetMethod, PayFrequency, PaySettings } from "../../data/db.ts";
+import {
+  type BudgetMethod,
+  ignoreClosed,
+  type PayFrequency,
+  type PaySettings,
+} from "../../data/db.ts";
 import {
   budgetTargets,
   EngineError,
@@ -81,15 +86,18 @@ export function BudgetSetup({
   const touched = useRef(false);
   useEffect(() => {
     let alive = true;
-    void db.settings.get("pay").then((row) => {
-      const pay = row?.value as PaySettings | undefined;
-      if (!alive || !pay || touched.current) return;
-      setAmount((pay.amount_cents / 100).toFixed(2));
-      setFrequency(pay.frequency);
-      setNextPayday(pay.next_payday ?? "");
-      setDays(payDaysOf(pay));
-      setMonthly((m) => m ?? pay.monthly_cents);
-    });
+    void db.settings
+      .get("pay")
+      .then((row) => {
+        const pay = row?.value as PaySettings | undefined;
+        if (!alive || !pay || touched.current) return;
+        setAmount((pay.amount_cents / 100).toFixed(2));
+        setFrequency(pay.frequency);
+        setNextPayday(pay.next_payday ?? "");
+        setDays(payDaysOf(pay));
+        setMonthly((m) => m ?? pay.monthly_cents);
+      })
+      .catch(ignoreClosed);
     return () => {
       alive = false;
     };
