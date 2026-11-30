@@ -121,6 +121,18 @@ describe("credit habits and card spending (October 28, 2026)", () => {
     expect(document.body).not.toHaveTextContent(/you should/i);
   });
 
+  it("a bank's long official card name reads as Card, like Linked banks (round 6, finding a)", async () => {
+    await seedCard();
+    await openDb("u1").accounts.update(VISA.id, {
+      label: "Plaid Diamond 12.5% APR Interest Credit Card",
+    });
+    installFakeApi({ session: readySession() });
+    renderApp("/credit-habits");
+    const card = await screen.findByRole("article", { name: "Card ••4242" }, CARDS);
+    await waitFor(() => expect(card).toHaveTextContent("4 payments on time in a row"), CARDS);
+    expect(document.body).not.toHaveTextContent(/Plaid Diamond/);
+  });
+
   it("Insights shows the Credit habits card once there is a card, and none without", async () => {
     await seedCard();
     installFakeApi({ session: readySession() });

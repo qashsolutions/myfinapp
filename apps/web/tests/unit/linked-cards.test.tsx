@@ -152,6 +152,17 @@ describe("linked card details (chunk 3.5)", () => {
     expect((await buildInputs(db, base as never)).upcoming).toEqual([]);
   });
 
+  it("a bank's long official card name reads as Card, like Linked banks (round 6, finding a)", async () => {
+    connected();
+    const db = await seed();
+    await db.accounts.update(CARD.id, {
+      label: "Plaid Diamond 12.5% APR Interest Credit Card",
+    });
+    const card = await openDebtTab();
+    expect(card).toHaveTextContent("Card ••3333");
+    expect(screen.queryByText(/Plaid Diamond/)).toBeNull();
+  });
+
   it("a card that is no longer linked is not shown", async () => {
     const db = await seed();
     await db.accounts.put({ ...CARD, linked: null });

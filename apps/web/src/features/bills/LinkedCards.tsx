@@ -2,6 +2,7 @@ import "./cards.css";
 
 import { Card, Chip, ProgressBar } from "@stackd/ui";
 import type { CardTrend } from "../../engine/bridge.ts";
+import { shortAccountName } from "../../lib/accountName.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { cardText, type MomentType } from "../../moments/catalog.ts";
 import { CardTrendLine } from "../credit/CreditHabits.tsx";
@@ -59,12 +60,14 @@ function planLine(view: LinkedCardView): string | null {
     no_balance: null,
   };
   const t = type[plan.status];
-  return t ? cardText(t, { amount, date, card: view.account.label }, view.account.id) : null;
+  return t
+    ? cardText(t, { amount, date, card: shortAccountName(view.account) }, view.account.id)
+    : null;
 }
 
 function CardFacts({ view, trend }: { view: LinkedCardView; trend?: CardTrend }) {
   const { account, detail, utilization, plan } = view;
-  const name = `${account.label}${account.last4 ? ` ••${account.last4}` : ""}`;
+  const name = `${shortAccountName(account)}${account.last4 ? ` ••${account.last4}` : ""}`;
   const pct = utilization.utilization_bps;
   const line = planLine(view);
   return (

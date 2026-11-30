@@ -10,7 +10,7 @@ import {
   startRegistration,
   WebAuthnAbortService,
 } from "@simplewebauthn/browser";
-import { api, failureOf, OFFLINE_MESSAGE, type PasskeyOut } from "../../data/api.ts";
+import { api, failureOf, OFFLINE_MESSAGE, type PasskeyOut, unreachable } from "../../data/api.ts";
 import { noteCredential, offlineUnlock } from "../../lib/offlineSession.ts";
 import {
   nativeCreateCredential,
@@ -193,7 +193,7 @@ export async function assertPasskeyWithPrf(
     body: { credential: credential as unknown as Record<string, never> },
   });
   if (!result.data) {
-    if (result.response.status === 0) throw serverFailed(result);
+    if (unreachable(result)) throw serverFailed(result);
     throw new PasskeyError("invalid", "That didn't match. Try again.");
   }
   remember(opts.data.options, credential, purpose !== "sign_in");
@@ -230,7 +230,7 @@ export async function signInWithPasskey(displayMode: "browser" | "standalone"): 
     },
   });
   if (!result.data) {
-    if (result.response.status === 0) throw serverFailed(result);
+    if (unreachable(result)) throw serverFailed(result);
     const code = failureOf(result)?.code;
     throw new PasskeyError(
       code === "unknown_credential" ? "no_passkeys" : "failed",

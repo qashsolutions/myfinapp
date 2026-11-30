@@ -225,7 +225,13 @@ export function LinkedAccounts() {
             })}
           </div>
           {cap !== 0 ? (
-            <Button block variant="secondary" onClick={syncNow} disabled={busy !== null}>
+            <Button
+              block
+              variant="secondary"
+              className="link-sync"
+              onClick={syncNow}
+              disabled={busy !== null}
+            >
               {busy === "sync" ? "Checking…" : "Check for new transactions"}
             </Button>
           ) : null}

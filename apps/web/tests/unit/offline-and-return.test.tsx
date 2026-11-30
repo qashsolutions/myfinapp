@@ -8,7 +8,7 @@
 import { startAuthentication } from "@simplewebauthn/browser";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { authEvents } from "../../src/data/api.ts";
+import { authEvents, failureOf, OFFLINE_MESSAGE } from "../../src/data/api.ts";
 import { resetEntitlements } from "../../src/features/billing/entitlements.ts";
 import { safeReturn } from "../../src/lib/returnTo.ts";
 import {
@@ -230,6 +230,80 @@ describe("invariant 36: opening the app with no network", () => {
     expect(api.calls.slice(asked).findIndex((c) => c.path === "/api/auth/signout")).toBeLessThan(
       api.calls.slice(asked).findIndex((c) => c.path === "/api/auth/session"),
     );
+  });
+});
+
+describe("invariant 36: the server down behind a gateway reads as offline", () => {
+  const answer = (status: number, error: unknown) => ({
+    error,
+    response: new Response(null, { status }),
+  });
+
+  it("a gateway's 502 / 503 / 504 with no code of ours is offline; our own codes stay ours", () => {
+    expect(failureOf(answer(502, "Bad Gateway"))).toEqual({ status: 0, code: "offline" });
+    expect(failureOf(answer(504, undefined))).toEqual({ status: 0, code: "offline" });
+    expect(failureOf(answer(503, "<html>"))).toEqual({ status: 0, code: "offline" });
+    expect(failureOf(answer(502, { detail: "provider_error" }))?.code).toBe("provider_error");
+    expect(failureOf(answer(503, { detail: "busy" }))?.code).toBe("busy");
+    expect(failureOf(answer(500, "oops"))?.code).toBe("error");
+  });
+
+  it("Linked banks with the server down says offline, never that the bank's provider failed", async () => {
+    const api = installFakeApi({ session: readySession() });
+    api.serverDown = (path) => path.startsWith("/api/linking");
+    renderApp("/me/linking");
+    expect(await screen.findByText(OFFLINE_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByText(/bank's provider/)).toBeNull();
+  });
+
+  it("unlocked on this device while the server was down, it locks once the server is back and the next Unlock asks the server", async () => {
+    const api = await unlockOnceOnline();
+    const user = userEvent.setup();
+    api.serverDown = true;
+    renderApp("/budget");
+    expect(await screen.findByText(/You're offline\. Unlock to use what's on this device/)).toBe(
+      screen.getByText(/You're offline\. Unlock/),
+    );
+    vi.mocked(startAuthentication).mockResolvedValueOnce({
+      id: "cred-1",
+      rawId: "cred-1",
+      type: "public-key",
+      response: { authenticatorData: verifiedAuthData() },
+    } as never);
+    await user.click(screen.getByRole("button", { name: /^Unlock with/ }));
+    expect(await screen.findByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+
+    // The server is back (the device never went offline, so no "online" event) and still holds
+    // the session locked: its answer locks the screen, which no longer says offline.
+    api.serverDown = false;
+    act(() => {
+      authEvents.dispatchEvent(new CustomEvent("auth", { detail: "locked" }));
+    });
+    expect(await screen.findByRole("button", { name: /^Unlock with/ })).toBeInTheDocument();
+    expect(screen.queryByText(/You're offline/)).toBeNull();
+
+    // Unlock goes to the server this time, so the session opens there and stays open
+    const asked = api.calls.length;
+    await user.click(screen.getByRole("button", { name: /^Unlock with/ }));
+    expect(await screen.findByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+    expect(
+      api.calls.slice(asked).some((c) => c.path === "/api/security/passkeys/assert/verify"),
+    ).toBe(true);
+  });
+
+  it("a lock screen that still says offline asks the server first, so one Unlock is enough once it's back", async () => {
+    const api = await unlockOnceOnline();
+    const user = userEvent.setup();
+    api.serverDown = true;
+    renderApp("/budget");
+    await screen.findByText(/You're offline\. Unlock to use what's on this device/);
+    api.serverDown = false;
+    const asked = api.calls.length;
+    await user.click(screen.getByRole("button", { name: /^Unlock with/ }));
+    expect(await screen.findByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+    expect(
+      api.calls.slice(asked).some((c) => c.path === "/api/security/passkeys/assert/verify"),
+    ).toBe(true);
   });
 });
 
