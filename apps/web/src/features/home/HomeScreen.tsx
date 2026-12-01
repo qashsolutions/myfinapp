@@ -33,6 +33,7 @@ import { SubCheckHomeCard } from "../subscriptions/SubscriptionCheckCard.tsx";
 import { CustomizeHome } from "./CustomizeHome.tsx";
 import { DebtFreeCard } from "./DebtFreeCard.tsx";
 import { FoundCard } from "./FoundCard.tsx";
+import { GlanceCard } from "./GlanceCard.tsx";
 import { BudgetHomeCard, ChallengeHomeCard, JarsHomeCard } from "./HomeCards.tsx";
 import { BucketKey, CategoryBars, HeroBars } from "./HomeVisuals.tsx";
 import { type HomeCardId, useHomeLayout } from "./homeLayout.ts";
@@ -123,6 +124,7 @@ export function HomeScreen() {
 
   // Each card by id; Home draws them in the person's order (owner decision, October 19, 2026).
   const cards: Record<Exclude<HomeCardId, "recent">, ReactNode> = {
+    glance: <GlanceCard forecast={home.forecast} />,
     kept: (
       <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
         <Card tone="accent" as="section" aria-labelledby="home-kept">

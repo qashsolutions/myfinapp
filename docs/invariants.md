@@ -1107,6 +1107,14 @@ written against both.
     cashflow rules count an entry on `count_date` (RULES_VERSION 0.58.0) and the month view
     loads by it (`countedBetween`). `pay-month.test.tsx`, golden
     `pay_counted_in_the_next_month`
+123. **Home says at a glance what's at risk, in one word each** (December 1, 2026; owner: "more
+    visual", "are we forewarning proactively?"). Home's At a glance (`home/GlanceCard.tsx`,
+    `HOME_CARDS` `glance`): Overspending risk from `useSpendingPace` (this month's Spent against
+    the plan by today: Budget's needs and wants planned, else the average spent over the last 3
+    whole covered months, prorated by day; Low under the budget alert's first level, 90%, Medium
+    to its second, 100%, High over, from `config/insights.yaml` `budget_alerts.levels_bps`), Till
+    payday from the forecast (Pay? while pay is unknown, invariant 121) and Debt-free from the
+    payoff plan; each opens its screen. `glance.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

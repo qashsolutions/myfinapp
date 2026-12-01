@@ -323,3 +323,60 @@
   font-weight: 500;
   color: var(--c-sub);
 }
+
+/* At a glance (December 1, 2026): three tiles, an icon, a label and one word each. */
+.glance .tone--success {
+  --tone: var(--c-success);
+}
+.glance .tone--warning {
+  --tone: var(--c-warning);
+}
+.glance .tone--danger {
+  --tone: var(--c-danger);
+}
+.glance .tone--a1 {
+  --tone: var(--c-a1);
+}
+.glance .tone--sub {
+  --tone: var(--c-sub);
+}
+.glance__tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.glance__tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--c-line);
+  color: var(--c-ink);
+  text-decoration: none;
+  min-height: 44px;
+}
+.glance__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, var(--c-card));
+}
+.glance__label {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.glance__word {
+  font-size: var(--fs-title);
+  font-weight: 800;
+}
+.glance__meta {
+  font-size: var(--fs-caption);
+  color: var(--c-sub);
+}
