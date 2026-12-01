@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { openDb, seedDefaults } from "../../src/data/db.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
@@ -51,7 +51,7 @@ describe("Home's Debt-free card (October 28, 2026)", () => {
     // The month leads as the value, in plain colour: "Debt-free" is a claim about then, not now.
     await waitFor(() => expect(card).toHaveTextContent("Jan 2027"));
     expect(card).toHaveTextContent("Debt-free at this pace");
-    expect(screen.getByText("Jan 2027")).toHaveClass("word--plain");
+    expect(within(card).getByText("Jan 2027")).toHaveClass("word--plain");
     await user.click(card);
     expect(await screen.findByRole("region", { name: "Payoff plan" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Debt payoff" })).toBeChecked();

@@ -16,6 +16,7 @@ import { SafeToSpendLine } from "../insights/SafeToSpendLine.tsx";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
 import { balanceSourceText } from "../linking/anchorText.ts";
 import { ForecastChart } from "./ForecastChart.tsx";
+import { PayFirst } from "./PayFirst.tsx";
 import { type ForecastView, setBalance, setBuffer, useForecast } from "./useForecast.ts";
 import { INTERVAL_LABELS, useRecurringSuggestions } from "./useRecurring.ts";
 import { WhatIf, type WhatIfInput } from "./WhatIf.tsx";
@@ -207,7 +208,11 @@ export function ForecastScreen() {
       case "status":
         return (
           <>
-            {p && status ? (
+            {view.payUnknown ? (
+              <Card as="section" aria-label="Pay first">
+                <PayFirst />
+              </Card>
+            ) : p && status ? (
               <Card
                 as="section"
                 className={p.shortfall ? "forecast__warn" : "forecast__status--ok"}

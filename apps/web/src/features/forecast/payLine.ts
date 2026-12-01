@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { ignoreClosed, type PaySettings } from "../../data/db.ts";
+import { ignoreClosed, type PaySettings, type StackdDb } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { dayName } from "../budget/payDays.ts";
-import type { Suggestion } from "./useRecurring.ts";
+import { dismissSuggestion, type Suggestion } from "./useRecurring.ts";
 
 /**
  * A paycheck found in the statements or the bank, said as a month (owner, November 30, 2026:
@@ -51,4 +51,38 @@ export function useMonthlyPay(
     };
   }, [frequency, cents]);
   return monthly;
+}
+
+/**
+ * "Use it as my pay": the found paycheck becomes Budget's pay (twice a month and monthly keep
+ * the days found, invariant 49), and the suggestion is dismissed so the forecast never counts it
+ * twice. One place for Home's Found card and Next 30 days (December 1, 2026).
+ */
+export async function setAsPay(db: StackdDb, paycheck: Suggestion): Promise<void> {
+  const frequency = PAY_FREQUENCY[paycheck.interval];
+  if (!frequency) return;
+  const days =
+    frequency === "semimonthly"
+      ? paycheck.days
+      : frequency === "monthly" && paycheck.day
+        ? [paycheck.day]
+        : null;
+  const settings: PaySettings = {
+    amount_cents: paycheck.expected_cents,
+    frequency,
+    next_payday: paycheck.next_date,
+    monthly_cents: await monthlyTakeHome(paycheck.expected_cents, frequency),
+    ...(days ? { days } : {}),
+  };
+  await db.settings.put({ key: "pay", value: settings, updated_at: new Date().toISOString() });
+  await dismissSuggestion(db, paycheck);
+}
+
+/** The biggest paycheck found on a regular schedule, if any. */
+export function foundPaycheck(suggestions: Suggestion[] | undefined): Suggestion | null {
+  return (
+    (suggestions ?? [])
+      .filter((s) => s.kind === "income" && PAY_FREQUENCY[s.interval])
+      .sort((a, b) => b.expected_cents - a.expected_cents)[0] ?? null
+  );
 }
