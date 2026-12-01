@@ -62,15 +62,25 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     expect(await screen.findByRole("heading", { name: "Recent entries" })).toBeInTheDocument();
   });
 
-  it("the layout heals: unknown cards dropped, new ones appended, no repeats", () => {
+  it("the layout heals: unknown cards dropped, new ones in their default place, no repeats", () => {
     expect(normalizeLayout(undefined).order).toEqual(DEFAULT_ORDER);
     const healed = normalizeLayout({
       order: ["jars", "bogus", "jars", "kept"],
       hidden: ["x", "kept"],
     });
-    expect(healed.order.slice(0, 2)).toEqual(["jars", "kept"]);
+    // The person's own order holds (jars before kept); missing cards fill in around it.
+    expect(healed.order[0]).toBe("jars");
+    expect(healed.order.indexOf("jars")).toBeLessThan(healed.order.indexOf("kept"));
     expect(healed.order).toHaveLength(DEFAULT_ORDER.length);
     expect(healed.hidden).toEqual(["kept"]);
+    // A layout saved before At a glance and Rainy day funds existed, rearranged by the person:
+    // each new card lands right after the card before it by default, never at the bottom.
+    const before = DEFAULT_ORDER.filter((id) => id !== "glance" && id !== "rainy");
+    const mine = ["next30", ...before.filter((id) => id !== "next30")];
+    const grown = normalizeLayout({ order: mine, hidden: [] }).order;
+    expect(grown.indexOf("glance")).toBe(grown.indexOf("kept") + 1);
+    expect(grown.indexOf("rainy")).toBe(grown.indexOf("aside") + 1);
+    expect(grown[0]).toBe("next30");
     expect(moveCard(["a", "b", "c"] as never[], 2, 0)).toEqual(["c", "a", "b"]);
   });
 });

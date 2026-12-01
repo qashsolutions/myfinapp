@@ -26,7 +26,16 @@ export function normalizeCards<Id extends string>(
   const order = (Array.isArray(value.order) ? value.order : []).filter(
     (id, i, all): id is Id => known.has(id as string) && all.indexOf(id) === i,
   );
-  for (const id of defaults) if (!order.includes(id)) order.push(id);
+  // A card added since the layout was saved goes where it sits by default: right after the
+  // card before it there, else first (December 1, 2026: new Home cards landed at the bottom).
+  defaults.forEach((id, i) => {
+    if (order.includes(id)) return;
+    const before = defaults
+      .slice(0, i)
+      .reverse()
+      .find((d) => order.includes(d));
+    order.splice(before === undefined ? 0 : order.indexOf(before) + 1, 0, id);
+  });
   const hidden = (Array.isArray(value.hidden) ? value.hidden : []).filter(
     (id, i, all): id is Id => known.has(id as string) && all.indexOf(id) === i,
   );
