@@ -1016,6 +1016,15 @@ written against both.
     asked about under the old table becomes Investing on the next resort. Debt payoff stays
     spending: it pays for what a card or loan bought. `money-month.test.tsx` "money saved counts
     apart from spent", `resort.test.ts`, golden `saved_counts_apart_from_spent`
+114. **Check asks once, and only about what changes a month most** (November 30, 2026; owner:
+    "ask a user to make corrections"). Money in & out's month view leads with Check
+    (`money/CheckCard.tsx`, `money/check.ts`) when the month holds money out sorted into
+    Investing (Saved / Spent; Spent moves the merchant's Investing rows to Other and adds a rule),
+    a payment to a card Qash can't see (Spent, with Link beside it), or money back from a card
+    paired as a transfer (Income / Not income; Income counts it in In as a refund and leaves the
+    card's side out). Invest and card are asked once per merchant, a refund once per row; the
+    answers live in `settings` `money.checked`. Select all, a tick per row, one Confirm, and a
+    Confirm with nothing ticked says so. `check-card.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
