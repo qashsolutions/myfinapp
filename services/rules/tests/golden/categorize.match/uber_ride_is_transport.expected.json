@@ -1,5 +1,6 @@
 {
   "category_id": "cat-transport",
   "matched_by": "keyword",
+  "matched_word": "UBER",
   "is_transfer_hint": false
 }

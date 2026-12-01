@@ -58,7 +58,19 @@ keywords:
   - { match: APARTMENTS, category_id: cat-rent, direction: out }
   - { match: PROPERTY MGMT, category_id: cat-rent, direction: out }
   - { match: MORTGAGE, category_id: cat-rent, direction: out }
+  # Zelle to people, cash and interest have their own categories (owner, November 30, 2026);
+  # Zelle is named for the app on the statement and the person can rename it.
+  - { match: ZELLE, category_id: cat-zelle, direction: out }
+  - { match: ATM WITHDRAWAL, category_id: cat-cash, direction: out }
+  - { match: INTEREST CHARGE, category_id: cat-interest, direction: out }
   # groceries
+  # owner sign-off, November 30, 2026 (sort by merchant)
+  - { match: "BAZAAR", category_id: cat-groceries, direction: out }
+  - { match: "BAZAR", category_id: cat-groceries, direction: out }
+  - { match: "CASH & CARRY", category_id: cat-groceries, direction: out }
+  - { match: "H MART", category_id: cat-groceries, direction: out }
+  - { match: "SAM'S CLUB", category_id: cat-groceries, direction: out }
+  - { match: "FARMERS MARKET", category_id: cat-groceries, direction: out }
   - { match: GROCER, category_id: cat-groceries, direction: out }
   - { match: GROCERY, category_id: cat-groceries, direction: out }
   - { match: GROCERIES, category_id: cat-groceries, direction: out }
@@ -97,6 +109,11 @@ keywords:
   - { match: WATER DEPT, category_id: cat-utilities, direction: out }
   - { match: SEWER, category_id: cat-utilities, direction: out }
   # transport
+  # owner sign-off, November 30, 2026 (sort by merchant)
+  - { match: "MURPHY USA", category_id: cat-transport, direction: out }
+  - { match: "VALVOLINE", category_id: cat-transport, direction: out }
+  - { match: "OIL CHANGE", category_id: cat-transport, direction: out }
+  - { match: "AIRLINES", category_id: cat-transport, direction: out }
   - { match: TRANSIT, category_id: cat-transport, direction: out }
   - { match: METRO, category_id: cat-transport, direction: out }
   - { match: UBER, category_id: cat-transport, direction: out }
@@ -114,6 +131,16 @@ keywords:
   - { match: PROGRESSIVE, category_id: cat-insurance, direction: out }
   - { match: ALLSTATE, category_id: cat-insurance, direction: out }
   # dining
+  # owner sign-off, November 30, 2026 (sort by merchant)
+  - { match: "BHAVAN", category_id: cat-dining, direction: out }
+  - { match: "TADKA", category_id: cat-dining, direction: out }
+  - { match: "BAGEL", category_id: cat-dining, direction: out }
+  - { match: "BAGELS", category_id: cat-dining, direction: out }
+  - { match: "BRAUM'S", category_id: cat-dining, direction: out }
+  - { match: "GRILL", category_id: cat-dining, direction: out }
+  - { match: "KITCHEN", category_id: cat-dining, direction: out }
+  - { match: "BIRYANI", category_id: cat-dining, direction: out }
+  - { match: "SWEETS", category_id: cat-dining, direction: out }
   - { match: RESTAURANT, category_id: cat-dining, direction: out }
   - { match: CAFE, category_id: cat-dining, direction: out }
   - { match: COFFEE, category_id: cat-dining, direction: out }
@@ -136,6 +163,10 @@ keywords:
   - { match: AMAZON PRIME, category_id: cat-subscriptions, direction: out }
   - { match: YOUTUBE PREMIUM, category_id: cat-subscriptions, direction: out }
   # shopping
+  # owner sign-off, November 30, 2026 (sort by merchant): personal care
+  - { match: "SALON", category_id: cat-shopping, direction: out }
+  - { match: "BARBER", category_id: cat-shopping, direction: out }
+  - { match: "SPA", category_id: cat-shopping, direction: out }
   - { match: AMAZON, category_id: cat-shopping, direction: out }
   - { match: AMZN, category_id: cat-shopping, direction: out }
   - { match: TARGET, category_id: cat-shopping, direction: out }
@@ -143,6 +174,10 @@ keywords:
   - { match: BEST BUY, category_id: cat-shopping, direction: out }
   - { match: IKEA, category_id: cat-shopping, direction: out }
   # fun
+  # owner sign-off, November 30, 2026 (sort by merchant)
+  - { match: "CINEMARK", category_id: cat-fun, direction: out }
+  - { match: "THEATRE", category_id: cat-fun, direction: out }
+  - { match: "THEATRES", category_id: cat-fun, direction: out }
   - { match: CINEMA, category_id: cat-fun, direction: out }
   - { match: AMC, category_id: cat-fun, direction: out }
   - { match: TICKETMASTER, category_id: cat-fun, direction: out }

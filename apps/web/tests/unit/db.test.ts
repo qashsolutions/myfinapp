@@ -59,11 +59,14 @@ describe("device database", () => {
       "Shopping",
       "Subscriptions",
       "Fun",
+      "Zelle",
+      "Cash",
       "Savings",
       "Investing",
       "Extra on loans",
       "Debt payoff",
       "Other",
+      "Interest & fees",
     ]);
     expect(categories.filter((c) => c.kind === "income").map((c) => c.name)).toEqual([
       "Paycheck",

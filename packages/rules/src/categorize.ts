@@ -14,6 +14,8 @@ import { containsWord } from "./recurring.ts";
 export interface MatchResult {
   category_id: string | null;
   matched_by: "user" | "keyword" | null;
+  /** The rule's or keyword's text that won, as written (RULES_VERSION 0.56.0). */
+  matched_word: string | null;
   is_transfer_hint: boolean;
 }
 
@@ -40,15 +42,19 @@ function rules(value: unknown, code: string): RuleLike[] {
 }
 
 /** The category of the longest pattern found as a whole word; ties go to the earlier one. */
-function longest(clean: string, key: string, patterns: Array<[string, string]>): string | null {
-  let best: [number, string] | null = null;
+function longest(
+  clean: string,
+  key: string,
+  patterns: Array<[string, string]>,
+): [string, string] | null {
+  let best: [number, string, string] | null = null;
   for (const [pattern, category] of patterns) {
     const pClean = cleanDescription(pattern);
     const hit = containsWord(clean, pClean) || containsWord(key, merchantKey(pattern));
     const length = Array.from(pClean).length; // code points, as Python's len
-    if (hit && (best === null || length > best[0])) best = [length, category];
+    if (hit && (best === null || length > best[0])) best = [length, category, pattern];
   }
-  return best === null ? null : best[1];
+  return best === null ? null : [best[1], best[2]];
 }
 
 export function match(
@@ -97,9 +103,24 @@ export function match(
     user.map((r) => [r.match, r.category_id as string]),
   );
   if (own !== null)
-    return { category_id: own, matched_by: "user", is_transfer_hint: isTransferHint };
+    return {
+      category_id: own[0],
+      matched_by: "user",
+      matched_word: own[1],
+      is_transfer_hint: isTransferHint,
+    };
   const found = longest(clean, key, wantedTable);
   if (found !== null)
-    return { category_id: found, matched_by: "keyword", is_transfer_hint: isTransferHint };
-  return { category_id: null, matched_by: null, is_transfer_hint: isTransferHint };
+    return {
+      category_id: found[0],
+      matched_by: "keyword",
+      matched_word: found[1],
+      is_transfer_hint: isTransferHint,
+    };
+  return {
+    category_id: null,
+    matched_by: null,
+    matched_word: null,
+    is_transfer_hint: isTransferHint,
+  };
 }

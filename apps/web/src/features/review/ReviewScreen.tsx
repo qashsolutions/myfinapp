@@ -13,10 +13,20 @@ import type { Entry } from "../../data/db.ts";
 import { cleanDescription } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
 import { CategorySheet } from "../categories/CategorySheet.tsx";
+import { CATEGORY_HINT } from "../categories/hints.ts";
 import { markTransfers } from "../entries/transfers.ts";
 import { showUndo } from "../entries/undoToast.ts";
 import { accountLabel, useLookups } from "../entries/useEntries.ts";
-import { alikeIds, markAll, ruleText, sortEntry, toReview, unsort } from "./review.ts";
+import {
+  alikeIds,
+  byMerchantSize,
+  lastPick,
+  markAll,
+  ruleText,
+  sortEntry,
+  toReview,
+  unsort,
+} from "./review.ts";
 
 /**
  * Sort what isn't sorted (owner sign-off October 19, 2026, item 9; built October 20, 2026): one
@@ -36,7 +46,8 @@ export function ReviewScreen() {
   const [remember, setRemember] = useState(true);
   const [adding, setAdding] = useState(false);
 
-  const waiting = (queue ?? []).filter((e) => !skipped.includes(e.id));
+  // The merchant with the most rows first: one answer sorts the most (November 30, 2026).
+  const waiting = byMerchantSize((queue ?? []).filter((e) => !skipped.includes(e.id)));
   const current: Entry | undefined = waiting[0];
   useEffect(() => {
     if (queue && startCount === null) setStartCount(queue.length);
@@ -65,6 +76,11 @@ export function ReviewScreen() {
     };
   }, [current?.id]);
 
+  // What the person picked for this merchant before, highlighted (never chosen for them).
+  const before = useLiveQuery(
+    () => (current ? lastPick(db, current) : Promise.resolve(null)),
+    [db, current?.id],
+  );
   const kind = current?.direction === "in" ? "income" : "expense";
   const choices = useMemo(
     () => (categories ?? []).filter((c) => c.kind === kind && !c.hidden),
@@ -134,6 +150,7 @@ export function ReviewScreen() {
           <p className="review__left" aria-live="polite">
             {left} left{sortedCount ? ` · ${sortedCount} sorted` : ""}
           </p>
+          <p className="review__how">Words in a name sort most rows. Your picks here are kept.</p>
           <Card as="section" aria-label="To sort" className="review__card">
             <p className="review__merchant">{current.merchant}</p>
             <p
@@ -153,10 +170,16 @@ export function ReviewScreen() {
                 <button
                   type="button"
                   key={c.id}
-                  className="chip-option"
+                  className={`chip-option review__choice${before === c.id ? " review__choice--before" : ""}`}
+                  aria-label={before === c.id ? `${c.name}, picked before` : c.name}
                   onClick={() => void choose(c.id)}
                 >
-                  {c.name}
+                  <span>{c.name}</span>
+                  {before === c.id ? (
+                    <span className="review__hint">picked before</span>
+                  ) : CATEGORY_HINT[c.id] ? (
+                    <span className="review__hint">{CATEGORY_HINT[c.id]}</span>
+                  ) : null}
                 </button>
               ))}
               <button type="button" className="chip-option" onClick={() => setAdding(true)}>

@@ -38,7 +38,7 @@ describe("manual entries live only on the device", () => {
     // Six to scan, then More for the rest (round 8, November 30, 2026)
     expect(within(chips).getAllByRole("radio")).toHaveLength(6);
     await user.click(within(chips).getByRole("button", { name: "More" }));
-    expect(within(chips).getAllByRole("radio")).toHaveLength(14);
+    expect(within(chips).getAllByRole("radio")).toHaveLength(17);
     expect(within(chips).getByRole("button", { name: "+ New" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Amount"), "1,234.56");
     await user.type(screen.getByLabelText("Merchant"), "Corner Market");

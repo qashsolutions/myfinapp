@@ -44,3 +44,26 @@
 .review__done {
   font-weight: 700;
 }
+
+/* Each choice with its hint, and what was picked before (November 30, 2026). */
+.review__how {
+  margin: 4px 0 8px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.review__choice {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+.review__hint {
+  font-size: var(--fs-caption);
+  color: var(--c-sub);
+  font-weight: 400;
+}
+.review__choice--before {
+  border-color: var(--c-a1);
+  box-shadow: 0 0 0 1px var(--c-a1);
+}
