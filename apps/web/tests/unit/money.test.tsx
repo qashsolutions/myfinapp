@@ -101,10 +101,11 @@ describe("Money in & out", () => {
     expect(within(stats).getByText("+$5,200.00")).toBeInTheDocument();
     expect(within(stats).getByText("−$4,788.00")).toBeInTheDocument();
     // One idea a line, and money moved never reads like money lost (round 8, November 30, 2026)
-    expect(screen.getByText(/vs September: you kept/)).toHaveTextContent(
-      "vs September: you kept $96.00 more",
+    // October is still going: compared with the same days of September (December 1, 2026).
+    expect(screen.getByText(/vs September 1–\d+: you kept/)).toHaveTextContent(
+      /^vs September 1–\d+: you kept \$96\.00 more$/,
     );
-    expect(screen.getByText(/vs September: you kept/)).not.toHaveTextContent("transfers");
+    expect(screen.getByText(/vs September 1–\d+: you kept/)).not.toHaveTextContent("transfers");
     expect(screen.getByText("$1,200.00 moved between your accounts")).toBeInTheDocument();
     // Two weeks with entries so far: the weekly In vs Out bars show. They load after the month's
     // totals, so wait for them (a sync check failed whenever the series came a beat later).

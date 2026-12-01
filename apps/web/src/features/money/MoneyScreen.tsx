@@ -19,6 +19,7 @@ import { RangeBars } from "../ranges/RangeBars.tsx";
 import { RangePicker, RangeStepper } from "../ranges/RangePicker.tsx";
 import { RANGES, type Range, type RangeChoice, useRange } from "../ranges/ranges.ts";
 import "../forecast/forecast.css";
+import { Freshness } from "../linking/Freshness.tsx";
 import { useRangeTotals, useSeries } from "../ranges/useSeries.ts";
 import { needsSorting } from "../review/review.ts";
 import { CategoryBreakdown } from "./CategoryBreakdown.tsx";
@@ -121,6 +122,7 @@ export function MoneyScreen() {
             delta={view.delta}
             previousStart={view.previous?.start ?? null}
             previousPartial={view.previousPartial}
+            previousThrough={view.previousThrough}
             transferNote={transferNote}
           />
         );
@@ -260,6 +262,7 @@ export function MoneyScreen() {
             onShift={shift}
             atLatest={!!view.bounds && view.bounds.end >= today}
           />
+          <Freshness />
           <CheckCard entries={view.entries} monthStart={view.bounds?.start ?? null} />
           <Arranged
             screen="money"

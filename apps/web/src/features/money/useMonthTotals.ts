@@ -1,3 +1,4 @@
+import { addDays, iso, parseDate } from "@stackd/rules/dates";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { covers, useCoverageStart } from "../../data/coverage.ts";
@@ -10,7 +11,9 @@ import {
   monthBounds,
   monthTotals,
   netChange,
+  periodTotals,
 } from "../../engine/bridge.ts";
+import { compareText } from "../../lib/order.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { keptOf } from "./kept.ts";
 import { toRuleEntry } from "./ruleEntries.ts";
@@ -27,6 +30,11 @@ export interface MonthView {
    * (invariant 51). False while loading.
    */
   previousPartial: boolean;
+  /**
+   * While the month is still going, the last day of the month before that was compared: the
+   * same days so far, never the whole month (December 1, 2026). Null for a finished month.
+   */
+  previousThrough: string | null;
   rulesVersion: string | null;
 }
 
@@ -43,6 +51,7 @@ export function useMonthTotals(asOf: string): MonthView {
   const [totals, setTotals] = useState<MonthTotals | null>(null);
   const [previous, setPrevious] = useState<MonthTotals | null>(null);
   const [delta, setDelta] = useState<number | null>(null);
+  const [through, setThrough] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -80,10 +89,20 @@ export function useMonthTotals(asOf: string): MonthView {
         bounds.start,
         counted(entries).map((e) => toRuleEntry(e, lookups.categories)),
       );
-      const prior = await monthTotals(
-        prevBounds.start,
-        counted(prevEntries).map((e) => toRuleEntry(e, lookups.categories)),
-      );
+      // A month still going is compared with the same days of the month before (Dec 1–5 with
+      // Nov 1–5), so day 1 never reads as "kept $4,000 less" against a whole month.
+      const day = Number(asOf.slice(8, 10));
+      const through =
+        compareText(asOf, bounds.end) < 0
+          ? (() => {
+              const end = iso(addDays(parseDate(prevBounds.start), day - 1));
+              return compareText(end, prevBounds.end) > 0 ? prevBounds.end : end;
+            })()
+          : null;
+      const priorRows = counted(prevEntries).map((e) => toRuleEntry(e, lookups.categories));
+      const prior = through
+        ? await periodTotals(prevBounds.start, through, priorRows)
+        : await monthTotals(prevBounds.start, priorRows);
       // Compared only when the data covers the whole month before (invariant 51).
       const change = covers(coverage, prevBounds.start)
         ? await netChange(keptOf(current), keptOf(prior))
@@ -91,6 +110,7 @@ export function useMonthTotals(asOf: string): MonthView {
       if (!alive) return;
       setTotals(current);
       setPrevious(prior);
+      setThrough(through);
       setDelta(change);
       const version = engine.rulesVersion ?? "unknown";
       await db.computed_results.put({
@@ -105,13 +125,14 @@ export function useMonthTotals(asOf: string): MonthView {
     return () => {
       alive = false;
     };
-  }, [db, bounds, prevBounds, entries, prevEntries, lookups, coverage]);
+  }, [db, asOf, bounds, prevBounds, entries, prevEntries, lookups, coverage]);
 
   const previousPartial =
     coverage !== undefined &&
     prevBounds !== null &&
     previous !== null &&
-    previous.count > 0 &&
+    // Any entry that month, not only in the compared days: partial is about the data.
+    (prevEntries ?? []).length > 0 &&
     !covers(coverage, prevBounds.start);
   return {
     bounds,
@@ -120,6 +141,7 @@ export function useMonthTotals(asOf: string): MonthView {
     previous,
     delta,
     previousPartial,
+    previousThrough: through,
     rulesVersion: engine.rulesVersion,
   };
 }
