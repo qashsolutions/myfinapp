@@ -566,3 +566,13 @@
   gap: 8px;
   margin: 8px 0;
 }
+
+/* Rainy day funds (December 1, 2026). */
+.rainy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+}

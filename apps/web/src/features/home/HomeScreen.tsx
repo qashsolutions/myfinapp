@@ -20,6 +20,7 @@ import { CreditHabitsInsight } from "../credit/CreditInsightCard.tsx";
 import { EntryRow } from "../entries/EntryList.tsx";
 import { useLookups, useRecentEntries } from "../entries/useEntries.ts";
 import { shortfallLine } from "../forecast/ForecastScreen.tsx";
+import { RainyDayCard } from "../goals/RainyDay.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
 import { keptOf, spentOf } from "../money/kept.ts";
@@ -124,6 +125,7 @@ export function HomeScreen() {
 
   // Each card by id; Home draws them in the person's order (owner decision, October 19, 2026).
   const cards: Record<Exclude<HomeCardId, "recent">, ReactNode> = {
+    rainy: <RainyDayCard />,
     glance: <GlanceCard forecast={home.forecast} />,
     kept: (
       <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
