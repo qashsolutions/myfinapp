@@ -46,6 +46,13 @@ export interface ForecastView {
   /** Series shown on the list: confirmed bills and income plus the paycheck from Budget's pay settings. */
   series: Map<string, { label: string; interval: string; source: "confirmed" | "pay" }>;
   needsBalance: boolean;
+  /**
+   * No pay known yet: no pay set in Budget and no income confirmed (December 1, 2026, found on a
+   * linked account: with no paychecks counted, the forecast only spent and called a large
+   * shortfall).
+   * Then nothing is ever called short; the screens ask for pay first.
+   */
+  payUnknown: boolean;
 }
 
 /**
@@ -151,6 +158,7 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
     bufferCents: 0,
     series: new Map(),
     needsBalance: false,
+    payUnknown: false,
   });
   const budgetSummary = budget.summary;
   const budgetLoaded = budget.budget !== undefined;
@@ -204,7 +212,8 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
         asOf,
         days,
       );
-      const projection =
+      const payUnknown = pay.length === 0 && !confirmed.some((s) => s.kind === "income");
+      const raw =
         start.balance_cents === null
           ? null
           : await projectBalance(
@@ -215,6 +224,11 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
               settings.buffer,
               days,
             );
+      // Without pay, a dip is only spending with nothing coming in: never a shortfall.
+      const projection =
+        raw && payUnknown
+          ? { ...raw, shortfall: false, short_by_cents: 0, first_short_date: null }
+          : raw;
       if (!alive) return;
       const series = new Map<
         string,
@@ -239,6 +253,7 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
         bufferCents: settings.buffer,
         series,
         needsBalance: start.balance_cents === null,
+        payUnknown,
       });
       const stamp = new Date().toISOString();
       const version = engine.rulesVersion ?? "unknown";
