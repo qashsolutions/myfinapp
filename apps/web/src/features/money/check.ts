@@ -67,7 +67,12 @@ const REFUND = "cat-refund";
 const HOUSING = "cat-rent";
 const EXTRA = "cat-extra-loans";
 
-const merchantOf = (e: Entry) => ruleText(e).toUpperCase();
+/**
+ * The merchant a row belongs to: its bank text tidied (reference tails like "••0109 WEB ID: …"
+ * dropped), upper case. Each payment to a card carries its own reference, so the raw text alone
+ * asked about the same card once per payment (found November 30, 2026).
+ */
+const merchantOf = (e: Entry) => tidyName(ruleText(e)).toUpperCase();
 
 function keyFor(kind: CheckKind, e: Entry): string {
   return kind === "refund" || kind === "one_off" ? `${kind}:${e.id}` : `${kind}:${merchantOf(e)}`;
@@ -250,13 +255,13 @@ export async function applyCheck(
     async () => {
       if (row.kind === "invest" && choice === "spent") {
         // Every row of this merchant in Investing moves to Other, and future ones follow.
-        const match = ruleText(row.entry);
+        const match = tidyName(ruleText(row.entry));
         const same = await db.entries
           .filter(
             (e) =>
               e.category_id === INVESTING &&
               e.direction === "out" &&
-              merchantOf(e) === match.toUpperCase(),
+              merchantOf(e) === merchantOf(row.entry),
           )
           .primaryKeys();
         await db.entries.where("id").anyOf(same).modify({ category_id: OTHER, updated_at: stamp });

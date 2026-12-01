@@ -227,3 +227,25 @@ it("First look's Heads up leads with Check after the transfer question", async (
   });
   expect(rows[1]?.kind).toBe("usual");
 });
+
+it("asks once per card even when each payment carries its own reference", async () => {
+  const { checkRows } = await import("../../src/features/money/check.ts");
+  const pay = (id: string, ref: string) =>
+    row(id, {
+      merchant: `EXAMPLE CARD AUTOPAY PAYMENT ••${ref} WEB ID: 0000`,
+      clean_description: `EXAMPLE CARD AUTOPAY PAYMENT ••${ref} WEB ID: 0000`,
+      category_id: "cat-debt-payoff",
+    });
+  const found = checkRows(
+    [pay("p1", "1111"), pay("p2", "2222"), pay("p3", "3333")],
+    new Set(),
+    new Map(),
+    {},
+  );
+  expect(found).toHaveLength(1);
+  expect(found[0]?.label).toBe("Example Card Autopay Payment");
+  // Answered once: none of them is asked again.
+  expect(
+    checkRows([pay("p4", "4444")], new Set(), new Map(), { [found[0]?.key ?? ""]: "spent" }),
+  ).toEqual([]);
+});

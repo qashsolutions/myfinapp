@@ -125,7 +125,7 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
                   {r.usualCents !== undefined ? ` · usually ${formatCents(r.usualCents)}` : ""}
                 </span>
               </span>
-              <span className="found-row__actions">
+              <span className="found-row__actions check-row__actions">
                 {r.choices.map((c) => (
                   <Button
                     key={c}

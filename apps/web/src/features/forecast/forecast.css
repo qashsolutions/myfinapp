@@ -452,3 +452,17 @@
   font-size: var(--fs-small);
   color: var(--c-sub);
 }
+
+/* Check's actions in two fixed columns, so every choice and every link lines up down the card
+   (owner, November 30, 2026). */
+.check-row__actions {
+  display: grid;
+  grid-template-columns: 7.5rem 7.5rem;
+  gap: 8px;
+  align-items: center;
+}
+.check-row__actions > * {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
