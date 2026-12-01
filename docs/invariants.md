@@ -1131,6 +1131,12 @@ written against both.
     whole. "First full month here" still follows the whole month before's data (invariant 51).
     Money in & out shows "Updated from <bank> · 5 min ago" with Refresh on a device with a
     linked account (`linking/Freshness.tsx`, `linking.last_sync_at`). `same-days.test.tsx`
+126. **A code for one purpose never retires another's** (December 1, 2026; found in the pen
+    test: a deletion code asked for on the public page cancelled a sign-in code in use).
+    `otp_codes.purpose` (migration 0051): the newest code and the resend wait are per address
+    and purpose (`otp._latest`), while a lockout is read across every purpose (`_locked_until`)
+    and again under the row lock (invariant 32). A code from one purpose still never verifies
+    for another (the purpose is in its hash). `test_otp_purpose.py`, `test_otp_concurrency.py`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

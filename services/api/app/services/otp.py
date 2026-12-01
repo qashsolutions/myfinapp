@@ -67,14 +67,26 @@ def _seconds_until(when: datetime, now: datetime) -> int:
     return max(1, math.ceil((when - now).total_seconds()))
 
 
-def _latest(db: DbSession, email: str) -> OtpCode | None:
+def _locked_until(db: DbSession, email: str, now: datetime) -> datetime | None:
+    """A lockout covers the whole address, whatever the code was for: the latest lock still
+    running, else None."""
+    stmt = (
+        select(OtpCode.locked_until)
+        .where(OtpCode.email == email, OtpCode.locked_until > now)
+        .order_by(OtpCode.locked_until.desc())
+        .limit(1)
+    )
+    return db.scalars(stmt).first()
+
+
+def _latest(db: DbSession, email: str, purpose: str) -> OtpCode | None:
     """The address's newest code, locked until the caller commits (invariant 32): guesses sent
     at once are judged one after another, each seeing the attempts the one before counted, so
     the lockout comes after the fifth wrong code however many arrive together, and a code is
     consumed once. `populate_existing` reads the row as the lock found it."""
     stmt = (
         select(OtpCode)
-        .where(OtpCode.email == email)
+        .where(OtpCode.email == email, OtpCode.purpose == purpose)
         .order_by(OtpCode.created_at.desc())
         .limit(1)
         .with_for_update()
@@ -110,15 +122,18 @@ def request_code(
     """Issue a fresh code for `email` and `purpose`, retiring any earlier one. -> (code, row)."""
     s = get_settings()
     now = now or datetime.now(UTC)
-    latest = _latest(db, email)
+    locked = _locked_until(db, email, now)
+    if locked is not None:
+        raise OtpError("locked", retry_after=_seconds_until(locked, now))
+    latest = _latest(db, email, purpose)
+    if latest is not None and latest.locked_until and latest.locked_until > now:
+        raise OtpError("locked", retry_after=_seconds_until(latest.locked_until, now))
     if latest is not None:
-        if latest.locked_until and latest.locked_until > now:
-            raise OtpError("locked", retry_after=_seconds_until(latest.locked_until, now))
         resend_at = latest.created_at + timedelta(seconds=s.otp_resend_seconds)
         if resend_at > now and latest.consumed_at is None:
             raise OtpError("too_soon", retry_after=_seconds_until(resend_at, now))
         if latest.consumed_at is None:
-            latest.consumed_at = now  # only the newest code is ever valid
+            latest.consumed_at = now  # only the newest code for this purpose is ever valid
     code = generate_code()
     row = OtpCode(
         email=email,
@@ -126,6 +141,7 @@ def request_code(
         expires_at=now + timedelta(seconds=s.otp_ttl_seconds),
         ip_hash=pseudonym(ip) if ip else None,
         created_at=now,
+        purpose=purpose,
     )
     db.add(row)
     db.flush()
@@ -144,7 +160,12 @@ def verify_code(
     otherwise count the attempt."""
     s = get_settings()
     now = now or datetime.now(UTC)
-    latest = _latest(db, email)
+    locked = _locked_until(db, email, now)
+    if locked is not None:
+        raise OtpError("locked", retry_after=_seconds_until(locked, now))
+    latest = _latest(db, email, purpose)
+    # Read again under the row lock (invariant 32): a guess that waited on the one before
+    # sees the lockout that guess set.
     if latest is not None and latest.locked_until and latest.locked_until > now:
         raise OtpError("locked", retry_after=_seconds_until(latest.locked_until, now))
     if latest is None or latest.consumed_at is not None:
