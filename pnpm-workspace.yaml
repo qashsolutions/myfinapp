@@ -8,3 +8,5 @@ allowBuilds:
 # Security fixes the dependency tree has not picked up yet (remove once it has).
 overrides:
   "undici@>=8.0.0 <8.12.2": ^8.12.2  # October 23, 2026: astro > unifont pins a vulnerable range
+  "cross-spawn@>=7.0.0 <7.1.0": ^7.1.0  # December 1, 2026: @capacitor/cli > @ionic/utils-subprocess (critical, Windows only)
+  "fast-uri@>=3.0.0 <3.1.9": ^3.1.9  # December 1, 2026: vite-plugin-pwa > workbox-build > ajv (moderate)
