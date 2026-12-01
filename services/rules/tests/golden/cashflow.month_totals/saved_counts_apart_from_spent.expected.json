@@ -1,0 +1,20 @@
+{
+  "start": "2026-10-01",
+  "end": "2026-10-31",
+  "in_cents": 500000,
+  "out_cents": 265000,
+  "net_cents": 235000,
+  "saved_cents": 65000,
+  "spent_cents": 200000,
+  "kept_cents": 300000,
+  "transfers_out_cents": 10000,
+  "count": 5,
+  "by_category": [
+    {"category_id": "cat-rent", "out_cents": 200000},
+    {"category_id": "cat-investing", "out_cents": 45000},
+    {"category_id": "cat-extra-loans", "out_cents": 20000}
+  ],
+  "by_account": [
+    {"account_id": "acct-check", "in_cents": 500000, "out_cents": 265000}
+  ]
+}

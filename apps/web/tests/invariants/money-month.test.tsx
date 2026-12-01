@@ -399,8 +399,54 @@ describe("a month through every money path (docs/invariants.md)", () => {
     renderApp("/money");
     const month = await screen.findByRole("group", { name: "This month" });
     await waitFor(() => expect(month).toHaveTextContent("In+$3,000.00"));
-    expect(month).toHaveTextContent("Out−$1,432.00");
+    expect(month).toHaveTextContent("Spent−$1,432.00");
     expect(month).toHaveTextContent("Kept$1,568.00");
+  });
+
+  it("money saved counts apart from spent: Kept holds it, the line says saved and left", async () => {
+    // Saved, not spent (owner decision, November 30, 2026): $200 to a brokerage and $100 extra
+    // on a loan. By hand: Out $1,732 = Spent $1,432 + Saved $300; Kept = $3,000 − $1,432 =
+    // $1,568, of it $300 saved and $1,268 left.
+    const db = await theMonth();
+    await posted(db);
+    const saved = (id: string, category_id: string, amount_cents: number): Entry => ({
+      id,
+      date: "2026-10-18",
+      amount_cents,
+      direction: "out",
+      merchant: id,
+      clean_description: id,
+      raw_description: null,
+      category_id,
+      account_id: CHECKING.id,
+      source: "manual",
+      receipt_id: null,
+      import_id: null,
+      is_transfer: false,
+      transfer_pair_id: null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: "2026-10-18T10:00:00Z",
+      updated_at: "2026-10-18T10:00:00Z",
+    });
+    await db.entries.bulkAdd([
+      saved("BROKERAGE", "cat-investing", 20000),
+      saved("LOAN EXTRA", "cat-extra-loans", 10000),
+    ]);
+    server();
+    renderApp("/money");
+    const month = await screen.findByRole("group", { name: "This month" });
+    await waitFor(() => expect(month).toHaveTextContent("Spent−$1,432.00"));
+    expect(month).toHaveTextContent("Kept$1,568.00");
+    expect(await screen.findByText("$300.00 saved · $1,268.00 left")).toBeInTheDocument();
+    cleanup();
+    server();
+    renderApp("/");
+    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    await waitFor(() =>
+      expect(hero).toHaveTextContent("Got $3,000.00 · Spent $1,432.00 · Kept $1,568.00"),
+    );
+    expect(hero).toHaveTextContent("$300.00 saved · $1,268.00 left");
   });
 
   it("a transfer marked by hand moves both sides out of the month", async () => {
@@ -446,7 +492,7 @@ describe("a month through every money path (docs/invariants.md)", () => {
     renderApp("/money");
     const month = await screen.findByRole("group", { name: "This month" });
     await waitFor(() => expect(month).toHaveTextContent("In+$3,000.00"));
-    expect(month).toHaveTextContent("Out−$1,432.00");
+    expect(month).toHaveTextContent("Spent−$1,432.00");
     expect(month).toHaveTextContent("Kept$1,568.00");
   });
 

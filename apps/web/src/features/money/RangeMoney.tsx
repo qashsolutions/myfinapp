@@ -10,6 +10,7 @@ import { monthsTouched, RANGE_NAME } from "../ranges/ranges.ts";
 import type { RangeView } from "../ranges/useSeries.ts";
 import { CategoryBreakdown } from "./CategoryBreakdown.tsx";
 import { KeptStat } from "./KeptStat.tsx";
+import { SavedLine } from "./SavedLine.tsx";
 
 const BEFORE: Record<string, string> = {
   Quarter: "the 3 months before",
@@ -56,7 +57,7 @@ export function RangeMoney({
         <p>No entries in {bounds.back === 0 ? RANGE_NAME[bounds.range] : bounds.label} yet.</p>
       </Card>
     );
-  const net = series.net_cents;
+  const net = series.kept_cents ?? series.net_cents;
   const short =
     view.firstDate && view.firstDate > bounds.start
       ? monthsTouched(view.firstDate, bounds.end)
@@ -72,16 +73,19 @@ export function RangeMoney({
           <span className="stat__n stat__n--good">{formatCents(series.in_cents, "in")}</span>
         </div>
         <div className="stat">
-          <span className="stat__l">Out</span>
-          <span className="stat__n stat__n--out">{formatCents(series.out_cents, "out")}</span>
+          <span className="stat__l">Spent</span>
+          <span className="stat__n stat__n--out">
+            {formatCents(series.out_cents - (series.saved_cents ?? 0), "out")}
+          </span>
         </div>
         <KeptStat net={net} />
       </fieldset>
+      <SavedLine totals={series} />
       <p className="compare">
-        {average && average.avg_net_cents !== null ? (
+        {average && (average.avg_kept_cents ?? average.avg_net_cents) !== null ? (
           <>
-            About {formatCents(Math.abs(average.avg_net_cents))} a month{" "}
-            {average.avg_net_cents >= 0 ? "kept" : "over"}
+            About {formatCents(Math.abs(average.avg_kept_cents ?? average.avg_net_cents ?? 0))} a
+            month {(average.avg_kept_cents ?? average.avg_net_cents ?? 0) >= 0 ? "kept" : "over"}
           </>
         ) : null}
         {delta !== null && before ? (

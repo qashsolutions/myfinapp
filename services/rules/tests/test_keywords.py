@@ -29,6 +29,8 @@ VALID_CATEGORIES = {
     "cat-fun",
     "cat-savings",
     "cat-debt-payoff",
+    "cat-investing",
+    "cat-extra-loans",
     "cat-other",
     "cat-paycheck",
     "cat-side-income",

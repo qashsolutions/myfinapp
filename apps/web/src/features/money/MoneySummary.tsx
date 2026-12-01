@@ -1,8 +1,10 @@
 import type { MonthTotals } from "../../engine/bridge.ts";
 import { formatCents, formatMonth } from "../../lib/format.ts";
 import { KeptStat } from "./KeptStat.tsx";
+import { keptOf, spentOf } from "./kept.ts";
+import { SavedLine } from "./SavedLine.tsx";
 
-/** In · Out · Kept, and the line under them (mockup F3Money). */
+/** In · Spent · Kept, then what was saved and left (mockup F3Money; saved, not spent: November 30, 2026). */
 export function MoneySummary({
   totals,
   previous,
@@ -19,7 +21,7 @@ export function MoneySummary({
   previousPartial?: boolean;
   transferNote: string | null;
 }) {
-  const net = totals?.net_cents ?? 0;
+  const kept = totals ? keptOf(totals) : 0;
   return (
     <>
       <fieldset className="stats">
@@ -29,11 +31,14 @@ export function MoneySummary({
           <span className="stat__n stat__n--good">{formatCents(totals?.in_cents ?? 0, "in")}</span>
         </div>
         <div className="stat">
-          <span className="stat__l">Out</span>
-          <span className="stat__n stat__n--out">{formatCents(totals?.out_cents ?? 0, "out")}</span>
+          <span className="stat__l">Spent</span>
+          <span className="stat__n stat__n--out">
+            {formatCents(totals ? spentOf(totals) : 0, "out")}
+          </span>
         </div>
-        <KeptStat net={net} />
+        <KeptStat net={kept} />
       </fieldset>
+      {totals ? <SavedLine totals={totals} /> : null}
       <p className="compare">
         {previous && previousStart && previous.count > 0 && delta !== null ? (
           <>

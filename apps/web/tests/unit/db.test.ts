@@ -60,6 +60,8 @@ describe("device database", () => {
       "Subscriptions",
       "Fun",
       "Savings",
+      "Investing",
+      "Extra on loans",
       "Debt payoff",
       "Other",
     ]);

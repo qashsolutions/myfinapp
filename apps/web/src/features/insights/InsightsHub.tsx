@@ -16,6 +16,7 @@ import { useGoals } from "../goals/useGoals.ts";
 import { LaterChart, shortMoney } from "../later/LaterChart.tsx";
 import { laterStatus, useLaterProjection } from "../later/LaterScreen.tsx";
 import { useLaterPlan } from "../later/useLaterPlan.ts";
+import { keptOf, spentOf } from "../money/kept.ts";
 import { useMonthTotals } from "../money/useMonthTotals.ts";
 import { MonthReviewInsight } from "../monthreview/MonthReviewCards.tsx";
 import { WorthBars } from "../networth/NetWorthScreen.tsx";
@@ -68,7 +69,7 @@ export function InsightsHub() {
   // The average a month counts only months the data covers whole (invariant 51).
   const average = year.average;
   const trend = sixMonths && average && average.active_months >= 2 ? sixMonths : null;
-  const avgNet = average?.avg_net_cents ?? 0;
+  const avgNet = average?.avg_kept_cents ?? average?.avg_net_cents ?? 0;
   const often = useTopSpending("Month", asOf, 3).result;
   const topMerchant = often?.merchants[0];
 
@@ -110,7 +111,7 @@ export function InsightsHub() {
                   ? "Over"
                   : "Kept"
                 : totals
-                  ? totals.net_cents < 0
+                  ? keptOf(totals) < 0
                     ? "Over"
                     : "Kept"
                   : "Start"
@@ -121,8 +122,8 @@ export function InsightsHub() {
                   About {formatCents(Math.abs(avgNet))} a month {avgNet < 0 ? "over" : "kept"}
                 </span>
               ) : totals ? (
-                <span className={totals.net_cents < 0 ? "insight-neg" : undefined}>
-                  {formatCents(totals.net_cents)} kept
+                <span className={keptOf(totals) < 0 ? "insight-neg" : undefined}>
+                  {formatCents(keptOf(totals))} kept
                 </span>
               ) : (
                 "Nothing yet this month"

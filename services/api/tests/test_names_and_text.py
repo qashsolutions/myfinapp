@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import update
@@ -19,6 +18,7 @@ from app.models.user import User
 from app.services.email import render_html
 from tests.auth_flow import new_client, outbox, sign_up
 from tests.billing_helpers import grant_plan
+from tests.conftest import GROUPS_NOW
 from tests.webauthn_fake import FakeAuthenticator
 
 
@@ -97,7 +97,9 @@ def test_spaces_inside_a_name_are_tidied() -> None:
 
 def test_a_challenge_name_follows_the_same_rule() -> None:
     client, _ = person("connected")
-    month = datetime.now(UTC).strftime("%Y-%m")
+    # The groups router reads the pinned clock (conftest GROUPS_NOW), never today: a real "now"
+    # fell out of its window when December began.
+    month = GROUPS_NOW.isoformat()[:7]
     bad = client.post(
         "/api/groups",
         json={

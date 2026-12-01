@@ -819,7 +819,7 @@ Every rule is a pure function in `stackd_rules`: inputs + `as_of` in, result out
 | Repeat dates (`splits.repeat_dates`) | from `start` through `as_of`, every week, month or year; monthly and yearly return to `day` (1–31, clamped to the month) | `start` after `as_of` → none; at most 400 dates |
 | Mistake check (server, `rules_server/splits.yaml`) | mistakes in the last 30 days ≥ 3 → double-check on; off once 30 days pass with none | counted per person who sent the invite or added the bill |
 | Block (server) | distinct reporters against an organizer ≥ 3 → blocked until support lifts it | one report per reporter per organizer counts |
-| Kept this month | Money in & out's Net for the month: Month In − Month Out (`cashflow.month_totals` `net_cents`; see "Rules added for money in & out") | May be negative: Home then says "$X over"; needs no take-home. Resolved October 22, 2026: the earlier "take-home − spent, floored at 0" was the budget-era definition; `budget.summary` still reports it as `kept_cents` and no screen shows it |
+| Kept this month | Month In − Spent (`cashflow.month_totals` `kept_cents`, since November 30, 2026; before that Net): money saved or invested counts as kept (see "Rules added for money in & out") | May be negative: Home then says "$X over"; needs no take-home. Resolved October 22, 2026: the earlier "take-home − spent, floored at 0" was the budget-era definition; `budget.summary` still reports it as `kept_cents` and no screen shows it |
 | Emergency runway | saved ÷ monthly essentials, 1 decimal | Essentials = 0 → hide runway |
 | Emergency ETA | ceil((target − saved) ÷ monthly plan) months | Plan = 0 → "set a monthly amount" |
 | Save goal progress | sum(deposits) ÷ target | Cap display at 100%, keep true value |
@@ -912,7 +912,10 @@ Rule order and thresholds live in a versioned config file, not in code.
 |---|---|---|
 | Month In | sum of positive transactions in the month, excluding transfers | Refunds net against their category unless the user marks them as income |
 | Month Out | sum of negative transactions in the month, excluding transfers | Credit card purchases count on the charge date |
-| Net (kept) | In − Out | Shown in red when negative |
+| Saved (November 30, 2026; owner decision; RULES_VERSION 0.55.0) | the part of Out in a category the person saves with: a save-bucket category other than Debt payoff (Savings, Investing, Extra on loans, their own), minus refunds into it | Debt payoff stays spending: it pays for what a card or loan bought. Brokerage words (Fidelity, Vanguard, Schwab, Robinhood, Betterment, Wealthfront, Acorns) sort money out into Investing |
+| Spent | Out − Saved | The second box on Money in & out ("Spent"), and Home's "Spent" |
+| Kept | In − Spent (= Net + Saved) | Home's big number and Money in & out's third box; red "Over" when negative. A month with saving adds the line "$X saved · $Y left", where Left = Kept − Saved = Net |
+| Net (left) | In − Out | Still reported as `net_cents`; shown only as "left" |
 | Week In / Out / Kept (fast-follow 6) | the same sums between two dates inclusive (`cashflow.period_totals`); the weekly recap uses the seven days ending today and the seven before | End before start is an error; a single day is a valid range |
 | Transfer match | opposite amounts between two of the user's accounts within 5 days, or a payment keyword (PAYMENT, AUTOPAY, TRANSFER) | Suggested; user confirms; unmatched card payments flagged for review |
 | Row fingerprint | hash(account, date, amount, cleaned description, occurrence index); cleaning turns every run of whitespace into one space, trims, and upper-cases ASCII letters only; whitespace is one fixed list in both engines (JavaScript's `\s`: tab, line feed, vertical tab, form feed, carriage return, space, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF; October 27, 2026) | Identical same-day charges kept via occurrence index |

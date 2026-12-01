@@ -1005,6 +1005,17 @@ written against both.
     a stranger; "Sam\u0000" answered 500; a bank memo `=HYPERLINK(…)` ran in a spreadsheet.
     `test_names_and_text.py` · `settings-data.test.tsx` "never lets a spreadsheet run" ·
     `household.test.tsx` "a name with a link is refused"
+113. **Saved is not spent** (November 30, 2026; owner: "agree on saved not spent", after linking
+    a real bank showed money sent to invest counted as spending). Money out in a save-bucket
+    category other than Debt payoff (Savings, Investing, Extra on loans, the person's own) is
+    Saved: `toRuleEntry` passes `saved` (`countsAsSaved`), and `cashflow.month_totals`,
+    `period_totals` and `series` report `saved_cents`, `spent_cents` = Out − Saved and
+    `kept_cents` = In − Spent (RULES_VERSION 0.55.0). Every screen that says Kept reads
+    `kept_cents` through `money/kept.ts`; Spent replaces Out; a month with saving adds "$X saved ·
+    $Y left". Brokerage words are Investing, money out only, no longer transfer words, so a row
+    asked about under the old table becomes Investing on the next resort. Debt payoff stays
+    spending: it pays for what a card or loan bought. `money-month.test.tsx` "money saved counts
+    apart from spent", `resort.test.ts`, golden `saved_counts_apart_from_spent`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

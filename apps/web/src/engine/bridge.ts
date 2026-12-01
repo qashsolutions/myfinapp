@@ -235,6 +235,8 @@ export interface RuleEntry {
   category_id: string | null;
   category_kind: "expense" | "income" | null;
   account_id: string;
+  /** Saved, not spent: a save-bucket category other than Debt payoff (`countsAsSaved`). */
+  saved?: boolean;
 }
 
 export interface MonthTotals {
@@ -243,6 +245,10 @@ export interface MonthTotals {
   in_cents: number;
   out_cents: number;
   net_cents: number;
+  /** Part of Out sent to saving; Spent = Out − Saved; Kept = In − Spent (RULES_VERSION 0.55.0). */
+  saved_cents: number;
+  spent_cents: number;
+  kept_cents: number;
   transfers_out_cents: number;
   count: number;
   by_category: Array<{ category_id: string | null; out_cents: number }>;
@@ -333,12 +339,16 @@ export interface Series {
   in_cents: number;
   out_cents: number;
   net_cents: number;
+  /** RULES_VERSION 0.55.0: saved, not spent; absent on a series stored before. */
+  saved_cents?: number;
+  kept_cents?: number;
   count: number;
   by_category: Array<{ category_id: string | null; out_cents: number }>;
   active_months: number;
   avg_in_cents: number | null;
   avg_out_cents: number | null;
   avg_net_cents: number | null;
+  avg_kept_cents?: number | null;
   first_date: string | null;
 }
 

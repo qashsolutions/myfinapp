@@ -78,6 +78,24 @@ export const DEFAULT_CATEGORIES: Category[] = [
     sort: 110,
   },
   { id: "cat-other", name: "Other", kind: "expense", bucket: "want", is_default: true, sort: 120 },
+  // Saved, not spent (owner decision, November 30, 2026): money sent to invest, and extra paid
+  // toward a loan's principal. Both in the save bucket and counted as Saved by `countsAsSaved`.
+  {
+    id: "cat-investing",
+    name: "Investing",
+    kind: "expense",
+    bucket: "save",
+    is_default: true,
+    sort: 102,
+  },
+  {
+    id: "cat-extra-loans",
+    name: "Extra on loans",
+    kind: "expense",
+    bucket: "save",
+    is_default: true,
+    sort: 104,
+  },
   {
     id: "cat-paycheck",
     name: "Paycheck",

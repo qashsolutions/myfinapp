@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-10-20",
+  "entries": [
+    {"id": "pay", "date": "2026-10-15", "amount_cents": 500000, "direction": "in", "is_transfer": false, "category_id": "cat-paycheck", "category_kind": "income", "account_id": "acct-check"},
+    {"id": "home", "date": "2026-10-02", "amount_cents": 200000, "direction": "out", "is_transfer": false, "category_id": "cat-rent", "category_kind": "expense", "account_id": "acct-check"},
+    {"id": "invest", "date": "2026-10-04", "amount_cents": 50000, "direction": "out", "is_transfer": false, "category_id": "cat-investing", "category_kind": "expense", "account_id": "acct-check", "saved": true},
+    {"id": "extra", "date": "2026-10-02", "amount_cents": 20000, "direction": "out", "is_transfer": false, "category_id": "cat-extra-loans", "category_kind": "expense", "account_id": "acct-check", "saved": true},
+    {"id": "back", "date": "2026-10-10", "amount_cents": 5000, "direction": "in", "is_transfer": false, "category_id": "cat-investing", "category_kind": "expense", "account_id": "acct-check", "saved": true},
+    {"id": "move", "date": "2026-10-11", "amount_cents": 10000, "direction": "out", "is_transfer": true, "category_id": null, "category_kind": null, "account_id": "acct-check", "saved": false}
+  ]
+}
