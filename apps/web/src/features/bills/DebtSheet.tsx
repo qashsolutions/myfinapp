@@ -6,18 +6,27 @@ import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { type Debt, newId } from "../../data/db.ts";
 import { parseAmount } from "../../engine/bridge.ts";
+import { formatCents } from "../../lib/format.ts";
 import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 import { APR_SUGGESTIONS, DEBT_KINDS, type DebtKind, debtAprCheck, kindFromLabel } from "./apr.ts";
 
-/** Add or edit a card or loan: label, balance, APR, minimum payment. Nothing is moved. */
+/**
+ * Add or edit a card or loan: label, balance, APR, minimum payment. Nothing is moved. `prefill`
+ * is Track it (November 30, 2026): a card Qash sees payments to, with its name and what's
+ * usually paid filled in; the person adds the balance and rate.
+ */
 export function DebtSheet({
   open,
   debt,
   onClose,
+  prefill,
+  onSaved,
 }: {
   open: boolean;
   debt: Debt | null;
   onClose: () => void;
+  prefill?: { label: string; payee: string; usualCents: number | null } | null;
+  onSaved?: (id: string) => void;
 }) {
   const { db } = useDb();
   const ids = useId();
@@ -36,16 +45,22 @@ export function DebtSheet({
 
   useEffect(() => {
     if (!open) return;
-    setLabel(debt?.label ?? "");
-    setPickedKind(debt?.kind ?? null);
+    setLabel(debt?.label ?? prefill?.label ?? "");
+    setPickedKind(debt?.kind ?? (prefill ? "card" : null));
     setConfirmedBps(debt?.kind && debt.kind !== "card" ? debt.apr_bps : null);
     setAsking(null);
     setBalance(debt ? (debt.balance_cents / 100).toFixed(2) : "");
     setApr(debt ? (debt.apr_bps / 100).toFixed(2) : "");
-    setMinimum(debt ? (debt.min_payment_cents / 100).toFixed(2) : "");
+    setMinimum(
+      debt
+        ? (debt.min_payment_cents / 100).toFixed(2)
+        : prefill?.usualCents
+          ? (prefill.usualCents / 100).toFixed(2)
+          : "",
+    );
     setError(null);
     setConfirmRemove(false);
-  }, [open, debt]);
+  }, [open, debt, prefill]);
 
   async function save(okBps: number | null = confirmedBps) {
     setError(null);
@@ -90,9 +105,12 @@ export function DebtSheet({
         kind,
         updated_at: stamp,
       });
+      onSaved?.(debt.id);
     } else {
+      const id = newId();
       await db.debts.add({
-        id: newId(),
+        id,
+        ...(prefill ? { payee: prefill.payee } : {}),
         label: label.trim(),
         balance_cents: balanceCents,
         apr_bps: aprBps,
@@ -101,12 +119,17 @@ export function DebtSheet({
         created_at: stamp,
         updated_at: stamp,
       });
+      onSaved?.(id);
     }
     onClose();
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={debt ? "Edit debt" : "Add a card or loan"}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={debt ? "Edit debt" : prefill ? `Track ${prefill.label}` : "Add a card or loan"}
+    >
       <label className="auth__field">
         <span className="auth__label">Name</span>
         <input
@@ -168,6 +191,9 @@ export function DebtSheet({
           onChange={(e) => setMinimum(e.target.value)}
         />
       </label>
+      {prefill?.usualCents && !debt ? (
+        <p className="field__hint">You usually pay {formatCents(prefill.usualCents)} a month.</p>
+      ) : null}
       {error ? (
         <p className="auth__error" role="alert">
           {error}

@@ -1,4 +1,5 @@
 import { type Entry, newId, type StackdDb } from "../../data/db.ts";
+import { roundDiv } from "../../engine/bridge.ts";
 import { tidyName } from "../../lib/tidyName.ts";
 import { ruleText } from "../review/review.ts";
 
@@ -72,7 +73,7 @@ const EXTRA = "cat-extra-loans";
  * dropped), upper case. Each payment to a card carries its own reference, so the raw text alone
  * asked about the same card once per payment (found November 30, 2026).
  */
-const merchantOf = (e: Entry) => tidyName(ruleText(e)).toUpperCase();
+export const merchantOf = (e: Entry) => tidyName(ruleText(e)).toUpperCase();
 
 function keyFor(kind: CheckKind, e: Entry): string {
   return kind === "refund" || kind === "one_off" ? `${kind}:${e.id}` : `${kind}:${merchantOf(e)}`;
@@ -308,4 +309,28 @@ export async function applyCheck(
   );
   if (row.kind === "housing" && choice === "mortgage" && extraCents > 0)
     await applyHousingExtras(db, now);
+}
+
+/**
+ * Track it (November 30, 2026): what's usually paid to this merchant a month, from the 90 days
+ * up to the row's date (the total ÷ 3, whole cents). A fact from the bank, never a guess at the
+ * card's minimum; the person can change it.
+ */
+export async function usualPaid(db: StackdDb, entry: Entry): Promise<number | null> {
+  const start = new Date(`${entry.date}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - 89);
+  const from = start.toISOString().slice(0, 10);
+  const key = merchantOf(entry);
+  const paid = await db.entries
+    .where("date")
+    .between(from, entry.date, true, true)
+    .filter(
+      (e) => e.direction === "out" && !e.is_transfer && !e.split_parent_id && merchantOf(e) === key,
+    )
+    .toArray();
+  if (paid.length === 0) return null;
+  return roundDiv(
+    paid.reduce((sum, e) => sum + e.amount_cents, 0),
+    3,
+  );
 }

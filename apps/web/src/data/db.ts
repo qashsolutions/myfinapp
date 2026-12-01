@@ -532,6 +532,10 @@ export interface Debt {
   /** October 29, 2026: card, loan or other, as the person picked (else from the label). A card
    * takes 0% to 40%, any other debt 0% to 400%. Not indexed, so no new Dexie version. */
   kind?: "card" | "loan" | "other";
+  /** November 30, 2026 (Track it): the merchant its payments come to, as Check names it (tidied
+   * bank text, upper case), so a card that isn't linked is matched to what's paid to it. Not
+   * indexed, so no new Dexie version. */
+  payee?: string | null;
   created_at: string;
   updated_at: string;
 }

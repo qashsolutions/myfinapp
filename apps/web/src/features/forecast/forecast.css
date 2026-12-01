@@ -446,9 +446,10 @@
 
 /* Check: a mortgage's extra to principal, under its row (November 30, 2026). */
 .check-extra {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 4px;
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: var(--fs-small);
   color: var(--c-sub);
 }
@@ -463,6 +464,15 @@
 }
 .check-row__actions > * {
   width: 100%;
-  justify-content: center;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  text-align: left;
+}
+.check-icon {
+  flex: none;
+}
+.check-extra input {
+  width: 8rem;
 }

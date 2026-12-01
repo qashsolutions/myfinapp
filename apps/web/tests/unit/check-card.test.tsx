@@ -249,3 +249,47 @@ it("asks once per card even when each payment carries its own reference", async 
     checkRows([pay("p4", "4444")], new Set(), new Map(), { [found[0]?.key ?? ""]: "spent" }),
   ).toEqual([]);
 });
+
+it("Track it adds the card with its name and usual payment filled in, then stops asking", async () => {
+  const db = openDb("u1");
+  await seedDefaults(db);
+  await db.accounts.add({
+    id: "acct-chk",
+    name: "Checking",
+    type: "checking",
+    created_at: "2026-09-01T00:00:00Z",
+  } as never);
+  const pay = (id: string, cents: number) =>
+    row(id, {
+      merchant: "EXAMPLE CARD AUTOPAY PAYMENT",
+      clean_description: "EXAMPLE CARD AUTOPAY PAYMENT",
+      amount_cents: cents,
+      category_id: "cat-debt-payoff",
+    });
+  await db.entries.bulkAdd([pay("p1", 30000), pay("p2", 30000), pay("p3", 30000)]);
+  installFakeApi({ session: readySession() });
+  const user = userEvent.setup();
+  renderApp("/money");
+  await user.click(await screen.findByRole("button", { name: "Track Example" }));
+  const sheet = await screen.findByRole("dialog", { name: "Track Example" });
+  // Paid $900 in the last 90 days: $300 a month, filled in and said.
+  expect(within(sheet).getByText("You usually pay $300.00 a month.")).toBeInTheDocument();
+  await waitFor(() =>
+    expect(within(sheet).getByRole("textbox", { name: "Minimum payment" })).toHaveValue("300.00"),
+  );
+  await user.type(within(sheet).getByRole("textbox", { name: "Balance" }), "4200");
+  await user.type(within(sheet).getByRole("textbox", { name: "APR %" }), "24.99");
+  await user.click(within(sheet).getByRole("button", { name: "Add" }));
+  await waitFor(async () => expect(await db.debts.count()).toBe(1));
+  expect((await db.debts.toArray())[0]).toMatchObject({
+    label: "Example",
+    kind: "card",
+    balance_cents: 420000,
+    apr_bps: 2499,
+    min_payment_cents: 30000,
+    payee: "EXAMPLE CARD AUTOPAY PAYMENT",
+  });
+  await waitFor(() =>
+    expect(screen.queryByRole("list", { name: "Rows to check" })).not.toBeInTheDocument(),
+  );
+});

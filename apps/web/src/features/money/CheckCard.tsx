@@ -7,6 +7,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import { type Entry, ignoreClosed } from "../../data/db.ts";
 import { parseAmount } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
+import { DebtSheet } from "../bills/DebtSheet.tsx";
 import {
   applyCheck,
   applyHousingExtras,
@@ -14,7 +15,12 @@ import {
   type CheckChoice,
   type CheckRow,
   loadCheckRows,
+  merchantOf,
+  usualPaid,
 } from "./check.ts";
+
+/** A card's issuer as people say it: the first word of its tidied name ("Citi"). */
+const issuer = (r: CheckRow) => r.label.split(" ")[0] ?? r.label;
 
 /**
  * Check, at the top of a month on Money in & out (owner decision, November 30, 2026): the rows
@@ -35,6 +41,22 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
+
+  // Track it: the card's sheet with its name and usual payment filled in (November 30, 2026).
+  const [tracking, setTracking] = useState<{
+    row: CheckRow;
+    prefill: { label: string; payee: string; usualCents: number | null };
+  } | null>(null);
+  async function openTrack(r: CheckRow) {
+    setTracking({
+      row: r,
+      prefill: {
+        label: issuer(r),
+        payee: merchantOf(r.entry),
+        usualCents: await usualPaid(db, r.entry),
+      },
+    });
+  }
 
   const rows = data ?? [];
   if (rows.length === 0) return null;
@@ -126,14 +148,28 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
                 </span>
               </span>
               <span className="found-row__actions check-row__actions">
-                {r.choices.map((c) => (
+                {r.kind === "card" ? (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    aria-label={`Track ${issuer(r)}`}
+                    title="Add balance and rate. See your payoff date."
+                    onClick={() => void openTrack(r)}
+                  >
+                    <ActionIcon name="track" />
+                    Track it
+                  </Button>
+                ) : null}
+                {(r.kind === "card" ? [] : r.choices).map((c) => (
                   <Button
                     key={c}
                     size="sm"
                     variant={pick(r) === c ? "primary" : "ghost"}
                     aria-pressed={pick(r) === c}
+                    title={CHOICE_TIP[c]}
                     onClick={() => setChoice((prev) => ({ ...prev, [r.key]: c }))}
                   >
+                    <ActionIcon name={pick(r) === c ? "on" : "off"} />
                     {CHOICE_LABEL[c]}
                   </Button>
                 ))}
@@ -142,13 +178,20 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
                     to={`/entries/${r.entry.id}`}
                     className={buttonClass({ variant: "ghost", size: "sm" })}
                     aria-label={`Edit ${r.label}`}
+                    title="Open the entry to fix it"
                   >
+                    <ActionIcon name="edit" />
                     Edit
                   </Link>
                 ) : null}
                 {r.kind === "card" ? (
-                  <Link to="/me/linking" className={buttonClass({ variant: "ghost", size: "sm" })}>
-                    Link {r.label.split(" ")[0]}
+                  <Link
+                    to="/me/linking"
+                    className={buttonClass({ variant: "ghost", size: "sm" })}
+                    title="See this card's own purchases and due dates"
+                  >
+                    <ActionIcon name="link" />
+                    Link {issuer(r)}
                   </Link>
                 ) : null}
               </span>
@@ -176,9 +219,76 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
           {missing}
         </p>
       ) : null}
+      <DebtSheet
+        open={tracking !== null}
+        debt={null}
+        prefill={tracking?.prefill ?? null}
+        onClose={() => setTracking(null)}
+        onSaved={() => {
+          // Tracked: the card's payments are answered, kept as spending until it's linked.
+          if (tracking) applyCheck(db, tracking.row, "spent").catch(ignoreClosed);
+        }}
+      />
       <Button block onClick={confirm} disabled={busy}>
         {busy ? "Confirming…" : none ? "Confirm" : `Confirm ${chosen.length}`}
       </Button>
     </section>
+  );
+}
+
+/** What each choice does, on hover where there is one (the word itself says it on a phone). */
+const CHOICE_TIP: Record<CheckChoice, string> = {
+  saved: "Count it as saved",
+  spent: "Count it as spending",
+  income: "Count it as money in",
+  not_income: "Leave it out of money in",
+  mortgage: "Name the category Mortgage",
+  rent: "Name the category Rent",
+  looks_right: "Keep it as it is",
+};
+
+/**
+ * One small icon before each action's word (owner, November 30, 2026): a filled or empty circle
+ * for the choice, the familiar chain for Link, a pencil for Edit, a target for Track it. Never
+ * an icon alone: the word stays, so it reads the same on a phone with no hover.
+ */
+function ActionIcon({ name }: { name: "on" | "off" | "link" | "edit" | "track" }) {
+  const path =
+    name === "on" ? (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12.5l2.5 2.5L16 9.5" />
+      </>
+    ) : name === "off" ? (
+      <circle cx="12" cy="12" r="9" />
+    ) : name === "link" ? (
+      <>
+        <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" />
+        <path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />
+      </>
+    ) : name === "edit" ? (
+      <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3zM14 7l3 3" />
+    ) : (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="0.5" />
+      </>
+    );
+  return (
+    <svg
+      className="check-icon"
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {path}
+    </svg>
   );
 }
