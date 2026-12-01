@@ -1068,6 +1068,16 @@ written against both.
     is from an earlier month; Same keeps the figure and still counts as given; Save with nothing
     typed says what's missing. Your cards' tracked row says "down $X since <month>" from the
     first balance to now (`progressText`). `balance-checkin.test.tsx`
+119. **Money already over the person's own numbers is what's suggested for a debt, never a
+    cut Qash invents** (November 30, 2026; owner: "go", with $25, over-usual counted, Home after
+    shortfall). `bills/debtMove.ts` `pickDebtMove`: last whole month's most-over Budget line or
+    bucket (`monthReview.mostOver`) or the category furthest over its usual (`vs_usual`), the
+    bigger, at least `MOVE_MIN_CENTS` ($25), put each month on the debt first in the person's
+    order (`debtAdvice.firstDebt`); `whatif.debt` says months sooner and interest saved, and it
+    is said only when sooner. Debt payoff's What to do next shows it with Try it (What if,
+    debts lever, the amount filled in) and Not now (`debt_move.not_now.<month>`); Home's next
+    move `debt_move` comes right after shortfall (`next_move.yaml`, RULES_VERSION 0.57.0).
+    `debt-move.test.tsx`, goldens `next_move.pick/debt_move_*`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

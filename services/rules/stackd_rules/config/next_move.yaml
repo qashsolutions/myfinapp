@@ -4,6 +4,7 @@
 version: 1
 order:
   - shortfall          # the forecast dips below the buffer: replaces the card
+  - debt_move          # money over plan or usual, put on the first debt (owner, Nov 30, 2026)
   - set_pay            # no take-home pay set
   - payday_set_aside   # payday today and nothing set aside this pay period (owner, Oct 10, 2026)
   - starter_fund       # emergency fund under the starter amount

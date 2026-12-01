@@ -363,6 +363,19 @@
       "cta": "Open jars",
       "to": "/emergency"
     },
+    "debt_move": {
+      "vars": [
+        "category",
+        "amount",
+        "label",
+        "months",
+        "interest"
+      ],
+      "title": "Put {amount} on {label}",
+      "detail": "{category} ran {amount} over. Debt-free {months} sooner, {interest} less interest.",
+      "cta": "Try it in What if",
+      "to": "/what-if"
+    },
     "high_apr": {
       "vars": [
         "apr"

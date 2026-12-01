@@ -2,6 +2,7 @@
   "version": 1,
   "order": [
     "shortfall",
+    "debt_move",
     "set_pay",
     "payday_set_aside",
     "starter_fund",

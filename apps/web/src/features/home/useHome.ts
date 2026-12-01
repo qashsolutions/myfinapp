@@ -26,6 +26,7 @@ import {
 import { formatCents } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { emitMoment } from "../../moments/bus.ts";
+import { useDebtMove } from "../bills/debtMove.ts";
 import { usePlanDebts } from "../bills/debtPlan.ts";
 import { payScheduleOf } from "../budget/payDays.ts";
 import { type BudgetView, useBudget } from "../budget/useBudget.ts";
@@ -76,6 +77,8 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
   const month = useMonthTotals(asOf);
   const budget = useBudget(asOf, false);
   const forecast = useForecast(asOf);
+  // Money over plan or usual, put on a debt: after shortfall in the next move (November 30, 2026).
+  const debtMove = useDebtMove(asOf) ?? null;
   const goals = useGoals();
   const groups = useGroups();
   const pay = useLiveQuery(
@@ -272,6 +275,15 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
             : null,
           runway_tenths: runway,
           behind_goal: behindGoal,
+          debt_move: debtMove
+            ? {
+                label: debtMove.label,
+                category: debtMove.category,
+                amount_cents: debtMove.amount_cents,
+                months_sooner: debtMove.months_sooner,
+                interest_saved_cents: debtMove.interest_saved_cents,
+              }
+            : null,
         },
         CONFIG,
         asOf,
@@ -298,6 +310,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     forecastLoading,
     projection,
     upcoming,
+    debtMove,
     series,
     pay,
     jarEvents,

@@ -18,6 +18,7 @@ from .money import _int
 
 RULE_IDS = (
     "shortfall",
+    "debt_move",
     "set_pay",
     "payday_set_aside",
     "starter_fund",
@@ -104,6 +105,25 @@ def _facts(raw: object) -> dict:
     else:
         out["next_bill"] = None
     out["runway_tenths"] = _optional_int(raw.get("runway_tenths"))
+    # Money already over the person's own plan or usual, put on the debt first in their order
+    # (owner decision, November 30, 2026): what it buys comes from whatif.debt on the device.
+    move = raw.get("debt_move")
+    if move is not None:
+        if (
+            not isinstance(move, dict)
+            or not isinstance(move.get("label"), str)
+            or not isinstance(move.get("category"), str)
+        ):
+            raise RuleError("invalid_facts")
+        out["debt_move"] = {
+            "label": move["label"],
+            "category": move["category"],
+            "amount_cents": _optional_int(move.get("amount_cents")) or 0,
+            "months_sooner": _optional_int(move.get("months_sooner")) or 0,
+            "interest_saved_cents": _optional_int(move.get("interest_saved_cents")) or 0,
+        }
+    else:
+        out["debt_move"] = None
     behind = raw.get("behind_goal")
     if behind is not None:
         if (
@@ -132,6 +152,8 @@ def pick(facts: object, config: object, as_of: str) -> dict:
     for rule in cfg["order"]:
         if rule == "shortfall" and f["shortfall"] is not None:
             return {"id": rule, "params": dict(f["shortfall"])}
+        if rule == "debt_move" and f["debt_move"] is not None:
+            return {"id": rule, "params": dict(f["debt_move"])}
         if rule == "set_pay" and not f["take_home_cents"]:
             return {"id": rule, "params": {}}
         if (
