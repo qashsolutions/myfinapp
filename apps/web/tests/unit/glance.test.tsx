@@ -33,7 +33,7 @@ function row(id: string, over: Partial<Entry>): Entry {
   };
 }
 
-it("says High when spending is past the plan by today, with what's allowed, and No debt", async () => {
+it("says High when spending is past the plan by today, with what's allowed, and None added when no debt is tracked", async () => {
   const today = todayIso();
   const month = today.slice(0, 7);
   const day = Number(today.slice(8, 10));
@@ -63,5 +63,5 @@ it("says High when spending is past the plan by today, with what's allowed, and 
   const glance = await screen.findByRole("region", { name: "At a glance" });
   const risk = await within(glance).findByRole("link", { name: /^Overspending risk High: / });
   expect(risk).toHaveTextContent("High");
-  await waitFor(() => expect(within(glance).getByText("No debt")).toBeInTheDocument());
+  await waitFor(() => expect(within(glance).getByText("None added")).toBeInTheDocument());
 });

@@ -28,7 +28,8 @@ export function GlanceCard({ forecast }: { forecast: ForecastView }) {
     plan === undefined
       ? null
       : plan === null
-        ? { word: "No debt", tone: "success" as const }
+        ? // Nothing added: never "No debt" (card payments may be going out untracked).
+          { word: "None added", tone: "sub" as const }
         : plan.stalled || !plan.debt_free_month
           ? { word: "Stalled", tone: "danger" as const }
           : { word: formatMonthShort(plan.debt_free_month), tone: "a1" as const };
