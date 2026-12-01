@@ -11,6 +11,7 @@ import { DebtSheet } from "../bills/DebtSheet.tsx";
 import {
   applyCheck,
   applyHousingExtras,
+  applyPayMonths,
   CHOICE_LABEL,
   type CheckChoice,
   type CheckRow,
@@ -27,14 +28,25 @@ const issuer = (r: CheckRow) => r.label.split(" ")[0] ?? r.label;
  * that change a month most, each asked once. One card like Found on Bills: Select all, a tick
  * and a choice per row, one Confirm. Hidden when there's nothing to ask.
  */
-export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
+export function CheckCard({
+  entries,
+  monthStart,
+}: {
+  entries: Entry[] | undefined;
+  /** The month on screen's first day: pay from the month before's last days is asked here too. */
+  monthStart?: string | null;
+}) {
   const { db } = useDb();
-  const data = useLiveQuery(() => loadCheckRows(db, entries ?? []), [db, entries]);
+  const data = useLiveQuery(
+    () => loadCheckRows(db, entries ?? [], monthStart ?? null),
+    [db, entries, monthStart],
+  );
   // A mortgage payment that arrived since the extra was set gets it split off too: run again
   // whenever the month's entries change.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `entries` changing is the trigger
   useEffect(() => {
     applyHousingExtras(db).catch(ignoreClosed);
+    applyPayMonths(db).catch(ignoreClosed);
   }, [db, entries]);
   const [extra, setExtra] = useState<Record<string, string>>({});
   const [choice, setChoice] = useState<Record<string, CheckChoice>>({});
@@ -170,7 +182,7 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
                     onClick={() => setChoice((prev) => ({ ...prev, [r.key]: c }))}
                   >
                     <ActionIcon name={pick(r) === c ? "on" : "off"} />
-                    {CHOICE_LABEL[c]}
+                    {r.labels?.[c] ?? CHOICE_LABEL[c]}
                   </Button>
                 ))}
                 {r.kind === "one_off" ? (
@@ -245,6 +257,8 @@ const CHOICE_TIP: Record<CheckChoice, string> = {
   mortgage: "Name the category Mortgage",
   rent: "Name the category Rent",
   looks_right: "Keep it as it is",
+  next_month: "Count this pay next month",
+  this_month: "Count this pay in its own month",
 };
 
 /**

@@ -8,6 +8,9 @@ Net (left) In − Out; may be negative.
 Saved      money out in a category the person counts as saving (Savings, Investing, Extra on
            loans: the device passes `saved: true`), minus refunds into it; part of Out.
 Spent      Out − Saved. Kept = In − Spent = Net + Saved (Home's big number).
+Counted    an entry may carry `count_date` (December 1, 2026; owner decision): the day it is
+           counted on for months and periods, e.g. pay on the last day of a month that the
+           person said is for the next month. Absent, an entry counts on its own date.
 Transfers  opposite amounts between two of the user's accounts within 5 days; suggested only.
 
 Entries are passed in with their category kind, so the rule stays pure.
@@ -48,6 +51,8 @@ def _entry(raw: object) -> dict:
     entry_id = raw.get("id")
     if entry_id is not None and not isinstance(entry_id, str):
         raise RuleError("invalid_entry")
+    count_raw = raw.get("count_date")
+    count_day = day if count_raw is None else dates.parse_date(count_raw)
     saved = raw.get("saved", False)
     if saved is None:
         saved = False
@@ -55,7 +60,7 @@ def _entry(raw: object) -> dict:
         raise RuleError("invalid_entry")
     return {
         "id": entry_id,
-        "date": day,
+        "date": count_day,
         "cents": cents,
         "direction": raw["direction"],
         "is_transfer": raw["is_transfer"],

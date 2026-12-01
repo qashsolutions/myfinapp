@@ -43,11 +43,14 @@
 }
 .cat-row__top {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   font-size: var(--fs-body);
 }
 .cat-row__name {
   font-weight: 600;
+  flex: 1;
+  min-width: 0;
 }
 .cat-row__amount {
   font-variant-numeric: var(--numeric-data);
@@ -60,10 +63,80 @@
 }
 .cat-row__fill {
   height: 100%;
-  background: var(--c-a1);
+  background: var(--tone, var(--c-a1));
 }
-.cat-row--more .cat-row__fill {
-  background: var(--c-sub);
+
+/* Where it went, visual (December 1, 2026): each row and its slice of the bar share a tone. */
+.tone--a1 {
+  --tone: var(--c-a1);
+}
+.tone--a2 {
+  --tone: var(--c-a2);
+}
+.tone--a3 {
+  --tone: var(--c-a3);
+}
+.tone--success {
+  --tone: var(--c-success);
+}
+.tone--warning {
+  --tone: var(--c-warning);
+}
+.tone--danger {
+  --tone: var(--c-danger);
+}
+.tone--sub {
+  --tone: var(--c-sub);
+}
+.spend-total__label {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.spend-total {
+  margin: 0 0 8px;
+  font-size: var(--fs-heading);
+  font-weight: 800;
+  font-variant-numeric: var(--numeric-data);
+}
+.spend-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-bottom: 8px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.spend-bar__seg {
+  flex-basis: 0;
+  min-width: 4px;
+  background: var(--tone);
+}
+.cat-row__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, var(--c-card));
+}
+.cat-row__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 42px;
+}
+.cat-row__line .cat-row__bar {
+  flex: 1;
+}
+.cat-row__pct {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: var(--numeric-data);
 }
 .cat-row__avg {
   font-weight: 500;

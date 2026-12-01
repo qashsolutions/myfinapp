@@ -1,5 +1,13 @@
+import {
+  addDays,
+  addMonths as addMonthsDay,
+  daysInMonth,
+  iso,
+  parseDate,
+} from "@stackd/rules/dates";
 import { type Entry, newId, type StackdDb } from "../../data/db.ts";
 import { roundDiv } from "../../engine/bridge.ts";
+import { formatDay, formatMonth } from "../../lib/format.ts";
 import { tidyName } from "../../lib/tidyName.ts";
 import { ruleText } from "../review/review.ts";
 
@@ -33,7 +41,7 @@ export const ONE_OFF_DAYS = 180;
 /** And at least $100 over it, so a big grocery shop isn't flagged (owner, November 30, 2026). */
 export const ONE_OFF_MIN_OVER_CENTS = 10000;
 
-export type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off";
+export type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off" | "pay_month";
 export type CheckChoice =
   | "saved"
   | "spent"
@@ -41,7 +49,9 @@ export type CheckChoice =
   | "not_income"
   | "mortgage"
   | "rent"
-  | "looks_right";
+  | "looks_right"
+  | "next_month"
+  | "this_month";
 
 export interface CheckRow {
   key: string;
@@ -52,6 +62,8 @@ export interface CheckRow {
   choices: CheckChoice[];
   /** One-off: the merchant's usual amount. */
   usualCents?: number;
+  /** Words for a choice that depend on the row: pay's months ("December" / "November"). */
+  labels?: Partial<Record<CheckChoice, string>>;
 }
 
 export const CHOICE_LABEL: Record<CheckChoice, string> = {
@@ -62,6 +74,8 @@ export const CHOICE_LABEL: Record<CheckChoice, string> = {
   mortgage: "Mortgage",
   rent: "Rent",
   looks_right: "Looks right",
+  next_month: "Next month",
+  this_month: "This month",
 };
 
 const INVESTING = "cat-investing";
@@ -69,6 +83,25 @@ const DEBT_PAYOFF = "cat-debt-payoff";
 const OTHER = "cat-other";
 const REFUND = "cat-refund";
 const HOUSING = "cat-rent";
+const PAYCHECK = "cat-paycheck";
+/** Pay this close to a month's end may be for the next month (owner, December 1, 2026). */
+export const PAY_MONTH_LAST_DAYS = 3;
+/** Payer (as Check names it) → true when their end-of-month pay is for the next month. */
+export const PAY_NEXT_MONTH = "pay.next_month";
+
+function inLastDays(date: string): boolean {
+  const day = Number(date.slice(8, 10));
+  return day > daysInMonth(parseDate(date)) - PAY_MONTH_LAST_DAYS;
+}
+
+/** "2026-11-30" → "2026-12". */
+export function nextMonth(date: string): string {
+  return iso(addMonthsDay(parseDate(`${date.slice(0, 7)}-01`), 1)).slice(0, 7);
+}
+
+function monthName(month: string): string {
+  return formatMonth(`${month}-01`).split(" ")[0] ?? month;
+}
 const EXTRA = "cat-extra-loans";
 
 /**
@@ -112,7 +145,15 @@ export function checkRows(
     const spending = e.direction === "out" && !e.is_transfer;
     let kind: CheckKind | null = null;
     let usualCents: number | undefined;
-    if (spending && e.category_id === INVESTING) kind = "invest";
+    if (
+      e.direction === "in" &&
+      !e.is_transfer &&
+      e.category_id === PAYCHECK &&
+      !e.count_month &&
+      inLastDays(e.date)
+    )
+      kind = "pay_month";
+    else if (spending && e.category_id === INVESTING) kind = "invest";
     else if (spending && e.category_id === DEBT_PAYOFF) kind = "card";
     else if (spending && e.category_id === HOUSING) kind = "housing";
     else if (e.direction === "in" && e.is_transfer && e.transfer_pair_id) {
@@ -154,7 +195,12 @@ export function checkRows(
       key,
       kind,
       entry: e,
-      label: kind === "refund" ? "Money back from a card" : tidyName(e.merchant),
+      label:
+        kind === "refund"
+          ? "Money back from a card"
+          : kind === "pay_month"
+            ? `Pay on ${formatDay(e.date)} · for which month?`
+            : tidyName(e.merchant),
       choices:
         kind === "invest"
           ? ["saved", "spent"]
@@ -164,15 +210,37 @@ export function checkRows(
               ? ["mortgage", "rent"]
               : kind === "one_off"
                 ? ["looks_right"]
-                : ["income", "not_income"],
+                : kind === "pay_month"
+                  ? ["next_month", "this_month"]
+                  : ["income", "not_income"],
       ...(usualCents !== undefined ? { usualCents } : {}),
+      ...(kind === "pay_month"
+        ? {
+            labels: {
+              next_month: monthName(nextMonth(e.date)),
+              this_month: monthName(e.date.slice(0, 7)),
+            },
+          }
+        : {}),
     });
   }
   return out;
 }
 
 /** Everything `checkRows` needs, read from the device for these entries. */
-export async function loadCheckRows(db: StackdDb, entries: Entry[]): Promise<CheckRow[]> {
+export async function loadCheckRows(
+  db: StackdDb,
+  entries: Entry[],
+  monthStart: string | null = null,
+): Promise<CheckRow[]> {
+  // Pay from the last days of the month before is asked about in this month too.
+  if (monthStart) {
+    const from = iso(addDays(parseDate(monthStart), -PAY_MONTH_LAST_DAYS));
+    const before = iso(addDays(parseDate(monthStart), -1));
+    const late = await db.entries.where("date").between(from, before, true, true).toArray();
+    const seen = new Set(entries.map((e) => e.id));
+    entries = [...entries, ...late.filter((e) => !seen.has(e.id) && e.direction === "in")];
+  }
   if (entries.length === 0) return [];
   const answered = ((await db.settings.get(CHECKED))?.value ?? {}) as Record<string, CheckChoice>;
   const cards = new Set(
@@ -303,6 +371,17 @@ export async function applyCheck(
           });
         }
       }
+      if (row.kind === "pay_month") {
+        const payers = ((await db.settings.get(PAY_NEXT_MONTH))?.value ?? {}) as Record<
+          string,
+          boolean
+        >;
+        await db.settings.put({
+          key: PAY_NEXT_MONTH,
+          value: { ...payers, [merchantOf(row.entry)]: choice === "next_month" },
+          updated_at: stamp,
+        });
+      }
       const current = ((await db.settings.get(CHECKED))?.value ?? {}) as Record<
         string,
         CheckChoice
@@ -316,6 +395,7 @@ export async function applyCheck(
   );
   if (row.kind === "housing" && choice === "mortgage" && extraCents > 0)
     await applyHousingExtras(db, now);
+  if (row.kind === "pay_month") await applyPayMonths(db, now);
 }
 
 /**
@@ -340,4 +420,36 @@ export async function usualPaid(db: StackdDb, entry: Entry): Promise<number | nu
     paid.reduce((sum, e) => sum + e.amount_cents, 0),
     3,
   );
+}
+
+/**
+ * Pay from a payer the person said is for the next month, landing in a month's last days,
+ * counts in the next month (`Entry.count_month`); "This month" undoes it for that payer. Runs
+ * when Check shows and after an answer, so new pay follows the answer (December 1, 2026).
+ */
+export async function applyPayMonths(db: StackdDb, now: Date = new Date()): Promise<number> {
+  const payers = ((await db.settings.get(PAY_NEXT_MONTH))?.value ?? {}) as Record<string, boolean>;
+  if (Object.keys(payers).length === 0) return 0;
+  const stamp = now.toISOString();
+  let n = 0;
+  await db.transaction("rw", db.entries, async () => {
+    const rows = await db.entries
+      .filter(
+        (e) =>
+          e.direction === "in" &&
+          !e.is_transfer &&
+          e.category_id === PAYCHECK &&
+          payers[merchantOf(e)] !== undefined &&
+          inLastDays(e.date),
+      )
+      .toArray();
+    for (const e of rows) {
+      const want = payers[merchantOf(e)] ? nextMonth(e.date) : undefined;
+      if (e.count_month === want) continue;
+      const { count_month: _old, ...rest } = e;
+      await db.entries.put({ ...rest, ...(want ? { count_month: want } : {}), updated_at: stamp });
+      n += 1;
+    }
+  });
+  return n;
 }

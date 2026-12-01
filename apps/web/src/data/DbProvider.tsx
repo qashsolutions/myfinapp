@@ -35,6 +35,9 @@ export function DbProvider({ children }: { children: ReactNode }) {
         await purgeExpiredReceipts(db, todayIso()).catch(() => {});
         // Rows left unsorted before the keyword table grew get sorted, once per table.
         await resortUnsorted(db).catch(() => {});
+        // End-of-month pay the person said is for the next month follows their answer.
+        const { applyPayMonths } = await import("../features/money/check.ts");
+        await applyPayMonths(db).catch(() => {});
       })
       .catch(ignoreClosed);
     void requestPersistence().then((state) => {
