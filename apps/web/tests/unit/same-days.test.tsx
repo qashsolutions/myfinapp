@@ -70,6 +70,43 @@ it("compares this month so far with the same days of the month before", async ()
   );
 });
 
+it("still compares when the same days of the month before hold nothing yet", async () => {
+  const today = todayIso();
+  const day = Number(today.slice(8, 10));
+  const now = new Date();
+  const prev = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, 1));
+  const prevMonth = prev.toISOString().slice(0, 7);
+  const prevDays = new Date(
+    Date.UTC(prev.getUTCFullYear(), prev.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  if (day >= prevDays) return; // the whole month before is "the same days": nothing to test
+  const db = openDb("u1");
+  await seedDefaults(db);
+  await db.statement_imports.add({
+    id: "imp",
+    account_id: "acct-cash",
+    period_start: `${prevMonth}-01`,
+    period_end: `${prevMonth}-${String(prevDays).padStart(2, "0")}`,
+    created_at: stamp,
+  } as never);
+  await db.entries.bulkAdd([
+    row("now", { date: `${today.slice(0, 7)}-01`, amount_cents: 10000 }),
+    row("later", {
+      date: `${prevMonth}-${String(prevDays).padStart(2, "0")}`,
+      amount_cents: 400000,
+    }),
+  ]);
+  installFakeApi({ session: readySession() });
+  renderApp("/money");
+  const name = prev.toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+  await waitFor(() =>
+    expect(
+      screen.getByText((_, el) => el?.className === "compare" && /^vs /.test(el.textContent ?? "")),
+    ).toHaveTextContent(`vs ${name} 1–${day}: you kept $100.00 more`),
+  );
+  expect(screen.queryByText(/^No entries in/)).toBeNull();
+});
+
 it("says when the numbers were last pulled from the bank, with Refresh", async () => {
   const db = openDb("u1");
   await seedDefaults(db);

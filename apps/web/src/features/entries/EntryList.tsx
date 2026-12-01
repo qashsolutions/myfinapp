@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { Entry } from "../../data/db.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
+import { achName } from "../../lib/tidyName.ts";
 import { duplicateOf, setCounted } from "./entryActions.ts";
 import { RenameSheet } from "./RenameSheet.tsx";
 import { showUndo } from "./undoToast.ts";
@@ -160,7 +161,7 @@ export function EntryRow({
         }}
       >
         <span className="sk-row__text">
-          <span className="sk-row__label">{entry.merchant}</span>
+          <span className="sk-row__label">{achName(entry.merchant)}</span>
           {sub ? <span className="sk-row__sublabel">{sub}</span> : null}
         </span>
         <span className={`sk-row__value sk-row__value--${entry.is_transfer ? "sub" : "default"}`}>

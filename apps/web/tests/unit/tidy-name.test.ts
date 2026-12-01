@@ -26,3 +26,14 @@ describe("tidyName", () => {
     expect(tidyName("••1234")).toBe("••1234");
   });
 });
+
+it("reads the standard bank-transfer layout as company and purpose", async () => {
+  const { achName } = await import("../../src/lib/tidyName.ts");
+  expect(
+    achName(
+      "ORIG CO NAME:EXAMPLE LENDER CO ENTRY DESCR:PAYMENT SEC:WEB IND ID:••0000 ORIG ID:••0000",
+    ),
+  ).toBe("Example Lender · Payment");
+  // Anything else is left as it is.
+  expect(achName("Costco")).toBe("Costco");
+});
