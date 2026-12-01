@@ -54,29 +54,34 @@ export function MomentsHost() {
   >([]);
   const next = useRef(0);
 
-  useEffect(
-    () =>
-      onMoment((m) => {
-        void (async () => {
-          if (quiet.current) return; // not recorded either: it shows the next time
-          // The database closes on sign-out (and between tests); a late moment just drops.
-          const first = await firstTimeFor(db, m).catch(() => false);
-          if (!first) return;
-          const ev = eventOf(m.type);
-          const effects = ev.effects ?? { sound: "none", confetti: "none" };
-          if (getMomentPref("sounds")) playSound(effects.sound);
-          if (getMomentPref("celebrations") && !prefersReducedMotion() && !isTestDom())
-            throwConfetti(effects.confetti, m.seed);
-          const text = toastText(m.type, m.vars, m.seed);
-          if (text) {
-            next.current += 1;
-            const id = next.current;
-            setQueue((q) => [...q.slice(-2), { id, text, action: ev.action }]);
-          }
-        })();
-      }),
-    [db],
-  );
+  useEffect(() => {
+    // A moment still reading the database when the host goes (sign-out, a test's teardown)
+    // just drops: it never sets state on an unmounted host.
+    let live = true;
+    const stop = onMoment((m) => {
+      void (async () => {
+        if (quiet.current) return; // not recorded either: it shows the next time
+        // The database closes on sign-out (and between tests); a late moment just drops.
+        const first = await firstTimeFor(db, m).catch(() => false);
+        if (!first || !live) return;
+        const ev = eventOf(m.type);
+        const effects = ev.effects ?? { sound: "none", confetti: "none" };
+        if (getMomentPref("sounds")) playSound(effects.sound);
+        if (getMomentPref("celebrations") && !prefersReducedMotion() && !isTestDom())
+          throwConfetti(effects.confetti, m.seed);
+        const text = toastText(m.type, m.vars, m.seed);
+        if (text) {
+          next.current += 1;
+          const id = next.current;
+          setQueue((q) => [...q.slice(-2), { id, text, action: ev.action }]);
+        }
+      })();
+    });
+    return () => {
+      live = false;
+      stop();
+    };
+  }, [db]);
 
   const current = queue[0];
   useEffect(() => {
