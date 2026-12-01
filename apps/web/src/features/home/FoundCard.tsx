@@ -7,7 +7,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, type PayFrequency, type PaySettings } from "../../data/db.ts";
 import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
-import { paidHow, useMonthlyPay } from "../forecast/payLine.ts";
+import { paidHow, setAsPay, useMonthlyPay } from "../forecast/payLine.ts";
 import {
   confirmSuggestion,
   dismissSuggestion,
@@ -84,26 +84,7 @@ export function FoundCard({ asOf }: { asOf: string }) {
   }
 
   async function usePay() {
-    if (!paycheck) return;
-    const frequency = PAY_FREQUENCY[paycheck.interval] as PayFrequency;
-    // Twice a month and monthly keep the days found (invariant 49): the 15th and the last day
-    // are 24 paychecks a year, never 26.
-    const days =
-      frequency === "semimonthly"
-        ? paycheck.days
-        : frequency === "monthly" && paycheck.day
-          ? [paycheck.day]
-          : null;
-    const settings: PaySettings = {
-      amount_cents: paycheck.expected_cents,
-      frequency,
-      next_payday: paycheck.next_date,
-      monthly_cents: await monthlyTakeHome(paycheck.expected_cents, frequency),
-      ...(days ? { days } : {}),
-    };
-    await db.settings.put({ key: "pay", value: settings, updated_at: new Date().toISOString() });
-    // The pay settings carry the paycheck into the forecast; a confirmed series would count it twice.
-    await dismissSuggestion(db, paycheck);
+    if (paycheck) await setAsPay(db, paycheck);
   }
 
   const counts: Array<[number, string]> = [
