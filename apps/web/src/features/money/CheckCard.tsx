@@ -1,18 +1,19 @@
 import { Button, buttonClass } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { type Entry, ignoreClosed } from "../../data/db.ts";
+import { parseAmount } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
 import {
   applyCheck,
-  CHECKED,
+  applyHousingExtras,
   CHOICE_LABEL,
   type CheckChoice,
   type CheckRow,
-  checkRows,
+  loadCheckRows,
 } from "./check.ts";
 
 /**
@@ -22,19 +23,14 @@ import {
  */
 export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
   const { db } = useDb();
-  const data = useLiveQuery(async () => {
-    const answered = ((await db.settings.get(CHECKED))?.value ?? {}) as Record<string, CheckChoice>;
-    const cards = new Set(
-      (await db.accounts.toArray()).filter((a) => a.type === "credit_card").map((a) => a.id),
-    );
-    const pairIds = (entries ?? []).flatMap((e) =>
-      e.transfer_pair_id ? [e.transfer_pair_id] : [],
-    );
-    const pairs = await db.entries.bulkGet(pairIds);
-    const byId = new Map<string, Entry>();
-    for (const p of pairs) if (p) byId.set(p.id, p);
-    return checkRows(entries ?? [], cards, byId, answered);
+  const data = useLiveQuery(() => loadCheckRows(db, entries ?? []), [db, entries]);
+  // A mortgage payment that arrived since the extra was set gets it split off too: run again
+  // whenever the month's entries change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `entries` changing is the trigger
+  useEffect(() => {
+    applyHousingExtras(db).catch(ignoreClosed);
   }, [db, entries]);
+  const [extra, setExtra] = useState<Record<string, string>>({});
   const [choice, setChoice] = useState<Record<string, CheckChoice>>({});
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -53,9 +49,26 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
       setMissing("Tick at least one to confirm.");
       return;
     }
+    // A mortgage's extra to principal: a whole amount below the payment, or say what's wrong.
+    const extras = new Map<string, number>();
+    for (const r of chosen) {
+      const text = (extra[r.key] ?? "").trim();
+      if (r.kind !== "housing" || pick(r) !== "mortgage" || !text) continue;
+      let cents: number;
+      try {
+        cents = await parseAmount(text);
+      } catch {
+        cents = -1;
+      }
+      if (cents <= 0 || cents >= r.entry.amount_cents) {
+        setMissing(`Extra to principal: under ${formatCents(r.entry.amount_cents)}.`);
+        return;
+      }
+      extras.set(r.key, cents);
+    }
     setBusy(true);
     try {
-      for (const r of chosen) await applyCheck(db, r, pick(r));
+      for (const r of chosen) await applyCheck(db, r, pick(r), new Date(), extras.get(r.key) ?? 0);
     } catch (err) {
       ignoreClosed(err);
     } finally {
@@ -109,6 +122,7 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
                 <span className="found-row__name">{r.label}</span>
                 <span className="found-row__meta">
                   {formatCents(r.entry.amount_cents)} · {formatDay(r.entry.date)}
+                  {r.usualCents !== undefined ? ` · usually ${formatCents(r.usualCents)}` : ""}
                 </span>
               </span>
               <span className="found-row__actions">
@@ -123,12 +137,36 @@ export function CheckCard({ entries }: { entries: Entry[] | undefined }) {
                     {CHOICE_LABEL[c]}
                   </Button>
                 ))}
+                {r.kind === "one_off" ? (
+                  <Link
+                    to={`/entries/${r.entry.id}`}
+                    className={buttonClass({ variant: "ghost", size: "sm" })}
+                    aria-label={`Edit ${r.label}`}
+                  >
+                    Edit
+                  </Link>
+                ) : null}
                 {r.kind === "card" ? (
                   <Link to="/me/linking" className={buttonClass({ variant: "ghost", size: "sm" })}>
                     Link {r.label.split(" ")[0]}
                   </Link>
                 ) : null}
               </span>
+              {r.kind === "housing" && pick(r) === "mortgage" ? (
+                <label className="check-extra">
+                  <span>Extra to principal (optional)</span>
+                  <input
+                    className="sk-input"
+                    inputMode="decimal"
+                    placeholder="$0"
+                    value={extra[r.key] ?? ""}
+                    onChange={(e) => {
+                      setMissing(null);
+                      setExtra((prev) => ({ ...prev, [r.key]: e.target.value }));
+                    }}
+                  />
+                </label>
+              ) : null}
             </section>
           </li>
         ))}

@@ -69,7 +69,7 @@ describe("time ranges on Money in & out (October 20, 2026)", () => {
     ).toBeInTheDocument();
     expect(await screen.findByText(/You have 3 months so far/)).toBeInTheDocument();
     const where = screen.getByRole("region", { name: "By category" });
-    expect(within(where).getByText("Rent")).toBeInTheDocument();
+    expect(within(where).getByText("Rent / mortgage")).toBeInTheDocument();
     expect(localStorage.getItem("stackd.range.money")).toBe("Quarter");
   });
 

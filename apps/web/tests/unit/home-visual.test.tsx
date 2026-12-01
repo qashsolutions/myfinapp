@@ -92,7 +92,7 @@ describe("Home, visual (October 19, 2026)", () => {
     const names = within(where)
       .getAllByRole("listitem")
       .map((li) => li.querySelector(".cat-bars__name")?.textContent);
-    expect(names[0]).toBe("Rent");
+    expect(names[0]).toBe("Rent / mortgage");
     expect(where.querySelector(".cat-bars__fill--need")).not.toBeNull();
 
     const found = await screen.findByRole("region", { name: "Confirm to see what's coming" });

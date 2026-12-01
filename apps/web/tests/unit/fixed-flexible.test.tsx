@@ -132,7 +132,7 @@ describe("Fixed vs flexible", () => {
     const categories = await screen.findByRole("region", { name: "Each category" });
     await waitFor(() => expect(within(categories).getAllByRole("row")).toHaveLength(5));
     const rent = within(categories).getByRole("row", { name: /Rent/ });
-    expect(rent).toHaveTextContent("Rent$1,500.00$0.00");
+    expect(rent).toHaveTextContent("Rent / mortgage$1,500.00$0.00");
     expect(within(categories).getByRole("row", { name: /Dining/ })).toHaveTextContent(
       "Dining$0.00$310.00",
     );
@@ -174,7 +174,7 @@ describe("Fixed vs flexible", () => {
         within(within(where).getByRole("group", { name: group })).getByRole("radio", { name }),
       );
     await pick(sheet, "Dining", "Fixed");
-    await pick(sheet, "Rent", "Flexible");
+    await pick(sheet, "Rent / mortgage", "Flexible");
     await waitFor(async () =>
       expect((await db.settings.get("fixed.override"))?.value).toEqual({
         "cat-dining": "fixed",
@@ -189,12 +189,12 @@ describe("Fixed vs flexible", () => {
       ),
     );
     expect(within(categories).getByRole("row", { name: /Rent/ })).toHaveTextContent(
-      "Rent$0.00$1,500.00",
+      "Rent / mortgage$0.00$1,500.00",
     );
     // Back to what the bills say
     await user.click(screen.getByRole("button", { name: "Adjust" }));
     const again = await screen.findByRole("dialog", { name: "Adjust fixed vs flexible" });
-    await pick(again, "Rent", "From bills");
+    await pick(again, "Rent / mortgage", "From bills");
     await waitFor(async () =>
       expect((await db.settings.get("fixed.override"))?.value).toEqual({ "cat-dining": "fixed" }),
     );

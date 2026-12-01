@@ -110,7 +110,7 @@ describe("Money in & out", () => {
     // totals, so wait for them (a sync check failed whenever the series came a beat later).
     expect(await screen.findByRole("region", { name: "In vs out by week" })).toBeInTheDocument();
     const byCategory = screen.getByRole("region", { name: "By category" });
-    expect(within(byCategory).getByText("Rent")).toBeInTheDocument();
+    expect(within(byCategory).getByText("Rent / mortgage")).toBeInTheDocument();
     expect(within(byCategory).getByText("$1,650.00")).toBeInTheDocument();
     expect(within(byCategory).getByText("Shopping")).toBeInTheDocument();
     expect(within(byCategory).getByText("$340.00")).toBeInTheDocument(); // refund netted

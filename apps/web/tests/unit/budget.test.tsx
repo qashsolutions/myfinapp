@@ -123,7 +123,7 @@ describe("Budget", () => {
     );
     const insight = await screen.findByRole("region", { name: "Needs are $462.00 over plan" });
     expect(insight).toHaveTextContent(
-      "Rent alone is 32% of take-home. That's common. Change your split anytime",
+      "Rent / mortgage alone is 32% of take-home. That's common. Change your split anytime",
     );
 
     expect(await db.budgets.count()).toBe(1);
@@ -232,7 +232,10 @@ describe("Budget", () => {
     const planned = screen.getByRole("region", { name: "Planned by category" });
     expect(within(planned).getAllByRole("textbox")).toHaveLength(14);
     expect(planned).toHaveTextContent("$1,650.00 spent");
-    await user.type(within(planned).getByRole("textbox", { name: "Rent planned" }), "1650{Enter}");
+    await user.type(
+      within(planned).getByRole("textbox", { name: "Rent / mortgage planned" }),
+      "1650{Enter}",
+    );
     await waitFor(() => expect(left).toHaveTextContent("$3,550.00"));
     await user.type(
       within(planned).getByRole("textbox", { name: "Groceries planned" }),

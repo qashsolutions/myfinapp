@@ -763,6 +763,10 @@ export async function seedDefaults(db: StackdDb, now: Date = new Date()): Promis
     const haveCategories = new Set((await db.categories.toCollection().primaryKeys()) as string[]);
     const missing = DEFAULT_CATEGORIES.filter((c) => !haveCategories.has(c.id));
     if (missing.length) await db.categories.bulkAdd(missing);
+    // The old default name, never changed by the person (no `updated_at`), takes the new one.
+    const rent = await db.categories.get("cat-rent");
+    if (rent && rent.name === "Rent" && !rent.updated_at)
+      await db.categories.update("cat-rent", { name: "Rent / mortgage" });
     if (!(await db.accounts.get(DEFAULT_ACCOUNT.id))) {
       await db.accounts.add({ ...DEFAULT_ACCOUNT, created_at: now.toISOString() });
     }

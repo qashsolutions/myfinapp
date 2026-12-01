@@ -50,7 +50,7 @@ describe("device database", () => {
     const categories = await db.categories.orderBy("[kind+sort]").toArray();
     expect(categories).toHaveLength(DEFAULT_CATEGORIES.length);
     expect(categories.filter((c) => c.kind === "expense").map((c) => c.name)).toEqual([
-      "Rent",
+      "Rent / mortgage",
       "Groceries",
       "Utilities & phone",
       "Transport",

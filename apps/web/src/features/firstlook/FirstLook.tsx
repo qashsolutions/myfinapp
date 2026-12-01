@@ -516,6 +516,12 @@ export function headsText(h: HeadsUp, categoryName: (id: string) => string): Rea
   switch (h.kind) {
     case "transfer_ask":
       return <strong>{h.label}</strong>;
+    case "check":
+      return (
+        <>
+          <strong>{h.label}</strong> · fixes your month
+        </>
+      );
     case "card_due":
       return (
         <>
@@ -552,6 +558,8 @@ function HeadsIcon({ kind }: { kind: HeadsUp["kind"] }) {
   const path =
     kind === "transfer_ask" ? (
       <path d="M4 12h12M12 6l6 6-6 6" />
+    ) : kind === "check" ? (
+      <path d="M5 12l4 4 10-10" />
     ) : kind === "card_due" ? (
       <>
         <rect x="3" y="6" width="18" height="13" rx="2" />

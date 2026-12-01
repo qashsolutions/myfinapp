@@ -1024,7 +1024,16 @@ written against both.
     paired as a transfer (Income / Not income; Income counts it in In as a refund and leaves the
     card's side out). Invest and card are asked once per merchant, a refund once per row; the
     answers live in `settings` `money.checked`. Select all, a tick per row, one Confirm, and a
-    Confirm with nothing ticked says so. `check-card.test.tsx`
+    Confirm with nothing ticked says so. Also (same day, owner: "build the first look and one off
+    amounts", "rent/mortgage ... separate the regular payment from the principal"): a Rent /
+    mortgage payment asks Mortgage or Rent once per merchant, which names the category (the
+    default is "Rent / mortgage"; the old default "Rent" is renamed only when the person never
+    changed it), and Mortgage takes an optional extra to principal, below the payment, split off
+    as Extra on loans on that payment and every later one from the lender (`settings`
+    `housing.extra`, `applyHousingExtras`, once per payment); money out at least 3× the
+    merchant's usual (the median of 2 or more charges in the 180 days before) asks Looks right
+    or Edit once per row; and First look's Heads up says "N rows to check" for the last whole
+    month, second after the transfer question. `check-card.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

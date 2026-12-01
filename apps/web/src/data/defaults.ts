@@ -10,7 +10,15 @@
 import type { Account, Category } from "./db.ts";
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: "cat-rent", name: "Rent", kind: "expense", bucket: "need", is_default: true, sort: 10 },
+  // "Rent / mortgage" until the person says which (Check, owner decision, November 30, 2026).
+  {
+    id: "cat-rent",
+    name: "Rent / mortgage",
+    kind: "expense",
+    bucket: "need",
+    is_default: true,
+    sort: 10,
+  },
   {
     id: "cat-groceries",
     name: "Groceries",
