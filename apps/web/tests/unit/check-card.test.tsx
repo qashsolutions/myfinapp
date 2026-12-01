@@ -189,7 +189,7 @@ it("an amount 3× the merchant's usual is asked about once", async () => {
     merchant: "EXAMPLE SHOP",
     clean_description: "EXAMPLE SHOP",
     date: "2026-11-05",
-    amount_cents: 12000,
+    amount_cents: 15000,
     category_id: "cat-shopping",
   });
   const small = row("small", {
@@ -205,6 +205,15 @@ it("an amount 3× the merchant's usual is asked about once", async () => {
   expect(checkRows([big], new Set(), new Map(), { "one_off:big": "looks_right" }, earlier)).toEqual(
     [],
   );
+  // 3× but under $100 over the usual (a big shop): not flagged.
+  const shop = row("shop", {
+    merchant: "EXAMPLE SHOP",
+    clean_description: "EXAMPLE SHOP",
+    date: "2026-11-07",
+    amount_cents: 13900,
+    category_id: "cat-shopping",
+  });
+  expect(checkRows([shop], new Set(), new Map(), {}, earlier)).toEqual([]);
   // Too little history: never a guess.
   expect(checkRows([big], new Set(), new Map(), {}, earlier.slice(0, 1))).toEqual([]);
 });
