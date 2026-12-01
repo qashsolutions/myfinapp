@@ -9,6 +9,7 @@
  * Tables arrive with their chunks; this version holds what manual entries need.
  */
 
+import { addDays, iso, parseDate } from "@stackd/rules/dates";
 import Dexie, { type EntityTable, type Table } from "dexie";
 import { compareText } from "../lib/order.ts";
 import { DEFAULT_ACCOUNT, DEFAULT_CATEGORIES } from "./defaults.ts";
@@ -98,6 +99,11 @@ export interface Entry {
   /** Its words say transfer (the categoriser's `is_transfer_hint`) but no other side was found:
    * money moved to an account that isn't here, asked about once (November 29, 2026). */
   transfer_hint?: boolean;
+  /**
+   * December 1, 2026: pay from a month's last days the person said is for the next month counts
+   * in that month (YYYY-MM). Not indexed, so no new Dexie version.
+   */
+  count_month?: string;
   created_at: string;
   updated_at: string;
 }
@@ -802,6 +808,21 @@ export function bankText(e: Pick<Entry, "clean_description" | "merchant">): stri
 }
 
 /** Entries dated inside [start, end], newest first then newest-created first. */
+/** The day an entry counts on: pay the person moved to next month counts on its 1st. */
+export function countDay(e: Entry): string {
+  return e.count_month ? `${e.count_month}-01` : e.date;
+}
+
+/**
+ * Entries that count in [start, end] (December 1, 2026): by `countDay`, so pay from the last
+ * days of the month before that the person moved here is in, and pay moved out is not. Newest
+ * first, like `entriesBetween`.
+ */
+export async function countedBetween(db: StackdDb, start: string, end: string): Promise<Entry[]> {
+  const rows = await entriesBetween(db, iso(addDays(parseDate(start), -3)), end);
+  return rows.filter((e) => countDay(e) >= start && countDay(e) <= end);
+}
+
 export async function entriesBetween(db: StackdDb, start: string, end: string): Promise<Entry[]> {
   const rows = await db.entries.where("date").between(start, end, true, true).toArray();
   return rows.sort((a, b) =>

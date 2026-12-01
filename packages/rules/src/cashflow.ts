@@ -41,11 +41,14 @@ function entry(raw: unknown): Entry {
     throw new RuleError("invalid_account");
   const id = r.id ?? null;
   if (id !== null && typeof id !== "string") throw new RuleError("invalid_entry");
+  // The day it is counted on (December 1, 2026): pay the person said is for next month.
+  const countDate =
+    r.count_date === undefined || r.count_date === null ? date : parseDate(r.count_date);
   const saved = r.saved ?? false;
   if (typeof saved !== "boolean") throw new RuleError("invalid_entry");
   return {
     id,
-    date,
+    date: countDate,
     cents,
     direction: r.direction,
     is_transfer: r.is_transfer,

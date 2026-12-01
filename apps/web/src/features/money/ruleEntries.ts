@@ -24,5 +24,6 @@ export function toRuleEntry(e: Entry, categories: Map<string, Category>): RuleEn
     category_kind: kind,
     account_id: e.account_id,
     saved: countsAsSaved(category),
+    ...(e.count_month ? { count_date: `${e.count_month}-01` } : {}),
   };
 }

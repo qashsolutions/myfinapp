@@ -2,7 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { covers, useCoverageStart } from "../../data/coverage.ts";
 import { useDb } from "../../data/DbProvider.tsx";
-import { counted, type Entry, entriesBetween, ignoreClosed } from "../../data/db.ts";
+import { counted, countedBetween, type Entry, ignoreClosed } from "../../data/db.ts";
 import {
   addMonths,
   engine,
@@ -60,13 +60,13 @@ export function useMonthTotals(asOf: string): MonthView {
   }, [asOf]);
 
   const entries = useLiveQuery(
-    () => (bounds ? entriesBetween(db, bounds.start, bounds.end) : Promise.resolve(undefined)),
+    () => (bounds ? countedBetween(db, bounds.start, bounds.end) : Promise.resolve(undefined)),
     [db, bounds],
   );
   const prevEntries = useLiveQuery(
     () =>
       prevBounds
-        ? entriesBetween(db, prevBounds.start, prevBounds.end)
+        ? countedBetween(db, prevBounds.start, prevBounds.end)
         : Promise.resolve(undefined),
     [db, prevBounds],
   );
