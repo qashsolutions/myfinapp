@@ -65,7 +65,8 @@ def test_a_sign_in_code_never_deletes_the_account() -> None:
     site = new_client()
     site.headers["origin"] = SITE
     r = site.post("/api/public/account/delete/verify", json={"email": email, "code": signin_code})
-    assert r.status_code == 400 and r.json()["detail"]["code"] == "wrong_code"
+    # Codes are kept per purpose (December 1, 2026): no deletion code exists, so "no_code".
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "no_code"
     assert client.get("/api/auth/session").json()["authenticated"] is True
 
 
