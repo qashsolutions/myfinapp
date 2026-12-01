@@ -1,0 +1,8 @@
+{
+  "as_of": "2026-10-20",
+  "entries": [
+    {"id": "sep-pay", "date": "2026-09-30", "count_date": "2026-10-01", "amount_cents": 400000, "direction": "in", "is_transfer": false, "category_id": "cat-paycheck", "category_kind": "income", "account_id": "acct-check"},
+    {"id": "home", "date": "2026-10-02", "amount_cents": 200000, "direction": "out", "is_transfer": false, "category_id": "cat-rent", "category_kind": "expense", "account_id": "acct-check"},
+    {"id": "oct-pay", "date": "2026-10-31", "count_date": "2026-11-01", "amount_cents": 500000, "direction": "in", "is_transfer": false, "category_id": "cat-paycheck", "category_kind": "income", "account_id": "acct-check"}
+  ]
+}
