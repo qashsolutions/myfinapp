@@ -42,3 +42,16 @@ export function tidyName(text: string): string {
   }
   return out;
 }
+
+/**
+ * The standard bank-transfer (ACH) layout, "ORIG CO NAME:<company> ... ENTRY DESCR:<what> ...",
+ * as "<Company> · <What>" (December 1, 2026; found on a linked account's recent entries); any
+ * other text comes back as it is. Display only, like `tidyName`.
+ */
+export function achName(text: string): string {
+  const m = /ORIG CO NAME:\s*(.+?)\s+(?:CO ENTRY DESCR|ENTRY DESCR):\s*(\S+)/i.exec(text);
+  if (!m) return text;
+  const company = tidyName((m[1] ?? "").replace(/\s+CO$/i, ""));
+  const what = tidyName(m[2] ?? "");
+  return what ? `${company} · ${what}` : company;
+}
