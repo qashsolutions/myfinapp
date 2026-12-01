@@ -31,6 +31,9 @@ VALID_CATEGORIES = {
     "cat-debt-payoff",
     "cat-investing",
     "cat-extra-loans",
+    "cat-zelle",
+    "cat-cash",
+    "cat-interest",
     "cat-other",
     "cat-paycheck",
     "cat-side-income",
@@ -265,7 +268,28 @@ def test_merchants_from_a_realistic_bank_get_their_category_of() -> None:
     ]
     for description, category in cases:
         assert _category_of(description, "out") == category, description
-    # The employer's payroll stays a paycheck; airlines and taxes stay unsorted on purpose.
+    # The employer's payroll stays a paycheck. Airlines are Transport since the owner's sign-off
+    # (November 30, 2026, sort by merchant); taxes stay unsorted on purpose.
     assert _category_of("SWEETGREEN INC PAYROLL PPD ID", "in") == "cat-paycheck"
-    assert _category_of("AMERICAN AIRLINES", "out") is None
+    assert _category_of("AMERICAN AIRLINES", "out") == "cat-transport"
     assert _category_of("INTERNAL REVENUE SERVICE", "out") is None
+
+
+def test_words_signed_off_for_sorting_by_merchant() -> None:
+    """Owner sign-off, November 30, 2026: made-up names carrying each new word."""
+    cases = [
+        ("EXAMPLE BAZAAR", "cat-groceries"),
+        ("EXAMPLE CASH & CARRY", "cat-groceries"),
+        ("EXAMPLE BHAVAN", "cat-dining"),
+        ("EXAMPLE TADKA", "cat-dining"),
+        ("EXAMPLE THEATRES", "cat-fun"),
+        ("EXAMPLE OIL CHANGE", "cat-transport"),
+        ("EXAMPLE SALON", "cat-shopping"),
+        ("ZELLE PAYMENT TO EXAMPLE PERSON", "cat-zelle"),
+        ("ATM WITHDRAWAL 0000", "cat-cash"),
+        ("PURCHASE INTEREST CHARGE", "cat-interest"),
+    ]
+    for description, category in cases:
+        assert _category_of(description, "out") == category, description
+    # Zelle money in is not money sent to people.
+    assert _category_of("ZELLE PAYMENT FROM EXAMPLE PERSON", "in") != "cat-zelle"

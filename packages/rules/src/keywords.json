@@ -119,6 +119,51 @@
       "direction": "out"
     },
     {
+      "match": "ZELLE",
+      "category_id": "cat-zelle",
+      "direction": "out"
+    },
+    {
+      "match": "ATM WITHDRAWAL",
+      "category_id": "cat-cash",
+      "direction": "out"
+    },
+    {
+      "match": "INTEREST CHARGE",
+      "category_id": "cat-interest",
+      "direction": "out"
+    },
+    {
+      "match": "BAZAAR",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "BAZAR",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "CASH & CARRY",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "H MART",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SAM'S CLUB",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "FARMERS MARKET",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
       "match": "GROCER",
       "category_id": "cat-groceries",
       "direction": "out"
@@ -289,6 +334,26 @@
       "direction": "out"
     },
     {
+      "match": "MURPHY USA",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "VALVOLINE",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "OIL CHANGE",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
+      "match": "AIRLINES",
+      "category_id": "cat-transport",
+      "direction": "out"
+    },
+    {
       "match": "TRANSIT",
       "category_id": "cat-transport",
       "direction": "out"
@@ -361,6 +426,51 @@
     {
       "match": "ALLSTATE",
       "category_id": "cat-insurance",
+      "direction": "out"
+    },
+    {
+      "match": "BHAVAN",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "TADKA",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "BAGEL",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "BAGELS",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "BRAUM'S",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "GRILL",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "KITCHEN",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "BIRYANI",
+      "category_id": "cat-dining",
+      "direction": "out"
+    },
+    {
+      "match": "SWEETS",
+      "category_id": "cat-dining",
       "direction": "out"
     },
     {
@@ -464,6 +574,21 @@
       "direction": "out"
     },
     {
+      "match": "SALON",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "BARBER",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "SPA",
+      "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
       "match": "AMAZON",
       "category_id": "cat-shopping",
       "direction": "out"
@@ -491,6 +616,21 @@
     {
       "match": "IKEA",
       "category_id": "cat-shopping",
+      "direction": "out"
+    },
+    {
+      "match": "CINEMARK",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "THEATRE",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "THEATRES",
+      "category_id": "cat-fun",
       "direction": "out"
     },
     {

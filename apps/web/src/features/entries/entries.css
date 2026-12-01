@@ -309,3 +309,10 @@ fieldset.tag-field__offers {
   gap: 8px;
   align-items: center;
 }
+
+/* Why this category: the word or rule that sorted it (November 30, 2026). */
+.entry-why {
+  margin: 0 0 8px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
