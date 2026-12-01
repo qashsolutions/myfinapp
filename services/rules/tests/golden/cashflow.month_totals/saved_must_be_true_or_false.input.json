@@ -1,0 +1,6 @@
+{
+  "as_of": "2026-10-20",
+  "entries": [
+    {"id": "a", "date": "2026-10-04", "amount_cents": 100, "direction": "out", "is_transfer": false, "category_id": "cat-investing", "category_kind": "expense", "account_id": "acct-check", "saved": "yes"}
+  ]
+}

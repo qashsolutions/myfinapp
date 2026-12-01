@@ -4,6 +4,9 @@
   "in_cents": 0,
   "out_cents": 500,
   "net_cents": -500,
+  "saved_cents": 0,
+  "spent_cents": 500,
+  "kept_cents": -500,
   "transfers_out_cents": 0,
   "count": 1,
   "by_category": [

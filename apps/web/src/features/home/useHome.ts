@@ -33,6 +33,7 @@ import { type ForecastView, useForecast } from "../forecast/useForecast.ts";
 import { challengeOpen } from "../goals/challengeWindow.ts";
 import { addGoalEvent, newMoneyIn, useGoals } from "../goals/useGoals.ts";
 import { useGroups } from "../groups/useGroups.ts";
+import { keptOf, spentOf } from "../money/kept.ts";
 import { type MonthView, useMonthTotals } from "../money/useMonthTotals.ts";
 
 const CONFIG = nextMoveConfig as NextMoveConfig;
@@ -144,9 +145,9 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     void (async () => {
       const share = CONFIG.thresholds.set_aside_share_bps ?? 1000;
       const meterBps =
-        totals.in_cents > 0 ? await ratioBps(totals.out_cents, totals.in_cents) : null;
+        totals.in_cents > 0 ? await ratioBps(spentOf(totals), totals.in_cents) : null;
       const verdict: HomeView["verdict"] =
-        totals.in_cents > 0 ? (totals.net_cents >= 0 ? "under" : "over") : null;
+        totals.in_cents > 0 ? (keptOf(totals) >= 0 ? "under" : "over") : null;
       // The month's save target: the budget's save bucket, else a share of take-home.
       const saveBucket = budgetSummary?.buckets.find((b) => b.bucket === "save") ?? null;
       const takeHome = budget.budget?.take_home_cents ?? pay?.monthly_cents ?? null;

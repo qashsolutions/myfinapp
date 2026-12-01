@@ -230,7 +230,7 @@ describe("Budget", () => {
     const left = await screen.findByRole("region", { name: "Left to assign" });
     await waitFor(() => expect(left).toHaveTextContent("$5,200.00"));
     const planned = screen.getByRole("region", { name: "Planned by category" });
-    expect(within(planned).getAllByRole("textbox")).toHaveLength(12);
+    expect(within(planned).getAllByRole("textbox")).toHaveLength(14);
     expect(planned).toHaveTextContent("$1,650.00 spent");
     await user.type(within(planned).getByRole("textbox", { name: "Rent planned" }), "1650{Enter}");
     await waitFor(() => expect(left).toHaveTextContent("$3,550.00"));
@@ -242,7 +242,7 @@ describe("Budget", () => {
     expect(left).toHaveTextContent("$6,450.00");
     const lines = await db.budget_lines.toArray();
     expect(lines.find((l) => l.category_id === "cat-rent")?.planned_cents).toBe(165000);
-    expect(lines).toHaveLength(12);
+    expect(lines).toHaveLength(14);
   });
 
   it("zero-based, complete: start from last month, cover an over line, move money, assign what's left (October 23, 2026)", async () => {

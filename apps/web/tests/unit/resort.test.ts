@@ -177,13 +177,24 @@ describe("a new table also settles likely transfers already on this device", () 
     expect((await db.entries.get("alone"))?.is_transfer).toBe(true);
   });
 
-  it("money to a brokerage is asked about once, like savings", async () => {
+  it("money to a brokerage is Investing: saved, not spent", async () => {
     const db = await seeded();
     await db.entries.add(row("fid", "Fidelity", { account_id: "acct-chk", amount_cents: 30000 }));
     await resortUnsorted(db);
     const fid = await db.entries.get("fid");
-    expect(fid?.transfer_hint).toBe(true);
-    expect(fid?.category_id).toBeNull();
+    expect(fid?.transfer_hint).toBeUndefined();
+    expect(fid?.category_id).toBe("cat-investing");
+  });
+
+  it("a brokerage row asked about under the old table becomes Investing", async () => {
+    const db = await seeded();
+    await db.entries.add(
+      row("fid", "Fidelity", { account_id: "acct-chk", amount_cents: 30000, transfer_hint: true }),
+    );
+    await resortUnsorted(db);
+    const fid = await db.entries.get("fid");
+    expect(fid?.transfer_hint).toBeUndefined();
+    expect(fid?.category_id).toBe("cat-investing");
   });
 
   it("never touches a row the person decided", async () => {

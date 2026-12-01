@@ -38,7 +38,7 @@ describe("manual entries live only on the device", () => {
     // Six to scan, then More for the rest (round 8, November 30, 2026)
     expect(within(chips).getAllByRole("radio")).toHaveLength(6);
     await user.click(within(chips).getByRole("button", { name: "More" }));
-    expect(within(chips).getAllByRole("radio")).toHaveLength(12);
+    expect(within(chips).getAllByRole("radio")).toHaveLength(14);
     expect(within(chips).getByRole("button", { name: "+ New" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Amount"), "1,234.56");
     await user.type(screen.getByLabelText("Merchant"), "Corner Market");
@@ -56,7 +56,7 @@ describe("manual entries live only on the device", () => {
     expect(row).toHaveTextContent("−$1,234.56");
     expect(row).toHaveTextContent("Cash · Groceries");
     const month = await screen.findByRole("group", { name: "This month" });
-    await waitFor(() => expect(month).toHaveTextContent("Out−$1,234.56"));
+    await waitFor(() => expect(month).toHaveTextContent("Spent−$1,234.56"));
     const rows = await openDb("u1").entries.toArray();
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({

@@ -22,6 +22,8 @@ import { useLookups, useRecentEntries } from "../entries/useEntries.ts";
 import { shortfallLine } from "../forecast/ForecastScreen.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
+import { keptOf, spentOf } from "../money/kept.ts";
+import { SavedLine } from "../money/SavedLine.tsx";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
 import { StorageCard } from "../pwa/StorageCard.tsx";
@@ -95,8 +97,8 @@ export function HomeScreen() {
     void publishWidgetSummary({
       month: new Date().toLocaleDateString("en-US", { month: "long" }),
       got: formatCents(totals.in_cents),
-      spent: formatCents(totals.out_cents),
-      kept: formatCents(totals.net_cents),
+      spent: formatCents(spentOf(totals)),
+      kept: formatCents(keptOf(totals)),
     });
   }, [totals]);
   const hour = now.getHours();
@@ -118,12 +120,13 @@ export function HomeScreen() {
           </p>
           {hasMoney && totals ? (
             <>
-              <Word className="home__hero-word">{totals.net_cents < 0 ? "Over" : "Kept"}</Word>
+              <Word className="home__hero-word">{keptOf(totals) < 0 ? "Over" : "Kept"}</Word>
               <p className="home__hero-number">
-                {totals.net_cents < 0
-                  ? `${formatCents(-totals.net_cents)} over`
-                  : `${formatCents(totals.net_cents)} kept`}
+                {keptOf(totals) < 0
+                  ? `${formatCents(-keptOf(totals))} over`
+                  : `${formatCents(keptOf(totals))} kept`}
               </p>
+              <SavedLine totals={totals} className="home__saved" />
               <p className="home__verdict" role="status">
                 {home.verdict === "under"
                   ? "You spent less than you earned"
@@ -133,13 +136,13 @@ export function HomeScreen() {
                       ? "Nothing in yet this month"
                       : "\u00a0"}
               </p>
-              <HeroBars inCents={totals.in_cents} outCents={totals.out_cents} />
+              <HeroBars inCents={totals.in_cents} outCents={spentOf(totals)} />
               {/* Read aloud as the screen shows it: Over, never "Kept minus" (R5-3). */}
               <p className="home__numbers sr-only">
-                Got {formatCents(totals.in_cents)} · Spent {formatCents(totals.out_cents)} ·{" "}
-                {totals.net_cents < 0
-                  ? `Over ${formatCents(-totals.net_cents)}`
-                  : `Kept ${formatCents(totals.net_cents)}`}
+                Got {formatCents(totals.in_cents)} · Spent {formatCents(spentOf(totals))} ·{" "}
+                {keptOf(totals) < 0
+                  ? `Over ${formatCents(-keptOf(totals))}`
+                  : `Kept ${formatCents(keptOf(totals))}`}
               </p>
             </>
           ) : monthLoading ? (

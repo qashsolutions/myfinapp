@@ -24,6 +24,7 @@ import {
 } from "../forecast/useRecurring.ts";
 import { HeroBars } from "../home/HomeVisuals.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
+import { keptOf } from "../money/kept.ts";
 import { KIND_NAMES } from "../subscriptions/kinds.ts";
 import { FIRST_LOOK_SEEN } from "./seen.ts";
 import { type FoundView, type HeadsUp, PAY_FREQUENCY, useFirstLook } from "./useFirstLook.ts";
@@ -138,7 +139,7 @@ export function FirstLook() {
     </Card>
   );
 
-  const net = look.lastMonth?.totals.net_cents ?? 0;
+  const net = look.lastMonth ? keptOf(look.lastMonth.totals) : 0;
   const lastMonth = look.lastMonth ? (
     <Card as="section" aria-labelledby="fl-month" className="fl-card">
       <p className="fl-eyebrow" id="fl-month">

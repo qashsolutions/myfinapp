@@ -6,6 +6,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import type { MonthTotals } from "../../engine/bridge.ts";
 import { formatCents, formatMonth } from "../../lib/format.ts";
 import { InOutBars, InsightCard } from "../insights/InsightCard.tsx";
+import { keptOf, spentOf } from "../money/kept.ts";
 import { useMonthTotals } from "../money/useMonthTotals.ts";
 import {
   dayOfMonth,
@@ -18,7 +19,7 @@ import { type MonthSpan, useMonthSpan } from "./useMonthReview.ts";
 
 /** "October 2026: $420 kept" for the month reviewed. */
 export function monthLine(span: MonthSpan, totals: MonthTotals): string {
-  const net = totals.net_cents;
+  const net = keptOf(totals);
   return `${formatMonth(span.start)}: ${formatCents(Math.abs(net))} ${net < 0 ? "over" : "kept"}`;
 }
 
@@ -51,9 +52,9 @@ function HomeCardFor({ span }: { span: MonthSpan }) {
         <h2 className="sk-card__title" id="home-month-review">
           Your month
         </h2>
-        <Word>{totals.net_cents < 0 ? "Over" : "Kept"}</Word>
+        <Word>{keptOf(totals) < 0 ? "Over" : "Kept"}</Word>
         <p className="sk-card__eyebrow">{monthLine(span, totals)}</p>
-        <InOutBars inCents={totals.in_cents} outCents={totals.out_cents} />
+        <InOutBars inCents={totals.in_cents} outCents={spentOf(totals)} />
       </Card>
     </Link>
   );
@@ -81,11 +82,11 @@ export function MonthReviewInsight({ today }: { today: string }) {
     <InsightCard
       title="Your month"
       to={MONTH_REVIEW_PATH}
-      word={ready ? (ready.totals.net_cents < 0 ? "Over" : "Kept") : "Start"}
+      word={ready ? (keptOf(ready.totals) < 0 ? "Over" : "Kept") : "Start"}
       line={ready ? monthLine(ready.span, ready.totals) : "Ready after a month of entries"}
     >
       {ready ? (
-        <InOutBars inCents={ready.totals.in_cents} outCents={ready.totals.out_cents} />
+        <InOutBars inCents={ready.totals.in_cents} outCents={spentOf(ready.totals)} />
       ) : null}
     </InsightCard>
   );

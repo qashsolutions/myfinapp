@@ -10,16 +10,44 @@
     "TRANSFER FROM",
     "XFER",
     "VENMO CASHOUT",
-    "CREDIT BALANCE REFUND",
-    "FIDELITY",
-    "VANGUARD",
-    "SCHWAB",
-    "ROBINHOOD",
-    "BETTERMENT",
-    "WEALTHFRONT",
-    "ACORNS"
+    "CREDIT BALANCE REFUND"
   ],
   "keywords": [
+    {
+      "match": "FIDELITY",
+      "category_id": "cat-investing",
+      "direction": "out"
+    },
+    {
+      "match": "VANGUARD",
+      "category_id": "cat-investing",
+      "direction": "out"
+    },
+    {
+      "match": "SCHWAB",
+      "category_id": "cat-investing",
+      "direction": "out"
+    },
+    {
+      "match": "ROBINHOOD",
+      "category_id": "cat-investing",
+      "direction": "out"
+    },
+    {
+      "match": "BETTERMENT",
+      "category_id": "cat-investing",
+      "direction": "out"
+    },
+    {
+      "match": "WEALTHFRONT",
+      "category_id": "cat-investing",
+      "direction": "out"
+    },
+    {
+      "match": "ACORNS",
+      "category_id": "cat-investing",
+      "direction": "out"
+    },
     {
       "match": "PAYROLL",
       "category_id": "cat-paycheck",

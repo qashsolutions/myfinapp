@@ -4,7 +4,10 @@ Month In   sum of money-in entries in the month, excluding transfers; a refund (
            an expense category) nets against that category instead, unless the user marked it
            as income by giving it an income category.
 Month Out  sum of money-out entries in the month, excluding transfers, minus refunds.
-Net (kept) In − Out; may be negative.
+Net (left) In − Out; may be negative.
+Saved      money out in a category the person counts as saving (Savings, Investing, Extra on
+           loans: the device passes `saved: true`), minus refunds into it; part of Out.
+Spent      Out − Saved. Kept = In − Spent = Net + Saved (Home's big number).
 Transfers  opposite amounts between two of the user's accounts within 5 days; suggested only.
 
 Entries are passed in with their category kind, so the rule stays pure.
@@ -45,6 +48,11 @@ def _entry(raw: object) -> dict:
     entry_id = raw.get("id")
     if entry_id is not None and not isinstance(entry_id, str):
         raise RuleError("invalid_entry")
+    saved = raw.get("saved", False)
+    if saved is None:
+        saved = False
+    if not isinstance(saved, bool):
+        raise RuleError("invalid_entry")
     return {
         "id": entry_id,
         "date": day,
@@ -54,6 +62,7 @@ def _entry(raw: object) -> dict:
         "category_id": category,
         "category_kind": kind,
         "account_id": account,
+        "saved": saved,
     }
 
 
@@ -141,12 +150,15 @@ def series(start: str, end: str, step: str, entries: list) -> dict:
         "in_cents": whole["in_cents"],
         "out_cents": whole["out_cents"],
         "net_cents": whole["net_cents"],
+        "saved_cents": whole["saved_cents"],
+        "kept_cents": whole["kept_cents"],
         "count": whole["count"],
         "by_category": whole["by_category"],
         "active_months": n,
         "avg_in_cents": avg(whole["in_cents"]),
         "avg_out_cents": avg(whole["out_cents"]),
         "avg_net_cents": avg(whole["net_cents"]),
+        "avg_kept_cents": avg(whole["kept_cents"]),
         "first_date": min(e["date"] for e in parsed).isoformat() if parsed else None,
     }
 
@@ -156,6 +168,7 @@ def _totals(start: date, end: date, parsed: list[dict]) -> dict:
     in_cents = 0
     out_cents = 0
     transfers_out = 0
+    saved_cents = 0
     count = 0
     by_category: dict[str | None, int] = {}
     by_account: dict[str, dict[str, int]] = {}
@@ -169,11 +182,15 @@ def _totals(start: date, end: date, parsed: list[dict]) -> dict:
         if e["direction"] == "out":
             out_cents += e["cents"]
             account["out_cents"] += e["cents"]
+            if e["saved"]:
+                saved_cents += e["cents"]
             by_category[e["category_id"]] = by_category.get(e["category_id"], 0) + e["cents"]
         elif e["category_kind"] == "expense":
             # a refund: nets against its category, not money in
             out_cents -= e["cents"]
             account["out_cents"] -= e["cents"]
+            if e["saved"]:
+                saved_cents -= e["cents"]
             by_category[e["category_id"]] = by_category.get(e["category_id"], 0) - e["cents"]
         else:
             in_cents += e["cents"]
@@ -186,6 +203,9 @@ def _totals(start: date, end: date, parsed: list[dict]) -> dict:
         "in_cents": in_cents,
         "out_cents": out_cents,
         "net_cents": in_cents - out_cents,
+        "saved_cents": saved_cents,
+        "spent_cents": out_cents - saved_cents,
+        "kept_cents": in_cents - out_cents + saved_cents,
         "transfers_out_cents": transfers_out,
         "count": count,
         "by_category": [{"category_id": c, "out_cents": v} for c, v in categories],

@@ -12,6 +12,7 @@ import {
   netChange,
 } from "../../engine/bridge.ts";
 import { useLookups } from "../entries/useEntries.ts";
+import { keptOf } from "./kept.ts";
 import { toRuleEntry } from "./ruleEntries.ts";
 
 export interface MonthView {
@@ -85,7 +86,7 @@ export function useMonthTotals(asOf: string): MonthView {
       );
       // Compared only when the data covers the whole month before (invariant 51).
       const change = covers(coverage, prevBounds.start)
-        ? await netChange(current.net_cents, prior.net_cents)
+        ? await netChange(keptOf(current), keptOf(prior))
         : null;
       if (!alive) return;
       setTotals(current);

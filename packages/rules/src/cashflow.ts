@@ -20,6 +20,7 @@ interface Entry {
   category_id: string | null;
   category_kind: Kind;
   account_id: string;
+  saved: boolean;
 }
 
 function entry(raw: unknown): Entry {
@@ -40,6 +41,8 @@ function entry(raw: unknown): Entry {
     throw new RuleError("invalid_account");
   const id = r.id ?? null;
   if (id !== null && typeof id !== "string") throw new RuleError("invalid_entry");
+  const saved = r.saved ?? false;
+  if (typeof saved !== "boolean") throw new RuleError("invalid_entry");
   return {
     id,
     date,
@@ -49,6 +52,7 @@ function entry(raw: unknown): Entry {
     category_id: category,
     category_kind: kind,
     account_id: r.account_id,
+    saved,
   };
 }
 
@@ -67,6 +71,9 @@ export interface MonthTotals {
   in_cents: number;
   out_cents: number;
   net_cents: number;
+  saved_cents: number;
+  spent_cents: number;
+  kept_cents: number;
   transfers_out_cents: number;
   count: number;
   by_category: Array<{ category_id: string | null; out_cents: number }>;
@@ -106,12 +113,15 @@ export interface Series {
   in_cents: number;
   out_cents: number;
   net_cents: number;
+  saved_cents: number;
+  kept_cents: number;
   count: number;
   by_category: Array<{ category_id: string | null; out_cents: number }>;
   active_months: number;
   avg_in_cents: number | null;
   avg_out_cents: number | null;
   avg_net_cents: number | null;
+  avg_kept_cents: number | null;
   first_date: string | null;
 }
 
@@ -180,12 +190,15 @@ export function series(start: unknown, end: unknown, step: unknown, rawEntries: 
     in_cents: whole.in_cents,
     out_cents: whole.out_cents,
     net_cents: whole.net_cents,
+    saved_cents: whole.saved_cents,
+    kept_cents: whole.kept_cents,
     count: whole.count,
     by_category: whole.by_category,
     active_months: n,
     avg_in_cents: avg(whole.in_cents),
     avg_out_cents: avg(whole.out_cents),
     avg_net_cents: avg(whole.net_cents),
+    avg_kept_cents: avg(whole.kept_cents),
     first_date: earliest,
   };
 }
@@ -200,6 +213,7 @@ function totals(start: Day, end: Day, parsed: Entry[]): MonthTotals {
   let inCents = 0;
   let outCents = 0;
   let transfersOut = 0;
+  let savedCents = 0;
   let count = 0;
   const byCategory = new Map<string | null, number>();
   const byAccount = new Map<string, { in_cents: number; out_cents: number }>();
@@ -217,10 +231,12 @@ function totals(start: Day, end: Day, parsed: Entry[]): MonthTotals {
     if (e.direction === "out") {
       outCents += e.cents;
       account.out_cents += e.cents;
+      if (e.saved) savedCents += e.cents;
       byCategory.set(e.category_id, (byCategory.get(e.category_id) ?? 0) + e.cents);
     } else if (e.category_kind === "expense") {
       outCents -= e.cents;
       account.out_cents -= e.cents;
+      if (e.saved) savedCents -= e.cents;
       byCategory.set(e.category_id, (byCategory.get(e.category_id) ?? 0) - e.cents);
     } else {
       inCents += e.cents;
@@ -239,6 +255,9 @@ function totals(start: Day, end: Day, parsed: Entry[]): MonthTotals {
     in_cents: inCents,
     out_cents: outCents,
     net_cents: inCents - outCents,
+    saved_cents: savedCents,
+    spent_cents: outCents - savedCents,
+    kept_cents: inCents - outCents + savedCents,
     transfers_out_cents: transfersOut,
     count,
     by_category: categories.map(([category_id, out_cents]) => ({ category_id, out_cents })),

@@ -23,6 +23,8 @@
   "in_cents": 0,
   "out_cents": 5,
   "net_cents": -5,
+  "saved_cents": 0,
+  "kept_cents": -5,
   "count": 2,
   "by_category": [
     {
@@ -34,5 +36,6 @@
   "avg_in_cents": 0,
   "avg_out_cents": 2,
   "avg_net_cents": -2,
+  "avg_kept_cents": -2,
   "first_date": "2026-09-05"
 }

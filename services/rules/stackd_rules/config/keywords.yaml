@@ -29,16 +29,19 @@ transfer:
   # the deposit it becomes. ZELLE left this list the same day: it pays people, so "moved to
   # savings?" was the wrong question (found linking a real bank).
   - CREDIT BALANCE REFUND
-  # Money to the person's own brokerage (November 30, 2026): asked about once, like savings.
-  - FIDELITY
-  - VANGUARD
-  - SCHWAB
-  - ROBINHOOD
-  - BETTERMENT
-  - WEALTHFRONT
-  - ACORNS
+  # Brokerages left this list the same day: money sent to invest is Saved (cat-investing,
+  # below), counted on its own beside Spent, not hidden as a transfer (owner decision).
 
 keywords:
+  # investing: saved, not spent (owner decision, November 30, 2026); money out only, so a
+  # brokerage paying back into the bank stays uncategorized
+  - { match: FIDELITY, category_id: cat-investing, direction: out }
+  - { match: VANGUARD, category_id: cat-investing, direction: out }
+  - { match: SCHWAB, category_id: cat-investing, direction: out }
+  - { match: ROBINHOOD, category_id: cat-investing, direction: out }
+  - { match: BETTERMENT, category_id: cat-investing, direction: out }
+  - { match: WEALTHFRONT, category_id: cat-investing, direction: out }
+  - { match: ACORNS, category_id: cat-investing, direction: out }
   # money in
   - { match: PAYROLL, category_id: cat-paycheck, direction: in }
   - { match: DIRECT DEP, category_id: cat-paycheck, direction: in }

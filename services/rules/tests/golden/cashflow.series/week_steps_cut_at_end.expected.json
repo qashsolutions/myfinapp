@@ -31,6 +31,8 @@
   "in_cents": 10000,
   "out_cents": 1500,
   "net_cents": 8500,
+  "saved_cents": 0,
+  "kept_cents": 8500,
   "count": 4,
   "by_category": [
     {
@@ -46,5 +48,6 @@
   "avg_in_cents": 10000,
   "avg_out_cents": 1500,
   "avg_net_cents": 8500,
+  "avg_kept_cents": 8500,
   "first_date": "2026-10-01"
 }
