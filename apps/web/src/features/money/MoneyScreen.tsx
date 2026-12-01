@@ -22,6 +22,7 @@ import "../forecast/forecast.css";
 import { useRangeTotals, useSeries } from "../ranges/useSeries.ts";
 import { needsSorting } from "../review/review.ts";
 import { CategoryBreakdown } from "./CategoryBreakdown.tsx";
+import { CheckCard } from "./CheckCard.tsx";
 import { MoneySummary } from "./MoneySummary.tsx";
 import { MonthPicker } from "./MonthPicker.tsx";
 import { NextMoney } from "./NextMoney.tsx";
@@ -259,6 +260,7 @@ export function MoneyScreen() {
             onShift={shift}
             atLatest={!!view.bounds && view.bounds.end >= today}
           />
+          <CheckCard entries={view.entries} />
           <Arranged
             screen="money"
             name="Money in & out"
