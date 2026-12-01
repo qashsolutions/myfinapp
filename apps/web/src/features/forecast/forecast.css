@@ -556,3 +556,13 @@
 .debt-move p {
   margin: 0;
 }
+.move-effect {
+  margin: 4px 0 8px;
+  font-weight: 600;
+}
+.move-less {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}

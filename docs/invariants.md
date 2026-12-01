@@ -1078,6 +1078,17 @@ written against both.
     debts lever, the amount filled in) and Not now (`debt_move.not_now.<month>`); Home's next
     move `debt_move` comes right after shortfall (`next_move.yaml`, RULES_VERSION 0.57.0).
     `debt-move.test.tsx`, goldens `next_move.pick/debt_move_*`
+120. **Qash suggests a move; the person picks each part and nothing changes until they add it**
+    (December 1, 2026; owner: "give control to the user while we provide our reco. we don't
+    decide for the user but suggest"). Move money to a debt (`bills/MoveSheet.tsx`, from Debt
+    payoff's Try it and Plan a move): From offers the category over plan or usual first (marked
+    so) then the person's biggest needs and wants last month (`useTopSpending`); How much offers
+    the amount over, then $25 / $50 / $100, or their own; To offers every debt owed, the first in
+    their order marked. What it buys is said on that debt alone before anything changes
+    (`whatif.debt`, What if's one-loan view). Add to my plan adds the amount to the payoff plan's
+    monthly extra, with Undo; "Plan $X less for <category> this month" is a separate box, shown
+    only with a zero-based line this month, off until ticked. When the debt picked is not first
+    in their order, it says where the plan puts extra. `debt-move.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

@@ -1,14 +1,16 @@
-import { Button, buttonClass, Card } from "@stackd/ui";
+import { Button, Card } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Link } from "react-router";
+import { useState } from "react";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed } from "../../data/db.ts";
 import { formatCents, formatMonth, todayIso } from "../../lib/format.ts";
 import { aprText } from "./DebtList.tsx";
 import { type Advice, debtAdvice } from "./debtAdvice.ts";
-import { moveLink, NOT_NOW_KEY, useDebtMove } from "./debtMove.ts";
+import { NOT_NOW_KEY, useDebtMove } from "./debtMove.ts";
 import { usePlanDebts } from "./debtPlan.ts";
+import { MoveSheet } from "./MoveSheet.tsx";
+import { useTopSpending } from "./useTopSpending.ts";
 
 /** The recommendation lines on Debt payoff, each from the person's own numbers. */
 export function DebtAdvice() {
@@ -19,7 +21,10 @@ export function DebtAdvice() {
     [db, plan],
   );
   const move = useDebtMove(todayIso());
-  if ((!advice || advice.length === 0) && !move) return null;
+  const top = useTopSpending();
+  const [moving, setMoving] = useState(false);
+  const owes = (plan?.debts ?? []).some((d) => d.balance_cents > 0);
+  if (!owes && (!advice || advice.length === 0)) return null;
   return (
     <Card as="section" aria-labelledby="debt-advice-h">
       <Word>Next</Word>
@@ -38,9 +43,9 @@ export function DebtAdvice() {
             sooner, {formatCents(move.interest_saved_cents)} less interest.
           </p>
           <div className="install-actions">
-            <Link to={moveLink(move)} className={buttonClass({ variant: "primary", size: "sm" })}>
+            <Button size="sm" onClick={() => setMoving(true)}>
               Try it
-            </Link>
+            </Button>
             <Button
               size="sm"
               variant="ghost"
@@ -64,6 +69,25 @@ export function DebtAdvice() {
           <li key={`${a.kind}:${a.label}`}>{adviceText(a)}</li>
         ))}
       </ul>
+      {owes ? (
+        <Button variant="secondary" size="sm" onClick={() => setMoving(true)}>
+          Plan a move
+        </Button>
+      ) : null}
+      <MoveSheet
+        open={moving}
+        onClose={() => setMoving(false)}
+        suggestion={
+          move
+            ? {
+                category_id: move.category_id,
+                amount_cents: move.amount_cents,
+                why: move.source === "plan" ? "over plan" : "over usual",
+              }
+            : null
+        }
+        topCategories={top}
+      />
     </Card>
   );
 }
