@@ -268,13 +268,15 @@ export function HomeScreen() {
           <Word>
             {home.forecast.needsBalance
               ? "Start"
-              : projection?.shortfall
-                ? "Short"
-                : projection
-                  ? "Covered"
-                  : "Soon"}
+              : home.forecast.payUnknown
+                ? "Pay?"
+                : projection?.shortfall
+                  ? "Short"
+                  : projection
+                    ? "Covered"
+                    : "Soon"}
           </Word>
-          {safe && !projection?.shortfall ? (
+          {safe && !projection?.shortfall && !home.forecast.payUnknown ? (
             <>
               <p className="home__big">
                 {formatCents(safe.per_day_cents)}
@@ -289,7 +291,7 @@ export function HomeScreen() {
               </p>
             </>
           ) : null}
-          {projection && !home.forecast.needsBalance ? (
+          {projection && !home.forecast.needsBalance && !home.forecast.payUnknown ? (
             <BalanceRunway
               days={projection.days.filter((d) => d.date >= today)}
               cushionCents={home.forecast.bufferCents}
@@ -301,11 +303,13 @@ export function HomeScreen() {
               ? "Working it out…"
               : home.forecast.needsBalance
                 ? "Add your balance to see 30 days ahead"
-                : projection?.shortfall
-                  ? shortfallLine(projection)
-                  : projection
-                    ? `Lowest ${formatCents(projection.lowest_cents)} ${projection.lowest_date === today ? "today" : `around ${formatDay(projection.lowest_date)}`} · no shortfall expected`
-                    : ""}
+                : home.forecast.payUnknown
+                  ? "Add your pay to look ahead"
+                  : projection?.shortfall
+                    ? shortfallLine(projection)
+                    : projection
+                      ? `Lowest ${formatCents(projection.lowest_cents)} ${projection.lowest_date === today ? "today" : `around ${formatDay(projection.lowest_date)}`} · no shortfall expected`
+                      : ""}
             {home.forecast.upcoming && home.forecast.upcoming.items.length > 0
               ? ` · ${home.forecast.upcoming.items.length} upcoming`
               : ""}
