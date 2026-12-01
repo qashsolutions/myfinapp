@@ -30,12 +30,14 @@ import { AdjustBillsSheet } from "./AdjustBillsSheet.tsx";
 import { BillSheet } from "./BillSheet.tsx";
 import { CardDebtSheet } from "./CardDebtSheet.tsx";
 import { ConsolidationCalc } from "./ConsolidationCalc.tsx";
+import { DebtAdvice } from "./DebtAdvice.tsx";
 import { DebtList } from "./DebtList.tsx";
 import { DebtSheet } from "./DebtSheet.tsx";
 import { usePlanDebts } from "./debtPlan.ts";
 import { FoundBills } from "./FoundBills.tsx";
 import { LinkedCards } from "./LinkedCards.tsx";
 import { PayoffPlan } from "./PayoffPlan.tsx";
+import { YourCards } from "./YourCards.tsx";
 
 /**
  * Bills & debt (mockup F5Bills): suggestions found in statements, the confirmed bills and
@@ -115,6 +117,8 @@ export function BillsScreen() {
       </fieldset>
       {tab === "debt" ? (
         <>
+          <YourCards />
+          <DebtAdvice />
           <CreditHabitsCard />
           <LinkedCards />
           <CardSpending />

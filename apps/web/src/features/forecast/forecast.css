@@ -476,3 +476,55 @@
 .check-extra input {
   width: 8rem;
 }
+
+/* Your cards on Debt payoff (November 30, 2026). */
+.your-cards__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.your-cards__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name bars" "meta action";
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+}
+.your-cards__name {
+  grid-area: name;
+  font-weight: 600;
+}
+.your-cards__bars {
+  grid-area: bars;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 28px;
+}
+.your-cards__bar {
+  width: 8px;
+  border-radius: 2px;
+  background: var(--c-danger);
+}
+.your-cards__meta {
+  grid-area: meta;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.your-cards__row > button,
+.your-cards__tracked {
+  grid-area: action;
+  justify-self: end;
+}
+.your-cards__tracked {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.debt-advice {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
