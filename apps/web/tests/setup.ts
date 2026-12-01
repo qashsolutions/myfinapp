@@ -74,6 +74,12 @@ if (typeof window !== "undefined")
 
 if (typeof window !== "undefined") window.scrollTo = () => {}; // jsdom logs "not implemented" otherwise
 
+// The app behind sign-in is its own bundle, loaded on demand (December 1, 2026). Load it once
+// here, before any test starts, so a test's own time never includes it.
+beforeAll(async () => {
+  await import("../src/app/SignedInRoutes.tsx");
+});
+
 beforeEach(async () => {
   if (typeof window === "undefined") return;
   localStorage.clear();
