@@ -1031,7 +1031,7 @@ written against both.
     changed it), and Mortgage takes an optional extra to principal, below the payment, split off
     as Extra on loans on that payment and every later one from the lender (`settings`
     `housing.extra`, `applyHousingExtras`, once per payment); money out at least 3× the
-    merchant's usual (the median of 2 or more charges in the 180 days before) asks Looks right
+    merchant's usual and $100 above it (the median of 2 or more charges in the 180 days before) asks Looks right
     or Edit once per row; and First look's Heads up says "N rows to check" for the last whole
     month, second after the transfer question. `check-card.test.tsx`
 115. **Sorting says why, asks by merchant, and never picks for the person** (November 30,

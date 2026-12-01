@@ -16,7 +16,8 @@ import { ruleText } from "../review/review.ts";
  * - housing: a Rent / mortgage payment. Mortgage or Rent names the category; with Mortgage,
  *   an optional extra to principal is split off as Extra on loans (saved), this row and every
  *   later one from the merchant (`housing.extra`). Once per merchant.
- * - one_off: money out at least `ONE_OFF_TIMES` the merchant's usual (the median of at least
+ * - one_off: money out at least `ONE_OFF_TIMES` the merchant's usual and `ONE_OFF_MIN_OVER_CENTS`
+ *   above it (the median of at least
  *   `ONE_OFF_MIN_SEEN` earlier charges in the `ONE_OFF_DAYS` before). Looks right, or Edit.
  *   Once per row.
  * The answers live in `settings` `money.checked` (key → choice), synced like other settings.
@@ -29,6 +30,8 @@ export const HOUSING_EXTRA = "housing.extra";
 export const ONE_OFF_TIMES = 3;
 export const ONE_OFF_MIN_SEEN = 2;
 export const ONE_OFF_DAYS = 180;
+/** And at least $100 over it, so a big grocery shop isn't flagged (owner, November 30, 2026). */
+export const ONE_OFF_MIN_OVER_CENTS = 10000;
 
 export type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off";
 export type CheckChoice =
@@ -133,7 +136,11 @@ export function checkRows(
         .map((x) => x.amount_cents);
       if (earlier.length >= ONE_OFF_MIN_SEEN) {
         const usual = median(earlier);
-        if (usual > 0 && e.amount_cents >= usual * ONE_OFF_TIMES) {
+        if (
+          usual > 0 &&
+          e.amount_cents >= usual * ONE_OFF_TIMES &&
+          e.amount_cents - usual >= ONE_OFF_MIN_OVER_CENTS
+        ) {
           kind = "one_off";
           usualCents = usual;
         }
