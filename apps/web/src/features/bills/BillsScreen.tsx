@@ -27,6 +27,7 @@ import {
 } from "../forecast/useRecurring.ts";
 import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
 import { AdjustBillsSheet } from "./AdjustBillsSheet.tsx";
+import { BalanceCheckIn } from "./BalanceCheckIn.tsx";
 import { BillSheet } from "./BillSheet.tsx";
 import { CardDebtSheet } from "./CardDebtSheet.tsx";
 import { ConsolidationCalc } from "./ConsolidationCalc.tsx";
@@ -117,6 +118,7 @@ export function BillsScreen() {
       </fieldset>
       {tab === "debt" ? (
         <>
+          <BalanceCheckIn />
           <YourCards />
           <DebtAdvice />
           <CreditHabitsCard />
