@@ -311,7 +311,7 @@ describe("Upcoming + forecast", () => {
     expect(warn).toHaveTextContent("Below your cushion from Oct 10. Short up to $663.24 by Oct 15");
   });
 
-  it("asks for a balance when there is no anchor, then forecasts from the entered one; Home shows the card", async () => {
+  it("asks for a balance when there is no anchor, then for pay before saying covered or short; Home too", async () => {
     const user = userEvent.setup();
     const db = await seedHistory(false);
     installFakeApi({ session: readySession() });
@@ -326,10 +326,13 @@ describe("Upcoming + forecast", () => {
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Estimated balance" })).toBeInTheDocument(),
     );
-    // No confirmed series: everything is ordinary spending, $5,401.47 over the 89 days of history
-    // = $60.69 a day (6069.07¢), so $2,000 falls to $2,000 − 30 × $60.69 = $179.30 by Nov 9
-    const covered = await screen.findByRole("region", { name: "Covered" });
-    await waitFor(() => expect(covered).toHaveTextContent("Lowest $179.30 on Nov 9"));
+    // No pay known (none set, no income confirmed): nothing is called covered or short; it asks
+    // for pay first (December 1, 2026, found on a linked account: a large shortfall with no
+    // paychecks counted). The balance line is still drawn.
+    const first = await screen.findByRole("region", { name: "Pay first" });
+    expect(first).toHaveTextContent("Add your pay to look ahead.");
+    expect(screen.queryByRole("region", { name: "Shortfall" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Covered" })).toBeNull();
     const anchors = await db.balance_anchors.toArray();
     expect(anchors).toHaveLength(1);
     expect(anchors[0]).toMatchObject({
@@ -341,9 +344,9 @@ describe("Upcoming + forecast", () => {
 
     renderApp("/");
     const card = await screen.findByRole("link", { name: "Open the next 30 days" });
-    await waitFor(() =>
-      expect(card).toHaveTextContent("Lowest $179.30 around Nov 9 · no shortfall expected"),
-    );
+    await waitFor(() => expect(card).toHaveTextContent("Add your pay to look ahead"));
+    expect(card).toHaveTextContent("Pay?");
+    expect(card).not.toHaveTextContent("Short");
   });
 
   it("says Covered in one word, marks pay and bills, redraws for a what-if, and looks a year ahead", async () => {
