@@ -1097,6 +1097,16 @@ written against both.
     place Home's Found card uses too, else Set my pay), Home's card says "Pay?", Home's next
     move, safe to spend and the shortfall alert say nothing. `forecast.test.tsx` "then for pay",
     `notifications.test.tsx` "sends no shortfall alert while pay is unknown"
+122. **End-of-month pay counts where the person says** (December 1, 2026; owner: "ask user if
+    it's pay for the next month and let them confirm. we provide a default value of next
+    month"). A paycheck (Paycheck category, money in, not a transfer) in a month's last 3 days
+    is asked about once per payer in Check, on the month it landed in and the month after
+    (`loadCheckRows` `monthStart`): "Pay on <date> · for which month?" with the next month
+    picked. The answer is kept per payer (`settings` `pay.next_month`) and `applyPayMonths` sets
+    `Entry.count_month` on that payer's end-of-month pay (on open and when Check shows); the
+    cashflow rules count an entry on `count_date` (RULES_VERSION 0.58.0) and the month view
+    loads by it (`countedBetween`). `pay-month.test.tsx`, golden
+    `pay_counted_in_the_next_month`
 123. **Home says at a glance what's at risk, in one word each** (December 1, 2026; owner: "more
     visual", "are we forewarning proactively?"). Home's At a glance (`home/GlanceCard.tsx`,
     `HOME_CARDS` `glance`): Overspending risk from `useSpendingPace` (this month's Spent against
