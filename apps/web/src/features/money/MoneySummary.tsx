@@ -43,7 +43,11 @@ export function MoneySummary({
       </fieldset>
       {totals ? <SavedLine totals={totals} /> : null}
       <p className="compare">
-        {previous && previousStart && previous.count > 0 && delta !== null ? (
+        {previous &&
+        previousStart &&
+        // The same days so far may hold nothing yet (Nov 1–1); still compared (December 1, 2026).
+        (previous.count > 0 || previousThrough) &&
+        delta !== null ? (
           <>
             vs {formatMonth(previousStart).split(" ")[0]}
             {previousThrough ? ` 1–${Number(previousThrough.slice(8, 10))}` : ""}: you kept{" "}
