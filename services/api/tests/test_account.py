@@ -184,7 +184,9 @@ def test_email_change_takes_only_a_code_from_its_own_step_up_send() -> None:
     r = victim.post(
         "/api/account/email/verify", json={"new_email": attacker_email, "code": signin_code}
     )
-    assert r.status_code == 400 and r.json()["detail"]["code"] == "wrong_code", r.text
+    # Codes are kept per purpose (December 1, 2026): there is no email-change code for that
+    # address at all, so it is "no_code" (before, the sign-in code was read and was "wrong").
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "no_code", r.text
     assert victim.get("/api/auth/session").json()["user"]["email"] == old
 
     # Another account's pending change: its code is bound to that account.

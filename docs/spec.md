@@ -720,7 +720,7 @@ Settings lives under the **Me** tab (owner decision, October 18, 2026): a short 
 
 **Authentication**
 
-- Email + 6-digit OTP, valid 10 minutes, single use, max 5 attempts, then 15-minute lockout (owner sign-off, October 27, 2026).
+- Email + 6-digit OTP, valid 10 minutes, single use, max 5 attempts, then 15-minute lockout (owner sign-off, October 27, 2026). One live code per address and purpose (sign-in, account deletion, email change), so one never retires another; a lockout covers the whole address (December 1, 2026, from the pen test).
 - Passkey (WebAuthn) required at sign-up: Face ID on iPhone, device passcode as fallback; auto-lock (5 minutes by default, 5 to 60 by the user's choice) and step-up checks (see Security).
 - Sessions: refresh tokens per device, listed under Active devices, revocable.
 - Rate-limit OTP sends per email and per IP.
