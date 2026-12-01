@@ -332,6 +332,42 @@ describe("Notifications", () => {
     expectNoAmountInKeys(body.items);
   });
 
+  it("sends no shortfall alert while pay is unknown", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.balance_anchors.add({
+      id: "a1",
+      account_id: "acct-cash",
+      as_of: "2026-10-05",
+      balance_cents: 210000,
+      source: "statement",
+      created_at: "2026-10-05T00:00:00Z",
+    });
+    await db.recurring_series.add({
+      id: "rent",
+      payee: "RENT",
+      label: "Rent",
+      kind: "bill",
+      expected_cents: 345600,
+      interval: "monthly",
+      next_date: "2026-10-25",
+      status: "confirmed",
+      source: "manual",
+      account_id: null,
+      created_at: "2026-10-01T00:00:00Z",
+      updated_at: "2026-10-01T00:00:00Z",
+    });
+    const api = installFakeApi({ session: readySession() });
+    renderApp("/insights");
+    await screen.findByRole("navigation", { name: "Primary" });
+    const sent = () =>
+      api.calls.filter((c) => c.method === "PUT" && c.path === "/api/alerts/schedule");
+    await waitFor(() => expect(sent().length).toBeGreaterThan(0), { timeout: 4000 });
+    const body = sent().at(-1)?.body as { items: Array<Record<string, unknown>> } | undefined;
+    const items = body?.items ?? [];
+    expect(items.filter((i) => i.type === "shortfall_risk")).toEqual([]);
+  });
+
   it("keys a shortfall by its date and a tag, never the amount", async () => {
     const db = openDb("u1");
     await seedDefaults(db);
@@ -355,6 +391,18 @@ describe("Notifications", () => {
       source: "manual",
       account_id: null,
       created_at: "2026-10-01T00:00:00Z",
+      updated_at: "2026-10-01T00:00:00Z",
+    });
+    // Pay is known (a small monthly paycheck after the dip): only then is a dip a shortfall.
+    await db.settings.put({
+      key: "pay",
+      value: {
+        amount_cents: 1000,
+        frequency: "monthly",
+        next_payday: "2026-11-15",
+        monthly_cents: 1000,
+        days: [15],
+      },
       updated_at: "2026-10-01T00:00:00Z",
     });
     const api = installFakeApi({ session: readySession() });

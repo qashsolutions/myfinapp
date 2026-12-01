@@ -18,12 +18,15 @@ export function useSafeToSpend(view: ForecastView, asOf: string): SafeToSpend | 
   const projection = view.projection;
   const items = view.upcoming?.items;
   const buffer = view.bufferCents;
+  const payUnknown = view.payUnknown;
   useEffect(() => {
     const first = projection?.days[0]?.date;
     const last = projection?.days[projection.days.length - 1]?.date;
     if (
       !projection ||
       view.needsBalance ||
+      // No pay known: what's safe to spend can't be said (December 1, 2026).
+      payUnknown ||
       !first ||
       !last ||
       compareText(asOf, first) < 0 ||
@@ -47,6 +50,6 @@ export function useSafeToSpend(view: ForecastView, asOf: string): SafeToSpend | 
     return () => {
       alive = false;
     };
-  }, [projection, items, buffer, asOf, view.needsBalance]);
+  }, [projection, items, buffer, asOf, view.needsBalance, payUnknown]);
   return result;
 }

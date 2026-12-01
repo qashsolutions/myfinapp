@@ -1089,6 +1089,24 @@ written against both.
     monthly extra, with Undo; "Plan $X less for <category> this month" is a separate box, shown
     only with a zero-based line this month, off until ticked. When the debt picked is not first
     in their order, it says where the plan puts extra. `debt-move.test.tsx`
+121. **No shortfall is claimed while pay is unknown** (December 1, 2026; found on a real account:
+    no pay set and the paycheck not confirmed, so the forecast only spent and Home called a large
+    shortfall). `useForecast` sets `payUnknown` when Budget has no pay and no income series is
+    confirmed, and then hands every reader a projection with no shortfall: Next 30 days asks for
+    pay (`forecast/PayFirst.tsx`: the paycheck found, one tap through `payLine.setAsPay`, the one
+    place Home's Found card uses too, else Set my pay), Home's card says "Pay?", Home's next
+    move, safe to spend and the shortfall alert say nothing. `forecast.test.tsx` "then for pay",
+    `notifications.test.tsx` "sends no shortfall alert while pay is unknown"
+122. **End-of-month pay counts where the person says** (December 1, 2026; owner: "ask user if
+    it's pay for the next month and let them confirm. we provide a default value of next
+    month"). A paycheck (Paycheck category, money in, not a transfer) in a month's last 3 days
+    is asked about once per payer in Check, on the month it landed in and the month after
+    (`loadCheckRows` `monthStart`): "Pay on <date> · for which month?" with the next month
+    picked. The answer is kept per payer (`settings` `pay.next_month`) and `applyPayMonths` sets
+    `Entry.count_month` on that payer's end-of-month pay (on open and when Check shows); the
+    cashflow rules count an entry on `count_date` (RULES_VERSION 0.58.0) and the month view
+    loads by it (`countedBetween`). `pay-month.test.tsx`, golden
+    `pay_counted_in_the_next_month`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

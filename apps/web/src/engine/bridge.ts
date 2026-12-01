@@ -237,6 +237,8 @@ export interface RuleEntry {
   account_id: string;
   /** Saved, not spent: a save-bucket category other than Debt payoff (`countsAsSaved`). */
   saved?: boolean;
+  /** RULES_VERSION 0.58.0: the day it counts on, when the person moved pay to next month. */
+  count_date?: string;
 }
 
 export interface MonthTotals {
