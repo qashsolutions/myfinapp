@@ -443,3 +443,12 @@
   height: 20px;
   accent-color: var(--c-a1);
 }
+
+/* Check: a mortgage's extra to principal, under its row (November 30, 2026). */
+.check-extra {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}

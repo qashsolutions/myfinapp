@@ -32,6 +32,7 @@ import {
 } from "../forecast/useRecurring.ts";
 import { useMoreThanUsual } from "../insights/useInsights.ts";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
+import { loadCheckRows } from "../money/check.ts";
 import { toRuleEntry } from "../money/ruleEntries.ts";
 import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
 
@@ -66,6 +67,7 @@ export interface CardLook {
 
 export type HeadsUp =
   | { kind: "transfer_ask"; label: string; key: string; cents: number; to: string }
+  | { kind: "check"; label: string; count: number; to: string }
   | { kind: "price"; label: string; toCents: number; to: string }
   | { kind: "duplicate"; label: string; count: number; monthlyCents: number; to: string }
   | { kind: "usual"; categoryId: string; increaseCents: number; to: string }
@@ -110,6 +112,14 @@ export function useFirstLook(today: string) {
   const monthEntries = useLiveQuery(
     () => (month ? entriesBetween(db, month.start, month.end) : Promise.resolve(undefined)),
     [db, month],
+  );
+  // Check's rows for that month (owner decision, November 30, 2026), counted for Heads up.
+  const checkCount = useLiveQuery(
+    () =>
+      monthEntries
+        ? loadCheckRows(db, monthEntries).then((rows) => rows.length)
+        : Promise.resolve(0),
+    [db, monthEntries],
   );
   const [lastMonth, setLastMonth] = useState<{ start: string; totals: MonthTotals } | null>(null);
   useEffect(() => {
@@ -267,6 +277,8 @@ export function useFirstLook(today: string) {
 
   const headsUp = pickHeadsUp({
     transferAsk,
+    checkCount: checkCount ?? 0,
+    checkMonth: month?.start.slice(0, 7) ?? null,
     check: subscriptions?.check ?? null,
     flags: usual?.flagged ?? [],
     cards: cards ?? [],
@@ -283,6 +295,8 @@ export function useFirstLook(today: string) {
  */
 export function pickHeadsUp(input: {
   transferAsk?: { key: string; label: string; cents: number } | null;
+  checkCount?: number;
+  checkMonth?: string | null;
   check: {
     items: Array<{ label: string; price_rise: { to_cents: number } | null }>;
     duplicates: Array<{ kind: string; count: number; monthly_total_cents: number }>;
@@ -295,6 +309,14 @@ export function pickHeadsUp(input: {
   // First: it changes every number on the screen (a saver read as Over).
   if (input.transferAsk)
     rows.push({ kind: "transfer_ask", ...input.transferAsk, to: "/money?view=transactions" });
+  // Then Check: the rows that change the month most, answered on Money in & out.
+  if (input.checkCount && input.checkCount > 0)
+    rows.push({
+      kind: "check",
+      label: `${input.checkCount} ${input.checkCount === 1 ? "row" : "rows"} to check`,
+      count: input.checkCount,
+      to: input.checkMonth ? `/money?month=${input.checkMonth}` : "/money",
+    });
   for (const c of input.cards) {
     const days = c.plan?.days_left;
     if (c.account.id === input.shown || days === null || days === undefined) continue;

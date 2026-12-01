@@ -115,3 +115,115 @@ it("never a dead button: with nothing ticked, Confirm says so", async () => {
   await user.click(screen.getByRole("button", { name: "Confirm" }));
   expect(screen.getByRole("alert")).toHaveTextContent("Tick at least one to confirm.");
 });
+
+it("Mortgage names the category and splits the extra to principal, now and later", async () => {
+  const db = openDb("u1");
+  await seedDefaults(db);
+  expect((await db.categories.get("cat-rent"))?.name).toBe("Rent / mortgage");
+  await db.accounts.add({
+    id: "acct-chk",
+    name: "Checking",
+    type: "checking",
+    created_at: "2026-09-01T00:00:00Z",
+  } as never);
+  await db.entries.add(row("EXAMPLE HOME LOAN", { amount_cents: 210000, category_id: "cat-rent" }));
+  installFakeApi({ session: readySession() });
+  const user = userEvent.setup();
+  renderApp("/money");
+  const rows = await screen.findByRole("list", { name: "Rows to check" });
+  const home = within(rows).getByRole("region", { name: "Check: Example Home Loan" });
+  expect(within(home).getByRole("button", { name: "Mortgage" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // Too much: said plainly, nothing saved.
+  await user.type(within(home).getByLabelText("Extra to principal (optional)"), "3000");
+  await user.click(screen.getByRole("button", { name: "Confirm 1" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("Extra to principal: under $2,100.00.");
+  const box = within(home).getByLabelText("Extra to principal (optional)");
+  await user.clear(box);
+  await user.type(box, "100");
+  await user.click(screen.getByRole("button", { name: "Confirm 1" }));
+  await waitFor(async () => expect((await db.categories.get("cat-rent"))?.name).toBe("Mortgage"));
+  await waitFor(async () =>
+    expect((await db.entries.get("EXAMPLE HOME LOAN"))?.amount_cents).toBe(200000),
+  );
+  const part = (await db.entries.toArray()).find((e) => e.split_parent_id === "EXAMPLE HOME LOAN");
+  expect(part).toMatchObject({ amount_cents: 10000, category_id: "cat-extra-loans" });
+  // Next month's payment from the same lender is split the same way, once.
+  const { applyHousingExtras } = await import("../../src/features/money/check.ts");
+  await db.entries.add(
+    row("next", {
+      merchant: "EXAMPLE HOME LOAN",
+      clean_description: "EXAMPLE HOME LOAN",
+      amount_cents: 210000,
+      category_id: "cat-rent",
+    }),
+  );
+  // The open screen splits it as it arrives; running again changes nothing.
+  await waitFor(async () => expect((await db.entries.get("next"))?.amount_cents).toBe(200000));
+  expect(await applyHousingExtras(db)).toBe(0);
+  const parts = (await db.entries.toArray()).filter((e) => e.split_parent_id === "next");
+  expect(parts.map((p) => p.amount_cents)).toEqual([10000]);
+});
+
+it("a name the person chose is never renamed back", async () => {
+  const db = openDb("u1");
+  await seedDefaults(db);
+  await db.categories.update("cat-rent", { name: "Rent", updated_at: "2026-11-30T00:00:00Z" });
+  await seedDefaults(db);
+  expect((await db.categories.get("cat-rent"))?.name).toBe("Rent");
+});
+
+it("an amount 3× the merchant's usual is asked about once", async () => {
+  const { checkRows } = await import("../../src/features/money/check.ts");
+  const earlier = ["2026-08-05", "2026-09-05", "2026-10-05"].map((date, i) =>
+    row(`h${i}`, {
+      merchant: "EXAMPLE SHOP",
+      clean_description: "EXAMPLE SHOP",
+      date,
+      amount_cents: 4000,
+    }),
+  );
+  const big = row("big", {
+    merchant: "EXAMPLE SHOP",
+    clean_description: "EXAMPLE SHOP",
+    date: "2026-11-05",
+    amount_cents: 12000,
+    category_id: "cat-shopping",
+  });
+  const small = row("small", {
+    merchant: "EXAMPLE SHOP",
+    clean_description: "EXAMPLE SHOP",
+    date: "2026-11-06",
+    amount_cents: 11900,
+    category_id: "cat-shopping",
+  });
+  const found = checkRows([big, small], new Set(), new Map(), {}, earlier);
+  expect(found.map((r) => [r.kind, r.entry.id, r.usualCents])).toEqual([["one_off", "big", 4000]]);
+  // Answered: not asked again.
+  expect(checkRows([big], new Set(), new Map(), { "one_off:big": "looks_right" }, earlier)).toEqual(
+    [],
+  );
+  // Too little history: never a guess.
+  expect(checkRows([big], new Set(), new Map(), {}, earlier.slice(0, 1))).toEqual([]);
+});
+
+it("First look's Heads up leads with Check after the transfer question", async () => {
+  const { pickHeadsUp } = await import("../../src/features/firstlook/useFirstLook.ts");
+  const rows = pickHeadsUp({
+    checkCount: 3,
+    checkMonth: "2026-10",
+    check: null,
+    flags: [{ category_id: "cat-fun", increase_cents: 5000 }],
+    cards: [],
+    shown: null,
+  });
+  expect(rows[0]).toEqual({
+    kind: "check",
+    label: "3 rows to check",
+    count: 3,
+    to: "/money?month=2026-10",
+  });
+  expect(rows[1]?.kind).toBe("usual");
+});
