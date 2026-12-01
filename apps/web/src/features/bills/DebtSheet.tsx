@@ -6,7 +6,7 @@ import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { type Debt, newId } from "../../data/db.ts";
 import { parseAmount } from "../../engine/bridge.ts";
-import { formatCents } from "../../lib/format.ts";
+import { dayOf, formatCents } from "../../lib/format.ts";
 import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 import { APR_SUGGESTIONS, DEBT_KINDS, type DebtKind, debtAprCheck, kindFromLabel } from "./apr.ts";
 
@@ -100,6 +100,10 @@ export function DebtSheet({
       await db.debts.update(debt.id, {
         label: label.trim(),
         balance_cents: balanceCents,
+        balances: withBalance(debt.balances, stamp, balanceCents, {
+          date: dayOf(debt.updated_at),
+          cents: debt.balance_cents,
+        }),
         apr_bps: aprBps,
         min_payment_cents: minCents,
         kind,
@@ -111,6 +115,7 @@ export function DebtSheet({
       await db.debts.add({
         id,
         ...(prefill ? { payee: prefill.payee } : {}),
+        balances: [{ date: dayOf(stamp), cents: balanceCents }],
         label: label.trim(),
         balance_cents: balanceCents,
         apr_bps: aprBps,
@@ -248,4 +253,25 @@ export function DebtSheet({
       ) : null}
     </Sheet>
   );
+}
+
+/**
+ * The balance history with today's figure: a new entry when the balance changed, the day's
+ * entry replaced when it was already given today. Oldest first.
+ */
+export function withBalance(
+  history: Array<{ date: string; cents: number }> | undefined,
+  stamp: string,
+  cents: number,
+  before?: { date: string; cents: number },
+): Array<{ date: string; cents: number }> {
+  const day = dayOf(stamp);
+  const list = [...(history ?? [])];
+  // A debt added before the history existed: its last balance, on the day it was last saved.
+  if (list.length === 0 && before) list.push(before);
+  if (list.length > 0 && list[list.length - 1]?.cents === cents) return list;
+  const last = list[list.length - 1];
+  if (last && last.date === day) list[list.length - 1] = { date: day, cents };
+  else list.push({ date: day, cents });
+  return list;
 }

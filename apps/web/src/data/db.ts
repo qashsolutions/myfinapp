@@ -536,6 +536,9 @@ export interface Debt {
    * bank text, upper case), so a card that isn't linked is matched to what's paid to it. Not
    * indexed, so no new Dexie version. */
   payee?: string | null;
+  /** November 30, 2026: each balance the person gave, oldest first, for "down $X since …" and
+   * the monthly check-in. Not indexed, so no new Dexie version. */
+  balances?: Array<{ date: string; cents: number }>;
   created_at: string;
   updated_at: string;
 }

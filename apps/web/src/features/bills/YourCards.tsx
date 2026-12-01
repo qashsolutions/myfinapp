@@ -50,6 +50,7 @@ export function YourCards() {
             {i.tracked ? (
               <span className="your-cards__tracked">
                 Tracked · {formatCents(i.tracked.balance_cents)} left
+                {progressText(i.tracked.balances)}
               </span>
             ) : (
               <Button size="sm" variant="secondary" onClick={() => setTrack(i)}>
@@ -97,4 +98,14 @@ function MonthBars({ issuer }: { issuer: IssuerPayments }) {
       ))}
     </span>
   );
+}
+
+/** " · down $X since Oct" from the first balance given to now; nothing until there are two. */
+export function progressText(history: Array<{ date: string; cents: number }> | undefined): string {
+  if (!history || history.length < 2) return "";
+  const first = history[0] as { date: string; cents: number };
+  const now = history[history.length - 1] as { date: string; cents: number };
+  if (first.cents === now.cents) return "";
+  const since = formatMonth(`${first.date.slice(0, 7)}-01`).split(" ")[0];
+  return ` · ${now.cents < first.cents ? "down" : "up"} ${formatCents(Math.abs(first.cents - now.cents))} since ${since}`;
 }

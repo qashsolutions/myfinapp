@@ -1061,6 +1061,13 @@ written against both.
     month's interest, or barely does (under 1.25 × it, `BARELY_TIMES_BPS`), the month's interest
     being the payoff plan's own accrual (balance × APR ÷ 120000 through `roundDiv`). Hidden
     when there is nothing to say. `debt-advice.test.tsx`
+118. **A hand-added debt's balance is asked once a month and its history kept** (November 30,
+    2026; owner: "track their credit cards"). `Debt.balances` (oldest first, the device's own
+    day, `dayOf`) gets each balance given: added, edited, or from Debt payoff's "Balances now?"
+    (`bills/BalanceCheckIn.tsx`), shown for a debt not linked to an account whose last balance
+    is from an earlier month; Same keeps the figure and still counts as given; Save with nothing
+    typed says what's missing. Your cards' tracked row says "down $X since <month>" from the
+    first balance to now (`progressText`). `balance-checkin.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
