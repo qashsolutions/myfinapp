@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { openDb, seedDefaults } from "../../src/data/db.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
@@ -47,6 +47,7 @@ it("says which debt first and which payments barely cover, or don't cover, inter
   installFakeApi({ session: readySession() });
   renderApp("/bills?tab=debt");
   const list = await screen.findByRole("list", { name: "What to do next" });
+  await waitFor(() => expect(within(list).getAllByRole("listitem")).toHaveLength(3));
   const lines = within(list)
     .getAllByRole("listitem")
     .map((li) => li.textContent);

@@ -161,10 +161,22 @@ it("shows on Debt payoff with Try it, and Not now hides it for the month", async
   const box = await screen.findByRole("group", { name: "Put it on a debt" });
   expect(box).toHaveTextContent(/Dining ran \$180\.00 over your plan in \w+\./);
   expect(box).toHaveTextContent(/On Card A: \d+ months? sooner, \$[\d,.]+ less interest\./);
-  expect(within(box).getByRole("link", { name: "Try it" })).toHaveAttribute(
-    "href",
-    "/what-if?lever=debts&amount=18000",
+  // Try it opens the move with Qash's suggestion picked; the person can change every part.
+  await user.click(within(box).getByRole("button", { name: "Try it" }));
+  const sheet = await screen.findByRole("dialog", { name: "Move money to a debt" });
+  expect(within(sheet).getByRole("radio", { name: "Dining · over plan" })).toBeChecked();
+  expect(within(sheet).getByRole("radio", { name: "$180.00" })).toBeChecked();
+  expect(within(sheet).getByRole("radio", { name: "Card A · first in your order" })).toBeChecked();
+  await waitFor(() =>
+    expect(within(sheet).getByRole("status")).toHaveTextContent(
+      /^Card A paid off by \w+ \d{4}\. \d+ months? sooner, \$[\d,.]+ less interest\.$/,
+    ),
   );
+  // Their own amount instead, and planning less for Dining stays off unless they tick it.
+  await user.click(within(sheet).getByRole("radio", { name: "$100.00" }));
+  await user.click(within(sheet).getByRole("button", { name: "Add to my plan" }));
+  await waitFor(async () => expect((await db.settings.get("debt.extra_cents"))?.value).toBe(10000));
+  expect((await db.budget_lines.get("l1"))?.planned_cents).toBe(10000);
   await user.click(within(box).getByRole("button", { name: "Not now" }));
   await waitFor(() =>
     expect(screen.queryByRole("group", { name: "Put it on a debt" })).not.toBeInTheDocument(),
@@ -181,4 +193,58 @@ it("is Home's next move after a shortfall, with Try it opening What if", async (
   expect(card).toHaveTextContent(/Dining ran \$180\.00 over\. Debt-free \d+ months? sooner/);
   await userEvent.setup().click(within(card).getByRole("button", { name: "Try it in What if" }));
   expect(await screen.findByRole("heading", { level: 1, name: "What if" })).toBeInTheDocument();
+});
+
+it("Plan a move: the person's own amount, and planning less only when they tick it", async () => {
+  const now = new Date();
+  const month = (back: number) =>
+    new Date(Date.UTC(now.getFullYear(), now.getMonth() - back, 1)).toISOString().slice(0, 7);
+  const db = openDb("u1");
+  await seedDefaults(db);
+  await db.budgets.add({
+    id: "now",
+    month: month(0),
+    method: "zero_based",
+    take_home_cents: 500000,
+    created_at: stamp,
+    updated_at: stamp,
+  });
+  await db.budget_lines.add({
+    id: "fun",
+    budget_id: "now",
+    category_id: "cat-fun",
+    planned_cents: 30000,
+  });
+  // Last month: Fun is where most went (no budget then, nothing over usual).
+  await db.entries.bulkAdd([
+    entry("f1", { date: `${month(1)}-05`, category_id: "cat-fun", amount_cents: 40000 }),
+    entry("d1", { date: `${month(1)}-06`, category_id: "cat-dining", amount_cents: 9000 }),
+  ]);
+  await db.debts.add({
+    id: "a",
+    label: "Card A",
+    balance_cents: 300000,
+    apr_bps: 2400,
+    min_payment_cents: 10000,
+    kind: "card",
+    created_at: stamp,
+    updated_at: stamp,
+  });
+  installFakeApi({ session: readySession() });
+  const user = userEvent.setup();
+  renderApp("/bills?tab=debt");
+  await user.click(await screen.findByRole("button", { name: "Plan a move" }));
+  const sheet = await screen.findByRole("dialog", { name: "Move money to a debt" });
+  await waitFor(() => expect(within(sheet).getByRole("radio", { name: "Fun" })).toBeChecked());
+  await user.type(within(sheet).getByRole("textbox", { name: "Or your own" }), "75");
+  await user.click(within(sheet).getByRole("button", { name: "Use" }));
+  await waitFor(() =>
+    expect(within(sheet).getByRole("status")).toHaveTextContent(/^Card A paid off by /),
+  );
+  await user.click(
+    within(sheet).getByRole("checkbox", { name: "Plan $75.00 less for Fun this month" }),
+  );
+  await user.click(within(sheet).getByRole("button", { name: "Add to my plan" }));
+  await waitFor(async () => expect((await db.settings.get("debt.extra_cents"))?.value).toBe(7500));
+  expect((await db.budget_lines.get("fun"))?.planned_cents).toBe(22500);
 });
