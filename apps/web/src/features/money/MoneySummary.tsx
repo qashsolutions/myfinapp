@@ -11,6 +11,7 @@ export function MoneySummary({
   delta,
   previousStart,
   previousPartial = false,
+  previousThrough = null,
   transferNote,
 }: {
   totals: MonthTotals | null;
@@ -19,6 +20,8 @@ export function MoneySummary({
   previousStart: string | null;
   /** The month before is only partly here (invariant 51): said plainly, never compared. */
   previousPartial?: boolean;
+  /** The month before's compared days end here while this month is going (Nov 1–5). */
+  previousThrough?: string | null;
   transferNote: string | null;
 }) {
   const kept = totals ? keptOf(totals) : 0;
@@ -42,7 +45,8 @@ export function MoneySummary({
       <p className="compare">
         {previous && previousStart && previous.count > 0 && delta !== null ? (
           <>
-            vs {formatMonth(previousStart).split(" ")[0]}: you kept{" "}
+            vs {formatMonth(previousStart).split(" ")[0]}
+            {previousThrough ? ` 1–${Number(previousThrough.slice(8, 10))}` : ""}: you kept{" "}
             <strong className={delta >= 0 ? "good" : "bad"}>
               {formatCents(Math.abs(delta))} {delta >= 0 ? "more" : "less"}
             </strong>

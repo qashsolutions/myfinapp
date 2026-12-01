@@ -1123,6 +1123,14 @@ written against both.
     beside them, or the person's own; Start makes a save jar (monthly, that amount, that goal)
     within the plan's jar limit (`PlanLimit` when full); a started one reads Started; Not now
     hides the card for 30 days (`settings` `rainy_day.hidden_until`). `rainy-day.test.tsx`
+125. **A month still going is compared day for day, and says when it was last pulled**
+    (December 1, 2026; owner: "december has just started. today is day 1"). While the month
+    shown is still going, `useMonthTotals` compares it with the same days of the month before
+    (`cashflow.period_totals` from its 1st through the same day, clamped to its end;
+    `previousThrough`), and Money in & out says "vs November 1–1" ; a finished month is compared
+    whole. "First full month here" still follows the whole month before's data (invariant 51).
+    Money in & out shows "Updated from <bank> · 5 min ago" with Refresh on a device with a
+    linked account (`linking/Freshness.tsx`, `linking.last_sync_at`). `same-days.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

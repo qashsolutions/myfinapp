@@ -151,3 +151,13 @@
   border-color: var(--c-a1);
   color: var(--c-link);
 }
+
+/* When the numbers were last pulled from the bank (December 1, 2026). */
+.freshness {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
