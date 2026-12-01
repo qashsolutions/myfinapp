@@ -543,3 +543,16 @@
 .checkin-row__field input {
   max-width: 10rem;
 }
+.debt-move {
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
+}
+.debt-move p {
+  margin: 0;
+}

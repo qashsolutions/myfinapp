@@ -6,6 +6,7 @@ import { assertInt, mul, pctOf, ratioBps, roundDiv } from "./money.ts";
 
 export const RULE_IDS = [
   "shortfall",
+  "debt_move",
   "set_pay",
   "payday_set_aside",
   "starter_fund",
@@ -80,6 +81,13 @@ interface Facts {
   max_apr_bps: number | null;
   next_bill: { label: string; date: Day; amount_cents: number } | null;
   runway_tenths: number | null;
+  debt_move: {
+    label: string;
+    category: string;
+    amount_cents: number;
+    months_sooner: number;
+    interest_saved_cents: number;
+  } | null;
   behind_goal: { id: string; title: string; per_period_cents: number; behind_cents: number } | null;
 }
 
@@ -118,6 +126,22 @@ function facts(raw: unknown): Facts {
       behind_cents: optionalInt(raw.behind_goal.behind_cents) ?? 0,
     };
   }
+  let debtMove: Facts["debt_move"] = null;
+  if (raw.debt_move !== null && raw.debt_move !== undefined) {
+    if (
+      !isRecord(raw.debt_move) ||
+      typeof raw.debt_move.label !== "string" ||
+      typeof raw.debt_move.category !== "string"
+    )
+      throw new RuleError("invalid_facts");
+    debtMove = {
+      label: raw.debt_move.label,
+      category: raw.debt_move.category,
+      amount_cents: optionalInt(raw.debt_move.amount_cents) ?? 0,
+      months_sooner: optionalInt(raw.debt_move.months_sooner) ?? 0,
+      interest_saved_cents: optionalInt(raw.debt_move.interest_saved_cents) ?? 0,
+    };
+  }
   let nextBill: Facts["next_bill"] = null;
   if (raw.next_bill !== null && raw.next_bill !== undefined) {
     if (!isRecord(raw.next_bill) || typeof raw.next_bill.label !== "string")
@@ -136,6 +160,7 @@ function facts(raw: unknown): Facts {
     max_apr_bps: optionalInt(raw.max_apr_bps),
     next_bill: nextBill,
     runway_tenths: optionalInt(raw.runway_tenths),
+    debt_move: debtMove,
     behind_goal: behindGoal,
   };
 }
@@ -153,6 +178,8 @@ export function pick(rawFacts: unknown, config: unknown, asOf: unknown): NextMov
   for (const rule of cfg.order) {
     if (rule === "shortfall" && f.shortfall !== null)
       return { id: rule, params: { ...f.shortfall } };
+    if (rule === "debt_move" && f.debt_move !== null)
+      return { id: rule, params: { ...f.debt_move } };
     if (rule === "set_pay" && !f.take_home_cents) return { id: rule, params: {} };
     if (
       rule === "payday_set_aside" &&

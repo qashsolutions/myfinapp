@@ -1040,11 +1040,20 @@ export interface NextMoveFacts {
     per_period_cents: number;
     behind_cents: number;
   } | null;
+  /** November 30, 2026: money over plan or usual, put on the first debt (RULES_VERSION 0.57.0). */
+  debt_move?: {
+    label: string;
+    category: string;
+    amount_cents: number;
+    months_sooner: number;
+    interest_saved_cents: number;
+  } | null;
 }
 
 export interface NextMove {
   id:
     | "shortfall"
+    | "debt_move"
     | "set_pay"
     | "payday_set_aside"
     | "starter_fund"

@@ -1,10 +1,13 @@
-import { Card } from "@stackd/ui";
+import { Button, buttonClass, Card } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import { formatCents } from "../../lib/format.ts";
+import { ignoreClosed } from "../../data/db.ts";
+import { formatCents, formatMonth, todayIso } from "../../lib/format.ts";
 import { aprText } from "./DebtList.tsx";
 import { type Advice, debtAdvice } from "./debtAdvice.ts";
+import { moveLink, NOT_NOW_KEY, useDebtMove } from "./debtMove.ts";
 import { usePlanDebts } from "./debtPlan.ts";
 
 /** The recommendation lines on Debt payoff, each from the person's own numbers. */
@@ -15,15 +18,49 @@ export function DebtAdvice() {
     () => (plan ? debtAdvice(db, plan.debts) : Promise.resolve(undefined)),
     [db, plan],
   );
-  if (!advice || advice.length === 0) return null;
+  const move = useDebtMove(todayIso());
+  if ((!advice || advice.length === 0) && !move) return null;
   return (
     <Card as="section" aria-labelledby="debt-advice-h">
       <Word>Next</Word>
       <h2 className="sk-card__title" id="debt-advice-h">
         What to do next
       </h2>
+      {move ? (
+        <fieldset className="debt-move" aria-label="Put it on a debt">
+          <p>
+            <strong>
+              {move.category} ran {formatCents(move.amount_cents)} over your{" "}
+              {move.source === "plan" ? "plan" : "usual"} in{" "}
+              {formatMonth(`${move.month}-01`).split(" ")[0]}.
+            </strong>{" "}
+            On {move.label}: {move.months_sooner} {move.months_sooner === 1 ? "month" : "months"}{" "}
+            sooner, {formatCents(move.interest_saved_cents)} less interest.
+          </p>
+          <div className="install-actions">
+            <Link to={moveLink(move)} className={buttonClass({ variant: "primary", size: "sm" })}>
+              Try it
+            </Link>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                void db.settings
+                  .put({
+                    key: NOT_NOW_KEY(move.month),
+                    value: true,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .catch(ignoreClosed)
+              }
+            >
+              Not now
+            </Button>
+          </div>
+        </fieldset>
+      ) : null}
       <ul className="debt-advice" aria-label="What to do next">
-        {advice.map((a) => (
+        {(advice ?? []).map((a) => (
           <li key={`${a.kind}:${a.label}`}>{adviceText(a)}</li>
         ))}
       </ul>

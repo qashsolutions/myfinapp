@@ -45,7 +45,11 @@ import { useHome } from "./useHome.ts";
 function moveCopy(move: NextMove): { title: string; detail: string; to: string; cta: string } {
   const p = move.params;
   const days = Number(p.days);
-  return nudgeCopy(move.id, {
+  const months = Number(p.months_sooner);
+  const copy = nudgeCopy(move.id, {
+    category: String(p.category),
+    months: `${months} ${months === 1 ? "month" : "months"}`,
+    interest: formatCents(Number(p.interest_saved_cents)),
     amount: formatCents(Number(p.amount_cents)),
     remaining: formatCents(Number(p.remaining_cents)),
     apr: `${(Number(p.apr_bps) / 100).toFixed(2)}%`,
@@ -58,6 +62,13 @@ function moveCopy(move: NextMove): { title: string; detail: string; to: string; 
     id: String(p.id),
     runway: (Number(p.runway_tenths) / 10).toFixed(1),
   });
+  // Try it opens What if with the amount filled in.
+  return move.id === "debt_move"
+    ? {
+        ...copy,
+        to: `/what-if?${new URLSearchParams({ lever: "debts", amount: String(p.amount_cents) }).toString()}`,
+      }
+    : copy;
 }
 
 /**

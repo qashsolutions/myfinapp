@@ -25,14 +25,7 @@ export async function debtAdvice(db: StackdDb, debts: PlanDebt[]): Promise<Advic
     ((await db.settings.get(ORDER_SETTING))?.value as "avalanche" | "snowball" | undefined) ??
     "avalanche";
   if (live.length >= 2) {
-    const sorted = [...live].sort((a, b) =>
-      order === "snowball"
-        ? a.balance_cents - b.balance_cents || compareText(a.label, b.label)
-        : b.apr_bps - a.apr_bps ||
-          a.balance_cents - b.balance_cents ||
-          compareText(a.label, b.label),
-    );
-    const top = sorted[0] as PlanDebt;
+    const top = firstDebt(live, order) as PlanDebt;
     out.push({ kind: "first", label: top.label, order, apr_bps: top.apr_bps });
   }
   for (const d of live) {
@@ -54,4 +47,15 @@ export async function debtAdvice(db: StackdDb, debts: PlanDebt[]): Promise<Advic
       });
   }
   return out;
+}
+
+/** The debt the person's order puts first (owing something): highest APR, else smallest. */
+export function firstDebt(debts: PlanDebt[], order: "avalanche" | "snowball"): PlanDebt | null {
+  const live = debts.filter((d) => d.balance_cents > 0);
+  const sorted = [...live].sort((a, b) =>
+    order === "snowball"
+      ? a.balance_cents - b.balance_cents || compareText(a.label, b.label)
+      : b.apr_bps - a.apr_bps || a.balance_cents - b.balance_cents || compareText(a.label, b.label),
+  );
+  return sorted[0] ?? null;
 }
