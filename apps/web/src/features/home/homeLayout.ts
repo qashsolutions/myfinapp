@@ -14,6 +14,7 @@ import type { StackdDb } from "../../data/db.ts";
  * (owner decision, November 19, 2026). */
 export const HOME_CARDS = [
   ["kept", "This month", "Kept, with money in and out"],
+  ["glance", "At a glance", "Overspending risk, till payday, debt-free"],
   ["streak", "Streaks", "Your longest streak and the rest"],
   ["month_review", "Your month", "Last month at a glance, in week one"],
   ["budget", "Budget", "On track or over, and what's left"],
