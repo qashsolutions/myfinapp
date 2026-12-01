@@ -90,6 +90,7 @@ function Icon({ path }: { path: string }) {
   return (
     <span className="glance__icon" aria-hidden="true">
       <svg
+        aria-hidden="true"
         width="20"
         height="20"
         viewBox="0 0 24 24"
