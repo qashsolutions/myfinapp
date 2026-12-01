@@ -21,6 +21,9 @@ test("opened with no network, the app shows the lock screen and unlocks on this 
   await readyAccount(page, "offline");
   await page.route("**/api/**", (route) => route.abort("internetdisconnected"));
   await page.reload();
+  // "Once the page is up": the app behind sign-in is its own bundle since December 1, 2026;
+  // the installed app's worker holds it, the dev server serves it once the page asks.
+  await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   await expect(
     page.getByText(/You're offline\. Unlock to use what's on this device/),

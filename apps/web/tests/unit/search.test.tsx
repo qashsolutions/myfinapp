@@ -9,6 +9,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRoutesFromChildren, MemoryRouter, matchPath, type RouteObject } from "react-router";
 import { AppRoutes } from "../../src/app/routes.tsx";
+import { SignedInRoutes } from "../../src/app/SignedInRoutes.tsx";
 import { ThemeProvider } from "../../src/app/ThemeProvider.tsx";
 import { SessionProvider } from "../../src/features/auth/useSession.tsx";
 import {
@@ -72,6 +73,8 @@ function appRoutes(): string[] {
     }
   };
   walk(createRoutesFromChildren(AppRoutes().props.children), "");
+  // Everything behind sign-in lives in its own bundle since December 1, 2026: its screens too.
+  walk(createRoutesFromChildren(SignedInRoutes().props.children), "");
   return [...new Set(out)];
 }
 
