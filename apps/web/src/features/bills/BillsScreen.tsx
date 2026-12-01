@@ -30,6 +30,7 @@ import { AdjustBillsSheet } from "./AdjustBillsSheet.tsx";
 import { BillSheet } from "./BillSheet.tsx";
 import { CardDebtSheet } from "./CardDebtSheet.tsx";
 import { ConsolidationCalc } from "./ConsolidationCalc.tsx";
+import { DebtAdvice } from "./DebtAdvice.tsx";
 import { DebtList } from "./DebtList.tsx";
 import { DebtSheet } from "./DebtSheet.tsx";
 import { usePlanDebts } from "./debtPlan.ts";
@@ -117,6 +118,7 @@ export function BillsScreen() {
       {tab === "debt" ? (
         <>
           <YourCards />
+          <DebtAdvice />
           <CreditHabitsCard />
           <LinkedCards />
           <CardSpending />

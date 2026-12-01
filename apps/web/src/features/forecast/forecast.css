@@ -522,3 +522,9 @@
   font-size: var(--fs-small);
   color: var(--c-sub);
 }
+.debt-advice {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}

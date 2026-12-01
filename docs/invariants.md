@@ -1054,6 +1054,13 @@ written against both.
     (the debt sheet with the issuer's name and its usual payment filled in, `Debt.payee`), which
     puts it in the payoff plan; a tracked one shows its balance left. Which card a payment went
     to is never inferred beyond what the bank text says. `your-cards.test.tsx`
+117. **What to do next comes from the person's own debts** (November 30, 2026; owner sign-off
+    of the lines and the threshold). Debt payoff's "What to do next" (`bills/DebtAdvice.tsx`,
+    `debtAdvice.ts`): with two or more debts, which gets the extra first by the order the person
+    chose (highest rate, else smallest balance); and each debt whose payment doesn't cover a
+    month's interest, or barely does (under 1.25 × it, `BARELY_TIMES_BPS`), the month's interest
+    being the payoff plan's own accrual (balance × APR ÷ 120000 through `roundDiv`). Hidden
+    when there is nothing to say. `debt-advice.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
