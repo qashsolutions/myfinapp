@@ -76,6 +76,28 @@ export function AddEntrySheet() {
     return () => void dropUnsavedReceipts(db, [...here]);
   }, [db]);
   const [alwaysRule, setAlwaysRule] = useState(false); // fast-follow 7: correction -> rule
+  // Why this category (owner, November 30, 2026): the word or rule that sorted it, else theirs.
+  const [why, setWhy] = useState<string | null>(null);
+  useEffect(() => {
+    setWhy(null);
+    if (!existing?.category_id || existing.is_transfer) return;
+    let alive = true;
+    void (async () => {
+      const { loadCategorizer } = await import("../imports/importFlow.ts");
+      const sorted = await (await loadCategorizer(db))(bankText(existing), existing.direction);
+      if (!alive) return;
+      setWhy(
+        sorted.category_id === existing.category_id && sorted.matched_word
+          ? sorted.matched_by === "user"
+            ? `Your rule: ${sorted.matched_word}`
+            : `Sorted by the word ${sorted.matched_word}`
+          : "You picked it",
+      );
+    })().catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [db, existing]);
   const [note, setNote] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [isCounted, setIsCounted] = useState(true);
@@ -541,6 +563,9 @@ export function AddEntrySheet() {
               + New
             </button>
           </fieldset>
+          {why && !isTransfer && categoryId === existing?.category_id ? (
+            <p className="field__hint entry-why">{why}</p>
+          ) : null}
           {correctionOffer ? (
             <Toggle
               label={`Always put ${existing?.merchant} in ${categoryName(categoryId)}`}

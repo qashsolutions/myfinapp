@@ -86,6 +86,18 @@ export const DEFAULT_CATEGORIES: Category[] = [
     sort: 110,
   },
   { id: "cat-other", name: "Other", kind: "expense", bucket: "want", is_default: true, sort: 120 },
+  // Their own categories (owner decision, November 30, 2026): Zelle to people (named for the
+  // app; the person can rename it), cash from an ATM, and a card's interest and fees.
+  { id: "cat-zelle", name: "Zelle", kind: "expense", bucket: "want", is_default: true, sort: 92 },
+  { id: "cat-cash", name: "Cash", kind: "expense", bucket: "want", is_default: true, sort: 94 },
+  {
+    id: "cat-interest",
+    name: "Interest & fees",
+    kind: "expense",
+    bucket: "need",
+    is_default: true,
+    sort: 130,
+  },
   // Saved, not spent (owner decision, November 30, 2026): money sent to invest, and extra paid
   // toward a loan's principal. Both in the save bucket and counted as Saved by `countsAsSaved`.
   {

@@ -37,19 +37,21 @@ def _rules(value: object, code: str) -> list[dict]:
     return value
 
 
-def _longest(clean: str, key: str, patterns: list[tuple[str, str]]) -> str | None:
-    """The category of the longest pattern found as a whole word; ties go to the earlier one."""
-    best: tuple[int, str] | None = None
+def _longest(clean: str, key: str, patterns: list[tuple[str, str]]) -> tuple[str, str] | None:
+    """(category, pattern) of the longest pattern found as a whole word; ties go to the earlier."""
+    best: tuple[int, str, str] | None = None
     for pattern, category in patterns:
         p_clean = clean_description(pattern)
         hit = contains_word(clean, p_clean) or contains_word(key, merchant_key(pattern))
         if hit and (best is None or len(p_clean) > best[0]):
-            best = (len(p_clean), category)
-    return best[1] if best is not None else None
+            best = (len(p_clean), category, pattern)
+    return (best[1], best[2]) if best is not None else None
 
 
 def match(description: str, direction: str, user_rules: list[dict], keywords: dict) -> dict:
-    """{"category_id", "matched_by" ("user" | "keyword" | None), "is_transfer_hint"}."""
+    """{"category_id", "matched_by" ("user" | "keyword" | None), "matched_word" (the rule's or
+    keyword's text that won, as written; None with no match; RULES_VERSION 0.56.0),
+    "is_transfer_hint"}."""
     if direction not in DIRECTIONS:
         raise RuleError("invalid_direction")
     clean = clean_description(description)
@@ -83,8 +85,23 @@ def match(description: str, direction: str, user_rules: list[dict], keywords: di
 
     own = _longest(clean, key, [(r["match"], r["category_id"]) for r in rules])
     if own is not None:
-        return {"category_id": own, "matched_by": "user", "is_transfer_hint": is_transfer_hint}
+        return {
+            "category_id": own[0],
+            "matched_by": "user",
+            "matched_word": own[1],
+            "is_transfer_hint": is_transfer_hint,
+        }
     found = _longest(clean, key, wanted_table)
     if found is not None:
-        return {"category_id": found, "matched_by": "keyword", "is_transfer_hint": is_transfer_hint}
-    return {"category_id": None, "matched_by": None, "is_transfer_hint": is_transfer_hint}
+        return {
+            "category_id": found[0],
+            "matched_by": "keyword",
+            "matched_word": found[1],
+            "is_transfer_hint": is_transfer_hint,
+        }
+    return {
+        "category_id": None,
+        "matched_by": None,
+        "matched_word": None,
+        "is_transfer_hint": is_transfer_hint,
+    }

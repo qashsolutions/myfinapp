@@ -155,6 +155,8 @@ export interface Prepared {
 export interface Categorized {
   category_id: string | null;
   matched_by: "user" | "keyword" | null;
+  /** The rule's or keyword's text that won (RULES_VERSION 0.56.0); "Sorted by the word …". */
+  matched_word?: string | null;
   is_transfer_hint: boolean;
 }
 

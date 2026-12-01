@@ -1034,6 +1034,16 @@ written against both.
     merchant's usual (the median of 2 or more charges in the 180 days before) asks Looks right
     or Edit once per row; and First look's Heads up says "N rows to check" for the last whole
     month, second after the transfer question. `check-card.test.tsx`
+115. **Sorting says why, asks by merchant, and never picks for the person** (November 30,
+    2026; owner: "should we give any hints ... remember the selection"). `categorize.match`
+    returns the winning rule's or keyword's text (`matched_word`, RULES_VERSION 0.56.0), and the
+    entry editor says "Sorted by the word X", "Your rule: X" or "You picked it". Sort your
+    spending puts the merchant with the most rows first (`byMerchantSize`), highlights the
+    category the person gave that merchant before ("picked before", `lastPick`) without choosing
+    it, shows a hint under each built-in category (`categories/hints.ts`), and keeps the answer as
+    a rule for every row like it. New categories: Zelle (money sent to people; renamable),
+    Cash (ATM) and Interest & fees, with the words signed off the same day.
+    `sort-by-merchant.test.tsx`, `test_keywords.py` "words signed off for sorting by merchant"
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

@@ -100,3 +100,41 @@ export async function unsort(
     await recordDeletion(db, "merchant_rules", [done.ruleId]);
   }
 }
+
+/** The merchant a row belongs to for ordering only: its rule text, upper case. */
+function merchantOf(e: Entry): string {
+  return ruleText(e).toUpperCase();
+}
+
+/**
+ * The queue with the merchant that has the most rows first, then newest first inside it, so one
+ * answer sorts the most (owner, November 30, 2026). Ordering only: nothing is decided here.
+ */
+export function byMerchantSize(rows: Entry[]): Entry[] {
+  const count = new Map<string, number>();
+  for (const e of rows) count.set(merchantOf(e), (count.get(merchantOf(e)) ?? 0) + 1);
+  return [...rows].sort(
+    (a, b) =>
+      (count.get(merchantOf(b)) ?? 0) - (count.get(merchantOf(a)) ?? 0) ||
+      compareText(merchantOf(a), merchantOf(b)) ||
+      compareText(b.date, a.date) ||
+      compareText(a.id, b.id),
+  );
+}
+
+/** The category the person gave this merchant's latest sorted row, if any. */
+export async function lastPick(db: StackdDb, entry: Entry): Promise<string | null> {
+  const key = merchantOf(entry);
+  const sorted = await db.entries
+    .filter(
+      (e) =>
+        e.id !== entry.id &&
+        e.direction === entry.direction &&
+        e.category_id !== null &&
+        !e.is_transfer &&
+        merchantOf(e) === key,
+    )
+    .toArray();
+  sorted.sort((a, b) => compareText(b.date, a.date) || compareText(a.id, b.id));
+  return sorted[0]?.category_id ?? null;
+}
