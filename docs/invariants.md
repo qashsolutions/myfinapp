@@ -1044,6 +1044,16 @@ written against both.
     a rule for every row like it. New categories: Zelle (money sent to people; renamable),
     Cash (ATM) and Interest & fees, with the words signed off the same day.
     `sort-by-merchant.test.tsx`, `test_keywords.py` "words signed off for sorting by merchant"
+116. **Your cards are facts from the bank, by issuer, with a next step** (November 30, 2026;
+    owner: "help them track their credit cards ... pay them down faster", "we shouldn't guess").
+    Debt payoff leads with Your cards (`bills/YourCards.tsx`, `useCardPayments`): money out in
+    Debt payoff, not a transfer, grouped by issuer (the first word of the tidied bank text), per
+    whole month the data covers, the last 6 (invariant 51), through `cashflow.series`; last
+    month's total and its share of money in (`money.ratio_bps`); Rising / Falling / Steady from
+    the last 3 months against the 3 before. A card the person hasn't tracked offers Track it
+    (the debt sheet with the issuer's name and its usual payment filled in, `Debt.payee`), which
+    puts it in the payoff plan; a tracked one shows its balance left. Which card a payment went
+    to is never inferred beyond what the bank text says. `your-cards.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
