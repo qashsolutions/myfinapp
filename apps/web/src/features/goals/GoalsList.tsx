@@ -12,6 +12,7 @@ import { DESKTOP_QUERY, useMediaQuery } from "../../lib/useMediaQuery.ts";
 import { ChallengesTab } from "../groups/ChallengesTab.tsx";
 import { StreaksTab } from "../streaks/StreaksTab.tsx";
 import { GoalCard, GoalRow } from "./GoalCard.tsx";
+import { RainyDayCard } from "./RainyDay.tsx";
 import { useGoalCaps } from "./useGoalCaps.ts";
 import { setPriorities, useGoals } from "./useGoals.ts";
 
@@ -102,6 +103,7 @@ export function GoalsList() {
           </p>
         ) : null}
         {usage}
+        <RainyDayCard />
         {reordering
           ? mine.map((g, i) => (
               <div className="reorder-row" key={g.id}>
