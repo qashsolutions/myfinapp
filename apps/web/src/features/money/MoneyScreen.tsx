@@ -260,7 +260,7 @@ export function MoneyScreen() {
             onShift={shift}
             atLatest={!!view.bounds && view.bounds.end >= today}
           />
-          <CheckCard entries={view.entries} />
+          <CheckCard entries={view.entries} monthStart={view.bounds?.start ?? null} />
           <Arranged
             screen="money"
             name="Money in & out"
