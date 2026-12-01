@@ -30,6 +30,7 @@ export function CategorySheet({
   all,
   uses = 0,
   onCreated,
+  startName,
 }: {
   open: boolean;
   onClose: () => void;
@@ -39,6 +40,8 @@ export function CategorySheet({
   all: Category[];
   uses?: number;
   onCreated?: (category: Category) => void;
+  /** A new category's name already typed (from Sort your spending's search). */
+  startName?: string;
 }) {
   const { db } = useDb();
   const ids = useId();
@@ -50,7 +53,7 @@ export function CategorySheet({
   // biome-ignore lint/correctness/useExhaustiveDependencies: start fresh each time the sheet opens
   useEffect(() => {
     if (!open) return;
-    setName(editing?.name ?? "");
+    setName(editing?.name ?? startName ?? "");
     setBucket(editing?.bucket ?? "want");
     setProblem("");
     setRemoving(false);
