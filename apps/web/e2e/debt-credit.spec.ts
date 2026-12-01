@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { isoInDays, readyAccount } from "./helpers.ts";
 
 async function addDebt(page: Page, name: string, balance: string, apr: string, minimum: string) {
-  await page.getByRole("button", { name: "+ Add" }).click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Add a card or loan" });
   await sheet.getByLabel("Name").fill(name);
   await sheet.getByLabel("Balance").fill(balance);

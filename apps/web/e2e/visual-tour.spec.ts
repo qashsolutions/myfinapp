@@ -4,7 +4,7 @@ import { isoInDays, readyAccount } from "./helpers.ts";
 const inDays = isoInDays;
 
 async function addBill(page: Page, name: string, amount: string, days: number) {
-  await page.getByRole("button", { name: "+ Add" }).click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Add a bill or income" });
   await sheet.getByLabel("Name").fill(name);
   await sheet.getByLabel("Amount").fill(amount);
@@ -79,7 +79,7 @@ test("@phone the forecast: Covered in one word, pay and bills on the line, a wha
     page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
 
   await page.goto("/bills");
-  await page.getByRole("button", { name: "+ Add" }).click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).click();
   const pay = page.getByRole("dialog", { name: "Add a bill or income" });
   await pay.getByLabel("Name").fill("Paycheck");
   await pay.getByLabel("Amount").fill("2400");

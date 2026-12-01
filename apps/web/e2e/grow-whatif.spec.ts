@@ -76,7 +76,7 @@ test("@phone a jar that grows, then What if: more on a loan and spend less", asy
   // A $300 card at 12% with a $100 minimum.
   await page.goto("/bills");
   await page.getByText("Debt payoff", { exact: true }).click();
-  await page.getByRole("button", { name: "+ Add" }).click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel("Name").fill("Card");
   await sheet.getByLabel("Balance").fill("300");
