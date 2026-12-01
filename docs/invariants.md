@@ -1105,6 +1105,14 @@ written against both.
     to its second, 100%, High over, from `config/insights.yaml` `budget_alerts.levels_bps`), Till
     payday from the forecast (Pay? while pay is unknown, invariant 121) and Debt-free from the
     payoff plan; each opens its screen. `glance.test.tsx`
+124. **Rainy day funds are suggested, never made for the person** (December 1, 2026; owner: "are
+    we encouraging users to save for a rainy day ... we only guide and coach, finally they have
+    to decide"). Home's and Goals' Rainy day funds (`goals/RainyDay.tsx`, `HOME_CARDS` `rainy`):
+    Car repair, Home fix and Medical, each with a starting amount a month ($50 / $50 / $25) and a
+    goal ($1,000 / $1,500 / $1,000) offered first, $25 / $50 / $100 and $500 / $1,000 / $2,000
+    beside them, or the person's own; Start makes a save jar (monthly, that amount, that goal)
+    within the plan's jar limit (`PlanLimit` when full); a started one reads Started; Not now
+    hides the card for 30 days (`settings` `rainy_day.hidden_until`). `rainy-day.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
