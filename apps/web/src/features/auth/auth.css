@@ -265,6 +265,14 @@
   color: var(--c-sub);
 }
 
+/* What Qash is, under the wordmark on Welcome (December 2, 2026) */
+.auth__tagline {
+  margin: -4px 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--c-sub);
+}
+
 /* Wordmark (a link to the website in a browser tab) and the slim footer (October 13, 2026) */
 .auth__brand {
   display: inline-flex;

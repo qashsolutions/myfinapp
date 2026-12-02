@@ -3,7 +3,7 @@ import "./auth.css";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { Logo } from "../../app/layout/Logo.tsx";
-import { APP_NAME, COMPANY, SITE_URL } from "../../lib/brand.ts";
+import { APP_NAME, COMPANY, SITE_URL, TAGLINE } from "../../lib/brand.ts";
 import { isNativePlatform, isStandalone } from "../../lib/platform.ts";
 import { UpdateToast } from "../pwa/UpdateToast.tsx";
 
@@ -32,11 +32,14 @@ function inBrowserTab(): boolean {
 export function AuthLayout({
   back,
   brand = false,
+  tagline = false,
   footer = false,
   children,
 }: {
   back?: string;
   brand?: boolean;
+  /** What Qash is, under the wordmark (the Welcome screen). */
+  tagline?: boolean;
   footer?: boolean;
   children: ReactNode;
 }) {
@@ -79,6 +82,7 @@ export function AuthLayout({
           )
         ) : null}
       </div>
+      {brand && tagline ? <p className="auth__tagline">{TAGLINE}</p> : null}
       {children}
       {footer ? (
         <footer className="auth__footer">

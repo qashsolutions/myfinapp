@@ -93,6 +93,23 @@ p {
   color: var(--c-ink);
 }
 
+/* What Qash is, under the logo (December 2, 2026). */
+.header__brand {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tagline {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--c-sub);
+  max-width: 34ch;
+}
+.site-footer__tagline {
+  max-width: none;
+}
+
 .logo-mark {
   flex: none;
   display: block;

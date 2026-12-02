@@ -74,6 +74,7 @@ def test_an_invited_person_gets_connected_for_31_days_with_3_banks_and_no_card()
     assert row["state"] == "invited"
     told = outbox()[-1]
     assert told.to == email.lower() and "/install" in told.text and "31 days" in told.text
+    assert "Help & legal, then Send feedback" in told.text  # where it really is
 
     ent = tester.post("/api/billing/pass/claim", json={"consent": consent(tester)}).json()
     assert ent["plan"] == "connected" and ent["bank_links_max"] == 3
@@ -232,3 +233,14 @@ def test_a_pass_holder_may_buy_while_sales_are_for_admins_only() -> None:
         assert plain.get("/api/billing").json()["available"] is False
     finally:
         get_settings().billing_open = saved
+
+
+def test_every_email_says_what_qash_is_under_the_logo() -> None:
+    """Owner, December 2, 2026: a tester who never heard of Qash reads what it is first."""
+    from app.services.email import TAGLINE, render_html, tester_pass_message  # noqa: PLC0415
+
+    m = tester_pass_message("new@example.com", "https://app.example/install", days=31)
+    page = render_html(m)
+    assert "Privacy first, zero AI, no ads ever." in page
+    assert page.index("Privacy first") < page.index("<h1")
+    assert m.text.startswith(f"Qash: {TAGLINE}")

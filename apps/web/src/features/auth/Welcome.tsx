@@ -144,7 +144,7 @@ export function Welcome() {
   const showPasskey = canPasskey && !kept;
 
   return (
-    <AuthLayout brand footer>
+    <AuthLayout brand tagline footer>
       {returning ? (
         <>
           <h1 className="auth__hero">Welcome back{returning.name ? `, ${returning.name}` : ""}.</h1>
