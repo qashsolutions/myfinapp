@@ -1014,6 +1014,18 @@
         "title": "CheckoutIn",
         "type": "object"
       },
+      "ClaimIn": {
+        "properties": {
+          "consent": {
+            "$ref": "#/components/schemas/ConsentIn"
+          }
+        },
+        "required": [
+          "consent"
+        ],
+        "title": "ClaimIn",
+        "type": "object"
+      },
       "CodeIn": {
         "properties": {
           "code": {
@@ -2426,32 +2438,6 @@
         "title": "InviteCreated",
         "type": "object"
       },
-      "InviteIn": {
-        "properties": {
-          "email": {
-            "format": "email",
-            "title": "Email",
-            "type": "string"
-          },
-          "email_again": {
-            "anyOf": [
-              {
-                "format": "email",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email Again"
-          }
-        },
-        "required": [
-          "email"
-        ],
-        "title": "InviteIn",
-        "type": "object"
-      },
       "InviteOut": {
         "properties": {
           "code": {
@@ -3280,6 +3266,141 @@
           "possible"
         ],
         "title": "PartnerSettingOut",
+        "type": "object"
+      },
+      "PassOut": {
+        "properties": {
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentTextOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "state": {
+            "enum": [
+              "none",
+              "waiting",
+              "running"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "days"
+        ],
+        "title": "PassOut",
+        "type": "object"
+      },
+      "PassRow": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "invited_at": {
+            "format": "date-time",
+            "title": "Invited At",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "invited",
+              "running",
+              "ended"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "state",
+          "invited_at"
+        ],
+        "title": "PassRow",
+        "type": "object"
+      },
+      "PassesOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "passes": {
+            "items": {
+              "$ref": "#/components/schemas/PassRow"
+            },
+            "title": "Passes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "max",
+          "left",
+          "days",
+          "passes"
+        ],
+        "title": "PassesOut",
         "type": "object"
       },
       "PasskeyOptionsOut": {
@@ -5143,6 +5264,47 @@
         ],
         "title": "ApproveIn",
         "type": "object"
+      },
+      "app__routers__splits__InviteIn": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "email_again": {
+            "anyOf": [
+              {
+                "format": "email",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Again"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "InviteIn",
+        "type": "object"
+      },
+      "app__routers__tester_passes__InviteIn": {
+        "properties": {
+          "email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "InviteIn",
+        "type": "object"
       }
     }
   },
@@ -6522,6 +6684,175 @@
           }
         },
         "summary": "Native Sync",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/billing/pass": {
+      "get": {
+        "operationId": "my_pass_api_billing_pass_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Pass",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/billing/pass/claim": {
+      "post": {
+        "description": "Start the pass once the agreement is ticked. A 3-day trial running or ended gives way to\nit; someone on a paid plan, or covered by a partner's, has nothing to start (409).",
+        "operationId": "claim_pass_api_billing_pass_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Claim Pass Api Billing Pass Claim Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Claim Pass",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/billing/passes": {
+      "get": {
+        "operationId": "list_passes_api_billing_passes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Passes",
+        "tags": [
+          "billing"
+        ]
+      },
+      "post": {
+        "operationId": "add_pass_api_billing_passes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__tester_passes__InviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Pass",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/billing/passes/{pass_id}": {
+      "delete": {
+        "description": "An invite not yet used goes entirely; a used one is kept without its email, and a pass\nstill running ends now (then the trial's usual 7 days to download).",
+        "operationId": "remove_pass_api_billing_passes__pass_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pass_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pass Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Pass",
         "tags": [
           "billing"
         ]
@@ -9100,7 +9431,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InviteIn"
+                "$ref": "#/components/schemas/app__routers__splits__InviteIn"
               }
             }
           },

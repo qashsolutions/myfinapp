@@ -10,6 +10,7 @@ from app.models.billing import (
     PurchaseBlock,
     PurchaseConsent,
     Subscription,
+    TesterPass,
 )
 from app.models.device_link import DeviceLink
 from app.models.group import Group
@@ -84,6 +85,7 @@ __all__ = [
     "SplitBill",
     "StackdRow",
     "Subscription",
+    "TesterPass",
     "TrialClaim",
     "PlanEvent",
     "PurchaseBlock",
