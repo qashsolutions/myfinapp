@@ -1174,6 +1174,12 @@ written against both.
     it. Rows to confirm on Check come right after a shortfall in `config/next_move.yaml`,
     counted live by `loadCheckRows` so answering them moves Home on. Goldens
     `next_move.pick/check_month_*`, `shortfall_beats_check_month`, `home-next-first.test.tsx`
+132. **Sorting is asked for when it throws the numbers off** (December 2, 2026). One reading,
+    `review/unsorted.ts` `unsortedOf` (rows that need sorting; the uncategorized share of
+    money out by `money.ratio_bps`), feeds Home's next move (`sort_spending`, after rows to
+    check) and Money in & out's first card; both stay quiet under `unsorted_share_bps` in
+    `config/next_move.yaml`. Goldens `next_move.pick/sort_spending_*`,
+    `check_month_before_sort_spending`, `sort-nudge.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

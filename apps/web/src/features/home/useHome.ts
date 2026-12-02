@@ -37,6 +37,7 @@ import { useGroups } from "../groups/useGroups.ts";
 import { loadCheckRows } from "../money/check.ts";
 import { keptOf, spentOf } from "../money/kept.ts";
 import { type MonthView, useMonthTotals } from "../money/useMonthTotals.ts";
+import { unsortedOf } from "../review/unsorted.ts";
 
 const CONFIG = nextMoveConfig as NextMoveConfig;
 
@@ -277,6 +278,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
             : null,
           take_home_cents: takeHome,
           check_rows: checkRows ?? 0,
+          unsorted: monthEntries ? await unsortedOf(monthEntries, totals) : null,
           payday: paydayFacts,
           emergency_saved_cents: emergencySaved,
           max_apr_bps: maxApr,
@@ -335,6 +337,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     debts,
     fund,
     checkRows,
+    monthEntries,
     asOf,
   ]);
 

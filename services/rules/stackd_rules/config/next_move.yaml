@@ -5,6 +5,7 @@ version: 1
 order:
   - shortfall          # the forecast dips below the buffer: replaces the card
   - check_month        # rows to confirm on Check change this month's numbers (owner, Dec 2, 2026)
+  - sort_spending      # too much of this month's spending has no category (owner, Dec 2, 2026)
   - debt_move          # money over plan or usual, put on the first debt (owner, Nov 30, 2026)
   - set_pay            # no take-home pay set
   - payday_set_aside   # payday today and nothing set aside this pay period (owner, Oct 10, 2026)
@@ -19,4 +20,5 @@ thresholds:
   high_apr_bps: 1500             # owner sign-off, October 27, 2026
   bill_due_within_days: 3
   runway_min_tenths: 30          # 3.0 months, in tenths (the runway rule reports one decimal)
-  set_aside_share_bps: 1000      # 10% of a paycheck when no budget sets a save target
+  set_aside_share_bps: 1000
+  unsorted_share_bps: 1000       # 10% of money out unsorted (December 2, 2026; proposed)      # 10% of a paycheck when no budget sets a save target

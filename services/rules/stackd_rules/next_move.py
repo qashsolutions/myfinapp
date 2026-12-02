@@ -19,6 +19,7 @@ from .money import _int
 RULE_IDS = (
     "shortfall",
     "check_month",
+    "sort_spending",
     "debt_move",
     "set_pay",
     "payday_set_aside",
@@ -35,6 +36,7 @@ THRESHOLDS = (
     "bill_due_within_days",
     "runway_min_tenths",
     "set_aside_share_bps",
+    "unsorted_share_bps",
 )
 
 
@@ -82,6 +84,17 @@ def _facts(raw: object) -> dict:
     # Rows this month the person can confirm on Check (a mortgage, pay for which month, a
     # one-off): they change what the month shows (owner, December 2, 2026).
     out["check_rows"] = _optional_int(raw.get("check_rows")) or 0
+    # Spending this month with no category: how many rows and what share of money out (bps).
+    unsorted = raw.get("unsorted")
+    if unsorted is not None:
+        if not isinstance(unsorted, dict):
+            raise RuleError("invalid_facts")
+        out["unsorted"] = {
+            "count": _optional_int(unsorted.get("count")) or 0,
+            "share_bps": _optional_int(unsorted.get("share_bps")) or 0,
+        }
+    else:
+        out["unsorted"] = None
     payday = raw.get("payday")
     if payday is not None:
         if not isinstance(payday, dict) or not isinstance(
@@ -158,6 +171,13 @@ def pick(facts: object, config: object, as_of: str) -> dict:
             return {"id": rule, "params": dict(f["shortfall"])}
         if rule == "check_month" and f["check_rows"] > 0:
             return {"id": rule, "params": {"count": f["check_rows"]}}
+        if (
+            rule == "sort_spending"
+            and f["unsorted"] is not None
+            and f["unsorted"]["count"] > 0
+            and f["unsorted"]["share_bps"] >= t["unsorted_share_bps"]
+        ):
+            return {"id": rule, "params": dict(f["unsorted"])}
         if rule == "debt_move" and f["debt_move"] is not None:
             return {"id": rule, "params": dict(f["debt_move"])}
         if rule == "set_pay" and not f["take_home_cents"]:
