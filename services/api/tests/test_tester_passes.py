@@ -74,6 +74,7 @@ def test_an_invited_person_gets_connected_for_31_days_with_3_banks_and_no_card()
     assert row["state"] == "invited"
     told = outbox()[-1]
     assert told.to == email.lower() and "/install" in told.text and "31 days" in told.text
+    assert "Help & legal, then Send feedback" in told.text  # where it really is
 
     ent = tester.post("/api/billing/pass/claim", json={"consent": consent(tester)}).json()
     assert ent["plan"] == "connected" and ent["bank_links_max"] == 3
