@@ -1,6 +1,6 @@
 import { Card } from "@stackd/ui";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { wordTone } from "../../app/layout/Word.tsx";
 import { formatCents, formatDay } from "../../lib/format.ts";
 
@@ -15,6 +15,7 @@ export function InsightCard({
   line,
   to,
   tag,
+  next,
   children,
 }: {
   title: string;
@@ -22,6 +23,12 @@ export function InsightCard({
   line: ReactNode;
   to: string;
   tag?: ReactNode;
+  /**
+   * Something to try (owner, December 2, 2026: "suggesting, recommending"; invariant 133): a
+   * one-line link under the card, never inside it (the card is itself a link). Left out when
+   * there's nothing useful to try.
+   */
+  next?: { lead: string; text: string; to: string } | null;
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
@@ -31,7 +38,7 @@ export function InsightCard({
     warn: " insight-card__word--warn",
     plain: "",
   }[wordTone(word)];
-  return (
+  const card = (
     <Card
       as="div"
       aria-label={title}
@@ -54,6 +61,15 @@ export function InsightCard({
       <span className="insight-card__line">{line}</span>
       {children ? <div className="insight-card__visual">{children}</div> : null}
     </Card>
+  );
+  if (!next) return card;
+  return (
+    <div className="insight-item">
+      {card}
+      <Link to={next.to} className="insight-next">
+        <span className="insight-next__lead">{next.lead}:</span> {next.text}
+      </Link>
+    </div>
   );
 }
 
