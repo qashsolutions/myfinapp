@@ -11,7 +11,7 @@ import outfit400 from "@fontsource/outfit/files/outfit-latin-400-normal.woff2?ur
 import outfit500 from "@fontsource/outfit/files/outfit-latin-500-normal.woff2?url";
 import outfit600 from "@fontsource/outfit/files/outfit-latin-600-normal.woff2?url";
 import Logo from "../components/Logo.astro";
-import { APP_LIVE, APP_URL, COMPANY, FOOTER_LEGAL, FOOTER_PRODUCT, INSTALL_URL, NAME, NAV } from "../data/site.ts";
+import { APP_LIVE, APP_URL, COMPANY, FOOTER_LEGAL, FOOTER_PRODUCT, INSTALL_URL, NAME, NAV, TAGLINE } from "../data/site.ts";
 
 interface Props {
   title: string;
@@ -44,7 +44,10 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="wrap header">
-      <a class="brand" href="/" aria-label={`${NAME} home`}><Logo size={34} /><span>{NAME}</span></a>
+      <div class="header__brand">
+        <a class="brand" href="/" aria-label={`${NAME} home`}><Logo size={34} /><span>{NAME}</span></a>
+        <p class="tagline">{TAGLINE}</p>
+      </div>
       <nav class="nav" aria-label="Primary">
         {NAV.map((item) => (
           <a href={item.href} aria-current={path === item.href ? "page" : undefined}>
@@ -60,6 +63,7 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
         <a class="brand site-footer__brand" href="/" aria-label={`${NAME} home`}><Logo size={28} /><span>{NAME}</span></a>
+        <p class="tagline site-footer__tagline">{TAGLINE}</p>
         <nav class="site-footer__links" aria-label="Footer">
           <ul>
             {FOOTER_PRODUCT.map((item) => (
