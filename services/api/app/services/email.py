@@ -946,6 +946,8 @@ def tester_pass_message(to: str, link: str, *, days: int) -> Message:
             f"You're invited to try Qash free for {days} days while we test it. No card "
             "needed.\n\n"
             f"Install it here, then sign up with this email address ({to}):\n{link}\n\n"
+            "Please try to split a bill with a friend too. They join free, and it's the part "
+            "we most want to hear about.\n\n"
             "Please tell us what works and what doesn't. In the app, tap the round button "
             "with your initial, then Help & legal, then Send feedback.\n"
         ),

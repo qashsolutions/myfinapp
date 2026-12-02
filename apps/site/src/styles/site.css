@@ -709,7 +709,9 @@ summary {
 
 @media (min-width: 760px) {
   .lp-features {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 960px;
+    margin: 0 auto;
   }
 }
 
@@ -731,15 +733,20 @@ summary {
 .lp-feature__art {
   background: var(--c-bg);
   border-radius: 20px;
-  padding: 12px 8px;
+  padding: 8px;
   margin-bottom: 18px;
 }
 
-.feature-art {
+/* A real app card at its full width, cut at the bottom so every tile is the same height. */
+.lp-feature__crop {
+  aspect-ratio: 764 / 700;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.lp-feature__shot {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
 }
 
 .lp-feature h3 {

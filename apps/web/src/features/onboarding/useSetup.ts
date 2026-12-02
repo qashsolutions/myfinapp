@@ -8,7 +8,7 @@ import { useDb } from "../../data/DbProvider.tsx";
  * so it reads the same wherever the person did it.
  */
 export interface SetupStep {
-  id: "money" | "pay" | "budget" | "jar" | "safe" | "home";
+  id: "money" | "pay" | "budget" | "jar" | "split" | "safe" | "home";
   title: string;
   line: string;
   to: string;
@@ -20,11 +20,13 @@ const DISMISSED = "onboarding.done";
 export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boolean } | undefined {
   const { db } = useDb();
   return useLiveQuery(async () => {
-    const [entries, pay, budgets, goals, key, layout, dismissed] = await Promise.all([
+    const [entries, pay, budgets, goals, splits, key, layout, dismissed] = await Promise.all([
       db.entries.count(),
       db.settings.get("pay"),
       db.budgets.count(),
       db.goals.filter((g) => g.status !== "archived" && !g.group_id).count(),
+      // A split group's key is on this device once the person is in one (splitSync.ts).
+      db.settings.where("key").startsWith("split.key.").count(),
       db.settings.get(KEY_SETTING),
       db.settings.get("home.layout"),
       db.settings.get(DISMISSED),
@@ -57,6 +59,14 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
         line: "Save toward anything, at your pace",
         to: "/goals/new",
         done: goals > 0,
+      },
+      {
+        // Owner, December 2, 2026: Splits was buried; friends join free, so it's worth a step.
+        id: "split",
+        title: "Split a bill",
+        line: "Friends join free. Qash never moves money.",
+        to: "/splits/one",
+        done: splits > 0,
       },
       {
         id: "safe",

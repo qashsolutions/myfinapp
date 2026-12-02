@@ -316,7 +316,7 @@ describe("Home", () => {
     // No pay and no jar yet: no empty "Set aside $0.00" card; the setup checklist instead
     expect(screen.queryByRole("link", { name: "Set aside this month, open Goals" })).toBeNull();
     expect(
-      await screen.findByRole("region", { name: /Make Qash yours · \d of 6/ }),
+      await screen.findByRole("region", { name: /Make Qash yours · \d of 7/ }),
     ).toBeInTheDocument();
   });
 

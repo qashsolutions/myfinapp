@@ -1,5 +1,4 @@
 ---
-import FeatureArt from "../components/visuals/FeatureArt.astro";
 import HeroPhone from "../components/visuals/HeroPhone.astro";
 import Icon from "../components/visuals/Icon.astro";
 import WaysArt from "../components/visuals/WaysArt.astro";
@@ -7,12 +6,16 @@ import Base from "../layouts/Base.astro";
 import { dollars, PLANS } from "../data/plans.ts";
 import { APP_LIVE, APP_URL, INSTALL_URL, NAME } from "../data/site.ts";
 
-// Visual first: every block is a drawing with a few words. The detail lives on How it works
-// and Security.
+// Visual first: every block is a picture with a few words. The detail lives on How it works
+// and Security. The four tiles are real app cards (owner, December 2, 2026: "these should be real
+// screenshots from the app"), from the made-up person in apps/web e2e-audit/site-shots.spec.ts;
+// no account name, last four or email is in any of them. Split bills is one of the four (owner,
+// December 2, 2026: it was buried).
 const features = [
-  { art: "money", t: "Money in & out", d: "Upload a statement. See where it went." },
-  { art: "forecast", t: "30-day forecast", d: "Know about a short week before it comes." },
-  { art: "jars", t: "Jars & challenges", d: "Save toward anything, alone or with friends." },
+  { src: "money", t: "Money in & out", d: "Upload a statement. See where it went.", alt: "Money in and out: a year of money in and out, month by month" },
+  { src: "forecast", t: "30-day forecast", d: "Know about a short week before it comes.", alt: "Next 30 days: the balance line with paydays and bills" },
+  { src: "splits", t: "Split bills", d: "Friends join free. Qash never moves money.", alt: "A split group: $428 owed to you, Sam and Alex each pay you $214" },
+  { src: "jars", t: "Jars & challenges", d: "Save toward anything, alone or with friends.", alt: "Jars: New car, Rainy day and Travel, each with what is saved so far" },
 ] as const;
 // Real screens from the app (owner, December 2, 2026: "so users get a visual of what they are
 // getting"), photographed at phone width with a made-up person's numbers, never a real
@@ -22,7 +25,7 @@ const screens = [
   { src: "next-30-days", word: "Covered", d: "Every bill seen before it lands.", alt: "Next 30 days: covered, with the balance line and bills ahead" },
   { src: "check", word: "Check", d: "We flag it. You decide.", alt: "Money in and out: a rent payment and an early paycheck to check" },
   { src: "subscriptions", word: "Spotted", d: "Price rises and plans you forgot.", alt: "Subscriptions: yearly cost and a price rise to check" },
-  { src: "your-month", word: "Kept", d: "What you kept, month by month.", alt: "Your month: money kept and the kept rate by month" },
+  { src: "splits", word: "Owed", d: "Who owes what, settled your way.", alt: "A split group: $428 owed to you, with Remind and Mark paid" },
   { src: "credit-habits", word: "Steady", d: "On-time payments, limit used.", alt: "Credit habits: twelve on-time payments and limit used" },
 ] as const;
 const steps = [
@@ -73,7 +76,6 @@ const watches = [
   { icon: "whatif", t: "What if", d: "Pay more on a debt or save each payday. See it first." },
   { icon: "repeat", t: "Subscriptions", d: "Found for you. Price rises spotted. How to cancel." },
   { icon: "credit", t: "Credit habits", d: "On-time streak, paid in full, limit used. Never a score." },
-  { icon: "split", t: "Split bills", d: "Free for friends. Qash never moves money." },
 ] as const;
 
 // Where each kind of data lives (docs/security, the privacy page). "Kept on your device", never
@@ -214,7 +216,9 @@ const always = [
         features.map((f) => (
           <div class="lp-feature">
             <div class="lp-feature__art">
-              <FeatureArt kind={f.art} />
+              <div class="lp-feature__crop">
+                <img class="lp-feature__shot" src={`/glance/${f.src}.jpg`} alt={f.alt} loading="lazy" decoding="async" />
+              </div>
             </div>
             <h3>{f.t}</h3>
             <p>{f.d}</p>
