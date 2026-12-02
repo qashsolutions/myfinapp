@@ -15,7 +15,8 @@
     "e2e": "playwright test",
     "e2e:payments": "playwright test -c playwright.payments.config.ts",
     "audit:screens": "playwright test -c playwright.audit.config.ts",
-    "audit:timeline": "playwright test -c playwright.timeline.config.ts"
+    "audit:timeline": "playwright test -c playwright.timeline.config.ts",
+    "shots:site": "playwright test -c playwright.siteshots.config.ts"
   },
   "dependencies": {
     "@fontsource/bungee": "5.3.0",
