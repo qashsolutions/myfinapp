@@ -1168,6 +1168,12 @@ written against both.
     spending it left out said on screen. Every trim starts unticked; nothing is saved until
     "Use this budget", which writes an ordinary zero-based budget; "Set up my own" always
     remains. `budget.suggest` goldens, `suggested-budget.test.tsx`
+131. **Home leads with one thing to do** (December 2, 2026; owner: "are we ... proactive").
+    The next move is drawn right under This month whatever the saved order (a shortfall still
+    leads even when hidden; otherwise hiding it hides it), and no reminder (backup) sits above
+    it. Rows to confirm on Check come right after a shortfall in `config/next_move.yaml`,
+    counted live by `loadCheckRows` so answering them moves Home on. Goldens
+    `next_move.pick/check_month_*`, `shortfall_beats_check_month`, `home-next-first.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

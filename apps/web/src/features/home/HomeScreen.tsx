@@ -63,6 +63,7 @@ function moveCopy(move: NextMove): { title: string; detail: string; to: string; 
     per_period: formatCents(Number(p.per_period_cents)),
     id: String(p.id),
     runway: (Number(p.runway_tenths) / 10).toFixed(1),
+    rows: `${Number(p.count)} ${Number(p.count) === 1 ? "row" : "rows"}`,
   });
   // Try it opens What if with the amount filled in.
   return move.id === "debt_move"
@@ -378,6 +379,12 @@ export function HomeScreen() {
   );
   // A low-balance warning is never hidden: with Next move off it still leads.
   if (projection?.shortfall && hidden.has("move")) shown.unshift("move");
+  // One recommendation at the top (owner, December 2, 2026; invariant 131): the next move sits
+  // right under the first card wherever it was arranged; hiding it still hides it.
+  else if (shown.includes("move")) {
+    shown.splice(shown.indexOf("move"), 1);
+    shown.splice(Math.min(1, shown.length), 0, "move");
+  }
   // On a computer the side pane carries Next 30 days and the Budget tile above Recent entries,
   // so the two panes balance (round 8, November 30, 2026). The same cards, the person's own
   // order; below 900px everything stays in one column in that order.
@@ -397,10 +404,11 @@ export function HomeScreen() {
         <div className="pane pane--main">
           <TrialCard />
           <RestoreOffer />
-          {homeCards[0]}
-          {/* The backup tip waits under the first card, never above the month (November 29, 2026). */}
+          {homeCards.slice(0, 3)}
+          {/* The backup tip waits under the money and the next move, never above them
+              (November 29 and December 2, 2026). */}
           <StorageCard />
-          {homeCards.slice(1)}
+          {homeCards.slice(3)}
           <Button
             variant="ghost"
             size="sm"
