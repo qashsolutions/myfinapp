@@ -34,6 +34,7 @@ import { type ForecastView, useForecast } from "../forecast/useForecast.ts";
 import { challengeOpen } from "../goals/challengeWindow.ts";
 import { addGoalEvent, newMoneyIn, useGoals } from "../goals/useGoals.ts";
 import { useGroups } from "../groups/useGroups.ts";
+import { loadCheckRows } from "../money/check.ts";
 import { keptOf, spentOf } from "../money/kept.ts";
 import { type MonthView, useMonthTotals } from "../money/useMonthTotals.ts";
 
@@ -75,6 +76,17 @@ export function isEmergencyJar(goal: Goal): boolean {
 export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<boolean> } {
   const { db } = useDb();
   const month = useMonthTotals(asOf);
+  // Rows this month to confirm on Check: they change what the month shows, so confirming them
+  // is the first thing worth doing after a shortfall (owner, December 2, 2026; invariant 131).
+  // Live: answering them on Money in & out updates Home.
+  const monthEntries = month.entries;
+  const checkRows = useLiveQuery(
+    async () =>
+      monthEntries
+        ? (await loadCheckRows(db, monthEntries, `${asOf.slice(0, 7)}-01`)).length
+        : undefined,
+    [db, monthEntries, asOf],
+  );
   const budget = useBudget(asOf, false);
   const forecast = useForecast(asOf);
   // Money over plan or usual, put on a debt: after shortfall in the next move (November 30, 2026).
@@ -141,7 +153,8 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
       !jarEvents ||
       !goals ||
       !debts ||
-      fund === undefined
+      fund === undefined ||
+      checkRows === undefined
     )
       return;
     let alive = true;
@@ -263,6 +276,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
               }
             : null,
           take_home_cents: takeHome,
+          check_rows: checkRows ?? 0,
           payday: paydayFacts,
           emergency_saved_cents: emergencySaved,
           max_apr_bps: maxApr,
@@ -320,6 +334,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     emergencyJar,
     debts,
     fund,
+    checkRows,
     asOf,
   ]);
 

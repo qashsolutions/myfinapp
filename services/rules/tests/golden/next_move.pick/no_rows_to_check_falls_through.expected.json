@@ -1,0 +1,10 @@
+{
+  "id": "debt_move",
+  "params": {
+    "label": "Card A",
+    "category": "Dining",
+    "amount_cents": 18000,
+    "months_sooner": 3,
+    "interest_saved_cents": 24000
+  }
+}

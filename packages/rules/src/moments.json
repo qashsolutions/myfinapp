@@ -363,6 +363,15 @@
       "cta": "Open jars",
       "to": "/emergency"
     },
+    "check_month": {
+      "vars": [
+        "rows"
+      ],
+      "title": "Check {rows} first",
+      "detail": "They change what this month shows.",
+      "cta": "Check them",
+      "to": "/money"
+    },
     "debt_move": {
       "vars": [
         "category",

@@ -1063,6 +1063,8 @@ export async function pctOf(cents: number, bps: number): Promise<number> {
 export interface NextMoveFacts {
   shortfall: { short_by_cents: number; date: string } | null;
   take_home_cents: number | null;
+  /** Rows this month to confirm on Check (RULES_VERSION 0.60.0). */
+  check_rows?: number;
   payday: {
     paycheck_cents: number;
     suggested_cents: number;

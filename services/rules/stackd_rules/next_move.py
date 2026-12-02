@@ -18,6 +18,7 @@ from .money import _int
 
 RULE_IDS = (
     "shortfall",
+    "check_month",
     "debt_move",
     "set_pay",
     "payday_set_aside",
@@ -78,6 +79,9 @@ def _facts(raw: object) -> dict:
     else:
         out["shortfall"] = None
     out["take_home_cents"] = _optional_int(raw.get("take_home_cents"))
+    # Rows this month the person can confirm on Check (a mortgage, pay for which month, a
+    # one-off): they change what the month shows (owner, December 2, 2026).
+    out["check_rows"] = _optional_int(raw.get("check_rows")) or 0
     payday = raw.get("payday")
     if payday is not None:
         if not isinstance(payday, dict) or not isinstance(
@@ -152,6 +156,8 @@ def pick(facts: object, config: object, as_of: str) -> dict:
     for rule in cfg["order"]:
         if rule == "shortfall" and f["shortfall"] is not None:
             return {"id": rule, "params": dict(f["shortfall"])}
+        if rule == "check_month" and f["check_rows"] > 0:
+            return {"id": rule, "params": {"count": f["check_rows"]}}
         if rule == "debt_move" and f["debt_move"] is not None:
             return {"id": rule, "params": dict(f["debt_move"])}
         if rule == "set_pay" and not f["take_home_cents"]:
