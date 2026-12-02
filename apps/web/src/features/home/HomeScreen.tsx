@@ -64,6 +64,7 @@ function moveCopy(move: NextMove): { title: string; detail: string; to: string; 
     id: String(p.id),
     runway: (Number(p.runway_tenths) / 10).toFixed(1),
     rows: `${Number(p.count)} ${Number(p.count) === 1 ? "row" : "rows"}`,
+    share: `${Math.round(Number(p.share_bps) / 100)}%`,
   });
   // Try it opens What if with the amount filled in.
   return move.id === "debt_move"

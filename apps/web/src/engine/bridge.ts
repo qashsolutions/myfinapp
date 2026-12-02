@@ -1065,6 +1065,8 @@ export interface NextMoveFacts {
   take_home_cents: number | null;
   /** Rows this month to confirm on Check (RULES_VERSION 0.60.0). */
   check_rows?: number;
+  /** This month's spending with no category (RULES_VERSION 0.61.0). */
+  unsorted?: { count: number; share_bps: number } | null;
   payday: {
     paycheck_cents: number;
     suggested_cents: number;

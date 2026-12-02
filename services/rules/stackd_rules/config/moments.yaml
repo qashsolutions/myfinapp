@@ -275,6 +275,12 @@ nudges:
     detail: "{remaining} to go. One surprise bill is what it's for."
     cta: "Open jars"
     to: "/emergency"
+  sort_spending:
+    vars: [rows, share]
+    title: "Sort {rows}"
+    detail: "{share} of this month's spending has no category. Your numbers will be off."
+    cta: "Sort them"
+    to: "/review"
   check_month:
     vars: [rows]
     title: "Check {rows} first"

@@ -7,6 +7,7 @@ import { assertInt, mul, pctOf, ratioBps, roundDiv } from "./money.ts";
 export const RULE_IDS = [
   "shortfall",
   "check_month",
+  "sort_spending",
   "debt_move",
   "set_pay",
   "payday_set_aside",
@@ -24,6 +25,7 @@ export const THRESHOLDS = [
   "bill_due_within_days",
   "runway_min_tenths",
   "set_aside_share_bps",
+  "unsorted_share_bps",
 ] as const;
 
 export interface NextMoveConfig {
@@ -70,11 +72,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function unsortedOf(raw: unknown): { count: number; share_bps: number } | null {
+  if (raw === null || raw === undefined) return null;
+  if (!isRecord(raw)) throw new RuleError("invalid_facts");
+  return {
+    count: optionalInt(raw.count) ?? 0,
+    share_bps: optionalInt(raw.share_bps) ?? 0,
+  };
+}
+
 interface Facts {
   shortfall: { short_by_cents: number | null; date: string } | null;
   take_home_cents: number | null;
   /** Rows this month to confirm on Check (owner, December 2, 2026). */
   check_rows: number;
+  /** This month's spending with no category: rows and share of money out in bps. */
+  unsorted: { count: number; share_bps: number } | null;
   payday: {
     paycheck_cents: number;
     suggested_cents: number;
@@ -159,6 +172,7 @@ function facts(raw: unknown): Facts {
     shortfall,
     take_home_cents: optionalInt(raw.take_home_cents),
     check_rows: optionalInt(raw.check_rows) ?? 0,
+    unsorted: unsortedOf(raw.unsorted),
     payday,
     emergency_saved_cents: optionalInt(raw.emergency_saved_cents),
     max_apr_bps: optionalInt(raw.max_apr_bps),
@@ -184,6 +198,13 @@ export function pick(rawFacts: unknown, config: unknown, asOf: unknown): NextMov
       return { id: rule, params: { ...f.shortfall } };
     if (rule === "check_month" && f.check_rows > 0)
       return { id: rule, params: { count: f.check_rows } };
+    if (
+      rule === "sort_spending" &&
+      f.unsorted !== null &&
+      f.unsorted.count > 0 &&
+      f.unsorted.share_bps >= t.unsorted_share_bps
+    )
+      return { id: rule, params: { ...f.unsorted } };
     if (rule === "debt_move" && f.debt_move !== null)
       return { id: rule, params: { ...f.debt_move } };
     if (rule === "set_pay" && !f.take_home_cents) return { id: rule, params: {} };

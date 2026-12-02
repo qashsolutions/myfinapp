@@ -1,0 +1,7 @@
+{
+  "id": "sort_spending",
+  "params": {
+    "count": 4,
+    "share_bps": 1000
+  }
+}

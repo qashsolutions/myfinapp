@@ -22,6 +22,7 @@ import "../forecast/forecast.css";
 import { Freshness } from "../linking/Freshness.tsx";
 import { useRangeTotals, useSeries } from "../ranges/useSeries.ts";
 import { needsSorting } from "../review/review.ts";
+import { SortNudge } from "../review/SortNudge.tsx";
 import { CategoryBreakdown } from "./CategoryBreakdown.tsx";
 import { CheckCard } from "./CheckCard.tsx";
 import { MoneySummary } from "./MoneySummary.tsx";
@@ -264,6 +265,7 @@ export function MoneyScreen() {
           />
           <Freshness />
           <CheckCard entries={view.entries} monthStart={view.bounds?.start ?? null} />
+          <SortNudge entries={view.entries} totals={view.totals} />
           <Arranged
             screen="money"
             name="Money in & out"
