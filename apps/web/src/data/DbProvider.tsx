@@ -33,6 +33,9 @@ export function DbProvider({ children }: { children: ReactNode }) {
         if (alive) setSeeded(userId);
         // Receipt photos past their retention date go now, before any screen shows them.
         await purgeExpiredReceipts(db, todayIso()).catch(() => {});
+        // Categories that read as one name (case, a plural "s") become one (invariant 127).
+        const { mergeSameNames } = await import("../features/categories/categories.ts");
+        await mergeSameNames(db).catch(() => {});
         // Rows left unsorted before the keyword table grew get sorted, once per table.
         await resortUnsorted(db).catch(() => {});
         // End-of-month pay the person said is for the next month follows their answer.

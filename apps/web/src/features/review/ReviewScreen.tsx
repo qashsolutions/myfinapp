@@ -14,6 +14,7 @@ import { cleanDescription } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
 import { CategoryIcon } from "../categories/CategoryIcon.tsx";
 import { CategorySheet } from "../categories/CategorySheet.tsx";
+import { sameName } from "../categories/categories.ts";
 import { CATEGORY_HINT, findCategories } from "../categories/hints.ts";
 import { markTransfers } from "../entries/transfers.ts";
 import { showUndo } from "../entries/undoToast.ts";
@@ -94,6 +95,12 @@ export function ReviewScreen() {
     [...choices].sort((a, b) => (a.id === before ? -1 : b.id === before ? 1 : 0)),
     query,
   );
+  // What was typed names a category already there (case or a plural aside): offer no look-alike.
+  const typed = query.trim();
+  const makeName =
+    typed && !(categories ?? []).some((c) => c.kind === kind && sameName(c.name, typed))
+      ? typed
+      : "";
   // A new entry starts with an empty search.
   // biome-ignore lint/correctness/useExhaustiveDependencies: clear on each new entry only
   useEffect(() => {
@@ -191,7 +198,7 @@ export function ReviewScreen() {
                   e.preventDefault();
                   const top = shown[0];
                   if (top) void choose(top.id);
-                  else if (query.trim()) setAdding(true);
+                  else if (makeName) setAdding(true);
                 }}
               />
               <div className="review__grid">
@@ -217,14 +224,14 @@ export function ReviewScreen() {
                 <button
                   type="button"
                   className="review__tile review__tile--new"
-                  aria-label={query.trim() ? `Create “${query.trim()}”` : "New category"}
+                  aria-label={makeName ? `Create “${makeName}”` : "New category"}
                   onClick={() => setAdding(true)}
                 >
                   <span className="review__tile-icon" aria-hidden="true">
                     +
                   </span>
                   <span className="review__tile-name">
-                    {query.trim() ? `Create “${query.trim()}”` : "New category"}
+                    {makeName ? `Create “${makeName}”` : "New category"}
                   </span>
                 </button>
               </div>
@@ -259,7 +266,7 @@ export function ReviewScreen() {
             </Button>
           </div>
           <CategorySheet
-            startName={query.trim() || undefined}
+            startName={makeName || undefined}
             open={adding}
             onClose={() => setAdding(false)}
             kind={kind}
