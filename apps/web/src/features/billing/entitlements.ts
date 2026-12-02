@@ -34,6 +34,8 @@ export interface Access {
    * with no trial clock or card ask, or the holder's end: `lapsed` / `paused` together).
    */
   shared: "holder" | "covered" | null;
+  /** trial only: a tester pass the admin gave (invariant 128): no card asked. */
+  pass?: boolean;
   /** lapsed while in a split-bill group: a free guest, never closed for it (`delete_at` null) until they leave their last group (November 8, 2026). */
   split_guest: boolean;
 }
@@ -113,6 +115,7 @@ function parseAccess(raw: unknown): Access | null {
     trial_used: r.trial_used === true,
     shared: r.shared === "holder" || r.shared === "covered" ? r.shared : null,
     split_guest: r.split_guest === true,
+    pass: r.pass === true,
   };
 }
 

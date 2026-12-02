@@ -506,3 +506,39 @@
     animation: none;
   }
 }
+
+/* Tester passes (invariant 128): the admin's list and the invite box. */
+.tester-passes__add {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tester-passes__add .auth__input {
+  flex: 1;
+  min-width: 0;
+}
+.tester-passes__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.tester-passes__list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.tester-passes__who {
+  overflow-wrap: anywhere;
+}
+.tester-passes__state {
+  grid-column: 1;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.tester-passes__list li > button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
