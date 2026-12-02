@@ -51,6 +51,8 @@ LIMITS: dict[str, Limit] = {
     # Stripe's API allowance for everyone.
     "billing_stripe": Limit("billing_stripe", 30, timedelta(minutes=15)),  # per session
     "backup_upload": Limit("backup_upload", 60, timedelta(hours=1)),
+    # Send feedback (December 1, 2026): each one emails the admins.
+    "feedback": Limit("feedback", 10, timedelta(hours=1)),  # per signed-in device
     # Tester passes (December 1, 2026): the admin invites and removes up to 20 in a sitting;
     # each invite sends one email.
     "tester_pass": Limit("tester_pass", 50, timedelta(hours=24)),  # per signed-in device

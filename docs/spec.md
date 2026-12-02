@@ -627,7 +627,11 @@ While Qash is tested, the admin invites known people to use it free and send fee
 - **Paying:** while sales are for admins only (`STACKD_BILLING_OPEN` admins), a pass holder may buy too: during the pass, first charged when it ends (day 32), or after it.
 - **Starting it:** signed in with the invited inbox (a +tag or Gmail dots count as the same), the person reads the tester agreement and ticks "I understand this is an early test." The server builds the words and keeps what was ticked. Someone who already used a 3-day trial may still start a pass; someone on a paid plan has nothing to start.
 - **Ending:** the pass's end runs as a trial's end: the day-before email, then 7 days to buy or download, then the account closes and its data stays on the device. Removing a pass ends it now. Deleting the account drops the email and frees the place.
-- **Feedback:** Me → Send feedback (separate chunk).
+- **Feedback:** Me → Send feedback (below).
+
+### Send feedback (owner decision, December 1, 2026)
+
+Me → Help & legal → Send feedback: a box for the person's own words (up to 1,000 characters) and Send. Qash emails them to the team with who sent it, the screen they were on (the path only), their device and plan. The server keeps nothing. "Sent with the screen you were on" is said under the box. 10 an hour per device.
 
 ### Founding member offer (day 1)
 

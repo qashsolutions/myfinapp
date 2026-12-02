@@ -16,6 +16,7 @@ import { BackupSync } from "../../features/security/BackupSync.tsx";
 import { PasskeyHereOffer } from "../../features/security/PasskeyHereOffer.tsx";
 import { BringBackOffer } from "../../features/settings/KeptOnPhone.tsx";
 import { LookSync } from "../../features/settings/LookSync.tsx";
+import { noteScreen } from "../../lib/lastScreen.ts";
 import { useMediaQuery, WIDE_QUERY } from "../../lib/useMediaQuery.ts";
 import { MomentsHost } from "../../moments/MomentsHost.tsx";
 import { SpendingWatch } from "../../moments/SpendingWatch.tsx";
@@ -37,6 +38,7 @@ export function AppShell() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger, not an input
   useEffect(() => {
+    noteScreen(pathname);
     if (firstRender.current) {
       firstRender.current = false;
       return;

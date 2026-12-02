@@ -1422,6 +1422,7 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         });
       return json({ kind, version: Number(b.version), updated_at: now });
     }
+    if (method === "POST" && path === "/api/feedback") return new Response(null, { status: 204 });
     if (method === "GET" && path === "/api/billing/entitlements")
       return json({ ...fakeEntitlements(state.billing.plan), access: state.access });
     if (method === "GET" && path === "/api/billing/pass")

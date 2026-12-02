@@ -1155,6 +1155,12 @@ written against both.
     ends like one. Removing a pass or deleting the account ends it now, drops the email and
     frees its place. Only admins (`STACKD_ADMIN_EMAILS`) see the admin routes; anyone else
     gets 404. `test_tester_passes.py`, `tests/authz/test_billing_routes.py`
+129. **Feedback is the person's own words, sent, never kept** (December 1, 2026; owner:
+    "feedback in realtime"). Me → Help → Send feedback posts the text (≤ 1,000 characters) and
+    the last screen outside Me (a path only, `lib/lastScreen.ts`) to `POST /api/feedback`,
+    which emails the admins with the session's own account, device and plan, and stores
+    nothing: no table, no audit text. 10 an hour per device. `test_feedback.py` (nothing kept,
+    across every text column), `tests/authz/test_feedback_routes.py`, `send-feedback.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

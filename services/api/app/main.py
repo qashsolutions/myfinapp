@@ -14,6 +14,7 @@ from app.routers import (
     backup,
     billing,
     device_link,
+    feedback,
     groups,
     health,
     household,
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
     app.include_router(notifications.router)
     app.include_router(alerts.router)
     app.include_router(billing.router)
+    app.include_router(feedback.router)
     app.include_router(tester_passes.router)
     app.include_router(backup.router)
     app.include_router(household.router)

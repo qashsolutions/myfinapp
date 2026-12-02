@@ -1731,6 +1731,28 @@
         "title": "ExportProfile",
         "type": "object"
       },
+      "FeedbackIn": {
+        "properties": {
+          "screen": {
+            "default": "/",
+            "maxLength": 120,
+            "pattern": "^/[A-Za-z0-9/_\\-]*$",
+            "title": "Screen",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "FeedbackIn",
+        "type": "object"
+      },
       "FinishIn": {
         "properties": {
           "session_id": {
@@ -7011,6 +7033,40 @@
         "summary": "Start Trial",
         "tags": [
           "billing"
+        ]
+      }
+    },
+    "/api/feedback": {
+      "post": {
+        "operationId": "send_feedback_api_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Feedback",
+        "tags": [
+          "feedback"
         ]
       }
     },
