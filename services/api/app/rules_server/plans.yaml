@@ -71,8 +71,10 @@ trials:
 # invites to try Qash free while it is tested and give feedback. At most `max` passes not
 # removed; each runs Connected `days` from when it is claimed, with the plan's bank links
 # (owner: 3 each), no card asked; then it ends like a trial (the day-before email, `grace_days`
-# to export, banks revoked when nothing was ever paid).
-tester_passes: { max: 20, days: 30 }
+# to export, banks revoked when nothing was ever paid). 31 days (owner, same day: December and
+# January both have 31), so a pass holder's first charge, if they buy, is on day 32. Under
+# STACKD_BILLING_OPEN "admins" a pass holder may buy too (stripe_billing.open_for).
+tester_passes: { max: 20, days: 31 }
 
 # A renewal whose payment failed keeps the plan while it is retried, for at most `days` after
 # the first failed payment (owner decision, November 28, 2026; invariant 100), whatever the

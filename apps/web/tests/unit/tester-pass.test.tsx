@@ -7,7 +7,7 @@ import { renderApp } from "../render.tsx";
 
 /** Tester passes (owner decision, December 1, 2026; invariant 128). */
 describe("tester passes", () => {
-  it("an invited tester ticks the server's agreement and starts 30 days of Connected", async () => {
+  it("an invited tester ticks the server's agreement and starts 31 days of Connected", async () => {
     resetEntitlements();
     const user = userEvent.setup();
     const api = installFakeApi({ session: readySession() });
@@ -15,7 +15,7 @@ describe("tester passes", () => {
     api.testerPass = "waiting";
     renderApp("/budget");
     expect(await screen.findByRole("region", { name: "Tester pass" })).toHaveTextContent(
-      "Connected free for 30 days.",
+      "Connected free for 31 days.",
     );
     expect(screen.getByText("This is an early test of Qash.")).toBeInTheDocument();
     // Never a dead button: Start without the tick says what's missing.
@@ -40,12 +40,12 @@ describe("tester passes", () => {
   it("the plan screen names the pass and never asks for a card", async () => {
     resetEntitlements();
     const api = installFakeApi({ session: readySession() });
-    const ends = new Date(Date.now() + 30 * 86_400_000).toISOString();
+    const ends = new Date(Date.now() + 31 * 86_400_000).toISOString();
     api.billing = { ...api.billing, plan: "connected" };
     api.access = {
       state: "trial",
       plan: "connected",
-      days: 30,
+      days: 31,
       trial_ends_at: ends,
       card_from: ends,
       pass: true,

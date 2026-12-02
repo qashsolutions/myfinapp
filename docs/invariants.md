@@ -1138,8 +1138,9 @@ written against both.
     and again under the row lock (invariant 32). A code from one purpose still never verifies
     for another (the purpose is in its hash). `test_otp_purpose.py`, `test_otp_concurrency.py`
 128. **A tester pass is a trial the admin gives, never more** (December 1, 2026; owner: "a max
-    of 20 guest/test accts ... max of 30 days free use"). plans.yaml `tester_passes` (20 passes
-    not removed, 30 days). A pass starts only for the inbox it was made for (canonical, as
+    of 20 guest/test accts ... max of 30 days free use"; 31 days and payments from day 32, same
+    day). plans.yaml `tester_passes` (20 passes not removed, 31 days); under
+    `STACKD_BILLING_OPEN` "admins" a pass holder may buy (`stripe_billing.open_for`). A pass starts only for the inbox it was made for (canonical, as
     trials count it), after its person ticks the server's own tester agreement
     (`consent_text.tester_terms`, kept on the row); it then runs through the one access rule
     as a trial (`entitlements._own_access`, `pass`: no card asked, the plan's bank links) and

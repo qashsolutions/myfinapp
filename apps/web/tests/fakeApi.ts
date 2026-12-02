@@ -550,9 +550,9 @@ export const FAKE_TESTER_CONSENT = {
   version: "t-2026-12-01",
   points: [
     { text: "This is an early test of Qash.", icon: "term", head: "Early test" },
-    { text: "Free for 30 days. No card needed.", icon: "price", head: "Free" },
+    { text: "Free for 31 days. No card needed.", icon: "price", head: "Free" },
   ],
-  lines: ["Early test: This is an early test of Qash.", "Free: Free for 30 days. No card needed."],
+  lines: ["Early test: This is an early test of Qash.", "Free: Free for 31 days. No card needed."],
   agreement: "I understand this is an early test.",
 };
 
@@ -1427,7 +1427,7 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     if (method === "GET" && path === "/api/billing/pass")
       return json({
         state: state.testerPass,
-        days: 30,
+        days: 31,
         ends_at: null,
         consent: state.testerPass === "waiting" ? FAKE_TESTER_CONSENT : null,
       });
@@ -1438,13 +1438,13 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         return json({ detail: "consent_outdated" }, 409);
       if (JSON.stringify(c.lines) !== JSON.stringify(FAKE_TESTER_CONSENT.lines))
         return json({ detail: "consent_mismatch" }, 409);
-      const ends = new Date(Date.now() + 30 * 86_400_000).toISOString();
+      const ends = new Date(Date.now() + 31 * 86_400_000).toISOString();
       state.testerPass = "running";
       state.billing = { ...state.billing, plan: "connected" };
       state.access = {
         state: "trial",
         plan: "connected",
-        days: 30,
+        days: 31,
         trial_ends_at: ends,
         card_from: ends,
         pass: true,
