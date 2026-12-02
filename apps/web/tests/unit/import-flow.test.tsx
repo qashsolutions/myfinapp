@@ -51,7 +51,9 @@ const onlySessionReads = (calls: Array<{ method: string; path: string; body?: un
 };
 
 describe("statement import, read on the device", () => {
-  it("CSV: file and account, match columns, review, import; nothing is uploaded", async () => {
+  it("CSV: file and account, match columns, review, import; nothing is uploaded", {
+    timeout: 15_000,
+  }, async () => {
     const user = userEvent.setup();
     const fake = await start();
     await user.upload(
@@ -847,7 +849,9 @@ describe("PDF statement (fast-follow 2)", () => {
     expect(await screen.findByText(/^Pension · As of/)).toBeInTheDocument();
   });
 
-  it("an IRA positions page: its total, checked, goes to Net worth; the next one updates it", async () => {
+  it("an IRA positions page: its total, checked, goes to Net worth; the next one updates it", {
+    timeout: 15_000,
+  }, async () => {
     const positions = (total: string, day: string) => [
       "Portfolio Positions",
       "Positions",

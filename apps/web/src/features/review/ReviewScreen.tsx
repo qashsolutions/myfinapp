@@ -12,8 +12,9 @@ import { useDb } from "../../data/DbProvider.tsx";
 import type { Entry } from "../../data/db.ts";
 import { cleanDescription } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
+import { CategoryIcon } from "../categories/CategoryIcon.tsx";
 import { CategorySheet } from "../categories/CategorySheet.tsx";
-import { CATEGORY_HINT } from "../categories/hints.ts";
+import { CATEGORY_HINT, findCategories } from "../categories/hints.ts";
 import { markTransfers } from "../entries/transfers.ts";
 import { showUndo } from "../entries/undoToast.ts";
 import { accountLabel, useLookups } from "../entries/useEntries.ts";
@@ -45,6 +46,8 @@ export function ReviewScreen() {
   const [alike, setAlike] = useState(0);
   const [remember, setRemember] = useState(true);
   const [adding, setAdding] = useState(false);
+  // Find a category (December 1, 2026): the tiles narrow as the person types.
+  const [query, setQuery] = useState("");
 
   // The merchant with the most rows first: one answer sorts the most (November 30, 2026).
   const waiting = byMerchantSize((queue ?? []).filter((e) => !skipped.includes(e.id)));
@@ -86,6 +89,16 @@ export function ReviewScreen() {
     () => (categories ?? []).filter((c) => c.kind === kind && !c.hidden),
     [categories, kind],
   );
+  // What was picked before for this merchant leads; then the search narrows the rest.
+  const shown = findCategories(
+    [...choices].sort((a, b) => (a.id === before ? -1 : b.id === before ? 1 : 0)),
+    query,
+  );
+  // A new entry starts with an empty search.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: clear on each new entry only
+  useEffect(() => {
+    setQuery("");
+  }, [current?.id]);
 
   async function choose(categoryId: string) {
     if (!current) return;
@@ -164,27 +177,60 @@ export function ReviewScreen() {
                 ? ` · “${current.raw_description}”`
                 : ""}
             </p>
-            <fieldset className="chips review__chips" style={{ border: 0, margin: 0, padding: 0 }}>
+            <fieldset className="review__pick" style={{ border: 0, margin: 0, padding: 0 }}>
               <legend className="review__ask">Which category?</legend>
-              {choices.map((c) => (
+              <input
+                type="search"
+                className="sk-input review__search"
+                placeholder="Find a category, like gas or lunch"
+                aria-label="Find a category"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  const top = shown[0];
+                  if (top) void choose(top.id);
+                  else if (query.trim()) setAdding(true);
+                }}
+              />
+              <div className="review__grid">
+                {shown.map((c) => (
+                  <button
+                    type="button"
+                    key={c.id}
+                    className={`review__tile${before === c.id ? " review__tile--before" : ""}`}
+                    aria-label={before === c.id ? `${c.name}, picked before` : c.name}
+                    onClick={() => void choose(c.id)}
+                  >
+                    <span className="review__tile-icon">
+                      <CategoryIcon id={c.id} />
+                    </span>
+                    <span className="review__tile-text">
+                      <span className="review__tile-name">{c.name}</span>
+                      <span className="review__hint">
+                        {before === c.id ? "picked before" : (CATEGORY_HINT[c.id] ?? "")}
+                      </span>
+                    </span>
+                  </button>
+                ))}
                 <button
                   type="button"
-                  key={c.id}
-                  className={`chip-option review__choice${before === c.id ? " review__choice--before" : ""}`}
-                  aria-label={before === c.id ? `${c.name}, picked before` : c.name}
-                  onClick={() => void choose(c.id)}
+                  className="review__tile review__tile--new"
+                  aria-label={query.trim() ? `Create “${query.trim()}”` : "New category"}
+                  onClick={() => setAdding(true)}
                 >
-                  <span>{c.name}</span>
-                  {before === c.id ? (
-                    <span className="review__hint">picked before</span>
-                  ) : CATEGORY_HINT[c.id] ? (
-                    <span className="review__hint">{CATEGORY_HINT[c.id]}</span>
-                  ) : null}
+                  <span className="review__tile-icon" aria-hidden="true">
+                    +
+                  </span>
+                  <span className="review__tile-name">
+                    {query.trim() ? `Create “${query.trim()}”` : "New category"}
+                  </span>
                 </button>
-              ))}
-              <button type="button" className="chip-option" onClick={() => setAdding(true)}>
-                + New
-              </button>
+              </div>
+              {query.trim() && shown.length === 0 ? (
+                <p className="review__hint">No match. Make it your own category.</p>
+              ) : null}
             </fieldset>
             <Toggle
               label={
@@ -213,6 +259,7 @@ export function ReviewScreen() {
             </Button>
           </div>
           <CategorySheet
+            startName={query.trim() || undefined}
             open={adding}
             onClose={() => setAdding(false)}
             kind={kind}

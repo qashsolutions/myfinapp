@@ -67,3 +67,61 @@
   border-color: var(--c-a1);
   box-shadow: 0 0 0 1px var(--c-a1);
 }
+
+/* Find a category and the tiles (December 1, 2026: "a search bar ... too rudimentary"). */
+.review__pick {
+  display: grid;
+  gap: 10px;
+}
+.review__search {
+  width: 100%;
+  min-height: 44px;
+}
+.review__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+.review__tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  min-height: 56px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-card);
+  color: var(--c-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.review__tile:hover,
+.review__tile:focus-visible {
+  border-color: var(--c-a1);
+}
+.review__tile--before {
+  border-color: var(--c-a1);
+  box-shadow: 0 0 0 1px var(--c-a1);
+}
+.review__tile--new {
+  border-style: dashed;
+}
+.review__tile-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--c-link);
+  background: color-mix(in srgb, var(--c-a1) 14%, var(--c-card));
+  font-weight: 700;
+}
+.review__tile-text {
+  display: grid;
+  min-width: 0;
+}
+.review__tile-name {
+  font-weight: 600;
+}
