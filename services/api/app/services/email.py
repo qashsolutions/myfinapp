@@ -106,6 +106,10 @@ def security_link() -> str:
     return f"{get_settings().origins[0].rstrip('/')}/me/security"
 
 
+# What Qash is, under the logo in every email (owner, December 2, 2026).
+TAGLINE = "Personal budgeting and financial management. Privacy first, zero AI, no ads ever."
+
+
 def render_html(message: Message) -> str:
     """The Qash layout every email shares: the logo carried inside the email (cid, nothing
     fetched), the subject as the heading, the words, any table and buttons, a short footer.
@@ -159,7 +163,10 @@ def render_html(message: Message) -> str:
         f'<tr><td style="padding:28px 28px 8px">'
         f'<a href="{html.escape(app_link(), quote=True)}" style="display:inline-block">'
         f'<img src="cid:{LOGO_CID}" width="104" height="31" alt="Qash" '
-        f'style="display:block;border:0"></a></td></tr>'
+        f'style="display:block;border:0"></a>'
+        f"<p style=\"margin:8px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',"
+        f'Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.4;color:{SUB}">'
+        f"{html.escape(TAGLINE)}</p></td></tr>"
         f'<tr><td style="padding:12px 28px 12px;font-family:-apple-system,BlinkMacSystemFont,'
         f"'Segoe UI',Roboto,Helvetica,Arial,sans-serif\">"
         f'<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:{INK}">'
@@ -935,10 +942,12 @@ def tester_pass_message(to: str, link: str, *, days: int) -> Message:
         to=to,
         subject="You're invited to test Qash",
         text=(
-            f"You're invited to try Qash free for {days} days, while we test it. No card "
+            f"Qash: {TAGLINE}\n\n"
+            f"You're invited to try Qash free for {days} days while we test it. No card "
             "needed.\n\n"
             f"Install it here, then sign up with this email address ({to}):\n{link}\n\n"
-            "Please tell us what works and what doesn't: Me, then Send feedback.\n"
+            "Please tell us what works and what doesn't. In the app, tap the round button "
+            "with your initial, then Help & legal, then Send feedback.\n"
         ),
     )
 
