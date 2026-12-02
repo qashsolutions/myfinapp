@@ -203,3 +203,14 @@ def test_deleting_the_account_removes_the_email_and_frees_the_place() -> None:
         row = db.scalar(select(Pass).where(Pass.claimed_by == uuid.UUID(tester_id)))
         assert row is not None and row.email == "removed"
     assert boss.get("/api/billing/passes").json()["left"] == left + 1
+
+
+def test_the_admin_can_invite_all_twenty_in_one_sitting() -> None:
+    """The invite limit is the passes' own (50 a day), not the tester plan's 10."""
+    boss, _ = admin()
+    for i in range(12):
+        r = boss.post(
+            "/api/billing/passes", json={"email": f"sitting{i}.{uuid.uuid4().hex[:6]}@example.com"}
+        )
+        assert r.status_code in (200, 409), r.text
+        assert r.status_code != 429
