@@ -907,6 +907,28 @@ def tester_plan_message(to: str, link: str, *, plan: str | None, done_on: str) -
     )
 
 
+def feedback_message(
+    to: str,
+    text: str,
+    *,
+    from_email: str,
+    name: str | None,
+    screen: str,
+    device: str | None,
+    plan: str,
+) -> Message:
+    """Send feedback (invariant 129): a person's own words to the admins, with where they were."""
+    who = f"{name} ({from_email})" if name else from_email
+    rows = (("From", who), ("Screen", screen), ("Device", device or "Unknown"), ("Plan", plan))
+    return Message(
+        to=to,
+        subject=f"Qash feedback from {name or from_email}",
+        text="\n".join(f"{k}: {v}" for k, v in rows) + f"\n\n{text}\n",
+        rows=rows,
+        html_text=text,
+    )
+
+
 def plan_resumed_message(to: str, link: str) -> Message:
     return Message(
         to=to,

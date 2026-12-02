@@ -142,3 +142,19 @@ fieldset.alert-type__when {
   margin-bottom: 8px;
   font-weight: 600;
 }
+
+/* Send feedback (invariant 129). */
+.feedback {
+  display: grid;
+  gap: 12px;
+}
+.feedback__text {
+  resize: vertical;
+  min-height: 120px;
+  font: inherit;
+}
+.feedback__hint {
+  margin: 0;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}

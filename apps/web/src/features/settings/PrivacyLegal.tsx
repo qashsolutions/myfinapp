@@ -1,6 +1,7 @@
 import { Card, List, ListRow } from "@stackd/ui";
 import { useState } from "react";
 import { SITE_URL } from "../../lib/brand.ts";
+import { SendFeedback } from "./SendFeedback.tsx";
 
 /** Settings → Privacy & legal: policy and terms open as web pages; the rest is in-app. */
 export function PrivacyLegal() {
@@ -16,6 +17,7 @@ export function PrivacyLegal() {
         <ListRow label="Terms of service" href={`${site}/terms`} />
         <ListRow label="Data we never collect" onClick={() => setShowNever((v) => !v)} chevron />
         <ListRow label="Open-source licenses" href={`${site}/licenses`} />
+        <SendFeedback />
         <ListRow
           label="Help & contact"
           sublabel="support@qash.solutions · replies in 5 to 7 business days"

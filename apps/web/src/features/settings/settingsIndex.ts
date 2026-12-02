@@ -345,6 +345,12 @@ export const ENTRIES: SettingEntry[] = [
     path: "/me/help",
     words: "help support contact question problem",
   },
+  {
+    label: "Send feedback",
+    group: "help",
+    path: "/me/help",
+    words: "feedback idea bug suggestion report tell",
+  },
   { label: "Privacy policy", group: "help", path: "/me/help", words: "privacy policy" },
   { label: "Terms of service", group: "help", path: "/me/help", words: "terms conditions legal" },
   {

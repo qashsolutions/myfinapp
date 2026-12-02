@@ -51,6 +51,8 @@ LIMITS: dict[str, Limit] = {
     # Stripe's API allowance for everyone.
     "billing_stripe": Limit("billing_stripe", 30, timedelta(minutes=15)),  # per session
     "backup_upload": Limit("backup_upload", 60, timedelta(hours=1)),
+    # Send feedback (December 1, 2026): each one emails the admins.
+    "feedback": Limit("feedback", 10, timedelta(hours=1)),  # per signed-in device
     "link_start": Limit("link_start", 10, timedelta(hours=1)),
     "link_sync": Limit("link_sync", 120, timedelta(hours=1)),  # pages of a big first sync
     # "Link with your phone" (October 19, 2026): 3 requests an hour per IP is the owner's figure;

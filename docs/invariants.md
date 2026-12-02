@@ -1137,6 +1137,12 @@ written against both.
     and purpose (`otp._latest`), while a lockout is read across every purpose (`_locked_until`)
     and again under the row lock (invariant 32). A code from one purpose still never verifies
     for another (the purpose is in its hash). `test_otp_purpose.py`, `test_otp_concurrency.py`
+129. **Feedback is the person's own words, sent, never kept** (December 1, 2026; owner:
+    "feedback in realtime"). Me → Help → Send feedback posts the text (≤ 1,000 characters) and
+    the last screen outside Me (a path only, `lib/lastScreen.ts`) to `POST /api/feedback`,
+    which emails the admins with the session's own account, device and plan, and stores
+    nothing: no table, no audit text. 10 an hour per device. `test_feedback.py` (nothing kept,
+    across every text column), `tests/authz/test_feedback_routes.py`, `send-feedback.test.tsx`
 127. **One category per name** (December 1, 2026; owner: "snacks should roll up under groceries.
     ensure any small case and mixed case is merged"). Names match with case ignored, spaces
     folded and a plural read as one ("-ies" as "-y", else a trailing "s" past three letters):
