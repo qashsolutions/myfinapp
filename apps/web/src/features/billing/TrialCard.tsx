@@ -38,7 +38,8 @@ export function TrialCard({ now = new Date() }: { now?: Date }) {
       </svg>
       <div className="trial-card__text">
         <p className="trial-card__title">
-          {name} trial · {left} {left === 1 ? "day" : "days"} left
+          {access.pass ? "Tester pass" : `${name} trial`} · {left} {left === 1 ? "day" : "days"}{" "}
+          left
         </p>
         <p className="trial-card__sub">
           {askCard
