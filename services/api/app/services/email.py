@@ -300,19 +300,30 @@ SHARED_NOTE = (
 
 
 def plan_ending_message(
-    to: str, end: str, link: str, trial: bool, *, shared: bool = False, banks: bool = False
+    to: str,
+    end: str,
+    link: str,
+    trial: bool,
+    *,
+    shared: bool = False,
+    banks: bool = False,
+    tester: bool = False,
 ) -> Message:
     """The day before a free trial or a cancelled plan ends (owner decision, October 14, 2026;
     friendly, not a warning: October 20, 2026). `banks`: a trial with nothing ever paid that
-    holds a linked bank, which goes when it ends (invariant 99)."""
+    holds a linked bank, which goes when it ends (invariant 99). `tester`: the trial is a tester
+    pass, so the note thanks them and asks for feedback (owner sign-off, December 2, 2026)."""
     what = "Your free trial" if trial else "Your Qash plan"
     if shared:
         what = "Your shared free trial" if trial else "Your shared Qash plan"
+    if tester:
+        what = "Your Qash tester pass"
     return Message(
         to=to,
         subject=f"{what} wraps up on {end}",
         text=(
             f"Hi! {what} wraps up on {end}.\n\n"
+            + ("Thank you for testing Qash.\n\n" if tester else "")
             + (SHARED_NOTE if shared else "")
             + f"Want to keep going? Pick a plan here:\n{link}\n\n"
             "No pressure. If you don't, you'll have 7 more days to choose a plan or download "
@@ -321,6 +332,12 @@ def plan_ending_message(
                 "\nIf you don't pick a plan, your linked bank is disconnected when it ends. The "
                 "accounts and entries on your device stay, and linking it again takes a minute.\n"
                 if banks
+                else ""
+            )
+            + (
+                "\nAnything you'd change? Open Me, then Help & legal, then Send feedback. It "
+                "comes straight to us.\n"
+                if tester
                 else ""
             )
         ),
