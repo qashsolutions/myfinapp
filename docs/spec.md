@@ -623,9 +623,10 @@ Rules:
 While Qash is tested, the admin invites known people to use it free and send feedback.
 
 - **Who and how many:** at most 20 passes not removed (plans.yaml `tester_passes.max`). The admin adds an email under Me → Plan → Tester tools; Qash emails that address the install link.
-- **What a pass gives:** Connected for 30 days (`tester_passes.days`) from when its person starts it, with Connected's 3 bank links, no card asked and no Stripe.
+- **What a pass gives:** Connected for 31 days (`tester_passes.days`; December and January both have 31) from when its person starts it, with Connected's 3 bank links, no card asked.
+- **Paying:** while sales are for admins only (`STACKD_BILLING_OPEN` admins), a pass holder may buy too: during the pass, first charged when it ends (day 32), or after it.
 - **Starting it:** signed in with the invited inbox (a +tag or Gmail dots count as the same), the person reads the tester agreement and ticks "I understand this is an early test." The server builds the words and keeps what was ticked. Someone who already used a 3-day trial may still start a pass; someone on a paid plan has nothing to start.
-- **Ending:** day 30 runs as a trial's end: the day-before email, then 7 days to buy or download, then the account closes and its data stays on the device. Removing a pass ends it now. Deleting the account drops the email and frees the place.
+- **Ending:** the pass's end runs as a trial's end: the day-before email, then 7 days to buy or download, then the account closes and its data stays on the device. Removing a pass ends it now. Deleting the account drops the email and frees the place.
 - **Feedback:** Me → Send feedback (separate chunk).
 
 ### Founding member offer (day 1)

@@ -1,6 +1,6 @@
 """Tester passes (owner decision, December 1, 2026; invariant 128): the admin invites up to 20
 known people by email; each, signed in with that inbox, ticks the tester agreement and gets
-Connected free for 30 days with its 3 bank links and no card asked, then it ends like a trial.
+Connected free for 31 days with its 3 bank links and no card asked, then it ends like a trial.
 Anyone but an admin gets 404 on the admin routes."""
 
 import uuid
@@ -63,7 +63,7 @@ def test_the_admin_routes_do_not_exist_for_anyone_else() -> None:
     assert client.get("/api/billing/pass").json()["state"] == "none"
 
 
-def test_an_invited_person_gets_connected_for_30_days_with_3_banks_and_no_card() -> None:
+def test_an_invited_person_gets_connected_for_31_days_with_3_banks_and_no_card() -> None:
     boss, _ = admin()
     tester, tester_id, email = person()
     before = boss.get("/api/billing/passes").json()
@@ -73,12 +73,12 @@ def test_an_invited_person_gets_connected_for_30_days_with_3_banks_and_no_card()
     row = next(p for p in r.json()["passes"] if p["email"] == email.lower())
     assert row["state"] == "invited"
     told = outbox()[-1]
-    assert told.to == email.lower() and "/install" in told.text and "30 days" in told.text
+    assert told.to == email.lower() and "/install" in told.text and "31 days" in told.text
 
     ent = tester.post("/api/billing/pass/claim", json={"consent": consent(tester)}).json()
     assert ent["plan"] == "connected" and ent["bank_links_max"] == 3
     acc = ent["access"]
-    assert (acc["state"], acc["pass"], acc["days"]) == ("trial", True, 30)
+    assert (acc["state"], acc["pass"], acc["days"]) == ("trial", True, 31)
     assert acc["card_from"] == acc["trial_ends_at"]  # never asks for a card
     assert tester.get("/api/billing/pass").json()["state"] == "running"
     # Claiming again changes nothing.
@@ -97,7 +97,7 @@ def test_an_invited_person_gets_connected_for_30_days_with_3_banks_and_no_card()
 def consent_for_running() -> dict:
     from app.services import consent_text  # noqa: PLC0415
 
-    t = consent_text.tester_terms(days=30, grace_days=7)
+    t = consent_text.tester_terms(days=31, grace_days=7)
     return {
         "version": consent_text.TESTER_VERSION,
         "lines": t.lines,
@@ -126,7 +126,7 @@ def test_someone_who_used_a_trial_may_still_take_a_pass() -> None:
     assert tester.post("/api/billing/trial", json={"plan": "private"}).status_code == 200
     boss.post("/api/billing/passes", json={"email": email})
     ent = tester.post("/api/billing/pass/claim", json={"consent": consent(tester)}).json()
-    assert ent["plan"] == "connected" and ent["access"]["days"] == 30
+    assert ent["plan"] == "connected" and ent["access"]["days"] == 31
 
 
 def test_someone_elses_pass_is_not_mine() -> None:
@@ -214,3 +214,21 @@ def test_the_admin_can_invite_all_twenty_in_one_sitting() -> None:
         )
         assert r.status_code in (200, 409), r.text
         assert r.status_code != 429
+
+
+def test_a_pass_holder_may_buy_while_sales_are_for_admins_only() -> None:
+    """Owner, December 1, 2026: payments for testers from day 32. Under "admins" a pass
+    holder sees the plans to buy; someone without a pass still doesn't."""
+    boss, _ = admin()
+    tester, _, email = person()
+    plain, _, _ = person()
+    saved = get_settings().billing_open
+    get_settings().billing_open = "admins"
+    try:
+        assert tester.get("/api/billing").json()["available"] is False  # invited, not started
+        boss.post("/api/billing/passes", json={"email": email})
+        tester.post("/api/billing/pass/claim", json={"consent": consent(tester)})
+        assert tester.get("/api/billing").json()["available"] is True
+        assert plain.get("/api/billing").json()["available"] is False
+    finally:
+        get_settings().billing_open = saved

@@ -277,7 +277,7 @@ def _out(db: DbSession, caller: Caller) -> BillingOut:
         ends_at=sub.ends_at if sub else None,
         cancel_at_period_end=bool(sub.cancel_at_period_end) if sub else False,
         # Open to buy, or already paying through Stripe (so a plan can always be managed).
-        available=stripe_billing.open_for(caller.user)
+        available=stripe_billing.open_for(db, caller.user)
         or (stripe_billing.configured() and bool(sub and sub.customer_id)),
         # Any Stripe customer on file, so receipts stay reachable after a plan ends.
         has_customer=_latest_customer(db, caller, sub) is not None,
@@ -452,7 +452,7 @@ def checkout(
     request: Request,
     db: Annotated[DbSession, Depends(get_db)],
 ) -> UrlOut:
-    if not stripe_billing.open_for(caller.user):
+    if not stripe_billing.open_for(db, caller.user):
         # Not on sale (STACKD_BILLING_OPEN): no payment page, whatever keys are set.
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="billing_unavailable")
     if body.plan != "founding" and body.interval is None:

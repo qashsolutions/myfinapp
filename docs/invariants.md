@@ -1146,8 +1146,9 @@ written against both.
     listed, on every open (`mergeSameNames` in `DbProvider`), moving their entries, rules, plan
     lines and goals. `category-same-name.test.ts`
 128. **A tester pass is a trial the admin gives, never more** (December 1, 2026; owner: "a max
-    of 20 guest/test accts ... max of 30 days free use"). plans.yaml `tester_passes` (20 passes
-    not removed, 30 days). A pass starts only for the inbox it was made for (canonical, as
+    of 20 guest/test accts ... max of 30 days free use"; 31 days and payments from day 32, same
+    day). plans.yaml `tester_passes` (20 passes not removed, 31 days); under
+    `STACKD_BILLING_OPEN` "admins" a pass holder may buy (`stripe_billing.open_for`). A pass starts only for the inbox it was made for (canonical, as
     trials count it), after its person ticks the server's own tester agreement
     (`consent_text.tester_terms`, kept on the row); it then runs through the one access rule
     as a trial (`entitlements._own_access`, `pass`: no card asked, the plan's bank links) and
