@@ -39,6 +39,7 @@ from app.rules_server.entitlements import (
     founding_taken,
     household_pair,
     is_tester,
+    live_pass,
     load_plans,
     purchase_conflict,
     release_split_pauses,
@@ -118,14 +119,16 @@ def configured() -> bool:
     )
 
 
-def open_for(user: User) -> bool:
-    """May this person start a purchase? Stripe set up and STACKD_BILLING_OPEN letting them."""
+def open_for(db: DbSession, user: User) -> bool:
+    """May this person start a purchase? Stripe set up and STACKD_BILLING_OPEN letting them.
+    "admins" also lets in anyone given a tester pass (owner decision, December 1, 2026;
+    invariant 128): they may buy during the pass, first charged when it ends, or after it."""
     if not configured():
         return False
     s = get_settings()
     mode = s.billing_open or ("off" if s.env == "prod" else "everyone")
     if mode == "admins":
-        return is_tester(user)
+        return is_tester(user) or live_pass(db, user) is not None
     return mode == "everyone"
 
 

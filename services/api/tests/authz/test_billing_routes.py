@@ -73,7 +73,7 @@ def test_a_tester_pass_is_only_its_inboxs_and_only_an_admin_manages_them() -> No
     try:
         r = boss.post("/api/billing/passes", json={"email": tester_email})
         pid = next(p["id"] for p in r.json()["passes"] if p["email"] == tester_email)
-        terms = consent_text.tester_terms(days=30, grace_days=7)
+        terms = consent_text.tester_terms(days=31, grace_days=7)
         body = {
             "consent": {
                 "version": consent_text.TESTER_VERSION,
