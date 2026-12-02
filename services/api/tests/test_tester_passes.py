@@ -245,3 +245,27 @@ def test_every_email_says_what_qash_is_under_the_logo() -> None:
     assert "Privacy first, zero AI, no ads ever." in page
     assert page.index("Privacy first") < page.index("<h1")
     assert m.text.startswith(f"Qash: {TAGLINE}")
+
+
+def test_the_day_before_a_pass_ends_the_email_thanks_the_tester() -> None:
+    """Owner sign-off, December 2, 2026: a tester's day-before note says tester pass, thanks
+    them and points at Send feedback; a plain trial's note is unchanged."""
+    from app.jobs import plan_lifecycle  # noqa: PLC0415
+
+    boss, _ = admin()
+    tester, tester_id, email = person()
+    boss.post("/api/billing/passes", json={"email": email})
+    tester.post("/api/billing/pass/claim", json={"consent": consent(tester)})
+    now = datetime.now(UTC)
+    with get_session_factory()() as db:
+        user = db.get(User, uuid.UUID(tester_id))
+        assert user is not None
+        user.trial_ends_at = now + timedelta(hours=20)
+        db.commit()
+        assert plan_lifecycle.run(db, now=now, only={uuid.UUID(tester_id)})["ending_soon"] == 1
+    note = [m for m in outbox() if m.to == email.lower()][-1]
+    assert note.subject.startswith("Your Qash tester pass wraps up on")
+    assert "Thank you for testing" in note.text
+    assert "Help & legal, then Send feedback" in note.text
+    assert "/me/plan" in note.text and "7 more days" in note.text
+    assert "free trial" not in note.text and "$" not in note.text

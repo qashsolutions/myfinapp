@@ -31,7 +31,7 @@ month_review:
   show_days: 7
   debt_add_cents: 5000
   one_change_order: [over_plan, subscription_check, debt_interest]
-# A suggested budget (owner, December 2, 2026; values proposed, awaiting sign-off): from the
+# A suggested budget (owner, December 2, 2026; values signed off by the owner, December 2, 2026): from the
 # last `months` whole months, each category's average to the dollar (`budget.suggest`); at most
 # `max_trims` trims on the biggest wants, each at most `trim_max_bps` of its plan, in steps of
 # `step_cents`, to reach the saving share of the person's split.
