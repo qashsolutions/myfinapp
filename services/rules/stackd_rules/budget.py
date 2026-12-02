@@ -9,6 +9,9 @@ Zero-based         left to assign = take-home − sum(planned lines); negative =
 Kept this month    take-home − total spent month-to-date, floored at 0.
 Monthly take-home  from a paycheck amount and its frequency, rounded half-even once.
 Pace               the highest level of its plan each line's spending reached this month.
+Suggest            a budget from the person's own whole months: each category's monthly
+                   average rounded to the dollar, the saving target from their split, and up
+                   to a few trims on the biggest wants that would close the gap to it.
 
 Entries and lines are passed in with their category's bucket, so the rule stays pure.
 """
@@ -277,3 +280,114 @@ def pace(month: str, as_of: str, lines: list, levels_bps: list) -> dict:
             }
         )
     return {"month": month, "days_left": (end - day).days + 1, "items": items}
+
+
+def _suggest_config(raw: object) -> tuple[int, int, int]:
+    if not isinstance(raw, dict):
+        raise RuleError("invalid_config")
+    trim_max = raw.get("trim_max_bps")
+    step = raw.get("step_cents")
+    most = raw.get("max_trims")
+    for v in (trim_max, step, most):
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise RuleError("invalid_config")
+    if not 0 <= trim_max <= 10000 or step <= 0 or most < 0:
+        raise RuleError("invalid_config")
+    return trim_max, step, most
+
+
+def suggest(
+    categories: list, take_home_cents: int, config: dict, split_bps: dict | None = None
+) -> dict:
+    """A suggested budget (owner, December 2, 2026: "suggesting, recommending and not just
+    pulling data"). Each expense category's average over the whole months given (every list the
+    same length, one number per month) is planned rounded half-even to the dollar. The saving
+    target is the split's save share of take-home (`targets_split`, 50/30/20 by default).
+    Saving as planned = the save lines plus whatever is left unplanned; `short_cents` is how far
+    that falls below the target, never negative. Trims: the wants with something planned, the
+    biggest first (ties by id, code-point order), at most `max_trims`, each cut by at most
+    `trim_max_bps` of its plan rounded half-even to `step_cents`, and by no more than what is
+    still short rounded up to a step; a cut of 0 is skipped. Lines keep their input order."""
+    total = _int(take_home_cents)
+    if total <= 0:
+        raise RuleError("invalid_amount")
+    trim_max, step, most = _suggest_config(config)
+    weights = [5000, 3000, 2000] if split_bps is None else _split(split_bps)
+    save_target = money.allocate(total, weights, remainder_to=2)[2]
+    if not isinstance(categories, list):
+        raise RuleError("invalid_lines")
+    months: int | None = None
+    seen: set[str] = set()
+    lines = []
+    sums = {"need": 0, "want": 0, "save": 0}
+    for raw in categories:
+        if not isinstance(raw, dict) or not isinstance(raw.get("category_id"), str):
+            raise RuleError("invalid_line")
+        bucket = _bucket(raw.get("bucket"))
+        if bucket is None:
+            raise RuleError("invalid_bucket")
+        cents = raw.get("months_cents")
+        if not isinstance(cents, list) or not cents:
+            raise RuleError("invalid_months")
+        values = [_int(c) for c in cents]
+        if any(v < 0 for v in values):
+            raise RuleError("invalid_amount")
+        if months is None:
+            months = len(values)
+        elif len(values) != months:
+            raise RuleError("invalid_months")
+        if raw["category_id"] in seen:
+            raise RuleError("duplicate_line")
+        seen.add(raw["category_id"])
+        avg = money.round_div(sum(values), len(values))
+        planned = money.round_div(avg, 100) * 100
+        sums[bucket] += planned
+        lines.append(
+            {
+                "category_id": raw["category_id"],
+                "bucket": bucket,
+                "avg_cents": avg,
+                "planned_cents": planned,
+            }
+        )
+    planned_total = sums["need"] + sums["want"] + sums["save"]
+    left = total - planned_total
+    short = max(0, save_target - (sums["save"] + max(0, left)))
+    remaining = short
+    trims = []
+    wants = sorted(
+        (ln for ln in lines if ln["bucket"] == "want" and ln["planned_cents"] > 0),
+        key=lambda ln: (-ln["planned_cents"], ln["category_id"]),
+    )
+    for ln in wants:
+        if remaining <= 0 or len(trims) >= most:
+            break
+        cap = money.round_div(ln["planned_cents"] * trim_max, 10000 * step) * step
+        need = -(-remaining // step) * step
+        cut = min(cap, need, ln["planned_cents"])
+        if cut <= 0:
+            continue
+        trims.append(
+            {
+                "category_id": ln["category_id"],
+                "from_cents": ln["planned_cents"],
+                "to_cents": ln["planned_cents"] - cut,
+                "cut_cents": cut,
+                "yearly_cents": cut * 12,
+            }
+        )
+        remaining = max(0, remaining - cut)
+    return {
+        "months": months or 0,
+        "lines": [
+            {k: ln[k] for k in ("category_id", "avg_cents", "planned_cents")} for ln in lines
+        ],
+        "needs_cents": sums["need"],
+        "wants_cents": sums["want"],
+        "save_cents": sums["save"],
+        "left_cents": left,
+        "save_target_cents": save_target,
+        "short_cents": short,
+        "trims": trims,
+        "short_after_cents": remaining,
+    }

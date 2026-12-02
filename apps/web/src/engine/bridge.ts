@@ -497,6 +497,42 @@ export async function budgetPace(
   });
 }
 
+/** budget.suggest (RULES_VERSION 0.59.0): a budget from the person's own whole months. */
+export interface BudgetSuggestion {
+  months: number;
+  lines: Array<{ category_id: string; avg_cents: number; planned_cents: number }>;
+  needs_cents: number;
+  wants_cents: number;
+  save_cents: number;
+  left_cents: number;
+  save_target_cents: number;
+  short_cents: number;
+  trims: Array<{
+    category_id: string;
+    from_cents: number;
+    to_cents: number;
+    cut_cents: number;
+    yearly_cents: number;
+  }>;
+  short_after_cents: number;
+}
+
+export async function budgetSuggest(
+  categories: Array<{
+    category_id: string;
+    bucket: "need" | "want" | "save";
+    months_cents: number[];
+  }>,
+  takeHomeCents: number,
+  config: { trim_max_bps: number; step_cents: number; max_trims: number },
+): Promise<BudgetSuggestion> {
+  return engine.call<BudgetSuggestion>("budget.suggest", {
+    categories,
+    take_home_cents: takeHomeCents,
+    config,
+  });
+}
+
 /** money.round_div: the one half-even division, for averages shown on screen. */
 export async function roundDiv(numerator: number, denominator: number): Promise<number> {
   const { cents } = await engine.call<{ cents: number }>("money.round_div", {

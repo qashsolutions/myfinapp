@@ -1,0 +1,17 @@
+{
+  "categories": [
+    {
+      "category_id": "x",
+      "bucket": "fun",
+      "months_cents": [
+        1
+      ]
+    }
+  ],
+  "take_home_cents": 300000,
+  "config": {
+    "trim_max_bps": 2500,
+    "step_cents": 500,
+    "max_trims": 3
+  }
+}

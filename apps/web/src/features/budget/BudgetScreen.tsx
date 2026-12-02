@@ -17,6 +17,7 @@ import { AdjustBudgetAlerts } from "./BudgetAlertOptions.tsx";
 import { BudgetSetup } from "./BudgetSetup.tsx";
 import { paceLines, useBudgetPace } from "./pace.ts";
 import { BUCKET_LABELS, RuleView } from "./RuleView.tsx";
+import { SuggestedBudget } from "./SuggestedBudget.tsx";
 import { useAlertMarks } from "./useAlertMarks.ts";
 import { monthKey, useBudget } from "./useBudget.ts";
 import { ZeroBasedView } from "./ZeroBasedView.tsx";
@@ -41,6 +42,8 @@ export function BudgetScreen() {
   const lastMonth = monthView.previousPartial ? null : monthView.previous;
   const lookups = useLookups();
   const [editing, setEditing] = useState<"pay" | "method" | null>(null);
+  // "Set up my own" instead of the suggested budget.
+  const [ownSetup, setOwnSetup] = useState(false);
   const [insight, setInsight] = useState<{
     title: string;
     kind: string | null;
@@ -121,13 +124,29 @@ export function BudgetScreen() {
           <Card>
             <p>No budget for {month} yet. Budgets are set up from the current month.</p>
           </Card>
+        ) : !view.budget && !editing && !ownSetup ? (
+          // A budget suggested from their own months first (invariant 130); the usual setup
+          // when there's no whole month yet, or when they'd rather set up their own.
+          <SuggestedBudget
+            month={monthKey(asOf)}
+            monthStart={view.bounds.start}
+            onSetUpOwn={() => setOwnSetup(true)}
+            fallback={
+              <BudgetSetup
+                month={monthKey(asOf)}
+                step="pay"
+                existing={null}
+                onDone={() => setEditing(null)}
+              />
+            }
+          />
         ) : (
           <BudgetSetup
             month={monthKey(asOf)}
             step={editing ?? "pay"}
             existing={existing}
             onDone={() => setEditing(null)}
-            onCancel={view.budget ? () => setEditing(null) : undefined}
+            onCancel={view.budget ? () => setEditing(null) : () => setOwnSetup(false)}
           />
         )}
         {!view.budget && !isCurrentMonth ? (

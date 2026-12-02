@@ -208,6 +208,12 @@ def _budget_pace(month: str, as_of: str, lines: list, levels_bps: list) -> dict:
     return budget.pace(month, as_of, lines, levels_bps)
 
 
+def _budget_suggest(
+    categories: list, take_home_cents: int, config: dict, split_bps: dict | None = None
+) -> dict:
+    return budget.suggest(categories, take_home_cents, config, split_bps)
+
+
 def _goals_progress(goal: dict, events: list, as_of: str) -> dict:
     return goals.progress(goal, events, as_of)
 
@@ -588,6 +594,7 @@ _BARE: dict[str, Rule] = {
     "budget.monthly_take_home": _budget_monthly_take_home,
     "budget.summary": _budget_summary,
     "budget.pace": _budget_pace,
+    "budget.suggest": _budget_suggest,
     "goals.progress": _goals_progress,
     "goals.spend_less_baseline": _goals_spend_less_baseline,
     "goals_custom.jar": _goals_custom_jar,

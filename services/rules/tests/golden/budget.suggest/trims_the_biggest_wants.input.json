@@ -1,0 +1,64 @@
+{
+  "categories": [
+    {
+      "category_id": "cat-rent",
+      "bucket": "need",
+      "months_cents": [
+        150000,
+        150000,
+        150000
+      ]
+    },
+    {
+      "category_id": "cat-groceries",
+      "bucket": "need",
+      "months_cents": [
+        40000,
+        45000,
+        38000
+      ]
+    },
+    {
+      "category_id": "cat-dining",
+      "bucket": "want",
+      "months_cents": [
+        26050,
+        24000,
+        28000
+      ]
+    },
+    {
+      "category_id": "cat-shopping",
+      "bucket": "want",
+      "months_cents": [
+        30000,
+        20000,
+        25000
+      ]
+    },
+    {
+      "category_id": "cat-fun",
+      "bucket": "want",
+      "months_cents": [
+        9900,
+        10100,
+        10000
+      ]
+    },
+    {
+      "category_id": "cat-savings",
+      "bucket": "save",
+      "months_cents": [
+        5000,
+        5000,
+        5000
+      ]
+    }
+  ],
+  "take_home_cents": 300000,
+  "config": {
+    "trim_max_bps": 2500,
+    "step_cents": 500,
+    "max_trims": 3
+  }
+}
