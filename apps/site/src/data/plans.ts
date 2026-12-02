@@ -12,7 +12,8 @@ export type FeatureIcon =
   | "cloud"
   | "link"
   | "heart"
-  | "check";
+  | "check"
+  | "split";
 
 export interface Plan {
   key: "private" | "connected";
@@ -41,6 +42,7 @@ export const PLANS: Plan[] = [
       { icon: "file", t: "Unlimited statement accounts" },
       { icon: "jar", t: "4 jars & goals" },
       { icon: "trophy", t: "Start your own challenges" },
+      { icon: "split", t: "Split bills with up to 6 people" },
       { icon: "cloud", t: "Encrypted backup & sync" },
       { icon: "check", t: "Statements read on your device" },
     ],
@@ -58,6 +60,7 @@ export const PLANS: Plan[] = [
       { icon: "link", t: "Link 3 banks or cards, read-only" },
       { icon: "jar", t: "10 jars & goals" },
       { icon: "heart", t: "Couples: one price covers you both" },
+      { icon: "split", t: "Split bills with up to 12 people" },
       { icon: "check", t: "Everything in Private" },
     ],
     cta: "Start 3 days free",
@@ -83,6 +86,7 @@ export const LIMITS = {
   groups_create: { free: false, private: true, connected: true },
   household: { free: false, private: false, connected: true },
   backup: { free: false, private: true, connected: true },
+  split_people_max: { free: 0, private: 6, connected: 12 },
 };
 
 export function dollars(cents: number): string {

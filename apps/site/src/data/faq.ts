@@ -54,6 +54,14 @@ export const FAQ: Array<{ q: string; a: string[] }> = [
     a: ["No. A jar labels money you set aside. Your money stays where it is."],
   },
   {
+    q: "Do friends need a plan to split?",
+    a: [
+      "No. Friends join your group free. An email invite is all.",
+      "You start the group on Private or Connected. Qash never moves money.",
+      "They pay by Venmo, Cash App or PayPal.",
+    ],
+  },
+  {
     q: "What do others in a challenge see?",
     a: ["Your display name and your percent of target. Never your amounts. Never your email."],
   },
