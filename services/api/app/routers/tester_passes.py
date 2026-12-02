@@ -49,7 +49,7 @@ from app.services.email import get_sender, tester_pass_message
 from app.services.otp import canonical_email, normalize_email
 
 router = APIRouter(prefix="/api/billing", tags=["billing"], dependencies=[Depends(same_site_only)])
-ADMIN_LIMIT = Depends(rate_limited("tester_plan", key=session_or_ip))
+ADMIN_LIMIT = Depends(rate_limited("tester_pass", key=session_or_ip))
 
 
 def inbox_hash(email: str) -> str:
