@@ -712,6 +712,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Pass */
+        get: operations["my_pass_api_billing_pass_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/pass/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim Pass
+         * @description Start the pass once the agreement is ticked. A 3-day trial running or ended gives way to
+         *     it; someone on a paid plan, or covered by a partner's, has nothing to start (409).
+         */
+        post: operations["claim_pass_api_billing_pass_claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/passes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Passes */
+        get: operations["list_passes_api_billing_passes_get"];
+        put?: never;
+        /** Add Pass */
+        post: operations["add_pass_api_billing_passes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/passes/{pass_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Pass
+         * @description An invite not yet used goes entirely; a used one is kept without its email, and a pass
+         *     still running ends now (then the trial's usual 7 days to download).
+         */
+        delete: operations["remove_pass_api_billing_passes__pass_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/portal": {
         parameters: {
             query?: never;
@@ -2669,6 +2746,10 @@ export interface components {
              */
             plan: "private" | "connected" | "founding";
         };
+        /** ClaimIn */
+        ClaimIn: {
+            consent: components["schemas"]["ConsentIn"];
+        };
         /** CodeIn */
         CodeIn: {
             /** Code */
@@ -3296,16 +3377,6 @@ export interface components {
             /** Token */
             token: string;
         };
-        /** InviteIn */
-        InviteIn: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Email Again */
-            email_again?: string | null;
-        };
         /** InviteOut */
         InviteOut: {
             /** Code */
@@ -3622,6 +3693,54 @@ export interface components {
             partner_name?: string | null;
             /** Possible */
             possible: boolean;
+        };
+        /** PassOut */
+        PassOut: {
+            consent?: components["schemas"]["ConsentTextOut"] | null;
+            /** Days */
+            days: number;
+            /** Ends At */
+            ends_at?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "none" | "waiting" | "running";
+        };
+        /** PassRow */
+        PassRow: {
+            /** Email */
+            email: string;
+            /** Ends At */
+            ends_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Invited At
+             * Format: date-time
+             */
+            invited_at: string;
+            /** Started At */
+            started_at?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "invited" | "running" | "ended";
+        };
+        /** PassesOut */
+        PassesOut: {
+            /** Days */
+            days: number;
+            /** Left */
+            left: number;
+            /** Max */
+            max: number;
+            /** Passes */
+            passes: components["schemas"]["PassRow"][];
         };
         /** PasskeyOptionsOut */
         PasskeyOptionsOut: {
@@ -4289,6 +4408,21 @@ export interface components {
         app__routers__recovery__ApproveIn: {
             /** Code */
             code: string;
+        };
+        /** InviteIn */
+        app__routers__splits__InviteIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Email Again */
+            email_again?: string | null;
+        };
+        /** InviteIn */
+        app__routers__tester_passes__InviteIn: {
+            /** Email */
+            email: string;
         };
     };
     responses: never;
@@ -5404,6 +5538,145 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BillingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_pass_api_billing_pass_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassOut"];
+                };
+            };
+        };
+    };
+    claim_pass_api_billing_pass_claim_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_passes_api_billing_passes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassesOut"];
+                };
+            };
+        };
+    };
+    add_pass_api_billing_passes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routers__tester_passes__InviteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_pass_api_billing_passes__pass_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pass_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassesOut"];
                 };
             };
             /** @description Validation Error */
@@ -7435,7 +7708,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["InviteIn"];
+                "application/json": components["schemas"]["app__routers__splits__InviteIn"];
             };
         };
         responses: {

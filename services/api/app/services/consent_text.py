@@ -37,6 +37,11 @@ PAY_WITH = (
 )
 CANCEL_AGREEMENT = "I have read and understood these terms."
 
+# The tester agreement (owner decision, December 1, 2026; invariant 128): ticked once before a
+# tester pass starts. Bump TESTER_VERSION whenever a line below changes.
+TESTER_VERSION = "t-2026-12-01"
+TESTER_AGREEMENT = "I understand this is an early test."
+
 
 @dataclass(frozen=True)
 class Point:
@@ -321,3 +326,20 @@ def cancel(
             )
         )
     return ConsentText(points, CANCEL_AGREEMENT)
+
+
+def tester_terms(*, days: int, grace_days: int) -> ConsentText:
+    """What a tester reads and ticks before their pass starts (plans.yaml `tester_passes`)."""
+    return ConsentText(
+        points=[
+            Point("This is an early test of Qash.", "term", "Early test"),
+            Point(f"Free for {days} days. No card needed.", "price", "Free"),
+            Point("Your money data stays on your device.", "lock", "Private"),
+            Point("Linked banks are read-only. Qash never moves money.", "unlink", "Read-only"),
+            Point("Things may change or break. Please tell us.", "clock", "Feedback"),
+            Point(
+                f"When it ends, you have {grace_days} days to download your data.", "cancel", "Ends"
+            ),
+        ],
+        agreement=TESTER_AGREEMENT,
+    )

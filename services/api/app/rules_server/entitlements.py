@@ -20,7 +20,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.config import get_settings
-from app.models.billing import Entitlement, Subscription
+from app.models.billing import Entitlement, Subscription, TesterPass
 from app.models.household import Household, HouseholdMember
 from app.models.split import SplitMember
 from app.models.trial_claim import TrialClaim, trial_hashes
@@ -689,6 +689,19 @@ def _own_access(
     if sub is not None:
         return {"state": "subscribed", "plan": sub.plan}
     if user.trial_plan and user.trial_ends_at and user.trial_ends_at > now:
+        # A tester pass runs as a trial with no card asked and the plan's bank links
+        # (invariant 128); its length counts from when it was claimed.
+        if (passed := live_pass(db, user)) is not None and passed.claimed_at is not None:
+            return {
+                "state": "trial",
+                "plan": user.trial_plan,
+                "days": max(
+                    1, round((user.trial_ends_at - passed.claimed_at).total_seconds() / 86400)
+                ),
+                "trial_ends_at": user.trial_ends_at,
+                "card_from": user.trial_ends_at,
+                "pass": True,
+            }
         cfg = trial_settings()[user.trial_plan]
         # A trial keeps the length it started with (45 / 8 days before October 22, 2026, 3 since):
         # its length comes from when it was claimed, and the card ask counts back from its end.
@@ -750,6 +763,19 @@ def _own_access(
         "ended_at": ended,
         **_lapsed_end(db, user, ended),
     }
+
+
+def tester_pass_settings() -> dict[str, Any]:
+    return load_plans()["tester_passes"]
+
+
+def live_pass(db: DbSession, user: User) -> TesterPass | None:
+    """The tester pass this account claimed and that wasn't removed (invariant 128)."""
+    return db.scalar(
+        select(TesterPass)
+        .where(TesterPass.claimed_by == user.id, TesterPass.revoked_at.is_(None))
+        .limit(1)
+    )
 
 
 def is_tester(user: User | None) -> bool:
@@ -830,7 +856,7 @@ def limits_for_access(plan: str, access_state: dict[str, Any]) -> dict[str, Any]
     """The plan's limits, with a trial's own where plans.yaml `trials` sets one (a Connected
     trial links 1 bank, invariant 99)."""
     limits = limits_for(plan)
-    if access_state.get("state") == "trial":
+    if access_state.get("state") == "trial" and not access_state.get("pass"):
         own = trial_settings().get(str(access_state.get("plan")), {})
         if "bank_links_max" in own:
             limits["bank_links_max"] = int(own["bank_links_max"])

@@ -25,6 +25,7 @@ from app.routers import (
     recovery,
     security,
     splits,
+    tester_passes,
 )
 from app.security.cors import PublicCors
 from app.security.headers import SecurityHeaders
@@ -71,6 +72,7 @@ def create_app() -> FastAPI:
     app.include_router(alerts.router)
     app.include_router(billing.router)
     app.include_router(feedback.router)
+    app.include_router(tester_passes.router)
     app.include_router(backup.router)
     app.include_router(household.router)
     app.include_router(splits.router)

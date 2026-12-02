@@ -12,6 +12,8 @@ import { AuthLayout } from "../auth/AuthLayout.tsx";
 import { BringBackOffer } from "../settings/KeptOnPhone.tsx";
 import { priceCents, useBilling } from "./billing.ts";
 import { useEntitlements } from "./entitlements.ts";
+import { TesterPassOffer } from "./TesterPassOffer.tsx";
+import { useMyPass } from "./testerPass.ts";
 
 type TrialPlan = "private" | "connected";
 
@@ -65,6 +67,7 @@ export function ChooseTrial() {
       ? failureText(billingError, "Couldn't load the plans. Try again.")
       : null;
   const { entitlements, refresh } = useEntitlements();
+  const { pass: myPass } = useMyPass();
   const [picked, setPicked] = useState<TrialPlan>("private");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -107,6 +110,18 @@ export function ChooseTrial() {
     // Then "Make Qash yours": choices, not a wizard (owner, October 20, 2026).
     navigate(back ?? "/setup", { replace: true });
   }
+
+  // An invited tester starts their pass here instead of a trial (invariant 128).
+  if (myPass?.state === "waiting")
+    return (
+      <AuthLayout brand>
+        <h1 className="auth__title trial__title">Welcome to {APP_NAME}</h1>
+        <TesterPassOffer
+          pass={myPass}
+          onStarted={() => navigate(takeReturn() ?? "/setup", { replace: true })}
+        />
+      </AuthLayout>
+    );
 
   if (used) return <WelcomeBack />;
 

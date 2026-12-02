@@ -308,6 +308,15 @@ export interface FakeApi {
   foundingLeft: number;
   /** Trials (October 14, 2026): what GET /api/billing/entitlements says under `access`. */
   access: Record<string, unknown> | null;
+  /** Tester passes (invariant 128): this account's own, and the admin's list. */
+  testerPass: "none" | "waiting" | "running";
+  passes: Array<{
+    id: string;
+    email: string;
+    state: string;
+    invited_at: string;
+    ends_at: string | null;
+  }>;
   /** GET /api/household/leave/preview: what each member keeps (October 29, 2026). */
   householdLeavePreview?: Array<Record<string, unknown>>;
   /** When true, step-up endpoints answer 403 step_up_required until an assertion happens. */
@@ -536,6 +545,17 @@ export function readySession(overrides: Partial<SessionInfo> = {}): SessionInfo 
   };
 }
 
+/** The tester agreement as the server builds it (consent_text.tester_terms). */
+export const FAKE_TESTER_CONSENT = {
+  version: "t-2026-12-01",
+  points: [
+    { text: "This is an early test of Qash.", icon: "term", head: "Early test" },
+    { text: "Free for 31 days. No card needed.", icon: "price", head: "Free" },
+  ],
+  lines: ["Early test: This is an early test of Qash.", "Free: Free for 31 days. No card needed."],
+  agreement: "I understand this is an early test.",
+};
+
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
@@ -561,6 +581,8 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     passkeySignInUnknown: false,
     foundingLeft: 147,
     access: null,
+    testerPass: "none",
+    passes: [],
     stepUpStale: false,
     deviceLink: null,
     deviceLinkStarts: 0,
@@ -1403,6 +1425,62 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     if (method === "POST" && path === "/api/feedback") return new Response(null, { status: 204 });
     if (method === "GET" && path === "/api/billing/entitlements")
       return json({ ...fakeEntitlements(state.billing.plan), access: state.access });
+    if (method === "GET" && path === "/api/billing/pass")
+      return json({
+        state: state.testerPass,
+        days: 31,
+        ends_at: null,
+        consent: state.testerPass === "waiting" ? FAKE_TESTER_CONSENT : null,
+      });
+    if (method === "POST" && path === "/api/billing/pass/claim") {
+      if (state.testerPass !== "waiting") return json({ detail: "not_found" }, 404);
+      const c = (b.consent ?? {}) as { lines?: string[]; version?: string };
+      if (c.version !== FAKE_TESTER_CONSENT.version)
+        return json({ detail: "consent_outdated" }, 409);
+      if (JSON.stringify(c.lines) !== JSON.stringify(FAKE_TESTER_CONSENT.lines))
+        return json({ detail: "consent_mismatch" }, 409);
+      const ends = new Date(Date.now() + 31 * 86_400_000).toISOString();
+      state.testerPass = "running";
+      state.billing = { ...state.billing, plan: "connected" };
+      state.access = {
+        state: "trial",
+        plan: "connected",
+        days: 31,
+        trial_ends_at: ends,
+        card_from: ends,
+        pass: true,
+      };
+      return json({ ...fakeEntitlements("connected"), access: state.access });
+    }
+    if (path === "/api/billing/passes" || path.startsWith("/api/billing/passes/")) {
+      if (!state.billing.tester) return json({ detail: "not_found" }, 404);
+      const out = () => ({
+        max: 20,
+        left: 20 - state.passes.length,
+        days: 30,
+        passes: state.passes,
+      });
+      if (method === "GET") return json(out());
+      if (method === "POST") {
+        const email = String(b.email ?? "").toLowerCase();
+        if (state.passes.some((p) => p.email === email))
+          return json({ detail: "pass_exists" }, 409);
+        if (state.passes.length >= 20) return json({ detail: "passes_full" }, 409);
+        state.passes.push({
+          id: `pass-${state.passes.length + 1}`,
+          email,
+          state: "invited",
+          invited_at: new Date().toISOString(),
+          ends_at: null,
+        });
+        return json(out());
+      }
+      if (method === "DELETE") {
+        const id = path.split("/").pop();
+        state.passes = state.passes.filter((p) => p.id !== id);
+        return json(out());
+      }
+    }
     if (method === "POST" && path === "/api/billing/trial") {
       if (state.access?.state !== "choose") return json({ detail: "trial_not_available" }, 409);
       if (state.access.trial_used) return json({ detail: "trial_used" }, 409);

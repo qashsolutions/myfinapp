@@ -53,6 +53,9 @@ LIMITS: dict[str, Limit] = {
     "backup_upload": Limit("backup_upload", 60, timedelta(hours=1)),
     # Send feedback (December 1, 2026): each one emails the admins.
     "feedback": Limit("feedback", 10, timedelta(hours=1)),  # per signed-in device
+    # Tester passes (December 1, 2026): the admin invites and removes up to 20 in a sitting;
+    # each invite sends one email.
+    "tester_pass": Limit("tester_pass", 50, timedelta(hours=24)),  # per signed-in device
     "link_start": Limit("link_start", 10, timedelta(hours=1)),
     "link_sync": Limit("link_sync", 120, timedelta(hours=1)),  # pages of a big first sync
     # "Link with your phone" (October 19, 2026): 3 requests an hour per IP is the owner's figure;

@@ -61,7 +61,7 @@ All data is encrypted in transit (TLS 1.2 or newer, HSTS) and at rest (AES-256 s
 ## 9. Access to customer data
 
 - **Users reach only their own data.** Every request is checked against the signed-in account; another account's data answers "not found". Automated tests try every API route without a session and across accounts on every change.
-- **What the server holds is minimal by design:** account details, plan, challenge percentages, a minimal alert schedule, encrypted backups the company cannot open, and encrypted Plaid tokens. Transactions, statements, receipts and card details stay on the user's device; linked bank data passes through the server and is not stored.
+- **What the server holds is minimal by design:** account details, plan, challenge percentages, a minimal alert schedule, encrypted backups the company cannot open, encrypted Plaid tokens, and the email addresses of invited testers (at most 20, while testing). Transactions, statements, receipts and card details stay on the user's device; linked bank data passes through the server and is not stored.
 - **Staff do not browse customer data.** Investigating a specific problem uses the audit log and the minimum data needed, and the access is recorded.
 
 ## 10. Devices

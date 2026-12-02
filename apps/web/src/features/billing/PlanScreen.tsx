@@ -38,9 +38,13 @@ import {
   startCheckout,
   useBilling,
 } from "./billing.ts";
+import { ConsentPoints } from "./ConsentPoints.tsx";
 import { type Access, parseEntitlements, planLine, useEntitlements } from "./entitlements.ts";
 import { PlanHistory } from "./PlanHistory.tsx";
 import { endNotice } from "./planEnd.ts";
+import { TesterPasses } from "./TesterPasses.tsx";
+import { TesterPassOffer } from "./TesterPassOffer.tsx";
+import { useMyPass } from "./testerPass.ts";
 
 /** Whole-percent saving of yearly over twelve monthly payments, for the picker label only. */
 function yearlySavingPercent(billing: BillingOut): number {
@@ -87,6 +91,8 @@ function currentLine(billing: BillingOut, access: Access | null): string {
     return `Shared with ${billing.shared_by ?? "your partner"} · one price covers you both`;
   if (billing.shared === "covered" && access?.state === "paused")
     return "Paused while a payment question is settled";
+  if (access?.state === "trial" && access.pass && access.trial_ends_at)
+    return `Tester pass · free until ${formatDate(access.trial_ends_at)}`;
   if (access?.state === "trial" && access.trial_ends_at)
     return `Free until ${formatDate(access.trial_ends_at)} · no card needed`;
   if (access?.state === "lapsed" && access.delete_at)
@@ -307,6 +313,14 @@ export function PlanScreen() {
         ? " Link your banks again in Linked banks."
         : "";
     setStatus(`You're now on ${PLAN_NAMES[plan]} · ${iv}.${credit}${relink}`);
+  }
+
+  // A tester pass waiting for this inbox (invariant 128), shown above the plans.
+  const { pass: myPass, reload: reloadPass } = useMyPass();
+  async function startedPass() {
+    await reloadPass();
+    await refresh();
+    setStatus("Your tester pass has started. Enjoy, and tell us what you find.");
   }
 
   /** Tester tools: the admin's own plan, free, behind a passkey check like any plan change. */
@@ -637,7 +651,9 @@ export function PlanScreen() {
             : access?.state === "lapsed" || access?.state === "ended"
               ? "Ended"
               : access?.state === "trial"
-                ? "Trial"
+                ? access.pass
+                  ? "Tester"
+                  : "Trial"
                 : billing.payment_pending
                   ? "Pending"
                   : billing.cancel_at_period_end && !covered
@@ -697,6 +713,10 @@ export function PlanScreen() {
         ) : null}
         {limits ? <p className="sk-card__eyebrow">{planLine(limits)}</p> : null}
       </Card>
+
+      {myPass ? <TesterPassOffer pass={myPass} onStarted={() => void startedPass()} /> : null}
+
+      {billing.tester ? <TesterPasses /> : null}
 
       {billing.tester ? (
         <Card as="section" aria-label="Tester tools">
@@ -1122,8 +1142,6 @@ export function PlanScreen() {
   );
 }
 
-type ConsentKind = NonNullable<ConsentText["points"][number]["icon"]>;
-
 const PLAN_NAMES = { private: "Private", connected: "Connected" } as const;
 const PLAN_LABELS = { ...PLAN_NAMES, founding: "Founding" } as const;
 
@@ -1189,49 +1207,5 @@ function EveryPlan() {
         ))}
       </ul>
     </section>
-  );
-}
-
-/** The server's lines for an offer, each with its icon (October 28, 2026: never written here). */
-function ConsentPoints({ consent }: { consent: ConsentText }) {
-  return (
-    <ul className="consent__points">
-      {consent.points.map((point) => (
-        <li key={point.text}>
-          <span className="consent__icon" aria-hidden="true">
-            {point.icon ? <ConsentIcon kind={point.icon} /> : null}
-          </span>
-          <span>{point.text}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ConsentIcon({ kind }: { kind: ConsentKind }) {
-  const d: Record<ConsentKind, string> = {
-    price:
-      "M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3.2 4.5 1.5 4.5 3.3-2 3-4.5 3-4.5-1.3-4.5-3",
-    renew:
-      "M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7",
-    cancel: "M6 4h12v16H6zM9 9l6 6M15 9l-6 6",
-    card: "M3 7h18v11H3zM3 11h18M7 15h3",
-    lock: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2.5",
-    clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.5V12l3 2",
-    term: "M5 5h14v15H5zM5 9h14M9 3v4M15 3v4",
-    refund: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
-    unlink: "M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1",
-  };
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d={d[kind]}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

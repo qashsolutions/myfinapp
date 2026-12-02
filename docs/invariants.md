@@ -1137,12 +1137,6 @@ written against both.
     and purpose (`otp._latest`), while a lockout is read across every purpose (`_locked_until`)
     and again under the row lock (invariant 32). A code from one purpose still never verifies
     for another (the purpose is in its hash). `test_otp_purpose.py`, `test_otp_concurrency.py`
-129. **Feedback is the person's own words, sent, never kept** (December 1, 2026; owner:
-    "feedback in realtime"). Me → Help → Send feedback posts the text (≤ 1,000 characters) and
-    the last screen outside Me (a path only, `lib/lastScreen.ts`) to `POST /api/feedback`,
-    which emails the admins with the session's own account, device and plan, and stores
-    nothing: no table, no audit text. 10 an hour per device. `test_feedback.py` (nothing kept,
-    across every text column), `tests/authz/test_feedback_routes.py`, `send-feedback.test.tsx`
 127. **One category per name** (December 1, 2026; owner: "snacks should roll up under groceries.
     ensure any small case and mixed case is merged"). Names match with case ignored, spaces
     folded and a plural read as one ("-ies" as "-y", else a trailing "s" past three letters):
@@ -1151,6 +1145,22 @@ written against both.
     (made before, or synced from another device) merge into the built-in one, else the first
     listed, on every open (`mergeSameNames` in `DbProvider`), moving their entries, rules, plan
     lines and goals. `category-same-name.test.ts`
+128. **A tester pass is a trial the admin gives, never more** (December 1, 2026; owner: "a max
+    of 20 guest/test accts ... max of 30 days free use"; 31 days and payments from day 32, same
+    day). plans.yaml `tester_passes` (20 passes not removed, 31 days); under
+    `STACKD_BILLING_OPEN` "admins" a pass holder may buy (`stripe_billing.open_for`). A pass starts only for the inbox it was made for (canonical, as
+    trials count it), after its person ticks the server's own tester agreement
+    (`consent_text.tester_terms`, kept on the row); it then runs through the one access rule
+    as a trial (`entitlements._own_access`, `pass`: no card asked, the plan's bank links) and
+    ends like one. Removing a pass or deleting the account ends it now, drops the email and
+    frees its place. Only admins (`STACKD_ADMIN_EMAILS`) see the admin routes; anyone else
+    gets 404. `test_tester_passes.py`, `tests/authz/test_billing_routes.py`
+129. **Feedback is the person's own words, sent, never kept** (December 1, 2026; owner:
+    "feedback in realtime"). Me → Help → Send feedback posts the text (≤ 1,000 characters) and
+    the last screen outside Me (a path only, `lib/lastScreen.ts`) to `POST /api/feedback`,
+    which emails the admins with the session's own account, device and plan, and stores
+    nothing: no table, no audit text. 10 an hour per device. `test_feedback.py` (nothing kept,
+    across every text column), `tests/authz/test_feedback_routes.py`, `send-feedback.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

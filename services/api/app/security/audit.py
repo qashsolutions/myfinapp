@@ -53,6 +53,7 @@ class AuditAction(StrEnum):
     BANK_ACCOUNTS_ADDED = "bank_accounts_added"  # invariant 96: more accounts at a linked bank
     BANK_AUTO_REVOKED = "bank_auto_revoked"  # chunk 3.4: 60 days without opening the app
     LOCK_CHANGED = "lock_changed"  # the auto-lock window (5 to 60 minutes)
+    TESTER_PASS = "tester_pass"  # a tester pass added, claimed or removed (December 1, 2026)
     PURCHASE_CONSENT = "purchase_consent"  # "Before you subscribe" ticked (October 14, 2026)
     DEVICE_LINK_APPROVED = "device_link_approved"  # a phone approved a computer (Oct 19, 2026)
     DEVICE_LINK_DENIED = "device_link_denied"
