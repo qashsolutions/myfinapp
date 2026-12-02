@@ -79,6 +79,16 @@ def _ending(db: DbSession, user: User, now: datetime) -> tuple[datetime, bool] |
     state = access(db, user, now=now)
     if state["state"] == "trial":
         return state["trial_ends_at"], True
+    return _paid_ending(db, user, now)
+
+
+def _on_pass(db: DbSession, user: User, now: datetime) -> bool:
+    """A trial that is a tester pass (invariant 128): its notes say so."""
+    state = access(db, user, now=now)
+    return state["state"] == "trial" and bool(state.get("pass"))
+
+
+def _paid_ending(db: DbSession, user: User, now: datetime) -> tuple[datetime, bool] | None:
     sub = active_subscription(db, user.id, now=now)
     if sub is not None and sub.status == "canceled" and sub.ends_at is not None:
         return sub.ends_at, False
@@ -239,6 +249,7 @@ def _one(
                     trial,
                     shared=shared,
                     banks=trial and _trial_banks_go(db, user),
+                    tester=trial and _on_pass(db, user, now),
                 )
             )
             if trial:
