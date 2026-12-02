@@ -907,6 +907,20 @@ def tester_plan_message(to: str, link: str, *, plan: str | None, done_on: str) -
     )
 
 
+def tester_pass_message(to: str, link: str, *, days: int) -> Message:
+    """A tester pass (invariant 128): the admin invited this address to try Qash free."""
+    return Message(
+        to=to,
+        subject="You're invited to test Qash",
+        text=(
+            f"You're invited to try Qash free for {days} days, while we test it. No card "
+            "needed.\n\n"
+            f"Install it here, then sign up with this email address ({to}):\n{link}\n\n"
+            "Please tell us what works and what doesn't: Me, then Send feedback.\n"
+        ),
+    )
+
+
 def plan_resumed_message(to: str, link: str) -> Message:
     return Message(
         to=to,

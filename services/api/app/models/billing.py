@@ -180,3 +180,36 @@ class PurchaseBlock(Base, StackdRow):
 
     email_hash: Mapped[str] = mapped_column(String(64), unique=True)
     reason: Mapped[str] = mapped_column(String(16))
+
+
+class TesterPass(Base, StackdRow):
+    """A tester pass (owner decision, December 1, 2026; invariant 128): a known person the
+    admin invites to use Qash free while it is tested. At most plans.yaml `tester_passes.max`
+    passes that aren't removed; each is Connected for `days` from when its person claims it
+    (a trial with no card asked and the plan's own bank links). The email is kept so the admin
+    sees whom they invited; `email_hash` (the canonical inbox, as trials count it) is what a
+    sign-in matches. Removing a pass ends its access; deleting the account removes the email."""
+
+    __tablename__ = "tester_passes"
+    __table_args__ = (
+        Index(
+            "ix_tester_passes_live_inbox",
+            "email_hash",
+            unique=True,
+            postgresql_where=text("revoked_at IS NULL"),
+        ),
+    )
+
+    email: Mapped[str] = mapped_column(String(320))
+    email_hash: Mapped[str] = mapped_column(String(64), index=True)
+    invited_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    claimed_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    claimed_at: Mapped[datetime | None]
+    revoked_at: Mapped[datetime | None]
+    # The tester agreement as the person ticked it (consent_text.TESTER_VERSION).
+    agreed_version: Mapped[str | None] = mapped_column(String(32))
+    agreed_text: Mapped[str | None] = mapped_column(Text)

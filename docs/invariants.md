@@ -1137,6 +1137,15 @@ written against both.
     and purpose (`otp._latest`), while a lockout is read across every purpose (`_locked_until`)
     and again under the row lock (invariant 32). A code from one purpose still never verifies
     for another (the purpose is in its hash). `test_otp_purpose.py`, `test_otp_concurrency.py`
+128. **A tester pass is a trial the admin gives, never more** (December 1, 2026; owner: "a max
+    of 20 guest/test accts ... max of 30 days free use"). plans.yaml `tester_passes` (20 passes
+    not removed, 30 days). A pass starts only for the inbox it was made for (canonical, as
+    trials count it), after its person ticks the server's own tester agreement
+    (`consent_text.tester_terms`, kept on the row); it then runs through the one access rule
+    as a trial (`entitlements._own_access`, `pass`: no card asked, the plan's bank links) and
+    ends like one. Removing a pass or deleting the account ends it now, drops the email and
+    frees its place. Only admins (`STACKD_ADMIN_EMAILS`) see the admin routes; anyone else
+    gets 404. `test_tester_passes.py`, `tests/authz/test_billing_routes.py`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

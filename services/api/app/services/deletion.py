@@ -22,7 +22,7 @@ from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session as DbSession
 
-from app.models.billing import PurchaseConsent, Subscription
+from app.models.billing import PurchaseConsent, Subscription, TesterPass
 from app.models.group import Group
 from app.models.group_member import GroupMember
 from app.models.linking import BankConnection
@@ -351,6 +351,13 @@ def soft_delete(
     from app.routers.linking import revoke_all  # noqa: PLC0415 - same cycle as above
 
     revoke_all(db, user.id)
+    # A tester pass they used goes with its email, and frees its place (invariant 128).
+    from app.routers.tester_passes import end_pass  # noqa: PLC0415 - same cycle as above
+
+    for row in db.scalars(
+        select(TesterPass).where(TesterPass.claimed_by == user.id, TesterPass.revoked_at.is_(None))
+    ):
+        end_pass(db, row, now=now)
     _keep_payer(db, user)
     user.deleted_at = now
     user.display_name = None
