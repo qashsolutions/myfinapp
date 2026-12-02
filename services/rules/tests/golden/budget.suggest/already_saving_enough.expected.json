@@ -1,0 +1,43 @@
+{
+  "months": 3,
+  "lines": [
+    {
+      "category_id": "cat-rent",
+      "avg_cents": 150000,
+      "planned_cents": 150000
+    },
+    {
+      "category_id": "cat-groceries",
+      "avg_cents": 41000,
+      "planned_cents": 41000
+    },
+    {
+      "category_id": "cat-dining",
+      "avg_cents": 26017,
+      "planned_cents": 26000
+    },
+    {
+      "category_id": "cat-shopping",
+      "avg_cents": 25000,
+      "planned_cents": 25000
+    },
+    {
+      "category_id": "cat-fun",
+      "avg_cents": 10000,
+      "planned_cents": 10000
+    },
+    {
+      "category_id": "cat-savings",
+      "avg_cents": 5000,
+      "planned_cents": 5000
+    }
+  ],
+  "needs_cents": 191000,
+  "wants_cents": 61000,
+  "save_cents": 5000,
+  "left_cents": 143000,
+  "save_target_cents": 80000,
+  "short_cents": 0,
+  "trims": [],
+  "short_after_cents": 0
+}

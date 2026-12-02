@@ -1,0 +1,12 @@
+{
+  "months": 0,
+  "lines": [],
+  "needs_cents": 0,
+  "wants_cents": 0,
+  "save_cents": 0,
+  "left_cents": 300000,
+  "save_target_cents": 60000,
+  "short_cents": 0,
+  "trims": [],
+  "short_after_cents": 0
+}

@@ -295,3 +295,124 @@ export function pace(
   }
   return { month, days_left: daysUntil(day, end) + 1, items };
 }
+
+export interface SuggestLine {
+  category_id: string;
+  avg_cents: number;
+  planned_cents: number;
+}
+
+export interface SuggestTrim {
+  category_id: string;
+  from_cents: number;
+  to_cents: number;
+  cut_cents: number;
+  yearly_cents: number;
+}
+
+export interface Suggestion {
+  months: number;
+  lines: SuggestLine[];
+  needs_cents: number;
+  wants_cents: number;
+  save_cents: number;
+  left_cents: number;
+  save_target_cents: number;
+  short_cents: number;
+  trims: SuggestTrim[];
+  short_after_cents: number;
+}
+
+function suggestConfig(raw: unknown): [number, number, number] {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw))
+    throw new RuleError("invalid_config");
+  const r = raw as Record<string, unknown>;
+  const values = [r.trim_max_bps, r.step_cents, r.max_trims];
+  if (values.some((v) => typeof v !== "number" || !Number.isInteger(v)))
+    throw new RuleError("invalid_config");
+  const [trimMax, step, most] = values as [number, number, number];
+  if (trimMax < 0 || trimMax > 10000 || step <= 0 || most < 0)
+    throw new RuleError("invalid_config");
+  return [trimMax, step, most];
+}
+
+/** A suggested budget from whole months of the person's own spending (services/rules budget.suggest). */
+export function suggest(
+  categories: unknown,
+  takeHomeCents: unknown,
+  config: unknown,
+  splitBps: unknown,
+): Suggestion {
+  const total = assertInt(takeHomeCents);
+  if (total <= 0) throw new RuleError("invalid_amount");
+  const [trimMax, step, most] = suggestConfig(config);
+  const weights =
+    splitBps === null || splitBps === undefined ? WEIGHTS_BPS : splitWeights(splitBps);
+  const saveTarget = allocate(total, weights, 2)[2] as number;
+  if (!Array.isArray(categories)) throw new RuleError("invalid_lines");
+  let months: number | null = null;
+  const seen = new Set<string>();
+  const rows: Array<SuggestLine & { bucket: Bucket }> = [];
+  const sums: Record<Bucket, number> = { need: 0, want: 0, save: 0 };
+  for (const raw of categories as unknown[]) {
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw))
+      throw new RuleError("invalid_line");
+    const row = raw as Record<string, unknown>;
+    if (typeof row.category_id !== "string") throw new RuleError("invalid_line");
+    const bucket = bucketOf(row.bucket);
+    if (bucket === null) throw new RuleError("invalid_bucket");
+    const cents = row.months_cents;
+    if (!Array.isArray(cents) || cents.length === 0) throw new RuleError("invalid_months");
+    const values = cents.map((c) => assertInt(c));
+    if (values.some((v) => v < 0)) throw new RuleError("invalid_amount");
+    if (months === null) months = values.length;
+    else if (values.length !== months) throw new RuleError("invalid_months");
+    if (seen.has(row.category_id)) throw new RuleError("duplicate_line");
+    seen.add(row.category_id);
+    const sum = values.reduce((a, b) => a + BigInt(b), 0n);
+    const avg = roundDiv(sum, values.length);
+    const planned = roundDiv(avg, 100) * 100;
+    sums[bucket] += planned;
+    rows.push({ category_id: row.category_id, bucket, avg_cents: avg, planned_cents: planned });
+  }
+  const plannedTotal = sums.need + sums.want + sums.save;
+  const left = total - plannedTotal;
+  const short = Math.max(0, saveTarget - (sums.save + Math.max(0, left)));
+  let remaining = short;
+  const trims: SuggestTrim[] = [];
+  const wants = rows
+    .filter((r) => r.bucket === "want" && r.planned_cents > 0)
+    .sort((a, b) => b.planned_cents - a.planned_cents || compareText(a.category_id, b.category_id));
+  for (const r of wants) {
+    if (remaining <= 0 || trims.length >= most) break;
+    const cap = roundDiv(mul(r.planned_cents, trimMax), 10000 * step) * step;
+    // Exact: what is still short, rounded up to a step (Python's -(-a // b) * b).
+    const need = Number((BigInt(remaining) + BigInt(step) - 1n) / BigInt(step)) * step;
+    const cut = Math.min(cap, need, r.planned_cents);
+    if (cut <= 0) continue;
+    trims.push({
+      category_id: r.category_id,
+      from_cents: r.planned_cents,
+      to_cents: r.planned_cents - cut,
+      cut_cents: cut,
+      yearly_cents: cut * 12,
+    });
+    remaining = Math.max(0, remaining - cut);
+  }
+  return {
+    months: months ?? 0,
+    lines: rows.map(({ category_id, avg_cents, planned_cents }) => ({
+      category_id,
+      avg_cents,
+      planned_cents,
+    })),
+    needs_cents: sums.need,
+    wants_cents: sums.want,
+    save_cents: sums.save,
+    left_cents: left,
+    save_target_cents: saveTarget,
+    short_cents: short,
+    trims,
+    short_after_cents: remaining,
+  };
+}

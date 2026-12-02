@@ -1,0 +1,27 @@
+{
+  "categories": [
+    {
+      "category_id": "cat-rent",
+      "bucket": "need",
+      "months_cents": [
+        150000,
+        150000,
+        150000
+      ]
+    },
+    {
+      "category_id": "cat-fun",
+      "bucket": "want",
+      "months_cents": [
+        1,
+        2
+      ]
+    }
+  ],
+  "take_home_cents": 300000,
+  "config": {
+    "trim_max_bps": 2500,
+    "step_cents": 500,
+    "max_trims": 3
+  }
+}

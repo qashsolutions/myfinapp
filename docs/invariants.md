@@ -1161,6 +1161,13 @@ written against both.
     which emails the admins with the session's own account, device and plan, and stores
     nothing: no table, no audit text. 10 an hour per device. `test_feedback.py` (nothing kept,
     across every text column), `tests/authz/test_feedback_routes.py`, `send-feedback.test.tsx`
+130. **A suggested budget suggests; the person decides** (December 2, 2026; owner: "are we
+    ... suggesting, recommending and not just pulling data"). Budget's first screen, with no
+    budget and at least one whole month (invariant 51), is a plan from the person's own months
+    through `budget.suggest` (both engines, goldens), with the pay it used and the unsorted
+    spending it left out said on screen. Every trim starts unticked; nothing is saved until
+    "Use this budget", which writes an ordinary zero-based budget; "Set up my own" always
+    remains. `budget.suggest` goldens, `suggested-budget.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

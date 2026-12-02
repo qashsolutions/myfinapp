@@ -237,6 +237,14 @@ const BARE: Record<string, Rule> = {
       ...budget.summary(as_of, method, take_home_cents, lines, entries, split_bps ?? null),
     };
   },
+  "budget.suggest": (input) => {
+    const { categories, take_home_cents, config, split_bps } = args(
+      input,
+      ["categories", "take_home_cents", "config"],
+      ["split_bps"],
+    );
+    return { ...budget.suggest(categories, take_home_cents, config, split_bps ?? null) };
+  },
   "budget.pace": (input) => {
     const { month, as_of, lines, levels_bps } = args(input, [
       "month",
