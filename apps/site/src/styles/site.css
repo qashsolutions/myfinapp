@@ -623,6 +623,61 @@ summary {
   padding: 48px 0 8px;
 }
 
+/* Real app screens at phone width (December 2, 2026): a row that scrolls sideways on its own,
+   never the page; each shot in a phone-like frame, one word and one line under it. */
+.lp-screens__note {
+  text-align: center;
+  margin: -20px 0 24px;
+  color: var(--c-sub);
+  font-size: 0.875rem;
+}
+.lp-screens__row {
+  list-style: none;
+  margin: 0;
+  padding: 4px 4px 20px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 220px;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+@media (min-width: 1100px) {
+  .lp-screens__row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-columns: auto;
+    overflow: visible;
+    max-width: 900px;
+    margin: 0 auto;
+    gap: 36px 40px;
+  }
+}
+.lp-screens__item {
+  scroll-snap-align: center;
+  text-align: center;
+}
+.lp-screens__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 540 / 1170;
+  border-radius: 28px;
+  border: 6px solid var(--c-ink);
+  box-shadow: var(--shadow-card);
+  background: var(--c-card);
+}
+.lp-screens__word {
+  margin: 14px 0 2px;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.lp-screens__line {
+  margin: 0;
+  color: var(--c-sub);
+}
+
 .lp-h2 {
   font-size: clamp(1.8rem, 4vw, 2.6rem);
   letter-spacing: -0.025em;

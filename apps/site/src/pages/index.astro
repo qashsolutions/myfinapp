@@ -14,6 +14,17 @@ const features = [
   { art: "forecast", t: "30-day forecast", d: "Know about a short week before it comes." },
   { art: "jars", t: "Jars & challenges", d: "Save toward anything, alone or with friends." },
 ] as const;
+// Real screens from the app (owner, December 2, 2026: "so users get a visual of what they are
+// getting"), photographed at phone width with a made-up person's numbers, never a real
+// account (apps/web e2e-audit/site-shots.spec.ts). One word, then one short line.
+const screens = [
+  { src: "first-look", word: "Found", d: "Your year, sorted in minutes.", alt: "First look: pay, last month and subscriptions found" },
+  { src: "next-30-days", word: "Covered", d: "Every bill seen before it lands.", alt: "Next 30 days: covered, with the balance line and bills ahead" },
+  { src: "check", word: "Check", d: "We flag it. You decide.", alt: "Money in and out: a rent payment and an early paycheck to check" },
+  { src: "subscriptions", word: "Spotted", d: "Price rises and plans you forgot.", alt: "Subscriptions: yearly cost and a price rise to check" },
+  { src: "your-month", word: "Kept", d: "What you kept, month by month.", alt: "Your month: money kept and the kept rate by month" },
+  { src: "credit-habits", word: "Steady", d: "On-time payments, limit used.", alt: "Credit habits: twelve on-time payments and limit used" },
+] as const;
 const steps = [
   { icon: "upload", t: "Upload", d: "A statement, or add as you go" },
   { icon: "chart", t: "See", d: "In, out, kept and what's coming" },
@@ -125,6 +136,28 @@ const always = [
     <div class="lp-hero__art">
       <HeroPhone />
     </div>
+  </section>
+
+  <section class="lp-section lp-screens" aria-labelledby="screens">
+    <h2 id="screens" class="lp-h2">See it on your phone</h2>
+    <p class="lp-screens__note">Real screens. Made-up numbers.</p>
+    <ul class="lp-screens__row">
+      {screens.map((s) => (
+        <li class="lp-screens__item">
+          <img
+            class="lp-screens__shot"
+            src={`/screens/${s.src}.jpg`}
+            alt={s.alt}
+            width="270"
+            height="585"
+            loading="lazy"
+            decoding="async"
+          />
+          <p class="lp-screens__word">{s.word}</p>
+          <p class="lp-screens__line">{s.d}</p>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="lp-section" aria-labelledby="where">
