@@ -1180,6 +1180,12 @@ written against both.
     check) and Money in & out's first card; both stay quiet under `unsorted_share_bps` in
     `config/next_move.yaml`. Goldens `next_move.pick/sort_spending_*`,
     `check_month_before_sort_spending`, `sort-nudge.test.tsx`
+133. **An Insights card says what to try only when there's something worth trying**
+    (December 2, 2026). `InsightCard` `next` draws one link under the card (never inside it,
+    which is itself a link): Money in & out, when running over, the suggested budget's biggest
+    trim opening What if → Spend less filled in; Budget & jars with no budget, the suggested
+    budget; Bills & subscriptions, the next subscription question. No new number: each comes
+    from `budget.suggest` or the subscription check. `insight-try.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

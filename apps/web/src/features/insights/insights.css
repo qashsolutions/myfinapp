@@ -291,3 +291,23 @@
 .top-merchants strong {
   color: var(--c-ink);
 }
+
+/* Something to try under a card (December 2, 2026; invariant 133). */
+.insight-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.insight-next {
+  padding: 0 4px;
+  color: var(--c-link);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.insight-next:hover,
+.insight-next:focus-visible {
+  text-decoration: underline;
+}
+.insight-next__lead {
+  font-weight: 700;
+}

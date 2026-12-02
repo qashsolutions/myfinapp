@@ -7,8 +7,10 @@ import { Arranged } from "../../app/layout/Arranged.tsx";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { ratioBps } from "../../engine/bridge.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
+import { useSuggestedBudget } from "../budget/suggest.ts";
 import { useBudget } from "../budget/useBudget.ts";
 import { CreditHabitsInsight } from "../credit/CreditInsightCard.tsx";
+import { useLookups } from "../entries/useEntries.ts";
 import { FixedFlexibleInsight } from "../fixed/FixedFlexibleCard.tsx";
 import { useForecast } from "../forecast/useForecast.ts";
 import { useRecurringSeries } from "../forecast/useRecurring.ts";
@@ -24,6 +26,8 @@ import { useNetWorth } from "../networth/useNetWorth.ts";
 import { RangeBars } from "../ranges/RangeBars.tsx";
 import { useRangeTotals } from "../ranges/useSeries.ts";
 import { needsSorting } from "../review/review.ts";
+import { nextQuestion, questionText } from "../subscriptions/SubscriptionCheckCard.tsx";
+import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
 import { BalanceRunway, BucketBars, InOutBars, InsightCard, Ring } from "./InsightCard.tsx";
 import { useSafeToSpend } from "./useSafeToSpend.ts";
 import { useTopSpending } from "./useTopSpending.ts";
@@ -57,6 +61,13 @@ export function InsightsHub() {
   const forecast = useForecast(asOf);
   const safe = useSafeToSpend(forecast, asOf);
   const budget = useBudget(asOf, false);
+  // Something to try under a card (invariant 133): the suggested budget's biggest trim, the
+  // suggested budget itself, the next subscription question. Nothing new is worked out here.
+  const suggested = useSuggestedBudget(month.bounds?.start ?? null);
+  const lookups = useLookups();
+  const subs = useSubscriptions(asOf);
+  const subQuestion = subs ? nextQuestion(subs) : null;
+  const trim = suggested?.result.trims[0] ?? null;
   const bills = useRecurringSeries("confirmed");
   const [laterPlan] = useLaterPlan();
   const later = useLaterProjection(laterPlan);
@@ -105,6 +116,15 @@ export function InsightsHub() {
           <InsightCard
             title="Money in & out"
             to="/money"
+            next={
+              trim && (trend ? avgNet < 0 : totals ? keptOf(totals) < 0 : false)
+                ? {
+                    lead: "Try",
+                    text: `${lookups?.categories.get(trim.category_id)?.name ?? "One category"} −${formatCents(trim.cut_cents)} a month · ${formatCents(trim.yearly_cents)} a year`,
+                    to: `/what-if?${new URLSearchParams({ lever: "spend", category: trim.category_id, amount: String(trim.cut_cents) }).toString()}`,
+                  }
+                : null
+            }
             word={
               trend
                 ? avgNet < 0
@@ -196,6 +216,11 @@ export function InsightsHub() {
           <InsightCard
             title="Bills & subscriptions"
             to="/bills"
+            next={
+              subQuestion
+                ? { lead: "Check", text: questionText(subQuestion), to: "/subscriptions" }
+                : null
+            }
             word={upcomingBills.length > 0 ? "Upcoming" : "None"}
             line={
               upcomingBills.length === 0
@@ -260,6 +285,11 @@ export function InsightsHub() {
           <InsightCard
             title="Budget & jars"
             to="/budget"
+            next={
+              !summary && suggested
+                ? { lead: "Try", text: "a budget from your own months", to: "/budget" }
+                : null
+            }
             word={
               !summary
                 ? "Start"
