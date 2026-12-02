@@ -14,3 +14,4 @@ overrides:
   "uuid@<11.1.1": ^11.1.1  # December 1, 2026: @capacitor/cli > xcode (moderate); xcode calls uuid.v4, kept in 11
   "glob@>=9.0.0 <14.0.6": ^14.0.6  # December 1, 2026: @capacitor/cli > rimraf (two moderate)
   "minimatch@>=7.0.0 <11.0.1": ^11.0.1  # December 1, 2026: @capacitor/cli > rimraf > glob (moderate)
+  "tar@<8.0.0": ^8.0.2  # December 2, 2026: @capacitor/cli > tar (four high: symlink escapes on extract); the CLI only extracts templates, which we never do
