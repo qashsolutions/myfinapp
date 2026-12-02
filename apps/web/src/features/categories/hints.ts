@@ -32,7 +32,7 @@ export const CATEGORY_HINT: Record<string, string> = {
  */
 export const CATEGORY_WORDS: Record<string, string[]> = {
   "cat-rent": ["rent", "mortgage", "house", "apartment", "landlord", "hoa"],
-  "cat-groceries": ["grocery", "supermarket", "market", "food", "produce"],
+  "cat-groceries": ["grocery", "supermarket", "market", "food", "produce", "snacks"],
   "cat-utilities": [
     "electric",
     "power",

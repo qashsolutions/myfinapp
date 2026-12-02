@@ -1137,6 +1137,14 @@ written against both.
     and purpose (`otp._latest`), while a lockout is read across every purpose (`_locked_until`)
     and again under the row lock (invariant 32). A code from one purpose still never verifies
     for another (the purpose is in its hash). `test_otp_purpose.py`, `test_otp_concurrency.py`
+127. **One category per name** (December 1, 2026; owner: "snacks should roll up under groceries.
+    ensure any small case and mixed case is merged"). Names match with case ignored, spaces
+    folded and a plural read as one ("-ies" as "-y", else a trailing "s" past three letters):
+    `categories.sameName`. A new or renamed category that matches one in its kind is refused
+    (`checkName`), the search box never offers to create one, and look-alikes already there
+    (made before, or synced from another device) merge into the built-in one, else the first
+    listed, on every open (`mergeSameNames` in `DbProvider`), moving their entries, rules, plan
+    lines and goals. `category-same-name.test.ts`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
