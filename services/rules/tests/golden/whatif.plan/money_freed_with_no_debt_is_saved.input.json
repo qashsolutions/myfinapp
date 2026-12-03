@@ -1,0 +1,1 @@
+{"debts":[],"extra_cents":0,"savings_cents":0,"save_cents":0,"return_bps":0,"months":1,"changes":[{"kind":"spend_less","amount_cents":2000},{"kind":"raise","amount_cents":1000},{"kind":"cancel","amount_cents":500}],"as_of":"2026-12-02"}

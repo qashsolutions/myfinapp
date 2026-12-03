@@ -462,6 +462,32 @@ def _whatif_goal(remaining_cents: int, per_month_cents: int, add_cents: int, as_
     return whatif.goal(remaining_cents, per_month_cents, add_cents, as_of)
 
 
+def _whatif_plan(
+    debts: list,
+    extra_cents: int,
+    savings_cents: int,
+    save_cents: int,
+    return_bps: int,
+    months: int,
+    changes: list,
+    as_of: str,
+    order: str | None = None,
+    freed_to: str | None = None,
+) -> dict:
+    return whatif.plan(
+        debts,
+        extra_cents,
+        savings_cents,
+        save_cents,
+        return_bps,
+        months,
+        changes,
+        as_of,
+        order,
+        freed_to,
+    )
+
+
 def _notify_decide(
     candidate: dict, settings: dict, prefs: dict, sent: dict, now_local: str
 ) -> dict:
@@ -631,6 +657,7 @@ _BARE: dict[str, Rule] = {
     "whatif.debt": _whatif_debt,
     "whatif.goal": _whatif_goal,
     "whatif.lump_sum": _whatif_lump_sum,
+    "whatif.plan": _whatif_plan,
     "streaks.weekly": _streaks_weekly,
     "streaks.under_plan": _streaks_under_plan,
     "streaks.sorted": _streaks_sorted,

@@ -57,14 +57,14 @@ export function avalancheOrder(debts: unknown): AvalancheOrder {
   };
 }
 
-const MAX_MONTHS = 600; // fifty years: past this the plan is not a plan
+export const MAX_MONTHS = 600; // fifty years: past this the plan is not a plan
 
 /**
  * Port of bills._accrue: a month's interest, or null when the balance with it would pass
  * 2^53 − 1 cents, so a balance growing faster than it is paid stalls before any number leaves
  * what both engines count exactly.
  */
-function accrue(balance: number, aprBps: number): number | null {
+export function accrue(balance: number, aprBps: number): number | null {
   const accrued = roundDivExact(mul(balance, aprBps), 120000);
   return BigInt(balance) + accrued > BigInt(MAX_SAFE) ? null : Number(accrued);
 }
@@ -89,7 +89,7 @@ export interface PayoffPlan {
   order: PayoffDebt[];
 }
 
-function monthLabel(asOf: string, monthsAhead: number): string {
+export function monthLabel(asOf: string, monthsAhead: number): string {
   const first = { ...parseDate(asOf), d: 1 };
   const day = addMonths(first, monthsAhead);
   return `${String(day.y).padStart(4, "0")}-${String(day.m).padStart(2, "0")}`;
