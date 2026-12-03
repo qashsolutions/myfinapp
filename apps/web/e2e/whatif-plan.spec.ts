@@ -20,7 +20,7 @@ test("@phone build your own: drag a change into the plan, see it together, and i
   // $300 at 12% with $100 a month: 4 months and $6.14 interest (bills.payoff_plan).
   await addDebt(page, "Card", "300", "12", "100");
   await page.goto("/what-if");
-  await page.getByRole("link", { name: "Build your own · several changes at once" }).click();
+  await page.getByRole("link", { name: /Build your own/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Build your own" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Your numbers" })).toContainText(
     "1 debt · $300.00 owed.",

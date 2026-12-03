@@ -1,37 +1,233 @@
-/* What if (October 29, 2026): the levers as one segmented choice, and the before / after bars. */
-/* Five choices (Savings joined November 16, 2026): three over two on a phone, filling the
-   width, one row from 600px. */
-.whatif-levers {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  border: 0;
+/* What if (December 3, 2026; the website's layout): a short hero, the questions in three groups
+   (a side list from 900px, compact rows on a phone), then the answer and the person's numbers. */
+.wi-hero {
+  margin: 0 0 16px;
+}
+.wi-hero__title {
+  margin: 0;
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.wi-hero__line {
+  margin: 4px 0 0;
+  color: var(--c-sub);
+}
+.wi-layout {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .wi-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+  }
+  .wi-nav {
+    position: sticky;
+    top: 16px;
+  }
+}
+.wi-main {
+  min-width: 0;
+}
+.wi-main__question {
   margin: 0 0 12px;
+  font-size: var(--fs-title);
 }
-.whatif-levers .segmented__option {
-  grid-column: span 2;
+.wi-nav {
+  display: grid;
+  gap: 12px;
 }
-.whatif-levers .segmented__option:nth-last-child(-n + 2) {
-  grid-column: span 3;
+.wi-nav__group {
+  display: grid;
+  gap: 4px;
+  border: 0;
+  margin: 0;
+  padding: 0;
 }
-@media (min-width: 600px) {
-  .whatif-levers {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .whatif-levers .segmented__option,
-  .whatif-levers .segmented__option:nth-last-child(-n + 2) {
-    grid-column: auto;
-  }
+.wi-nav__title {
+  padding: 0 0 4px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-sub);
 }
-.whatif-levers .segmented__option {
-  flex-direction: column;
-  gap: 2px;
-  min-height: 60px;
-  padding: 6px 4px;
+.wi-q {
+  /* The radio sits inside the row (segmented__input is placed absolutely): without this it
+     covered the rows around it and took their taps. */
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  background: var(--c-card);
+  color: var(--c-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wi-q:hover {
+  border-color: var(--c-a1);
+}
+.wi-q:has(input:checked) {
+  border-color: var(--c-a1);
+  box-shadow: inset 3px 0 0 var(--c-a1);
+}
+.wi-q:has(input:focus-visible),
+.wi-q--link:focus-visible {
+  outline: 2px solid var(--c-link);
+  outline-offset: 2px;
+}
+.wi-q__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--c-bg);
+  color: var(--c-link);
+}
+.wi-q:has(input:checked) .wi-q__icon {
+  background: var(--c-a1);
+  color: var(--c-on-accent);
+}
+.wi-q__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.wi-q__text {
+  display: grid;
+  min-width: 0;
+}
+.wi-q__title {
+  font-weight: 600;
+}
+.wi-q__question {
   font-size: var(--fs-small);
-  text-align: center;
+  color: var(--c-sub);
 }
-.whatif-levers svg {
-  width: 22px;
-  height: 22px;
+.wi-q__go {
+  color: var(--c-sub);
+  font-size: var(--fs-title);
+}
+/* A phone: two questions a row, titles only, so the answer is near the top. */
+@media (max-width: 899px) {
+  .wi-nav__group {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 6px;
+  }
+  .wi-nav__title {
+    grid-column: 1 / -1;
+  }
+  .wi-q {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 8px;
+  }
+  .wi-q__icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .wi-q__question,
+  .wi-q__go {
+    display: none;
+  }
+}
+
+/* The answer and the person's numbers. */
+.wi-answer__line {
+  margin: 2px 0 8px;
+  color: var(--c-sub);
+}
+.wi-answer__details {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.wi-form {
+  display: grid;
+  gap: 12px;
+}
+.wi-set {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.wi-field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.wi-field__help {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.wi-input {
+  position: relative;
+}
+.wi-input__unit {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--c-sub);
+}
+.wi-input .auth__input {
+  width: 100%;
+  padding-left: 26px;
+}
+
+/* The year-by-year chart. */
+.wi-chart {
+  margin: 8px 0 0;
+}
+.wi-chart svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+.wi-chart__axis {
+  font-size: var(--fs-caption);
+  fill: var(--c-sub);
+}
+.wi-chart__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.wi-chart__key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wi-chart__swatch {
+  width: 16px;
+  border-top: 3px solid;
+}
+.wi-chart__swatch--dashed {
+  border-top-style: dashed;
+}
+.wi-chart__tip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 6px 0 0;
+  font-size: var(--fs-small);
 }
 .whatif-tl {
   margin: 8px 0 4px;

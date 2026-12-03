@@ -369,16 +369,36 @@ describe("the visual pass: grows chart and slider, What if timelines (October 29
     );
   });
 
-  it("What if draws now and with the change as two bars, levers as one choice", async () => {
+  it("What if draws now and with the change as two bars, questions in three groups", async () => {
     await openDb("u1").debts.add(CARD);
     installFakeApi({ session: readySession() });
     renderApp("/what-if");
-    const levers = await screen.findByRole("group", { name: "What to change" });
+    // The website's layout (December 3, 2026): each lever under the question it answers.
+    const groups = ["Grow my money", "Get out of debt", "Save for life events"];
+    const names = await Promise.all(
+      groups.map(async (g) =>
+        within(await screen.findByRole("group", { name: g }))
+          .getAllByRole("radio")
+          .map((r) => r.getAttribute("value")),
+      ),
+    );
+    expect(names).toEqual([
+      ["money", "networth"],
+      ["loan", "debts", "savings"],
+      ["spend", "payday"],
+    ]);
+    expect(screen.getByRole("radio", { name: "One loan" })).toHaveAccessibleDescription(
+      "Pay one debt off sooner",
+    );
     expect(
-      within(levers)
-        .getAllByRole("radio")
-        .map((r) => r.closest("label")?.textContent),
-    ).toEqual(["One loan", "All debts", "Savings", "Spend less", "Payday"]);
+      within(screen.getByRole("group", { name: "Grow my money" })).getByRole("link", {
+        name: /Retirement/,
+      }),
+    ).toHaveAttribute("href", "/insights/later");
+    expect(screen.getByRole("link", { name: /Build your own/ })).toHaveAttribute(
+      "href",
+      "/what-if/plan",
+    );
     const result = await screen.findByRole("region", { name: "What changes for Card" });
     // 4 months at the minimum (paid off February 2027, $6.14), 2 with $100 more (December).
     const picture = await within(result).findByRole("img");

@@ -1481,6 +1481,49 @@ export async function whatIfDebt(
   });
 }
 
+export interface ProjectedAsset {
+  id: string;
+  label: string;
+  value_cents: number;
+  growth_bps: number;
+  monthly_cents?: number;
+}
+
+export interface ProjectionPoint {
+  year: number;
+  month: string; // YYYY-MM
+  assets_cents: number;
+  /** null after year 0 when the payoff plan stalls. */
+  debt_cents: number | null;
+  net_cents: number | null;
+  by_asset_cents: number[];
+}
+
+export interface NetWorthProjection {
+  stalled: boolean;
+  debt_free_month: string | null;
+  points: ProjectionPoint[];
+}
+
+/** networth.projection: what you own grows monthly, debts follow the payoff plan, a year at a time. */
+export async function netWorthProjection(
+  assets: ProjectedAsset[],
+  debts: DebtInput[],
+  extraCents: number,
+  years: number,
+  asOf: string,
+  order: PayoffOrder | null = null,
+): Promise<NetWorthProjection> {
+  return engine.call<NetWorthProjection>("networth.projection", {
+    assets,
+    debts,
+    extra_cents: extraCents,
+    years,
+    as_of: asOf,
+    ...(order ? { order } : {}),
+  });
+}
+
 export interface WhatIfGoal {
   months_now: number | null;
   months_new: number | null;
