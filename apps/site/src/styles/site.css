@@ -2608,3 +2608,297 @@ a.lp-way:hover {
 .calc__extra {
   margin-top: 14px;
 }
+
+/* What if (December 2, 2026): one scenario at a time, picked from a row of links. */
+.wi-tabs ul {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 4px 0 8px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+@media (min-width: 900px) {
+  .wi-tabs ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+  }
+}
+.wi-tab {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--c-card);
+  color: var(--c-ink);
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+  scroll-snap-align: start;
+}
+.wi-tab[aria-current="page"] {
+  background: var(--c-a1);
+  color: var(--c-on-accent);
+}
+.wi-panel h2 {
+  margin-bottom: 4px;
+}
+.wi-lede {
+  color: var(--c-sub);
+  margin: 0 0 20px;
+}
+.wi-scenario,
+.wi-build {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .wi-scenario {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .wi-build {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    align-items: start;
+  }
+}
+.wi-word {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+}
+.wi-word[data-tone="good"] {
+  color: var(--c-success);
+}
+.wi-word[data-tone="bad"] {
+  color: var(--c-danger);
+}
+.wi-line {
+  font-weight: 600;
+  margin: 4px 0 8px;
+}
+.wi-details {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--c-sub);
+}
+.wi-result {
+  margin-top: 20px;
+}
+.wi-scenario .wi-result {
+  margin-top: 0;
+}
+.wi-bar {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 2px 12px;
+  align-items: center;
+  margin: 10px 0;
+}
+.wi-bar__label {
+  font-size: 0.875rem;
+  color: var(--c-sub);
+}
+.wi-bar__track {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--c-bg);
+  overflow: hidden;
+}
+.wi-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--c-ink-2);
+}
+.wi-bar__fill--new {
+  background: var(--c-a1);
+}
+.wi-bar__text {
+  grid-column: 2;
+  font-size: 0.875rem;
+}
+.wi-money h3,
+.wi-palette h3,
+.wi-plan h3 {
+  margin-top: 0;
+}
+.wi-debt {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.wi-debt legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.wi-debt .field,
+.wi-grid .field {
+  margin: 0;
+}
+.wi-debt input,
+.wi-grid input,
+.wi-item input {
+  width: 100%;
+  min-width: 0;
+}
+.wi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wi-route {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.wi-route legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.wi-blocks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.wi-block {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px dashed var(--c-a1);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font: inherit;
+  cursor: grab;
+}
+.wi-block__plus {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--c-link);
+}
+.wi-block__hint {
+  color: var(--c-sub);
+  font-size: 0.875rem;
+}
+.wi-drop {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 8px;
+  min-height: 3rem;
+}
+.wi-plan--over {
+  outline: 2px dashed var(--c-a1);
+  outline-offset: 4px;
+}
+.wi-drop__empty {
+  color: var(--c-sub);
+  border: 1px dashed var(--c-line);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin: 0 0 12px;
+}
+.wi-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--c-bg);
+  cursor: grab;
+}
+.wi-item__head {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.wi-item__grip {
+  color: var(--c-sub);
+}
+.wi-item__label {
+  font-weight: 600;
+}
+.wi-item__tools {
+  display: flex;
+  gap: 4px;
+}
+.wi-mini {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--c-line);
+  background: var(--c-card);
+  color: var(--c-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.wi-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--c-bg);
+  border-radius: 14px;
+}
+.wi-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.wi-line--debt {
+  stroke: var(--c-danger);
+}
+.wi-line--save {
+  stroke: var(--c-success);
+}
+.wi-line--now {
+  stroke-dasharray: 6 6;
+  opacity: 0.55;
+}
+.wi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.875rem;
+  color: var(--c-sub);
+  margin: 8px 0;
+}
+.wi-key {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 3px solid var(--c-ink-2);
+  vertical-align: middle;
+}
+.wi-key--debt {
+  border-color: var(--c-danger);
+}
+.wi-key--save {
+  border-color: var(--c-success);
+}
+.wi-key--now {
+  border-top-style: dashed;
+}
+.wi-foot {
+  text-align: center;
+  color: var(--c-sub);
+  margin-top: 32px;
+}

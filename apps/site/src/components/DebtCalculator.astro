@@ -1,0 +1,71 @@
+---
+import { MAX_DEBTS } from "../calc/debtCalc.ts";
+
+// The debt payoff calculator's form and answer (owner decision, November 30, 2026), on its own
+// page and as the What if page's "Pay off debts" tab (December 2, 2026). src/calc/debtPage.ts
+// wires it; it runs bills.payoff_plan on the page and sends and keeps nothing.
+const START_ROWS = 3;
+---
+
+<form id="calc" class="card calc" aria-label="Your debts" novalidate>
+  <ol id="calc-rows" class="calc__rows">
+    {
+      Array.from({ length: START_ROWS }, (_, i) => (
+        <li class="calc__row">
+          <fieldset class="calc__debt">
+            <legend>Debt {i + 1}</legend>
+            <div class="field">
+              <label for={`name-${i}`}>Name (optional)</label>
+              <input id={`name-${i}`} autocomplete="off" maxlength="40" />
+            </div>
+            <div class="field">
+              <label for={`balance-${i}`}>Balance, $</label>
+              <input id={`balance-${i}`} inputmode="decimal" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for={`apr-${i}`}>Rate (APR), %</label>
+              <input id={`apr-${i}`} inputmode="decimal" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for={`minimum-${i}`}>Minimum a month, $</label>
+              <input id={`minimum-${i}`} inputmode="decimal" autocomplete="off" />
+            </div>
+          </fieldset>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="calc__add">
+    <button id="calc-add" class="button button--secondary" type="button" data-max={MAX_DEBTS}>+ Add a debt</button>
+  </p>
+  <div class="field">
+    <label for="extra">Extra each month, $ (optional)</label>
+    <input id="extra" inputmode="decimal" autocomplete="off" />
+  </div>
+  <p id="calc-error" class="notice notice--danger" role="alert" hidden></p>
+  <button class="button" type="submit">See my plan</button>
+  <p class="fine calc__fine">Runs on this page. Nothing is sent.</p>
+</form>
+
+<noscript><p class="notice">This calculator needs JavaScript turned on.</p></noscript>
+
+<section id="calc-result" class="calc__result" aria-labelledby="calc-result-h" aria-live="polite" hidden>
+  <h2 id="calc-result-h" tabindex="-1">Your plan</h2>
+  <div class="calc__orders">
+    <div class="card calc__order">
+      <p class="eyebrow">Highest rate first</p>
+      <p class="calc__word" data-out="avalanche-month"></p>
+      <p data-out="avalanche-interest"></p>
+      <ol class="calc__list" data-out="avalanche-list"></ol>
+    </div>
+    <div class="card calc__order">
+      <p class="eyebrow">Smallest balance first</p>
+      <p class="calc__word" data-out="snowball-month"></p>
+      <p data-out="snowball-interest"></p>
+      <ol class="calc__list" data-out="snowball-list"></ol>
+    </div>
+  </div>
+  <p class="notice calc__extra" data-out="extra"></p>
+  <p class="fine">An illustration from your numbers, not advice.</p>
+</section>
+
