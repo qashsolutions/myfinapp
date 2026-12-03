@@ -19,6 +19,7 @@ const PAGES = [
   "terms.html",
   "delete-account.html",
   "debt-calculator.html",
+  "what-if.html",
   "support.html",
   "licenses.html",
   "404.html",

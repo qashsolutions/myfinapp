@@ -7,7 +7,14 @@ import { RULES, RuleError } from "@stackd/rules";
 import { money, monthName } from "./debtCalc.ts";
 import { span } from "./whatIf.ts";
 
-export type BlockKind = "spend_less" | "raise" | "cancel" | "debt_extra" | "save_more" | "lump" | "windfall";
+export type BlockKind =
+  | "spend_less"
+  | "raise"
+  | "cancel"
+  | "debt_extra"
+  | "save_more"
+  | "lump"
+  | "windfall";
 
 /** The blocks to drag in, in the order the palette shows them. */
 export const BLOCKS: { kind: BlockKind; label: string; hint: string; value: string }[] = [
@@ -17,7 +24,12 @@ export const BLOCKS: { kind: BlockKind; label: string; hint: string; value: stri
   { kind: "debt_extra", label: "More on debts", hint: "a month", value: "100" },
   { kind: "save_more", label: "Save more", hint: "a month", value: "50" },
   { kind: "lump", label: "Savings on debt", hint: "once, from savings", value: "1,000" },
-  { kind: "windfall", label: "A windfall on debt", hint: "once, a bonus or refund", value: "1,000" },
+  {
+    kind: "windfall",
+    label: "A windfall on debt",
+    hint: "once, a bonus or refund",
+    value: "1,000",
+  },
 ];
 
 export const MAX_BLOCKS = 12;
@@ -140,14 +152,18 @@ export function parseStored(raw: string | null): PlanState | null {
 }
 
 /** Read the plan and run it, or say what to fix first (in the page's order). */
-export function runPlan(state: PlanState, asOf: string): { result: PlanResult } | { problem: Problem } {
+export function runPlan(
+  state: PlanState,
+  asOf: string,
+): { result: PlanResult } | { problem: Problem } {
   try {
     const debts = state.debts
       .map((d, i) => ({ ...d, i }))
       .filter((d) => d.balance.trim() !== "" || d.apr.trim() !== "" || d.minimum.trim() !== "")
       .map((d) => {
         const apr = cents(d.apr, `plan-apr-${d.i}`, "rate", false);
-        if (apr > 10000) throw new Stop({ field: `plan-apr-${d.i}`, message: "A rate up to 100%." });
+        if (apr > 10000)
+          throw new Stop({ field: `plan-apr-${d.i}`, message: "A rate up to 100%." });
         return {
           id: `d${d.i}`,
           label: `Debt ${d.i + 1}`,
@@ -185,7 +201,10 @@ export function runPlan(state: PlanState, asOf: string): { result: PlanResult } 
     } catch (err) {
       if (err instanceof RuleError && err.code === "not_enough_savings") {
         const at = state.blocks.findIndex((b) => b.kind === "lump");
-        throw new Stop({ field: `block-${Math.max(0, at)}`, message: "That's more than your savings." });
+        throw new Stop({
+          field: `block-${Math.max(0, at)}`,
+          message: "That's more than your savings.",
+        });
       }
       if (err instanceof RuleError && err.code === "too_large")
         throw new Stop({ field: "plan-savings", message: "Those numbers are too large." });
@@ -218,7 +237,11 @@ function describe(out: Record<string, unknown>, years: number): PlanResult {
   const status = out.status as string;
   const inYears = `in ${years} year${years === 1 ? "" : "s"}`;
   const savingsLine =
-    more > 0 ? `${money(more)} more saved ${inYears}.` : more < 0 ? `${money(-more)} less saved ${inYears}.` : "";
+    more > 0
+      ? `${money(more)} more saved ${inYears}.`
+      : more < 0
+        ? `${money(-more)} less saved ${inYears}.`
+        : "";
   const base = { before: lines(before), after: lines(after) };
   if (status === "no_debt")
     return {

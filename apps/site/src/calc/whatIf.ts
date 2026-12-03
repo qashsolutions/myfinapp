@@ -114,7 +114,8 @@ function guard(run: (v: Record<string, string>, asOf: string) => Result) {
       if (err instanceof Stop) return { problem: err.problem };
       if (err instanceof RuleError) {
         const field = Object.keys(v)[0] ?? "";
-        if (err.code === "too_large") return { problem: { field, message: "Those numbers are too large." } };
+        if (err.code === "too_large")
+          return { problem: { field, message: "Those numbers are too large." } };
         if (err.code === "too_far") return { problem: { field, message: "That's too far ahead." } };
         return { problem: { field, message: "Check your numbers." } };
       }
@@ -123,13 +124,20 @@ function guard(run: (v: Record<string, string>, asOf: string) => Result) {
   };
 }
 
-type Side = { months: number | null; debt_free_month: string | null; interest_cents: number | null };
+type Side = {
+  months: number | null;
+  debt_free_month: string | null;
+  interest_cents: number | null;
+};
 
 function debtBars(before: Side, after: Side, newLabel: string): Bar[] {
   const bar = (s: Side, label: string, tone: Bar["tone"]): Bar => ({
     label,
     value: s.months ?? 600,
-    text: s.months === null ? "No date" : `${span(s.months)} · ${money(s.interest_cents ?? 0)} interest`,
+    text:
+      s.months === null
+        ? "No date"
+        : `${span(s.months)} · ${money(s.interest_cents ?? 0)} interest`,
     tone,
   });
   return [bar(before, "Now", "now"), bar(after, newLabel, "new")];
@@ -149,7 +157,13 @@ function debtResult(out: Record<string, unknown>, newLabel: string): Result {
       bars,
     };
   if (status === "same")
-    return { word: "Same", tone: "plain", line: "No change to your debt-free date.", details: [], bars };
+    return {
+      word: "Same",
+      tone: "plain",
+      line: "No change to your debt-free date.",
+      details: [],
+      bars,
+    };
   const when = after.debt_free_month ? `Debt-free by ${monthName(after.debt_free_month)}.` : "";
   const instead = before.debt_free_month
     ? `Instead of ${monthName(before.debt_free_month)}.`
@@ -194,7 +208,12 @@ const loan: Scenario = {
   fields: [...ONE_DEBT, { id: "more", label: "More a month, $", kind: "money", value: "100" }],
   run: guard((v, asOf) => {
     const n = values(loan.fields, v);
-    const out = rule("whatif.debt", { debts: oneDebt(n), extra_cents: 0, add_cents: n("more"), as_of: asOf });
+    const out = rule("whatif.debt", {
+      debts: oneDebt(n),
+      extra_cents: 0,
+      add_cents: n("more"),
+      as_of: asOf,
+    });
     return debtResult(out, `With ${money(n("more"))} more`);
   }),
 };
@@ -207,7 +226,12 @@ const savings: Scenario = {
   fields: [...ONE_DEBT, { id: "lump", label: "From savings, $", kind: "money", value: "2,000" }],
   run: guard((v, asOf) => {
     const n = values(savings.fields, v);
-    const out = rule("whatif.lump_sum", { debts: oneDebt(n), extra_cents: 0, lump_cents: n("lump"), as_of: asOf });
+    const out = rule("whatif.lump_sum", {
+      debts: oneDebt(n),
+      extra_cents: 0,
+      lump_cents: n("lump"),
+      as_of: asOf,
+    });
     const r = debtResult(out, `With ${money(n("lump"))} today`);
     const unused = out.unused_cents as number;
     if (unused > 0) r.details.push(`${money(unused)} more than you owe stays saved.`);
@@ -232,7 +256,12 @@ const transfer: Scenario = {
     const n = values(transfer.fields, v);
     const out = rule("bills.consolidation", {
       debts: oneDebt(n),
-      offer: { apr_bps: n("offer_apr"), fee_bps: n("fee"), promo_months: n("promo_months"), promo_apr_bps: n("promo_apr") },
+      offer: {
+        apr_bps: n("offer_apr"),
+        fee_bps: n("fee"),
+        promo_months: n("promo_months"),
+        promo_apr_bps: n("promo_apr"),
+      },
       payment_cents: n("payment"),
       as_of: asOf,
     });
@@ -248,21 +277,45 @@ const transfer: Scenario = {
       {
         label: "Stay put",
         value: today.months ?? 600,
-        text: today.months === null ? "No date" : `${span(today.months)} · ${money(today.interest_cents ?? 0)} interest`,
+        text:
+          today.months === null
+            ? "No date"
+            : `${span(today.months)} · ${money(today.interest_cents ?? 0)} interest`,
         tone: "now",
       },
       {
         label: "Move it",
         value: moved.months ?? 600,
-        text: moved.months === null ? "No date" : `${span(moved.months)} · ${money(moved.cost_cents ?? 0)} interest and fee`,
+        text:
+          moved.months === null
+            ? "No date"
+            : `${span(moved.months)} · ${money(moved.cost_cents ?? 0)} interest and fee`,
         tone: "new",
       },
     ];
     if (saves === null)
-      return { word: "Stuck", tone: "bad", line: "The payment doesn't cover the interest.", details: ["Pay more each month to see a date."], bars };
+      return {
+        word: "Stuck",
+        tone: "bad",
+        line: "The payment doesn't cover the interest.",
+        details: ["Pay more each month to see a date."],
+        bars,
+      };
     if (saves > 0)
-      return { word: "Saves", tone: "good", line: `${money(saves)} less, fee included`, details: [`The fee is ${money(moved.fee_cents)}.`], bars };
-    return { word: "Costs more", tone: "bad", line: `${money(-saves)} more, fee included`, details: ["Staying put costs less."], bars };
+      return {
+        word: "Saves",
+        tone: "good",
+        line: `${money(saves)} less, fee included`,
+        details: [`The fee is ${money(moved.fee_cents)}.`],
+        bars,
+      };
+    return {
+      word: "Costs more",
+      tone: "bad",
+      line: `${money(-saves)} more, fee included`,
+      details: ["Staying put costs less."],
+      bars,
+    };
   }),
 };
 
@@ -280,23 +333,51 @@ const save: Scenario = {
   run: guard((v, asOf) => {
     const n = values(save.fields, v);
     const remaining = Math.max(0, n("target") - n("saved"));
-    const out = rule("whatif.goal", { remaining_cents: remaining, per_month_cents: n("now"), add_cents: n("more"), as_of: asOf });
+    const out = rule("whatif.goal", {
+      remaining_cents: remaining,
+      per_month_cents: n("now"),
+      add_cents: n("more"),
+      as_of: asOf,
+    });
     const now = out.months_now as number | null;
     const next = out.months_new as number | null;
     const bars: Bar[] = [
       { label: "Now", value: now ?? 1200, text: now === null ? "No date" : span(now), tone: "now" },
-      { label: `With ${money(n("more"))} more`, value: next ?? 1200, text: next === null ? "No date" : span(next), tone: "new" },
+      {
+        label: `With ${money(n("more"))} more`,
+        value: next ?? 1200,
+        text: next === null ? "No date" : span(next),
+        tone: "new",
+      },
     ];
-    if (remaining === 0) return { word: "Done", tone: "good", line: "You already have it.", details: [], bars: [] };
-    if (out.status === "never") return { word: "No date", tone: "bad", line: "Add an amount a month to see a date.", details: [], bars };
+    if (remaining === 0)
+      return { word: "Done", tone: "good", line: "You already have it.", details: [], bars: [] };
+    if (out.status === "never")
+      return {
+        word: "No date",
+        tone: "bad",
+        line: "Add an amount a month to see a date.",
+        details: [],
+        bars,
+      };
     const finish = out.finish_new as string;
-    if (out.status === "same") return { word: "Same", tone: "plain", line: `Done by ${monthName(finish)}.`, details: [], bars };
+    if (out.status === "same")
+      return {
+        word: "Same",
+        tone: "plain",
+        line: `Done by ${monthName(finish)}.`,
+        details: [],
+        bars,
+      };
     const sooner = out.months_sooner as number | null;
     return {
       word: "Sooner",
       tone: "good",
       line: sooner === null ? `Done by ${monthName(finish)}.` : `${span(sooner)} sooner`,
-      details: [`Done by ${monthName(finish)}.`, out.finish_now ? `Instead of ${monthName(out.finish_now as string)}.` : "Instead of never."],
+      details: [
+        `Done by ${monthName(finish)}.`,
+        out.finish_now ? `Instead of ${monthName(out.finish_now as string)}.` : "Instead of never.",
+      ],
       bars,
     };
   }),
@@ -328,12 +409,21 @@ const grows: Scenario = {
     const future = out.future_cost_cents as number;
     const monthly = out.monthly_needed_cents as number;
     if (out.already_enough === true)
-      return { word: "Covered", tone: "good", line: "What you have should grow enough.", details: [`It may cost ${money(future)} then.`], bars: [] };
+      return {
+        word: "Covered",
+        tone: "good",
+        line: "What you have should grow enough.",
+        details: [`It may cost ${money(future)} then.`],
+        bars: [],
+      };
     return {
       word: "Plan",
       tone: "plain",
       line: `${money(monthly)} a month`,
-      details: [`It may cost ${money(future)} by then.`, `Your ${money(n("saved"))} may grow to ${money(out.saved_grows_to_cents as number)}.`],
+      details: [
+        `It may cost ${money(future)} by then.`,
+        `Your ${money(n("saved"))} may grow to ${money(out.saved_grows_to_cents as number)}.`,
+      ],
       bars: [
         { label: "Today's price", value: n("cost"), text: money(n("cost")), tone: "now" },
         { label: "Price then", value: future, text: money(future), tone: "new" },
@@ -379,7 +469,12 @@ const subs: Scenario = {
       line: `${money(cost.yearly_cents as number)} a year`,
       details: [`Saved instead, about ${money(five)} in 5 years.`],
       bars: [
-        { label: "A year", value: cost.yearly_cents as number, text: money(cost.yearly_cents as number), tone: "now" },
+        {
+          label: "A year",
+          value: cost.yearly_cents as number,
+          text: money(cost.yearly_cents as number),
+          tone: "now",
+        },
         { label: "5 years, saved", value: five, text: money(five), tone: "new" },
       ],
     };
@@ -393,7 +488,13 @@ const emergency: Scenario = {
   lede: "Months of must-pay costs covered, and when you reach your goal.",
   fields: [
     { id: "essentials", label: "Must-pay costs a month, $", kind: "money", value: "3,000" },
-    { id: "saved", label: "Saved for emergencies, $", kind: "money", value: "1,500", optional: true },
+    {
+      id: "saved",
+      label: "Saved for emergencies, $",
+      kind: "money",
+      value: "1,500",
+      optional: true,
+    },
     { id: "plan", label: "Adding a month, $", kind: "money", value: "250", optional: true },
     {
       id: "target",
@@ -408,7 +509,8 @@ const emergency: Scenario = {
   ],
   run: guard((v) => {
     const n = values(emergency.fields, v);
-    if (n("essentials") === 0) throw new Stop({ field: "essentials", message: "Add your must-pay costs." });
+    if (n("essentials") === 0)
+      throw new Stop({ field: "essentials", message: "Add your must-pay costs." });
     const months = v.target === "6" ? 6 : 3;
     const out = rule("emergency.summary", {
       saved_cents: n("saved"),
@@ -418,9 +520,14 @@ const emergency: Scenario = {
     });
     const tenths = out.runway_tenths as number;
     const runway = `${Math.trunc(tenths / 10)}.${tenths % 10}`;
-    const goal = (out.milestones as { key: string; target_cents: number; reached: boolean; eta_months: number | null }[]).find(
-      (m) => m.key === "target",
-    );
+    const goal = (
+      out.milestones as {
+        key: string;
+        target_cents: number;
+        reached: boolean;
+        eta_months: number | null;
+      }[]
+    ).find((m) => m.key === "target");
     const reached = goal?.reached === true;
     const eta = goal?.eta_months ?? null;
     return {
@@ -429,10 +536,19 @@ const emergency: Scenario = {
       line: reached ? `${months} months of costs saved.` : `Your savings cover ${runway} months.`,
       details: reached
         ? []
-        : [eta === null ? "Add a monthly amount to see a date." : `${months} months covered in ${span(eta)}.`],
+        : [
+            eta === null
+              ? "Add a monthly amount to see a date."
+              : `${months} months covered in ${span(eta)}.`,
+          ],
       bars: [
         { label: "Saved", value: n("saved"), text: money(n("saved")), tone: "now" },
-        { label: `${months}-month goal`, value: goal?.target_cents ?? 0, text: money(goal?.target_cents ?? 0), tone: "new" },
+        {
+          label: `${months}-month goal`,
+          value: goal?.target_cents ?? 0,
+          text: money(goal?.target_cents ?? 0),
+          tone: "new",
+        },
       ],
     };
   }),
@@ -452,8 +568,10 @@ const retire: Scenario = {
   ],
   run: guard((v) => {
     const n = values(retire.fields, v);
-    if (n("age") < 16 || n("age") > 99) throw new Stop({ field: "age", message: "An age from 16 to 99." });
-    if (n("stop") <= n("age") || n("stop") > 100) throw new Stop({ field: "stop", message: "An age after yours, up to 100." });
+    if (n("age") < 16 || n("age") > 99)
+      throw new Stop({ field: "age", message: "An age from 16 to 99." });
+    if (n("stop") <= n("age") || n("stop") > 100)
+      throw new Stop({ field: "stop", message: "An age after yours, up to 100." });
     const out = rule("growth.projection", {
       age_now: n("age"),
       retire_age: n("stop"),
@@ -491,4 +609,13 @@ const retire: Scenario = {
 /** Pay off debts (the old debt calculator) has its own form of rows; it lives on the page. */
 export { compare };
 
-export const SCENARIOS: Scenario[] = [loan, savings, transfer, save, grows, subs, emergency, retire];
+export const SCENARIOS: Scenario[] = [
+  loan,
+  savings,
+  transfer,
+  save,
+  grows,
+  subs,
+  emergency,
+  retire,
+];

@@ -40,7 +40,10 @@ function initTabs(): void {
   window.addEventListener("hashchange", () => show(location.hash.slice(1), true));
 }
 
-function fillAnswer(box: HTMLElement, r: { word: string; tone: string; line: string; details: string[] }) {
+function fillAnswer(
+  box: HTMLElement,
+  r: { word: string; tone: string; line: string; details: string[] },
+) {
   const word = box.querySelector<HTMLElement>('[data-out="word"]');
   const line = box.querySelector<HTMLElement>('[data-out="line"]');
   const details = box.querySelector<HTMLElement>('[data-out="details"]');
@@ -247,7 +250,18 @@ function initBuilder(asOf: string): void {
   const show = (r: PlanResult) => {
     fillAnswer(result, r);
     const words = `${r.word}. ${r.line}`;
-    result.querySelector('[data-out="chart"]')?.replaceChildren(chart(r.before, r.after, words), legend());
+    const axis = document.createElement("p");
+    axis.className = "wi-axis";
+    axis.setAttribute("aria-hidden", "true");
+    const years = Math.round((r.after.length - 1) / 12);
+    const start = document.createElement("span");
+    start.textContent = "Today";
+    const end = document.createElement("span");
+    end.textContent = `In ${years} year${years === 1 ? "" : "s"}`;
+    axis.append(start, end);
+    result
+      .querySelector('[data-out="chart"]')
+      ?.replaceChildren(chart(r.before, r.after, words), axis, legend());
   };
 
   const add = (kind: BlockKind, at: number = state.blocks.length) => {
@@ -316,7 +330,10 @@ function initBuilder(asOf: string): void {
           button("↑", `Move ${name} up`, () => {
             if (i === 0) return say("It's already first.", null, false);
             move(i, i - 1);
-            list.querySelectorAll<HTMLButtonElement>(".wi-item")[i - 1]?.querySelector("button")?.focus();
+            list
+              .querySelectorAll<HTMLButtonElement>(".wi-item")
+              [i - 1]?.querySelector("button")
+              ?.focus();
           }),
           button("↓", `Move ${name} down`, () => {
             if (i === state.blocks.length - 1) return say("It's already last.", null, false);

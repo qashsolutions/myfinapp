@@ -12,7 +12,8 @@ export function initDebtCalculator(): void {
   const errorEl = document.getElementById("calc-error");
   const result = document.getElementById("calc-result");
 
-  const value = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
+  const value = (id: string) =>
+    (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
   const rowCount = () => rowsEl?.children.length ?? 0;
   const out = (key: string) => result?.querySelector<HTMLElement>(`[data-out="${key}"]`) ?? null;
 
@@ -67,7 +68,9 @@ export function initDebtCalculator(): void {
     list.replaceChildren(
       ...plan.order.map((d) => {
         const li = document.createElement("li");
-        li.textContent = d.payoffMonth ? `${d.label}: paid by ${monthName(d.payoffMonth)}` : d.label;
+        li.textContent = d.payoffMonth
+          ? `${d.label}: paid by ${monthName(d.payoffMonth)}`
+          : d.label;
         return li;
       }),
     );

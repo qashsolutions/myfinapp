@@ -1394,6 +1394,7 @@ apps/site/
 │   │   ├── terms.astro           # terms + subscription terms (full sections shown once written)
 │   │   ├── delete-account.astro  # public deletion request form (Google Play rule)
 │   │   ├── debt-calculator.astro # free debt payoff calculator: the app's bills.payoff_plan on the page, nothing sent
+│   │   ├── what-if.astro         # What if (owner, December 2, 2026; in the header): Build your own (drag changes into a plan, whatif.plan, kept in this browser only under qash.whatif.plan) and nine ready-made scenarios, each an app rule on the page, nothing sent
 │   │   ├── support.astro         # FAQ + contact
 │   │   └── 404.astro
 │   └── content/

@@ -173,7 +173,7 @@ p {
 
 .hero__lede {
   font-size: 1.15rem;
-  color: var(--c-ink-2);
+  color: inherit;
   max-width: 36rem;
 }
 
@@ -185,7 +185,7 @@ p {
 }
 
 .hero__note {
-  color: var(--c-ink-2);
+  color: inherit;
   font-size: 0.9rem;
 }
 
@@ -207,7 +207,7 @@ p {
 }
 
 .eyebrow {
-  color: var(--c-ink-2);
+  color: inherit;
   font-size: 0.9rem;
   margin: 0;
 }
@@ -281,7 +281,7 @@ p {
 }
 
 .plan__per {
-  color: var(--c-ink-2);
+  color: inherit;
   font-size: 0.95rem;
 }
 
@@ -333,7 +333,7 @@ p {
 }
 
 .fine {
-  color: var(--c-ink-2);
+  color: inherit;
   font-size: 0.9rem;
 }
 
@@ -372,7 +372,7 @@ p {
   font: inherit;
   padding: 12px;
   border-radius: 12px;
-  border: 1px solid var(--c-ink-2);
+  border: 1px solid var(--c-sub);
   background: var(--c-card);
   color: var(--c-ink);
 }
@@ -390,7 +390,7 @@ p {
 
 details {
   padding: 12px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ink-2) 30%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-sub) 30%, transparent);
 }
 
 summary {
@@ -401,7 +401,7 @@ summary {
 .footer {
   margin-top: auto;
   padding: 32px 0;
-  color: var(--c-ink-2);
+  color: inherit;
   font-size: 0.9rem;
 }
 
@@ -1195,7 +1195,7 @@ summary {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  color: var(--c-ink-2, var(--c-sub));
+  color: var(--c-sub);
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
@@ -1308,7 +1308,7 @@ summary {
 }
 .hiw-step__d {
   font-size: clamp(1.1rem, 2.4vw, 1.35rem);
-  color: var(--c-ink-2, var(--c-sub));
+  color: var(--c-sub);
   margin: 0;
   max-width: 26ch;
 }
@@ -1355,7 +1355,7 @@ summary {
 .hiw-tag span {
   flex: 1;
   font-size: 0.95rem;
-  color: var(--c-ink-2, var(--c-sub));
+  color: var(--c-sub);
 }
 .hiw-tag svg {
   flex: none;
@@ -1859,7 +1859,7 @@ a.lp-way:hover {
   max-width: 36rem;
   margin: 14px auto 0;
   font-size: clamp(1.05rem, 2.2vw, 1.25rem);
-  color: var(--c-ink-2, var(--c-sub));
+  color: var(--c-sub);
 }
 .ph__actions {
   display: flex;
@@ -1893,7 +1893,7 @@ a.lp-way:hover {
 }
 .sec-tile p {
   margin: 0;
-  color: var(--c-ink-2, var(--c-sub));
+  color: var(--c-sub);
   font-size: 0.95rem;
 }
 .sec-tile__icon {
@@ -2050,7 +2050,7 @@ a.lp-way:hover {
 }
 .sup-q p {
   margin: 0 0 16px;
-  color: var(--c-ink-2, var(--c-sub));
+  color: var(--c-sub);
 }
 .sup-contact {
   margin-top: 48px;
@@ -2187,7 +2187,7 @@ a.lp-way:hover {
 }
 .legal__section p,
 .legal__section li {
-  color: var(--c-ink-2, var(--c-ink));
+  color: var(--c-ink);
 }
 .lic-list {
   columns: 2 16rem;
@@ -2551,7 +2551,7 @@ a.lp-way:hover {
   gap: 12px;
 }
 .calc__debt {
-  border: 1px solid color-mix(in srgb, var(--c-ink-2) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-sub) 30%, transparent);
   border-radius: 16px;
   padding: 12px 14px 4px;
   margin: 0;
@@ -2713,7 +2713,7 @@ a.lp-way:hover {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--c-ink-2);
+  background: var(--c-sub);
 }
 .wi-bar__fill--new {
   background: var(--c-a1);
@@ -2839,6 +2839,14 @@ a.lp-way:hover {
 .wi-item__label {
   font-weight: 600;
 }
+.wi-item input {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--c-sub);
+  background: var(--c-card);
+  color: var(--c-ink);
+}
 .wi-item__tools {
   display: flex;
   gap: 4px;
@@ -2875,6 +2883,13 @@ a.lp-way:hover {
   stroke-dasharray: 6 6;
   opacity: 0.55;
 }
+.wi-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--c-sub);
+  margin: 6px 0 0;
+}
 .wi-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2887,7 +2902,7 @@ a.lp-way:hover {
   display: inline-block;
   width: 18px;
   height: 0;
-  border-top: 3px solid var(--c-ink-2);
+  border-top: 3px solid var(--c-sub);
   vertical-align: middle;
 }
 .wi-key--debt {
