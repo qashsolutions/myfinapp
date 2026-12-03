@@ -13,6 +13,7 @@ const REQUIRED = [
   "terms.html",
   "delete-account.html",
   "debt-calculator.html",
+  "what-if.html",
   "support.html",
   "licenses.html",
   "404.html",
@@ -77,6 +78,18 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     expect(code).not.toMatch(
       /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|document\.cookie/,
     );
+  });
+
+  it("What if sends nothing; Build your own keeps its plan in this browser only", () => {
+    // Owner, December 2, 2026: the plan is remembered here, never sent and never in a link.
+    const html = page("what-if.html");
+    expect(html).toContain("Your plan stays in this browser only.");
+    const code = scriptsOf("what-if.html");
+    expect(code.length).toBeGreaterThan(0);
+    expect(code).not.toMatch(
+      /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|sessionStorage|indexedDB|document\.cookie|history\.(?:push|replace)State/,
+    );
+    expect(code).toContain("qash.whatif.plan");
   });
 
   it("no page carries an inline script or event handler, so the CSP allows this origin's files only", () => {

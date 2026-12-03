@@ -28,12 +28,12 @@ export const SECURITY_EMAIL = `security@${DOMAIN}`;
 export const LEGAL_UPDATED = "October 15, 2026";
 export const DELETION_DAYS = "30"; // STACKD_DELETION_GRACE_DAYS in the API
 
-/** The header: the product, nothing else (owner, October 15, 2026), plus the free debt
- * calculator, the site's one what-if tool (owner, December 2, 2026). */
+/** The header: the product, nothing else (owner, October 15, 2026), plus What if, the site's
+ * free tools, the debt calculator among them (owner, December 2, 2026). */
 export const NAV = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/debt-calculator", label: "Debt calculator" },
+  { href: "/what-if", label: "What if" },
 ];
 
 /**
@@ -44,6 +44,7 @@ export const NAV = [
 export const FOOTER_PRODUCT = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/what-if", label: "What if" },
   { href: "/debt-calculator", label: "Debt calculator" },
 ];
 /** Security and Support live here, not in the header; account deletion lives in the app
