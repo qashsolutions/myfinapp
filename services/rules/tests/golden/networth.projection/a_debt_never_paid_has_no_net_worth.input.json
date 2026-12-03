@@ -1,0 +1,1 @@
+{"assets":[{"id":"s","label":"Savings","value_cents":0,"growth_bps":0}],"debts":[{"id":"c","label":"Card","balance_cents":10000,"apr_bps":1200,"min_payment_cents":0}],"extra_cents":0,"years":1,"as_of":"2026-12-03"}

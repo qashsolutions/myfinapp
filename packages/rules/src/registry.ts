@@ -396,6 +396,10 @@ const BARE: Record<string, Rule> = {
     const { items, previous_net_cents } = args(input, ["items", "previous_net_cents"]);
     return { ...networth.summary(items, previous_net_cents) };
   },
+  "networth.projection": (input) => {
+    const a = args(input, ["assets", "debts", "extra_cents", "years", "as_of"], ["order"]);
+    return { ...networth.projection(a.assets, a.debts, a.extra_cents, a.years, a.as_of, a.order) };
+  },
   "emergency.summary": (input) => {
     const { saved_cents, essentials_cents, target_months, monthly_plan_cents } = args(input, [
       "saved_cents",

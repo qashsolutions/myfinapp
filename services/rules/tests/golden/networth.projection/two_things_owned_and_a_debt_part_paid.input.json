@@ -1,0 +1,1 @@
+{"assets":[{"id":"a","label":"Cash","value_cents":5000,"growth_bps":0},{"id":"b","label":"Brokerage","value_cents":7000,"growth_bps":0,"monthly_cents":500}],"debts":[{"id":"l","label":"Loan","balance_cents":30000,"apr_bps":0,"min_payment_cents":1000}],"extra_cents":0,"years":2,"as_of":"2026-12-03"}
