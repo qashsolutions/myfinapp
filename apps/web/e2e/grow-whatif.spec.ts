@@ -98,7 +98,7 @@ test("@phone a jar that grows, then What if: more on a loan and spend less", asy
   // Lever 3: $50 less on Dining. The grows jar keeps its own monthly plan, so Spend less never
   // fills it (its flat months-to-fill would contradict the plan). On the card instead: 3
   // months, $1.56 less interest.
-  await page.getByText("Spend less", { exact: true }).click();
+  await page.getByRole("radio", { name: "Spend less" }).check();
   await page.getByRole("radio", { name: "$50.00" }).check();
   await expect(page.getByRole("region", { name: "No jar yet" })).toContainText(
     "A jar that grows has its own plan",
@@ -118,4 +118,18 @@ test("@phone a jar that grows, then What if: more on a loan and spend less", asy
   await page.goto("/what-if");
   await expect(page.getByRole("radio", { name: "Spend less" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "$50.00" })).toBeChecked();
+
+  // The website's layout (December 3, 2026): how much in X years, then net worth year by year.
+  await page.getByRole("radio", { name: "In X years" }).check();
+  const money = page.getByRole("region", { name: "Your numbers: money ahead" });
+  await money.getByLabel("Saved today").fill("10000");
+  await money.getByLabel("Saved today").press("Enter");
+  await money.getByRole("radio", { name: "0%" }).check();
+  await money.getByRole("radio", { name: "5 years" }).check();
+  // $10,000 + 60 × $200 (Later's starting monthly amount) at 0%.
+  await expect(page.getByRole("region", { name: "Your money ahead" })).toContainText("$22,000");
+  await shots(page, "whatif-money");
+  await page.getByRole("radio", { name: "Net worth" }).check();
+  await expect(page.getByRole("region", { name: "Net worth ahead" })).toBeVisible();
+  await shots(page, "whatif-networth");
 });

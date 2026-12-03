@@ -28,14 +28,19 @@ import { compareText } from "../../lib/order.ts";
 import { ORDER_SETTING, orderLabel, usePlanDebts } from "../bills/debtPlan.ts";
 import { EXTRA_SETTING } from "../bills/PayoffPlan.tsx";
 import { newMoneyIn, useGoals } from "../goals/useGoals.ts";
+import { useLaterPlan } from "../later/useLaterPlan.ts";
+import { GrowMoney, MAX_YEARS, NetWorthAhead } from "./GrowQuestions.tsx";
 import { SavingsOnDebt } from "./SavingsOnDebt.tsx";
 import { WhatIfTimeline } from "./WhatIfTimeline.tsx";
 
 /**
- * The four levers (a fixed choice: kinds, not values; October 28, 2026): a short label for the
- * segmented choice and the card's own title (October 29, 2026).
+ * The levers (a fixed choice: kinds, not values; October 28, 2026): a short label for the
+ * question list and the card's own title (October 29, 2026). Money ahead and net worth ahead
+ * joined on December 3, 2026 with the website's layout.
  */
 export const LEVERS = [
+  ["money", "In X years", "Your money ahead"],
+  ["networth", "Net worth", "Net worth ahead"],
   ["loan", "One loan", "Extra on a loan"],
   ["debts", "All debts", "Extra on all debts"],
   ["savings", "Savings", "Use savings on debt"],
@@ -43,6 +48,38 @@ export const LEVERS = [
   ["payday", "Payday", "Set aside each payday"],
 ] as const;
 type Lever = (typeof LEVERS)[number][0];
+
+/**
+ * The question list (December 3, 2026; the website's three groups): each lever under the plain
+ * question it answers, plus Later and Build your own, which open their own screens.
+ */
+type Question = { question: string } & ({ lever: Lever } | { to: string; title: string });
+export const QUESTION_GROUPS: { title: string; items: Question[] }[] = [
+  {
+    title: "Grow my money",
+    items: [
+      { lever: "money", question: "How much will I have in X years?" },
+      { lever: "networth", question: "My net worth, year by year" },
+      { to: "/insights/later", title: "Retirement", question: "Will I have enough to retire?" },
+    ],
+  },
+  {
+    title: "Get out of debt",
+    items: [
+      { lever: "loan", question: "Pay one debt off sooner" },
+      { lever: "debts", question: "Be debt-free sooner" },
+      { lever: "savings", question: "Use savings to pay debt" },
+    ],
+  },
+  {
+    title: "Save for life events",
+    items: [
+      { lever: "spend", question: "Spend less, fill a jar sooner" },
+      { lever: "payday", question: "Set some aside each payday" },
+      { to: "/what-if/plan", title: "Build your own", question: "Several changes at once" },
+    ],
+  },
+];
 
 /** Suggested amounts a month; every one also takes the person's own (signed off October 29, 2026). */
 export const LOAN_EXTRAS = [5000, 10000, 20000];
@@ -61,6 +98,9 @@ export interface WhatIfLast {
   spend: number;
   /** Use savings on debt: the one-time amount (November 16, 2026). */
   savings?: number;
+  /** Money ahead and net worth ahead (December 3, 2026): years and the yearly rate in bps. */
+  years?: number;
+  rate_bps?: number;
   debt_id: string | null;
   category_id: string | null;
 }
@@ -77,6 +117,10 @@ export function readLast(value: unknown): Partial<WhatIfLast> {
   }
   if (typeof v.debt_id === "string") out.debt_id = v.debt_id;
   if (typeof v.category_id === "string") out.category_id = v.category_id;
+  const whole = (x: unknown, lo: number, hi: number): x is number =>
+    Number.isInteger(x) && (x as number) >= lo && (x as number) <= hi;
+  if (whole(v.years, 1, MAX_YEARS)) out.years = v.years;
+  if (whole(v.rate_bps, 0, 10000)) out.rate_bps = v.rate_bps;
   return out;
 }
 
@@ -88,7 +132,7 @@ function saveLast(db: ReturnType<typeof useDb>["db"], value: WhatIfLast): Promis
 }
 
 /** A small line icon per lever (decoration; the label says it). */
-function LeverIcon({ lever }: { lever: Lever }) {
+export function LeverIcon({ lever }: { lever: Lever | "later" | "plan" }) {
   const common = {
     fill: "none",
     stroke: "currentColor",
@@ -98,7 +142,11 @@ function LeverIcon({ lever }: { lever: Lever }) {
   };
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      {lever === "loan" ? (
+      {lever === "money" ? (
+        <path d="M3 17l6-6 4 4 8-8M15 7h6v6" {...common} />
+      ) : lever === "networth" ? (
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" {...common} />
+      ) : lever === "loan" ? (
         <>
           <rect x="3" y="9" width="18" height="6" rx="3" {...common} />
           <path d="M7 12h6" {...common} />
@@ -122,10 +170,22 @@ function LeverIcon({ lever }: { lever: Lever }) {
           <path d="M12 4v13" {...common} />
           <path d="M6 12l6 6 6-6" {...common} />
         </>
-      ) : (
+      ) : lever === "payday" ? (
         <>
           <rect x="3" y="5" width="18" height="16" rx="2" {...common} />
           <path d="M3 10h18M8 3v4M16 3v4" {...common} />
+        </>
+      ) : lever === "later" ? (
+        <>
+          <circle cx="12" cy="12" r="9" {...common} />
+          <path d="M12 7v5l3 2" {...common} />
+        </>
+      ) : (
+        <>
+          <rect x="3" y="3" width="7" height="7" rx="1.5" {...common} />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" {...common} />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" {...common} />
+          <path d="M17.5 14v7M14 17.5h7" {...common} />
         </>
       )}
     </svg>
@@ -440,6 +500,12 @@ export function WhatIfScreen() {
   const [categoryId, setCategoryId] = useState<string>(params.get("category") ?? "");
   const [spendAdd, setSpendAdd] = useState(lever === "spend" ? (prefill ?? 5000) : 5000);
   const [savingsUse, setSavingsUse] = useState(lever === "savings" ? (prefill ?? 100000) : 100000);
+  // Money ahead and net worth ahead share the years and the rate: Later's middle rate first.
+  const [laterPlan] = useLaterPlan();
+  const [years, setYears] = useState(10);
+  const [ownRate, setOwnRate] = useState<number | null>(null);
+  const rate = ownRate ?? laterPlan?.rates_bps[1] ?? 500;
+  const setRate = setOwnRate;
   const [loanResult, setLoanResult] = useState<WhatIfDebt | null>(null);
   const [allResult, setAllResult] = useState<WhatIfDebt | null>(null);
   const [spendDebts, setSpendDebts] = useState<WhatIfDebt | null>(null);
@@ -461,6 +527,8 @@ export function WhatIfScreen() {
     if (last.debts && linked !== "debts") setAllAdd(last.debts);
     if (last.spend && linked !== "spend") setSpendAdd(last.spend);
     if (last.savings && linked !== "savings") setSavingsUse(last.savings);
+    if (last.years) setYears(last.years);
+    if (last.rate_bps !== undefined) setOwnRate(last.rate_bps);
     if (last.debt_id && !params.get("debt")) setDebtId(last.debt_id);
     if (last.category_id && !params.get("category")) setCategoryId(last.category_id);
     setApplied(true);
@@ -473,13 +541,27 @@ export function WhatIfScreen() {
       debts: allAdd,
       spend: spendAdd,
       savings: savingsUse,
+      years,
+      ...(ownRate !== null ? { rate_bps: ownRate } : {}),
       debt_id: debtId,
       category_id: categoryId || null,
     };
     // Written at once (one small row on this device): a delay would lose the last try when the
     // page is left or reloaded before it ran, and no unmount runs on a page unload.
     void saveLast(db, value).catch(ignoreClosed);
-  }, [applied, db, lever, loanAdd, allAdd, spendAdd, savingsUse, debtId, categoryId]);
+  }, [
+    applied,
+    db,
+    lever,
+    loanAdd,
+    allAdd,
+    spendAdd,
+    savingsUse,
+    years,
+    ownRate,
+    debtId,
+    categoryId,
+  ]);
 
   const debt = debts?.find((d) => d.id === debtId) ?? debts?.[0] ?? null;
   const category =
@@ -550,202 +632,263 @@ export function WhatIfScreen() {
   return (
     <>
       <ScreenHeader title="What if" actions={null} back="/insights" />
-      <fieldset className="segmented whatif-levers">
-        <legend className="sr-only">What to change</legend>
-        {LEVERS.map(([k, short]) => (
-          <label className="segmented__option" key={k}>
-            <input
-              className="segmented__input"
-              type="radio"
-              name={`${ids}-lever`}
-              value={k}
-              checked={lever === k}
-              onChange={() => setLever(k)}
-            />
-            <LeverIcon lever={k} />
-            {short}
-          </label>
-        ))}
-      </fieldset>
-      <p className="whatif-build">
-        <Link to="/what-if/plan">Build your own · several changes at once</Link>
-      </p>
-
-      {lever === "loan" && loanResult && debt && !noDebts ? (
-        <DebtResult r={loanResult} label={debt.label} planExtra={0} add={loanAdd} />
-      ) : null}
-      {lever === "loan" ? (
-        <Card as="section" aria-label="Extra on a loan">
-          <h2 className="sk-card__title">Put more on one loan</h2>
-          {noDebts ? (
-            addDebt
-          ) : (
-            <>
-              <fieldset className="kind-chips" style={{ border: 0, margin: 0, padding: 0 }}>
-                <legend className="auth__label">Which one</legend>
-                {(debts ?? []).map((d) => (
-                  <label className="chip-option" key={d.id}>
+      <div className="wi-hero">
+        <p className="wi-hero__title">See where your money is headed.</p>
+        <p className="wi-hero__line">From your own numbers. Nothing is moved.</p>
+      </div>
+      <div className="wi-layout">
+        <div className="wi-nav">
+          {QUESTION_GROUPS.map((g) => (
+            <fieldset className="wi-nav__group" key={g.title}>
+              <legend className="wi-nav__title">{g.title}</legend>
+              {g.items.map((q) =>
+                "lever" in q ? (
+                  <label className="wi-q" key={q.lever}>
                     <input
                       className="segmented__input"
                       type="radio"
-                      name={`${ids}-debt`}
-                      value={d.id}
-                      checked={debt?.id === d.id}
-                      onChange={() => setDebtId(d.id)}
+                      name={`${ids}-lever`}
+                      value={q.lever}
+                      checked={lever === q.lever}
+                      onChange={() => setLever(q.lever)}
+                      aria-labelledby={`${ids}-${q.lever}-t`}
+                      aria-describedby={`${ids}-${q.lever}-q`}
                     />
-                    {d.label}
+                    <span className="wi-q__icon">
+                      <LeverIcon lever={q.lever} />
+                    </span>
+                    <span className="wi-q__text">
+                      <span className="wi-q__title" id={`${ids}-${q.lever}-t`}>
+                        {LEVERS.find(([k]) => k === q.lever)?.[1]}
+                      </span>
+                      <span className="wi-q__question" id={`${ids}-${q.lever}-q`}>
+                        {q.question}
+                      </span>
+                    </span>
                   </label>
-                ))}
-              </fieldset>
-              <AmountSlider
-                label="Put in"
-                suffix="more a month"
-                value={loanAdd}
-                min={SLIDER_STEP}
-                step={SLIDER_STEP}
-                max={LOAN_SLIDER_MAX}
-                onChange={setLoanAdd}
-              />
-              <AmountChoice
-                legend="Extra each month"
-                presets={LOAN_EXTRAS}
-                value={loanAdd}
-                onChange={setLoanAdd}
-              />
-              <Toggle
-                checked={halfBiweekly}
-                onChange={setHalfBiweekly}
-                label="Pay half every two weeks"
-                description="Counts as one extra payment a year. It's spread across the months. An approximation."
-              />
-            </>
-          )}
-        </Card>
-      ) : null}
+                ) : (
+                  <Link className="wi-q wi-q--link" to={q.to} key={q.to}>
+                    <span className="wi-q__icon">
+                      <LeverIcon lever={q.to === "/what-if/plan" ? "plan" : "later"} />
+                    </span>
+                    <span className="wi-q__text">
+                      <span className="wi-q__title">{q.title}</span>
+                      <span className="wi-q__question">{q.question}</span>
+                    </span>
+                    <span className="wi-q__go" aria-hidden="true">
+                      ›
+                    </span>
+                  </Link>
+                ),
+              )}
+            </fieldset>
+          ))}
+        </div>
+        <div className="wi-main">
+          <h2 className="wi-main__question">
+            {QUESTION_GROUPS.flatMap((g) => g.items).find((q) => "lever" in q && q.lever === lever)
+              ?.question ?? "What if"}
+          </h2>
 
-      {lever === "debts" && allResult && !noDebts ? (
-        <DebtResult r={allResult} label={null} planExtra={extra ?? 0} add={allAdd} />
-      ) : null}
-      {lever === "debts" ? (
-        <Card as="section" aria-label="Extra on all debts">
-          <h2 className="sk-card__title">Put more on your debts</h2>
-          {noDebts ? (
-            addDebt
-          ) : (
-            <>
-              <p className="sk-card__eyebrow">
-                On top of your payoff plan
-                {extra ? `'s ${formatCents(extra)} extra` : ""},{" "}
-                {orderLabel(order ?? "avalanche").toLowerCase()}.
-              </p>
-              <AmountSlider
-                label="Put in"
-                suffix="more a month"
-                value={allAdd}
-                min={SLIDER_STEP}
-                step={SLIDER_STEP}
-                max={LOAN_SLIDER_MAX}
-                onChange={setAllAdd}
-              />
-              <AmountChoice
-                legend="More each month"
-                presets={LOAN_EXTRAS}
-                value={allAdd}
-                onChange={setAllAdd}
-              />
-            </>
-          )}
-        </Card>
-      ) : null}
-
-      {lever === "savings" ? (
-        noDebts ? (
-          <Card as="section" aria-label="Use savings on debt">
-            {addDebt}
-          </Card>
-        ) : debts && extra !== undefined && order ? (
-          <SavingsOnDebt
-            debts={debts.map(toInput)}
-            extra={extra}
-            order={order}
-            today={today}
-            amount={savingsUse}
-            onAmount={setSavingsUse}
-          />
-        ) : null
-      ) : null}
-
-      {lever === "spend" && spendJar && jar ? (
-        <JarResult r={spendJar} title={jar.title} add={spendAdd} />
-      ) : null}
-      {lever === "spend" && !jar && goals !== undefined ? (
-        <Card as="section" aria-label="No jar yet">
-          <Word>Start</Word>
-          <p>
-            <Link to="/goals/new">Make a jar</Link> to see when it's done.
-          </p>
-          {goals.some((g) => g.grow && g.status === "active") ? (
-            <p className="sk-card__eyebrow">
-              A jar that grows has its own plan. See it on the jar's screen.
-            </p>
+          {lever === "money" && laterPlan ? (
+            <GrowMoney
+              today={today}
+              plan={laterPlan}
+              years={years}
+              onYears={setYears}
+              rate={rate}
+              onRate={setRate}
+            />
           ) : null}
-        </Card>
-      ) : null}
-      {lever === "spend" && spendDebts ? (
-        <DebtResult r={spendDebts} label={null} planExtra={extra ?? 0} add={spendAdd} />
-      ) : null}
-      {lever === "spend" ? (
-        <Card as="section" aria-label="Spend less">
-          <h2 className="sk-card__title">Spend less on one thing</h2>
-          <label className="auth__field">
-            <span className="auth__label">Category</span>
-            <select
-              className="auth__input"
-              value={category?.id ?? ""}
-              onChange={(e) => setCategoryId(e.target.value)}
-            >
-              {(categories ?? []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <AmountSlider
-            label="Spend"
-            suffix="less a month"
-            value={spendAdd}
-            min={SLIDER_STEP}
-            step={SLIDER_STEP}
-            max={SPEND_SLIDER_MAX}
-            onChange={setSpendAdd}
-          />
-          <AmountChoice
-            legend={`Less on ${category?.name ?? "it"} each month`}
-            presets={SPEND_LESS}
-            value={spendAdd}
-            onChange={setSpendAdd}
-            plus={false}
-          />
-          <p className="sk-card__eyebrow">
-            Put {formatCents(spendAdd)} a month toward jars or debts.
-          </p>
-        </Card>
-      ) : null}
+          {lever === "networth" && laterPlan && debts && extra !== undefined && order ? (
+            <NetWorthAhead
+              today={today}
+              plan={laterPlan}
+              years={years}
+              onYears={setYears}
+              rate={rate}
+              onRate={setRate}
+              debts={debts.map(toInput)}
+              extra={extra}
+              order={order}
+            />
+          ) : null}
 
-      {lever === "payday" ? (
-        <Card as="section" aria-label="Set aside each payday">
-          <Word>Next</Word>
-          <p>See your balance if you save each payday.</p>
-          <p>
-            <Link to="/forecast">Open Next 30 days → Try</Link>
-          </p>
-        </Card>
-      ) : null}
+          {lever === "loan" && loanResult && debt && !noDebts ? (
+            <DebtResult r={loanResult} label={debt.label} planExtra={0} add={loanAdd} />
+          ) : null}
+          {lever === "loan" ? (
+            <Card as="section" aria-label="Extra on a loan">
+              <h2 className="sk-card__title">Put more on one loan</h2>
+              {noDebts ? (
+                addDebt
+              ) : (
+                <>
+                  <fieldset className="kind-chips" style={{ border: 0, margin: 0, padding: 0 }}>
+                    <legend className="auth__label">Which one</legend>
+                    {(debts ?? []).map((d) => (
+                      <label className="chip-option" key={d.id}>
+                        <input
+                          className="segmented__input"
+                          type="radio"
+                          name={`${ids}-debt`}
+                          value={d.id}
+                          checked={debt?.id === d.id}
+                          onChange={() => setDebtId(d.id)}
+                        />
+                        {d.label}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <AmountSlider
+                    label="Put in"
+                    suffix="more a month"
+                    value={loanAdd}
+                    min={SLIDER_STEP}
+                    step={SLIDER_STEP}
+                    max={LOAN_SLIDER_MAX}
+                    onChange={setLoanAdd}
+                  />
+                  <AmountChoice
+                    legend="Extra each month"
+                    presets={LOAN_EXTRAS}
+                    value={loanAdd}
+                    onChange={setLoanAdd}
+                  />
+                  <Toggle
+                    checked={halfBiweekly}
+                    onChange={setHalfBiweekly}
+                    label="Pay half every two weeks"
+                    description="Counts as one extra payment a year. It's spread across the months. An approximation."
+                  />
+                </>
+              )}
+            </Card>
+          ) : null}
 
-      <p className="auth__fineprint">
-        {DISCLAIMER} Nothing is moved. Your last try stays on this device.
-      </p>
+          {lever === "debts" && allResult && !noDebts ? (
+            <DebtResult r={allResult} label={null} planExtra={extra ?? 0} add={allAdd} />
+          ) : null}
+          {lever === "debts" ? (
+            <Card as="section" aria-label="Extra on all debts">
+              <h2 className="sk-card__title">Put more on your debts</h2>
+              {noDebts ? (
+                addDebt
+              ) : (
+                <>
+                  <p className="sk-card__eyebrow">
+                    On top of your payoff plan
+                    {extra ? `'s ${formatCents(extra)} extra` : ""},{" "}
+                    {orderLabel(order ?? "avalanche").toLowerCase()}.
+                  </p>
+                  <AmountSlider
+                    label="Put in"
+                    suffix="more a month"
+                    value={allAdd}
+                    min={SLIDER_STEP}
+                    step={SLIDER_STEP}
+                    max={LOAN_SLIDER_MAX}
+                    onChange={setAllAdd}
+                  />
+                  <AmountChoice
+                    legend="More each month"
+                    presets={LOAN_EXTRAS}
+                    value={allAdd}
+                    onChange={setAllAdd}
+                  />
+                </>
+              )}
+            </Card>
+          ) : null}
+
+          {lever === "savings" ? (
+            noDebts ? (
+              <Card as="section" aria-label="Use savings on debt">
+                {addDebt}
+              </Card>
+            ) : debts && extra !== undefined && order ? (
+              <SavingsOnDebt
+                debts={debts.map(toInput)}
+                extra={extra}
+                order={order}
+                today={today}
+                amount={savingsUse}
+                onAmount={setSavingsUse}
+              />
+            ) : null
+          ) : null}
+
+          {lever === "spend" && spendJar && jar ? (
+            <JarResult r={spendJar} title={jar.title} add={spendAdd} />
+          ) : null}
+          {lever === "spend" && !jar && goals !== undefined ? (
+            <Card as="section" aria-label="No jar yet">
+              <Word>Start</Word>
+              <p>
+                <Link to="/goals/new">Make a jar</Link> to see when it's done.
+              </p>
+              {goals.some((g) => g.grow && g.status === "active") ? (
+                <p className="sk-card__eyebrow">
+                  A jar that grows has its own plan. See it on the jar's screen.
+                </p>
+              ) : null}
+            </Card>
+          ) : null}
+          {lever === "spend" && spendDebts ? (
+            <DebtResult r={spendDebts} label={null} planExtra={extra ?? 0} add={spendAdd} />
+          ) : null}
+          {lever === "spend" ? (
+            <Card as="section" aria-label="Spend less">
+              <h2 className="sk-card__title">Spend less on one thing</h2>
+              <label className="auth__field">
+                <span className="auth__label">Category</span>
+                <select
+                  className="auth__input"
+                  value={category?.id ?? ""}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                >
+                  {(categories ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <AmountSlider
+                label="Spend"
+                suffix="less a month"
+                value={spendAdd}
+                min={SLIDER_STEP}
+                step={SLIDER_STEP}
+                max={SPEND_SLIDER_MAX}
+                onChange={setSpendAdd}
+              />
+              <AmountChoice
+                legend={`Less on ${category?.name ?? "it"} each month`}
+                presets={SPEND_LESS}
+                value={spendAdd}
+                onChange={setSpendAdd}
+                plus={false}
+              />
+              <p className="sk-card__eyebrow">
+                Put {formatCents(spendAdd)} a month toward jars or debts.
+              </p>
+            </Card>
+          ) : null}
+
+          {lever === "payday" ? (
+            <Card as="section" aria-label="Set aside each payday">
+              <Word>Next</Word>
+              <p>See your balance if you save each payday.</p>
+              <p>
+                <Link to="/forecast">Open Next 30 days → Try</Link>
+              </p>
+            </Card>
+          ) : null}
+
+          <p className="auth__fineprint">{DISCLAIMER} Your last try stays on this device.</p>
+        </div>
+      </div>
     </>
   );
 }
