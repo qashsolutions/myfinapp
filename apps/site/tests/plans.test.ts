@@ -36,6 +36,7 @@ describe("the site's prices and limits match plans.yaml", () => {
     expect(LIMITS.household[key]).toBe(value(text, "household") === "true");
     expect(LIMITS.backup[key]).toBe(value(text, "backup") === "true");
     expect(LIMITS.split_people_max[key]).toBe(Number(value(text, "split_people_max")));
+    expect(LIMITS.split_bills_per_day[key]).toBe(Number(value(text, "split_bills_per_day")));
     // The plan card says the same number.
     const split = planByKey[key]?.features.find((f) => f.icon === "split")?.t;
     expect(split).toBe(`Split bills with up to ${LIMITS.split_people_max[key]} people`);
