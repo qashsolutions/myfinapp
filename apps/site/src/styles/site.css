@@ -3539,3 +3539,66 @@ a.lp-way:hover {
   margin: 6px 0 0;
   color: var(--c-sub);
 }
+
+/* Why we built it (December 3, 2026): the story under the hero, a gradient tile per line. */
+.lp-why__lede {
+  text-align: center;
+  font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+  font-weight: 700;
+  margin: -18px 0 26px;
+}
+.lp-why__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .lp-why__list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1000px) {
+  .lp-why__list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.lp-why__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+}
+.lp-why__item strong {
+  font-size: 1.2rem;
+}
+.lp-why__item span:last-child {
+  color: var(--c-sub);
+}
+.lp-why__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--c-a1), var(--c-a3));
+  color: var(--c-on-accent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--c-a1) 30%, transparent);
+  margin-bottom: 8px;
+}
+.lp-why__icon .icon {
+  width: 30px;
+  height: 30px;
+}
+.lp-why__sign {
+  text-align: center;
+  margin: 22px 0 0;
+  font-weight: 600;
+}
+.lp-why__lede .lp-grad {
+  display: inline-block;
+}
