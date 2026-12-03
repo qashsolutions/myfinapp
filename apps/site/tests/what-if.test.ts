@@ -62,6 +62,60 @@ describe("the ready-made scenarios", () => {
   });
 });
 
+describe("the grow tools (December 3, 2026)", () => {
+  const tool = (key: string) => SCENARIOS.find((s) => s.key === key);
+
+  it("money in X years says what was put in and what growth added", () => {
+    const answer = tool("money")?.run(
+      { saved: "10,000", monthly: "300", rate: "0", years: "10" },
+      AS_OF,
+    );
+    // At 0% nothing grows: $10,000 + $300 x 120 = $46,000.
+    expect(answer && "result" in answer && answer.result.headline).toBe("$46,000");
+    expect(answer && "result" in answer && answer.result.details).toEqual([
+      "You put in $46,000.00.",
+      "Growth adds $0.00.",
+    ]);
+  });
+
+  it("net worth by year has a row a year, and with an age the years read as ages", () => {
+    const answer = tool("networth")?.run(
+      {
+        cash: "1,000",
+        inv: "",
+        inv_add: "",
+        inv_rate: "5",
+        ret: "",
+        ret_add: "",
+        ret_rate: "5",
+        home: "",
+        home_rate: "",
+        car: "",
+        car_rate: "",
+        mort: "",
+        mort_apr: "",
+        mort_pay: "",
+        debt: "",
+        debt_apr: "",
+        debt_pay: "",
+        years: "3",
+        age: "40",
+      },
+      AS_OF,
+    );
+    const r = answer && "result" in answer ? answer.result : null;
+    expect(r?.table?.rows.map((row) => row[0])).toEqual(["Age 41", "Age 42", "Age 43"]);
+    expect(r?.line).toBe("net worth at 43");
+  });
+
+  it("an empty net worth asks for something", () => {
+    const blank = Object.fromEntries((tool("networth")?.fields ?? []).map((f) => [f.id, ""]));
+    expect(tool("networth")?.run({ ...blank, years: "5" }, AS_OF)).toEqual({
+      problem: { field: "cash", message: "Add something you own or owe." },
+    });
+  });
+});
+
 describe("Build your own", () => {
   it("the starting plan runs and pays the debts sooner", () => {
     const answer = runPlan(START, AS_OF);
