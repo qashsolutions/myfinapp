@@ -135,6 +135,41 @@ test("website screens: a made-up person a year after linking", async ({ page, re
   const more = page.getByRole("list", { name: "More jars in progress" });
   await expect(more.getByRole("listitem")).toHaveCount(2);
   await glance(page, "jars", top, more);
+
+  // How it works: one real picture per step (owner, December 2, 2026). No account name or last
+  // four is in any of them.
+  await page.goto("/import");
+  await glance(
+    page,
+    "hiw-bring",
+    page.locator(".dropzone").first(),
+    page.getByText("Read one at a time, on this device. Never uploaded."),
+  );
+
+  await page.goto("/money");
+  const spent = page.locator("main .sk-card").filter({ has: page.locator(".spend-total__label") });
+  await expect(spent).toBeVisible();
+  await page.waitForTimeout(800);
+  await glance(page, "hiw-see", spent, spent.getByText("Transport", { exact: true }), 44);
+
+  await page.goto("/forecast");
+  const upcoming = page.locator("main .sk-card").filter({ hasText: "Upcoming" }).first();
+  await expect(upcoming).toBeVisible();
+  await glance(
+    page,
+    "hiw-ahead",
+    upcoming,
+    upcoming.getByText("from your pay settings").first(),
+    14,
+  );
+
+  await page.goto("/goals");
+  await top.click();
+  await expect(page).toHaveURL(/\/goals\/[0-9a-f-]{36}$/);
+  const jarCards = page.locator("main .sk-card");
+  await expect(jarCards.nth(1)).toBeVisible();
+  await page.waitForTimeout(800);
+  await glance(page, "hiw-save", jarCards.nth(0), jarCards.nth(1));
 });
 
 async function jar(page: Page, name: string, target: string, saved: string) {
@@ -158,7 +193,7 @@ async function jar(page: Page, name: string, target: string, saved: string) {
  * One tile for the website's "Everything at a glance": the screen from the top of `from` to the
  * bottom of `to`, the tab bar hidden. Nothing names an account or a person's email.
  */
-async function glance(page: Page, file: string, from: Locator, to: Locator) {
+async function glance(page: Page, file: string, from: Locator, to: Locator, below = 12) {
   await page.addStyleTag({ content: "nav{display:none!important}" });
   // The tile's top at the top of the screen, so all of it is in the picture.
   await from.evaluate((el) => el.scrollIntoView({ block: "start" }));
@@ -171,7 +206,7 @@ async function glance(page: Page, file: string, from: Locator, to: Locator) {
   const right = Math.max(a.x + a.width, b.x + b.width) + pad;
   // From the top of `from` to the bottom of `to`.
   const top = a.y - pad;
-  const bottom = b.y + b.height + pad;
+  const bottom = b.y + b.height + below;
   await page.screenshot({
     path: join(OUT, `glance-${file}.png`),
     clip: { x, y: top, width: right - x, height: bottom - top },

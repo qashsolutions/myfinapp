@@ -28,10 +28,12 @@ export const SECURITY_EMAIL = `security@${DOMAIN}`;
 export const LEGAL_UPDATED = "October 15, 2026";
 export const DELETION_DAYS = "30"; // STACKD_DELETION_GRACE_DAYS in the API
 
-/** The header: the product, nothing else (owner, October 15, 2026). */
+/** The header: the product, nothing else (owner, October 15, 2026), plus the free debt
+ * calculator, the site's one what-if tool (owner, December 2, 2026). */
 export const NAV = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/debt-calculator", label: "Debt calculator" },
 ];
 
 /**
