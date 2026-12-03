@@ -7,7 +7,7 @@ export const NAME = "Qash";
 export const COMPANY = "Qash Solutions Inc.";
 /** What Qash is, under the logo (owner, December 2, 2026); the same words in the app and emails. */
 export const TAGLINE =
-  "Personal budgeting and financial management. Privacy first, zero AI, no ads ever.";
+  "Personal budgeting and fiscal prudence for everyone. Privacy first, zero AI, no ads ever.";
 export const DOMAIN = "qash.solutions";
 export const APP_URL = import.meta.env.PUBLIC_APP_URL ?? `https://app.${DOMAIN}`;
 /**

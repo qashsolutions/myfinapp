@@ -3,7 +3,7 @@ export const APP_NAME = "Qash";
 
 /** What Qash is, under the logo (owner, December 2, 2026); the same words in emails and on the website. */
 export const TAGLINE =
-  "Personal budgeting and financial management. Privacy first, zero AI, no ads ever.";
+  "Personal budgeting and fiscal prudence for everyone. Privacy first, zero AI, no ads ever.";
 
 /** The public website (chunk 1W). Terms and privacy open there as web pages. */
 export const SITE_URL =
