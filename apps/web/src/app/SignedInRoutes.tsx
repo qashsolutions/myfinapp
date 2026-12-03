@@ -60,6 +60,7 @@ import { MilestonesScreen } from "../features/streaks/MilestonesScreen.tsx";
 import { PathScreen } from "../features/streaks/PathScreen.tsx";
 import { SubscriptionsScreen } from "../features/subscriptions/SubscriptionsScreen.tsx";
 import { SubscriptionWordsScreen } from "../features/subscriptions/SubscriptionWordsScreen.tsx";
+import { BuildYourOwn } from "../features/whatif/BuildYourOwn.tsx";
 import { WhatIfScreen } from "../features/whatif/WhatIfScreen.tsx";
 import { AppShell } from "./layout/AppShell.tsx";
 import { NotFound } from "./NotYet.tsx";
@@ -105,6 +106,7 @@ export function SignedInRoutes() {
           <Route path="credit-habits" element={<CreditHabitsScreen />} />
           <Route path="insights/later" element={<LaterScreen />} />
           <Route path="what-if" element={<WhatIfScreen />} />
+          <Route path="what-if/plan" element={<BuildYourOwn />} />
           <Route path="month-review" element={<MonthReviewScreen />} />
           <Route path="review" element={<ReviewScreen />} />
           <Route path="net-worth" element={<NetWorthScreen />} />

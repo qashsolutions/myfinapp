@@ -1505,6 +1505,65 @@ export async function whatIfGoal(
   });
 }
 
+/** whatif.plan (December 2, 2026): the person's own plan run as it is and with every change. */
+export type PlanChangeKind =
+  | "spend_less"
+  | "raise"
+  | "cancel"
+  | "debt_extra"
+  | "save_more"
+  | "lump";
+
+export interface PlanChange {
+  kind: PlanChangeKind;
+  amount_cents: number;
+  from_savings?: boolean;
+}
+
+export interface WhatIfPlanSide {
+  stalled: boolean;
+  months_to_debt_free: number | null;
+  debt_free_month: string | null;
+  interest_cents: number | null;
+  savings_cents: number;
+  points: { month: number; debt_cents: number | null; savings_cents: number }[];
+}
+
+export interface WhatIfPlan {
+  before: WhatIfPlanSide;
+  after: WhatIfPlanSide;
+  months_sooner: number | null;
+  interest_saved_cents: number | null;
+  savings_more_cents: number;
+  status: "no_debt" | "stalled" | "sooner" | "same";
+}
+
+export async function whatIfPlan(input: {
+  debts: DebtInput[];
+  extraCents: number;
+  savingsCents: number;
+  saveCents: number;
+  returnBps: number;
+  months: number;
+  changes: PlanChange[];
+  asOf: string;
+  order: PayoffOrder | null;
+  freedTo: "debts" | "savings";
+}): Promise<WhatIfPlan> {
+  return engine.call<WhatIfPlan>("whatif.plan", {
+    debts: input.debts,
+    extra_cents: input.extraCents,
+    savings_cents: input.savingsCents,
+    save_cents: input.saveCents,
+    return_bps: input.returnBps,
+    months: input.months,
+    changes: input.changes,
+    as_of: input.asOf,
+    ...(input.order ? { order: input.order } : {}),
+    freed_to: input.freedTo,
+  });
+}
+
 /** A one-change candidate (the month review): amounts over `months` months, scaled to a year. */
 export interface OneChangeCandidate {
   kind: "over_plan" | "subscription_check" | "debt_interest";

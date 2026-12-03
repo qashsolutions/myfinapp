@@ -257,6 +257,15 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "what-if-plan",
+    label: "Build your own",
+    section: "Insights",
+    line: "Several changes together, with your numbers",
+    path: "/what-if/plan",
+    words: "what if build your own plan scenario combine changes debt savings raise windfall",
+    kind: "place",
+  },
+  {
     id: "month-review",
     label: "Your month",
     section: "Insights",
