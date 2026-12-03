@@ -107,7 +107,9 @@ def security_link() -> str:
 
 
 # What Qash is, under the logo in every email (owner, December 2, 2026).
-TAGLINE = "Personal budgeting and financial management. Privacy first, zero AI, no ads ever."
+TAGLINE = (
+    "Personal budgeting and fiscal prudence for everyone. Privacy first, zero AI, no ads ever."
+)
 
 
 def render_html(message: Message) -> str:

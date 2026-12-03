@@ -15,7 +15,7 @@ describe("tagline", () => {
     const { TAGLINE: site } = await import("../../../site/src/data/site.ts");
     expect(site).toBe(TAGLINE);
     expect(TAGLINE).toBe(
-      "Personal budgeting and financial management. Privacy first, zero AI, no ads ever.",
+      "Personal budgeting and fiscal prudence for everyone. Privacy first, zero AI, no ads ever.",
     );
   });
 });

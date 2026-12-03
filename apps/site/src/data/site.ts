@@ -7,7 +7,7 @@ export const NAME = "Qash";
 export const COMPANY = "Qash Solutions Inc.";
 /** What Qash is, under the logo (owner, December 2, 2026); the same words in the app and emails. */
 export const TAGLINE =
-  "Personal budgeting and financial management. Privacy first, zero AI, no ads ever.";
+  "Personal budgeting and fiscal prudence for everyone. Privacy first, zero AI, no ads ever.";
 export const DOMAIN = "qash.solutions";
 export const APP_URL = import.meta.env.PUBLIC_APP_URL ?? `https://app.${DOMAIN}`;
 /**
@@ -29,11 +29,13 @@ export const LEGAL_UPDATED = "October 15, 2026";
 export const DELETION_DAYS = "30"; // STACKD_DELETION_GRACE_DAYS in the API
 
 /** The header: the product, nothing else (owner, October 15, 2026), plus What if, the site's
- * free tools, the debt calculator among them (owner, December 2, 2026). */
+ * free tools, the debt calculator among them (owner, December 2, 2026), and Split bills, which
+ * visitors missed otherwise (owner, December 3, 2026). */
 export const NAV = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/what-if", label: "What if" },
+  { href: "/split-bills", label: "Split bills" },
 ];
 
 /**
@@ -45,6 +47,7 @@ export const FOOTER_PRODUCT = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/what-if", label: "What if" },
+  { href: "/split-bills", label: "Split bills" },
   { href: "/debt-calculator", label: "Debt calculator" },
 ];
 /** Security and Support live here, not in the header; account deletion lives in the app
