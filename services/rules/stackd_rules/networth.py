@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from . import dates, money
+from . import bills, dates, money
 from .errors import RuleError
 from .money import _int
 
@@ -168,3 +168,80 @@ def history(dates_asked: list, accounts: list, items: list) -> dict:
         )
     nets = [p["net_cents"] for p in points if p["net_cents"] is not None]
     return {"points": points, "change_cents": nets[-1] - nets[0] if len(nets) >= 2 else None}
+
+
+MAX_YEARS = 100
+MAX_RATE_BPS = 50000  # as growth.projection: anything above 500% a year is a typo
+
+
+def _owned(raw: object) -> dict:
+    if not isinstance(raw, dict):
+        raise RuleError("invalid_asset")
+    value = _int(raw.get("value_cents"), "invalid_amount")
+    rate = _int(raw.get("growth_bps"), "invalid_rate")
+    monthly = raw.get("monthly_cents")
+    adds = 0 if monthly is None else _int(monthly, "invalid_amount")
+    if value < 0 or adds < 0:
+        raise RuleError("invalid_amount")
+    if not 0 <= rate <= MAX_RATE_BPS:
+        raise RuleError("invalid_rate")
+    return {"value": value, "rate": rate, "adds": adds}
+
+
+def projection(
+    assets: object,
+    debts: object,
+    extra_cents: object,
+    years: object,
+    as_of: str,
+    order: object = None,
+) -> dict:
+    """Net worth a year at a time (docs/spec.md "Calculation rules", networth.projection;
+    owner, December 2, 2026). Each thing owned grows each month by round_div(value × growth_bps,
+    120000) and takes its monthly amount; the debts are bills.payoff_plan's balances. An
+    illustration at the person's own rates, never advice."""
+    span = _int(years, "invalid_years")
+    if not 1 <= span <= MAX_YEARS:
+        raise RuleError("invalid_years")
+    if not isinstance(assets, list):
+        raise RuleError("invalid_asset")
+    owned = [_owned(a) for a in assets]
+    plan = bills.payoff_plan(debts, extra_cents, as_of, order)
+    stalled = plan["stalled"]
+    series = plan["series_cents"]
+    owed_now = sum(d["balance_cents"] for d in bills.avalanche_order(debts)["order"])
+    values = [a["value"] for a in owned]
+
+    def point(year: int, month: int) -> dict:
+        if month == 0:
+            owed: int | None = owed_now
+        elif stalled:
+            owed = None
+        else:
+            owed = series[month - 1] if month <= len(series) else 0
+        total = sum(values)
+        if total > money.MAX_SAFE:
+            raise RuleError("too_large")
+        return {
+            "year": year,
+            "month": bills._month_label(as_of, month),
+            "assets_cents": total,
+            "debt_cents": owed,
+            "net_cents": None if owed is None else total - owed,
+            "by_asset_cents": list(values),
+        }
+
+    points = [point(0, 0)]
+    for month in range(1, 12 * span + 1):
+        for i, a in enumerate(owned):
+            grown = values[i] + money.round_div(values[i] * a["rate"], 120000) + a["adds"]
+            if grown > money.MAX_SAFE:
+                raise RuleError("too_large")
+            values[i] = grown
+        if month % 12 == 0:
+            points.append(point(month // 12, month))
+    return {
+        "stalled": stalled,
+        "debt_free_month": None if stalled else plan["debt_free_month"],
+        "points": points,
+    }

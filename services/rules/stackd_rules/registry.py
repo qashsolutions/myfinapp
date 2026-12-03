@@ -305,6 +305,17 @@ def _networth_summary(items: list, previous_net_cents: int | None) -> dict:
     return networth.summary(items, previous_net_cents)
 
 
+def _networth_projection(
+    assets: list,
+    debts: list,
+    extra_cents: int,
+    years: int,
+    as_of: str,
+    order: str | None = None,
+) -> dict:
+    return networth.projection(assets, debts, extra_cents, years, as_of, order)
+
+
 def _emergency_summary(
     saved_cents: int, essentials_cents: int, target_months: int, monthly_plan_cents: int
 ) -> dict:
@@ -641,6 +652,7 @@ _BARE: dict[str, Rule] = {
     "next_move.pick": _next_move_pick,
     "emergency.summary": _emergency_summary,
     "networth.history": _networth_history,
+    "networth.projection": _networth_projection,
     "networth.summary": _networth_summary,
     "bills.avalanche_order": _bills_avalanche_order,
     "bills.payoff_plan": _bills_payoff_plan,

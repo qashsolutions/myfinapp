@@ -1,8 +1,9 @@
 /** Port of stackd_rules/networth.py: assets, debts, net worth, per-group totals, debt share, change. */
 
+import { avalancheOrder, monthLabel, payoffPlan } from "./bills.ts";
 import { addDays, type Day, iso, parseDate } from "./dates.ts";
 import { RuleError } from "./errors.ts";
-import { assertInt, ratioBps } from "./money.ts";
+import { assertInt, MAX_SAFE, mul, ratioBps, roundDiv } from "./money.ts";
 import { compareText } from "./text.ts";
 
 export const GROUPS = {
@@ -210,5 +211,101 @@ export function history(dates: unknown, accounts: unknown, items: unknown): NetW
   return {
     points,
     change_cents: nets.length >= 2 ? (nets[nets.length - 1] as number) - (nets[0] as number) : null,
+  };
+}
+
+// Net worth a year at a time (networth.projection; owner, December 2, 2026).
+const MAX_YEARS = 100;
+const MAX_RATE_BPS = 50000;
+
+interface Owned {
+  value: number;
+  rate: number;
+  adds: number;
+}
+
+function owned(raw: unknown): Owned {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    throw new RuleError("invalid_asset");
+  }
+  const r = raw as Record<string, unknown>;
+  const value = assertInt(r.value_cents, "invalid_amount");
+  const rate = assertInt(r.growth_bps, "invalid_rate");
+  const adds =
+    r.monthly_cents === null || r.monthly_cents === undefined
+      ? 0
+      : assertInt(r.monthly_cents, "invalid_amount");
+  if (value < 0 || adds < 0) throw new RuleError("invalid_amount");
+  if (rate < 0 || rate > MAX_RATE_BPS) throw new RuleError("invalid_rate");
+  return { value, rate, adds };
+}
+
+export interface ProjectionPoint {
+  year: number;
+  month: string;
+  assets_cents: number;
+  debt_cents: number | null;
+  net_cents: number | null;
+  by_asset_cents: number[];
+}
+
+export interface NetWorthProjection {
+  stalled: boolean;
+  debt_free_month: string | null;
+  points: ProjectionPoint[];
+}
+
+/** Port of networth.projection: each thing owned grows monthly; debts follow the payoff plan. */
+export function projection(
+  assets: unknown,
+  debts: unknown,
+  extraCents: unknown,
+  years: unknown,
+  asOf: unknown,
+  order: unknown = null,
+): NetWorthProjection {
+  const span = assertInt(years, "invalid_years");
+  if (span < 1 || span > MAX_YEARS) throw new RuleError("invalid_years");
+  if (!Array.isArray(assets)) throw new RuleError("invalid_asset");
+  const things = assets.map(owned);
+  const plan = payoffPlan(debts, extraCents, asOf, order);
+  const stalled = plan.stalled;
+  const series = plan.series_cents;
+  const owedNow = avalancheOrder(debts).order.reduce((n, d) => n + d.balance_cents, 0);
+  const values = things.map((a) => a.value);
+  const day = asOf as string;
+
+  const point = (year: number, month: number): ProjectionPoint => {
+    let owed: number | null;
+    if (month === 0) owed = owedNow;
+    else if (stalled) owed = null;
+    else owed = month <= series.length ? (series[month - 1] as number) : 0;
+    const total = values.reduce((n, v) => n + BigInt(v), 0n);
+    if (total > BigInt(MAX_SAFE)) throw new RuleError("too_large");
+    const assetsCents = Number(total);
+    return {
+      year,
+      month: monthLabel(day, month),
+      assets_cents: assetsCents,
+      debt_cents: owed,
+      net_cents: owed === null ? null : assetsCents - owed,
+      by_asset_cents: values.slice(),
+    };
+  };
+
+  const points = [point(0, 0)];
+  for (let month = 1; month <= 12 * span; month++) {
+    things.forEach((a, i) => {
+      const v = values[i] as number;
+      const grown = BigInt(v) + BigInt(roundDiv(mul(v, a.rate), 120000)) + BigInt(a.adds);
+      if (grown > BigInt(MAX_SAFE)) throw new RuleError("too_large");
+      values[i] = Number(grown);
+    });
+    if (month % 12 === 0) points.push(point(month / 12, month));
+  }
+  return {
+    stalled,
+    debt_free_month: stalled ? null : plan.debt_free_month,
+    points,
   };
 }
