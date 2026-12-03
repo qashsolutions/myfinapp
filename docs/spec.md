@@ -1395,7 +1395,7 @@ apps/site/
 │   │   ├── terms.astro           # terms + subscription terms (full sections shown once written)
 │   │   ├── delete-account.astro  # public deletion request form (Google Play rule)
 │   │   ├── debt-calculator.astro # free debt payoff calculator: the app's bills.payoff_plan on the page, nothing sent
-│   │   ├── what-if.astro         # What if (owner, December 2, 2026; in the header): Build your own (drag changes into a plan, whatif.plan, kept in this browser only under qash.whatif.plan) and nine ready-made scenarios, each an app rule on the page, nothing sent
+│   │   ├── what-if.astro         # What if (owner, December 2, 2026; in the header; redesigned December 3, 2026): "See where your money is headed." Plain questions in three groups (Grow my money: money in X years and net worth year by year through networth.projection, retirement; Get out of debt; Save for life events) under a featured Build my own plan (drag changes into a plan, whatif.plan, kept in this browser only under qash.whatif.plan); each tool's inputs beside its answer (a word, a big number, a year-by-year chart you can read point by point), the answer first on a phone with a dock while scrolling; rates start at the signed-off 3 / 5 / 7% and take the person's own; nothing sent
 │   │   ├── support.astro         # FAQ + contact
 │   │   └── 404.astro
 │   └── content/

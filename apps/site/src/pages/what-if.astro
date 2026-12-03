@@ -1,154 +1,256 @@
 ---
 import DebtCalculator from "../components/DebtCalculator.astro";
-import PageHero from "../components/PageHero.astro";
 import Base from "../layouts/Base.astro";
-import { SCENARIOS } from "../calc/whatIf.ts";
+import { type Field, GROUPS, SCENARIOS } from "../calc/whatIf.ts";
 import { BLOCKS, MAX_DEBT_ROWS } from "../calc/whatIfBuilder.ts";
 import { NAME } from "../data/site.ts";
 
-// What if (owner, December 2, 2026): try a change before making it. Build your own drags changes
-// into a plan (whatif.plan); the rest are ready-made, each the app's own rule. Everything runs on
-// this page; only Build your own keeps its plan, in this browser (tests/pages.test.ts).
-const TABS = [
-  { key: "build", tab: "Build your own" },
-  { key: "debts", tab: "Pay off debts" },
-  ...SCENARIOS.map((s) => ({ key: s.key, tab: s.tab })),
-];
+// What if (owner, December 2, 2026; redesigned December 3, 2026): planning tools for the years
+// ahead, asked as plain questions in three groups, with Build my own plan first. Every answer
+// is the app's own rule run on this page; only Build my own keeps its plan, in this browser
+// (tests/pages.test.ts).
+const DEBT_FREE = { key: "debts", question: "When will I be debt-free?" };
+const byGroup = GROUPS.map((g) => ({
+  ...g,
+  items: [
+    ...(g.key === "debt" ? [DEBT_FREE] : []),
+    ...SCENARIOS.filter((s) => s.group === g.key).map((s) => ({ key: s.key, question: s.question })),
+  ],
+}));
+const groupTitle = (key: string) => GROUPS.find((g) => g.key === key)?.title ?? "";
+// The unit sits inside the box, so the label drops its ", $" / ", %".
+const label = (f: Field) => f.label.replace(/, [$%]$/, "");
+const unit = (f: Field) => (f.kind === "money" ? "$" : f.kind === "percent" ? "%" : null);
+const sections = (fields: Field[]) => {
+  const out: { title: string | null; fields: Field[] }[] = [];
+  for (const f of fields) {
+    const last = out[out.length - 1];
+    if (f.section || !last) out.push({ title: f.section ?? null, fields: [f] });
+    else last.fields.push(f);
+  }
+  return out;
+};
 ---
 
-<Base title="What if" description={`Try a change before you make it: pay debt faster, save for a goal, cancel subscriptions, or build your own plan. Free. It runs on this page with the same math as the ${NAME} app.`}>
-  <PageHero pill="Free tools" title="What" accent="if" lede="Try a change before you make it. Runs on this page." />
-
-  <nav class="wi-tabs" aria-label="What if scenarios">
-    <ul>
-      {TABS.map((t) => (
-        <li><a class="wi-tab" href={`#${t.key}`} data-tab={t.key}>{t.tab}</a></li>
-      ))}
+<Base title="What if" description={`See where your money is headed. Plan for a home, a baby, retirement or being debt-free: your money in any number of years, your net worth year by year, and what one change does. The same math as the ${NAME} app.`}>
+  <section class="wi-hero">
+    <h1 class="wi-hero__title">See where your money is <span class="lp-grad">headed.</span></h1>
+    <p class="wi-hero__lede">Plan for a home, a baby, retirement or being debt-free. Change one thing and watch the years ahead move.</p>
+    <ul class="wi-trust" aria-label="About these tools">
+      <li>Runs in your browser</li>
+      <li>The same math as the {NAME} app</li>
+      <li>No sign-up</li>
     </ul>
-  </nav>
-
-  <section id="build" class="wi-panel" aria-labelledby="build-h">
-    <h2 id="build-h">Build your own</h2>
-    <p class="wi-lede">Drag changes into your plan. See what they do together.</p>
-    <div class="wi-build">
-      <form id="plan-money" class="card wi-money" aria-label="Your money" novalidate>
-        <h3>Your money</h3>
-        {
-          Array.from({ length: MAX_DEBT_ROWS }, (_, i) => (
-            <fieldset class="wi-debt">
-              <legend>Debt {i + 1}{i > 0 ? " (optional)" : ""}</legend>
-              <div class="field">
-                <label for={`plan-balance-${i}`}>Balance, $</label>
-                <input id={`plan-balance-${i}`} inputmode="decimal" autocomplete="off" />
-              </div>
-              <div class="field">
-                <label for={`plan-apr-${i}`}>Rate, %</label>
-                <input id={`plan-apr-${i}`} inputmode="decimal" autocomplete="off" />
-              </div>
-              <div class="field">
-                <label for={`plan-minimum-${i}`}>Minimum, $</label>
-                <input id={`plan-minimum-${i}`} inputmode="decimal" autocomplete="off" />
-              </div>
-            </fieldset>
-          ))
-        }
-        <div class="wi-grid">
-          <div class="field">
-            <label for="plan-savings">Savings today, $</label>
-            <input id="plan-savings" inputmode="decimal" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="plan-save">Saving a month, $</label>
-            <input id="plan-save" inputmode="decimal" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="plan-rate">Savings grow a year, %</label>
-            <input id="plan-rate" inputmode="decimal" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="plan-years">Show years</label>
-            <input id="plan-years" inputmode="numeric" autocomplete="off" />
-          </div>
-        </div>
-        <fieldset class="wi-route">
-          <legend>Money you free up goes to</legend>
-          <label><input type="radio" name="plan-route" value="debts" /> Debts first</label>
-          <label><input type="radio" name="plan-route" value="savings" /> Savings</label>
-        </fieldset>
-      </form>
-
-      <div class="card wi-palette">
-        <h3 id="palette-h">Changes</h3>
-        <p class="fine">Drag one into your plan, or tap it.</p>
-        <ul class="wi-blocks" aria-labelledby="palette-h">
-          {BLOCKS.map((b) => (
-            <li>
-              <button type="button" class="wi-block" draggable="true" data-kind={b.kind}>
-                <span class="wi-block__plus" aria-hidden="true">+</span>
-                <span><strong>{b.label}</strong> <span class="wi-block__hint">{b.hint}</span></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div class="card wi-plan">
-        <h3 id="plan-h">My plan</h3>
-        <ol id="plan-blocks" class="wi-drop" aria-labelledby="plan-h"></ol>
-        <p id="plan-empty" class="wi-drop__empty">Drag a change here, or tap one.</p>
-        <button id="plan-reset" class="button button--secondary" type="button">Start over</button>
-      </div>
-    </div>
-
-    <p id="plan-error" class="notice notice--danger" role="alert" hidden></p>
-    <div id="plan-result" class="card wi-result" aria-live="polite">
-      <p class="eyebrow">With your changes</p>
-      <p class="wi-word" data-out="word"></p>
-      <p class="wi-line" data-out="line"></p>
-      <ul class="wi-details" data-out="details"></ul>
-      <div class="wi-chart" data-out="chart"></div>
-      <p class="fine">An illustration from your numbers, not advice. Your plan stays in this browser only.</p>
-    </div>
   </section>
 
-  <section id="debts" class="wi-panel" aria-labelledby="debts-h">
-    <h2 id="debts-h">Pay off debts</h2>
-    <p class="wi-lede">Highest rate first or smallest balance first, side by side.</p>
-    <DebtCalculator />
-  </section>
+  <div class="wi-layout">
+    <nav class="wi-nav" aria-label="What if questions">
+      <button class="wi-nav__toggle" type="button" aria-expanded="false" aria-controls="wi-nav-list">
+        <span class="wi-nav__toggle-label">Question</span>
+        <span class="wi-nav__current" data-current>Build my own plan</span>
+        <span class="wi-nav__chev" aria-hidden="true">▾</span>
+      </button>
+      <div id="wi-nav-list" class="wi-nav__list">
+        <a class="wi-feature" href="#build" data-tab="build">
+          <span class="wi-feature__eyebrow">Plan it all together</span>
+          <strong>Build my own plan</strong>
+          <span class="wi-feature__line">Drag in changes. See your future.</span>
+        </a>
+        {byGroup.map((g) => (
+          <div class="wi-nav__group">
+            <p class="wi-nav__title">{g.title}</p>
+            <ul>
+              {g.items.map((i) => (
+                <li><a class="wi-q" href={`#${i.key}`} data-tab={i.key}>{i.question}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </nav>
 
-  {SCENARIOS.map((s) => (
-    <section id={s.key} class="wi-panel" aria-labelledby={`${s.key}-h`}>
-      <h2 id={`${s.key}-h`}>{s.title}</h2>
-      <p class="wi-lede">{s.lede}</p>
-      <div class="wi-scenario">
-        <form class="card wi-form" data-scenario={s.key} aria-label={s.title} novalidate>
-          {s.fields.map((f) => (
-            <div class="field">
-              <label for={`${s.key}-${f.id}`}>{f.label}{f.optional ? " (optional)" : ""}</label>
-              {f.kind === "choice" ? (
-                <select id={`${s.key}-${f.id}`}>
-                  {f.options?.map((o) => (
-                    <option value={o.value} selected={o.value === f.value}>{o.label}</option>
-                  ))}
-                </select>
-              ) : (
-                <input id={`${s.key}-${f.id}`} value={f.value ?? ""} inputmode={f.kind === "whole" ? "numeric" : "decimal"} autocomplete="off" />
-              )}
+    <div class="wi-main">
+      <section id="build" class="wi-panel" aria-labelledby="build-h">
+        <header class="wi-panel__head">
+          <p class="wi-eyebrow">Plan it all together</p>
+          <h2 id="build-h">Build my own plan</h2>
+          <p class="wi-why">Start from where you are, drag in changes, and see your future.</p>
+        </header>
+        <div class="wi-tool wi-tool--build">
+          <div class="wi-steps">
+            <form id="plan-money" class="wi-card wi-step" aria-label="Where you are today" novalidate>
+              <h3 class="wi-step__title"><span class="wi-step__n" aria-hidden="true">1</span> Where you are today</h3>
+              <fieldset class="wi-set">
+                <legend>Your debts</legend>
+                {Array.from({ length: MAX_DEBT_ROWS }, (_, i) => (
+                  <div class="wi-debt" data-debt-row={i}>
+                    <p class="wi-debt__name">Debt {i + 1}</p>
+                    <div class="wi-field">
+                      <label for={`plan-balance-${i}`}>Balance</label>
+                      <div class="wi-input"><span class="wi-adorn" aria-hidden="true">$</span><input id={`plan-balance-${i}`} inputmode="decimal" autocomplete="off" /></div>
+                    </div>
+                    <div class="wi-field">
+                      <label for={`plan-apr-${i}`}>Rate</label>
+                      <div class="wi-input"><input id={`plan-apr-${i}`} inputmode="decimal" autocomplete="off" /><span class="wi-adorn" aria-hidden="true">%</span></div>
+                    </div>
+                    <div class="wi-field">
+                      <label for={`plan-minimum-${i}`}>Minimum</label>
+                      <div class="wi-input"><span class="wi-adorn" aria-hidden="true">$</span><input id={`plan-minimum-${i}`} inputmode="decimal" autocomplete="off" /></div>
+                    </div>
+                  </div>
+                ))}
+                <button id="plan-add-debt" class="wi-link" type="button">+ Add a debt</button>
+              </fieldset>
+              <fieldset class="wi-set">
+                <legend>Your savings</legend>
+                <div class="wi-grid2">
+                  <div class="wi-field">
+                    <label for="plan-savings">Savings today</label>
+                    <div class="wi-input"><span class="wi-adorn" aria-hidden="true">$</span><input id="plan-savings" inputmode="decimal" autocomplete="off" /></div>
+                  </div>
+                  <div class="wi-field">
+                    <label for="plan-save">Saving a month</label>
+                    <div class="wi-input"><span class="wi-adorn" aria-hidden="true">$</span><input id="plan-save" inputmode="decimal" autocomplete="off" /></div>
+                  </div>
+                  <div class="wi-field">
+                    <label for="plan-rate">Savings grow a year</label>
+                    <div class="wi-input"><input id="plan-rate" inputmode="decimal" autocomplete="off" /><span class="wi-adorn" aria-hidden="true">%</span></div>
+                  </div>
+                  <div class="wi-field">
+                    <label for="plan-years">Years to show</label>
+                    <div class="wi-input"><input id="plan-years" inputmode="numeric" autocomplete="off" /><span class="wi-adorn" aria-hidden="true">yrs</span></div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="wi-set wi-route">
+                <legend>Money you free up goes to</legend>
+                <div class="wi-seg">
+                  <label><input type="radio" name="plan-route" value="debts" /> <span>Debts first</span></label>
+                  <label><input type="radio" name="plan-route" value="savings" /> <span>Savings</span></label>
+                </div>
+              </fieldset>
+            </form>
+
+            <div class="wi-card wi-step">
+              <h3 class="wi-step__title"><span class="wi-step__n" aria-hidden="true">2</span> Drag in changes</h3>
+              <div class="wi-dnd">
+                <div>
+                  <p class="wi-sub" id="palette-h">Changes</p>
+                  <ul class="wi-blocks" aria-labelledby="palette-h">
+                    {BLOCKS.map((b) => (
+                      <li>
+                        <button type="button" class="wi-block" draggable="true" data-kind={b.kind}>
+                          <span class="wi-block__plus" aria-hidden="true">+</span>
+                          <span class="wi-block__text"><strong>{b.label}</strong><span class="wi-block__hint">{b.hint}</span></span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="wi-plan">
+                  <p class="wi-sub" id="plan-h">My plan</p>
+                  <ol id="plan-blocks" class="wi-drop" aria-labelledby="plan-h"></ol>
+                  <p id="plan-empty" class="wi-drop__empty">Drag a change here, or tap one.</p>
+                  <button id="plan-reset" class="wi-link" type="button">Start over</button>
+                </div>
+              </div>
             </div>
-          ))}
-          <p class="notice notice--danger" role="alert" data-out="error" hidden></p>
-        </form>
-        <div class="card wi-result" aria-live="polite" data-result={s.key}>
-          <p class="wi-word" data-out="word"></p>
-          <p class="wi-line" data-out="line"></p>
-          <ul class="wi-details" data-out="details"></ul>
-          <div class="wi-bars" data-out="bars"></div>
-          <p class="fine">An illustration from your numbers, not advice.</p>
+          </div>
+
+          <div class="wi-answer-col">
+            <p id="plan-error" class="notice notice--danger" role="alert" hidden></p>
+            <div id="plan-result" class="wi-card wi-answer" aria-live="polite">
+              <p class="wi-eyebrow"><span class="wi-step__n" aria-hidden="true">3</span> Your future</p>
+              <p class="wi-word" data-out="word"></p>
+              <p class="wi-headline" data-out="headline"></p>
+              <p class="wi-line" data-out="line"></p>
+              <ul class="wi-details" data-out="details"></ul>
+              <div class="wi-chart" data-out="chart"></div>
+              <p class="wi-fine">An illustration from your numbers, not advice. Your plan stays in this browser only.</p>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
-  ))}
+      </section>
+
+      <section id="debts" class="wi-panel" aria-labelledby="debts-h">
+        <header class="wi-panel__head">
+          <p class="wi-eyebrow">Get out of debt</p>
+          <h2 id="debts-h">When will I be debt-free?</h2>
+          <p class="wi-why">Highest rate first or smallest balance first, side by side.</p>
+        </header>
+        <DebtCalculator />
+      </section>
+
+      {SCENARIOS.map((s) => (
+        <section id={s.key} class="wi-panel" aria-labelledby={`${s.key}-h`}>
+          <header class="wi-panel__head">
+            <p class="wi-eyebrow">{groupTitle(s.group)}</p>
+            <h2 id={`${s.key}-h`}>{s.question}</h2>
+            <p class="wi-why">{s.why}</p>
+          </header>
+          <div class="wi-tool">
+            <form class="wi-card wi-inputs" data-scenario={s.key} aria-label={s.question} novalidate>
+              {sections(s.fields).map((sec) => (
+                <fieldset class="wi-set">
+                  {sec.title ? <legend>{sec.title}</legend> : <legend class="sr-only">Your numbers</legend>}
+                  {sec.fields.map((f) => (
+                    <div class="wi-field">
+                      <label for={`${s.key}-${f.id}`}>{label(f)}</label>
+                      {f.kind === "choice" ? (
+                        <div class="wi-input">
+                          <select id={`${s.key}-${f.id}`}>
+                            {f.options?.map((o) => (
+                              <option value={o.value} selected={o.value === f.value}>{o.label}</option>
+                            ))}
+                          </select>
+                        </div>
+                      ) : (
+                        <div class="wi-input">
+                          {unit(f) === "$" ? <span class="wi-adorn" aria-hidden="true">$</span> : null}
+                          <input id={`${s.key}-${f.id}`} value={f.value ?? ""} inputmode={f.kind === "whole" ? "numeric" : "decimal"} autocomplete="off" aria-describedby={f.help ? `${s.key}-${f.id}-help` : undefined} />
+                          {unit(f) === "%" ? <span class="wi-adorn" aria-hidden="true">%</span> : null}
+                        </div>
+                      )}
+                      {f.chips ? (
+                        <div class="wi-chips" role="group" aria-label={`Suggested: ${label(f)}`}>
+                          {f.chips.map((c) => (
+                            <button type="button" class="wi-chip" data-chip={c} data-for={`${s.key}-${f.id}`}>{c}{unit(f) === "%" ? "%" : ""}</button>
+                          ))}
+                        </div>
+                      ) : null}
+                      {f.help ? <p class="wi-help" id={`${s.key}-${f.id}-help`}>{f.help}</p> : null}
+                    </div>
+                  ))}
+                </fieldset>
+              ))}
+              <p class="notice notice--danger" role="alert" data-out="error" hidden></p>
+            </form>
+            <div class="wi-answer-col">
+              <div class="wi-card wi-answer" aria-live="polite" data-result={s.key}>
+                <p class="wi-eyebrow">Your answer</p>
+                <p class="wi-word" data-out="word"></p>
+                <p class="wi-headline" data-out="headline"></p>
+                <p class="wi-line" data-out="line"></p>
+                <ul class="wi-details" data-out="details"></ul>
+                <div class="wi-chart" data-out="chart"></div>
+                <div class="wi-bars" data-out="bars"></div>
+                <details class="wi-table" data-out="table" hidden>
+                  <summary>Each year</summary>
+                  <div class="wi-table__scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+                </details>
+                <p class="wi-fine">An illustration from your numbers, not advice.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <div class="wi-dock" aria-hidden="true" hidden>
+    <span class="wi-dock__word" data-dock="word"></span>
+    <span class="wi-dock__text" data-dock="text"></span>
+  </div>
 
   <noscript><p class="notice">These tools need JavaScript turned on.</p></noscript>
   <p class="wi-foot">The {NAME} app does all of this with your real numbers, and keeps them up to date.</p>

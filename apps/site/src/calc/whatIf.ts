@@ -16,6 +16,12 @@ export interface Field {
   value?: string; // what the box starts with
   optional?: boolean;
   options?: { value: string; label: string }[];
+  /** Suggested values shown as chips beside the box (signed-off ones only); any own value too. */
+  chips?: string[];
+  /** One short line under the box. */
+  help?: string;
+  /** Starts a new group of boxes with this heading ("What you own"). */
+  section?: string;
 }
 
 export interface Bar {
@@ -25,12 +31,30 @@ export interface Bar {
   tone: "now" | "new";
 }
 
+export interface Series {
+  label: string;
+  tone: "a" | "b" | "c" | "debt";
+  values: (number | null)[]; // cents, one per x label
+  /** Drawn dashed: things as they are, beside the plan. */
+  dashed?: boolean;
+}
+
+export interface Chart {
+  x: string[]; // a label per point ("Today", "2030", "Age 67")
+  series: Series[];
+}
+
 export interface Result {
   word: string;
   tone: "good" | "bad" | "plain";
+  /** The big number or date the answer leads with. */
+  headline?: string;
   line: string;
   details: string[];
   bars: Bar[];
+  chart?: Chart;
+  /** A year-by-year table: column names, then rows of text. */
+  table?: { head: string[]; rows: string[][] };
 }
 
 export interface Problem {
@@ -40,11 +64,15 @@ export interface Problem {
 
 export type Answer = { result: Result } | { problem: Problem };
 
+export type Group = "grow" | "debt" | "save";
+
 export interface Scenario {
   key: string;
-  tab: string;
-  title: string;
-  lede: string;
+  group: Group;
+  /** The plain question it answers: the menu label and the heading. */
+  question: string;
+  /** When it helps, in one line. */
+  why: string;
   fields: Field[];
   run: (v: Record<string, string>, asOf: string) => Answer;
 }
@@ -173,6 +201,7 @@ function debtResult(out: Record<string, unknown>, newLabel: string): Result {
   return {
     word: "Sooner",
     tone: "good",
+    headline: after.debt_free_month ? monthName(after.debt_free_month) : undefined,
     line:
       sooner !== null && saved !== null
         ? `${span(sooner)} sooner · ${money(saved)} less interest`
@@ -181,6 +210,10 @@ function debtResult(out: Record<string, unknown>, newLabel: string): Result {
     bars,
   };
 }
+
+/** The signed-off planning rates (Later's 3 / 5 / 7%, October 25, 2026), and none. */
+const RATE_CHIPS = ["0", "3", "5", "7"];
+const RATE_HELP = "3, 5 and 7% are the planning rates the Qash app uses.";
 
 const ONE_DEBT: Field[] = [
   { id: "balance", label: "Balance, $", kind: "money", value: "6,000" },
@@ -202,9 +235,9 @@ function oneDebt(n: (id: string) => number) {
 
 const loan: Scenario = {
   key: "loan",
-  tab: "One debt faster",
-  title: "Pay one debt off faster",
-  lede: "Add a little each month. See the months and interest you save.",
+  group: "debt",
+  question: "Should I pay one debt faster?",
+  why: "See the months and interest a little more each month saves.",
   fields: [...ONE_DEBT, { id: "more", label: "More a month, $", kind: "money", value: "100" }],
   run: guard((v, asOf) => {
     const n = values(loan.fields, v);
@@ -220,9 +253,9 @@ const loan: Scenario = {
 
 const savings: Scenario = {
   key: "savings",
-  tab: "Savings on debt",
-  title: "Put savings toward a debt",
-  lede: "One payment today. Then the same payment each month.",
+  group: "debt",
+  question: "Should I use savings on a debt?",
+  why: "One payment from savings today, and what it saves you.",
   fields: [...ONE_DEBT, { id: "lump", label: "From savings, $", kind: "money", value: "2,000" }],
   run: guard((v, asOf) => {
     const n = values(savings.fields, v);
@@ -242,9 +275,9 @@ const savings: Scenario = {
 
 const transfer: Scenario = {
   key: "transfer",
-  tab: "Balance transfer",
-  title: "Move a balance to one lower rate",
-  lede: "A transfer card or a loan. Fee and intro rate counted.",
+  group: "debt",
+  question: "Is a balance transfer worth it?",
+  why: "A lower rate, the fee and the intro months, all counted.",
   fields: [
     ...ONE_DEBT,
     { id: "offer_apr", label: "New rate after intro, %", kind: "percent", value: "17.99" },
@@ -321,9 +354,9 @@ const transfer: Scenario = {
 
 const save: Scenario = {
   key: "save",
-  tab: "Save for something",
-  title: "Save for something sooner",
-  lede: "A trip, a car, a deposit. Add a little and see the date move.",
+  group: "save",
+  question: "When can I afford it?",
+  why: "A trip, a car, a deposit. See the date, and how to bring it closer.",
   fields: [
     { id: "target", label: "Goal, $", kind: "money", value: "5,000" },
     { id: "saved", label: "Saved so far, $", kind: "money", value: "800", optional: true },
@@ -385,15 +418,15 @@ const save: Scenario = {
 
 const grows: Scenario = {
   key: "grows",
-  tab: "A goal that grows",
-  title: "A goal whose price goes up",
-  lede: "College, a home. The price rises while your savings grow.",
+  group: "save",
+  question: "How much for a goal whose price goes up?",
+  why: "College or a home costs more each year. See what to put aside.",
   fields: [
     { id: "cost", label: "What it costs today, $", kind: "money", value: "40,000" },
     { id: "years", label: "Years from now", kind: "whole", value: "10" },
     { id: "rise", label: "Price rise a year, %", kind: "percent", value: "4" },
     { id: "saved", label: "Saved so far, $", kind: "money", value: "2,000", optional: true },
-    { id: "ret", label: "Savings grow a year, %", kind: "percent", value: "5" },
+    { id: "ret", label: "Savings grow a year, %", kind: "percent", value: "5", chips: RATE_CHIPS },
   ],
   run: guard((v, asOf) => {
     const n = values(grows.fields, v);
@@ -434,15 +467,21 @@ const grows: Scenario = {
 
 const subs: Scenario = {
   key: "subs",
-  tab: "Cancel subscriptions",
-  title: "Cancel a few subscriptions",
-  lede: "Small monthly charges add up. See what they make in a year.",
+  group: "save",
+  question: "What do my subscriptions really cost?",
+  why: "Small monthly charges, added up for a year and five.",
   fields: [
     { id: "s1", label: "Subscription 1 a month, $", kind: "money", value: "17.99" },
     { id: "s2", label: "Subscription 2 a month, $", kind: "money", value: "10.99", optional: true },
     { id: "s3", label: "Subscription 3 a month, $", kind: "money", value: "", optional: true },
     { id: "s4", label: "Subscription 4 a month, $", kind: "money", value: "", optional: true },
-    { id: "ret", label: "Saved instead grows a year, %", kind: "percent", value: "5" },
+    {
+      id: "ret",
+      label: "Saved instead grows a year, %",
+      kind: "percent",
+      value: "5",
+      chips: RATE_CHIPS,
+    },
   ],
   run: guard((v, asOf) => {
     const n = values(subs.fields, v);
@@ -483,9 +522,9 @@ const subs: Scenario = {
 
 const emergency: Scenario = {
   key: "emergency",
-  tab: "Emergency fund",
-  title: "How long would your savings last?",
-  lede: "Months of must-pay costs covered, and when you reach your goal.",
+  group: "save",
+  question: "How long would my savings last?",
+  why: "Months of must-pay costs covered, and when you reach your goal.",
   fields: [
     { id: "essentials", label: "Must-pay costs a month, $", kind: "money", value: "3,000" },
     {
@@ -556,9 +595,9 @@ const emergency: Scenario = {
 
 const retire: Scenario = {
   key: "retire",
-  tab: "Retirement",
-  title: "Savings by the age you stop working",
-  lede: "At 3%, 5% and 7% a year. An illustration, not a promise.",
+  group: "grow",
+  question: "Will I have enough at retirement?",
+  why: "Your savings by the age you stop working, at three rates.",
   fields: [
     { id: "age", label: "Your age", kind: "whole", value: "35" },
     { id: "stop", label: "Stop working at", kind: "whole", value: "67" },
@@ -592,16 +631,321 @@ const retire: Scenario = {
       tone = "bad";
       details.push(`${money(out.monthly_needed_cents as number)} a month reaches your goal.`);
     }
+    const points = out.points as { age: number; balances_cents: number[] }[];
     return {
       word,
       tone,
-      line: `About ${money(mid ?? 0)} at ${n("stop")}`,
+      headline: dollars(mid ?? 0),
+      line: `About this at ${n("stop")}, at 5% a year`,
       details,
-      bars: [
-        { label: "At 3%", value: low ?? 0, text: money(low ?? 0), tone: "now" },
-        { label: "At 5%", value: mid ?? 0, text: money(mid ?? 0), tone: "new" },
-        { label: "At 7%", value: high ?? 0, text: money(high ?? 0), tone: "new" },
+      bars: [],
+      chart: {
+        x: points.map((p) => `Age ${p.age}`),
+        series: [
+          { label: "At 7%", tone: "c", values: points.map((p) => p.balances_cents[2] ?? 0) },
+          { label: "At 5%", tone: "a", values: points.map((p) => p.balances_cents[1] ?? 0) },
+          { label: "At 3%", tone: "b", values: points.map((p) => p.balances_cents[0] ?? 0) },
+        ],
+      },
+    };
+  }),
+};
+
+/** Whole dollars for a big headline ("$63,055"); the details keep the cents. */
+export function dollars(cents: number): string {
+  const sign = cents < 0 ? "-" : "";
+  const d = Math.round(Math.abs(cents) / 100);
+  return `${sign}$${String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+}
+
+/** "$1.2M", "$48k", "$950": for chart labels only. */
+export function shortMoney(cents: number): string {
+  const sign = cents < 0 ? "-" : "";
+  const d = Math.abs(Math.trunc(cents / 100));
+  if (d >= 1_000_000) return `${sign}$${(Math.round(d / 100_000) / 10).toString()}M`;
+  if (d >= 10_000) return `${sign}$${Math.round(d / 1000)}k`;
+  if (d >= 1000) return `${sign}$${(Math.round(d / 100) / 10).toString()}k`;
+  return `${sign}$${d}`;
+}
+
+type ProjPoint = {
+  year: number;
+  month: string;
+  assets_cents: number;
+  debt_cents: number | null;
+  net_cents: number | null;
+};
+
+const grow: Scenario = {
+  key: "money",
+  group: "grow",
+  question: "How much will I have in X years?",
+  why: "What you save today and each month, grown over the years you pick.",
+  fields: [
+    { id: "saved", label: "Saved today, $", kind: "money", value: "10,000", optional: true },
+    { id: "monthly", label: "Adding each month, $", kind: "money", value: "300", optional: true },
+    {
+      id: "rate",
+      label: "Growth a year, %",
+      kind: "percent",
+      optional: true,
+      value: "5",
+      chips: RATE_CHIPS,
+      help: RATE_HELP,
+    },
+    {
+      id: "years",
+      label: "Years from today",
+      kind: "whole",
+      value: "10",
+      chips: ["5", "10", "20", "30"],
+    },
+  ],
+  run: guard((v, asOf) => {
+    const n = values(grow.fields, v);
+    const years = n("years");
+    if (years < 1 || years > 100)
+      throw new Stop({ field: "years", message: "From 1 to 100 years." });
+    if (n("saved") === 0 && n("monthly") === 0)
+      throw new Stop({ field: "saved", message: "Add what you have or add each month." });
+    const out = rule("networth.projection", {
+      assets: [
+        {
+          id: "s",
+          label: "Savings",
+          value_cents: n("saved"),
+          growth_bps: n("rate"),
+          monthly_cents: n("monthly"),
+        },
       ],
+      debts: [],
+      extra_cents: 0,
+      years,
+      as_of: asOf,
+    });
+    const points = out.points as ProjPoint[];
+    const last = points[points.length - 1] as ProjPoint;
+    const putIn = n("saved") + n("monthly") * 12 * years;
+    return {
+      word: "Up",
+      tone: "good",
+      headline: dollars(last.assets_cents),
+      line: `in ${years} ${years === 1 ? "year" : "years"}, by ${last.month.slice(0, 4)}`,
+      details: [`You put in ${money(putIn)}.`, `Growth adds ${money(last.assets_cents - putIn)}.`],
+      bars: [],
+      chart: {
+        x: points.map((p) => (p.year === 0 ? "Today" : p.month.slice(0, 4))),
+        series: [
+          { label: "Your money", tone: "a", values: points.map((p) => p.assets_cents) },
+          {
+            label: "What you put in",
+            tone: "b",
+            values: points.map((p) => n("saved") + n("monthly") * 12 * p.year),
+          },
+        ],
+      },
+    };
+  }),
+};
+
+const NO_RATE = "Leave it empty for no change in value.";
+
+const worth: Scenario = {
+  key: "networth",
+  group: "grow",
+  question: "What will my net worth be, year by year?",
+  why: "What you own minus what you owe, each year and at retirement.",
+  fields: [
+    {
+      id: "cash",
+      label: "Cash and savings, $",
+      kind: "money",
+      value: "8,000",
+      optional: true,
+      section: "What you own",
+      help: "Counted at 0%: cash doesn't grow on its own.",
+    },
+    { id: "inv", label: "Investments, $", kind: "money", value: "15,000", optional: true },
+    {
+      id: "inv_add",
+      label: "Adding to investments a month, $",
+      kind: "money",
+      value: "200",
+      optional: true,
+    },
+    {
+      id: "inv_rate",
+      label: "Investments grow a year, %",
+      kind: "percent",
+      optional: true,
+      value: "5",
+      chips: RATE_CHIPS,
+      help: RATE_HELP,
+    },
+    { id: "ret", label: "Retirement accounts, $", kind: "money", value: "40,000", optional: true },
+    {
+      id: "ret_add",
+      label: "Adding to retirement a month, $",
+      kind: "money",
+      value: "500",
+      optional: true,
+    },
+    {
+      id: "ret_rate",
+      label: "Retirement grows a year, %",
+      kind: "percent",
+      optional: true,
+      value: "5",
+      chips: RATE_CHIPS,
+    },
+    { id: "home", label: "Home value, $", kind: "money", value: "", optional: true },
+    {
+      id: "home_rate",
+      label: "Home value change a year, %",
+      kind: "percent",
+      value: "",
+      optional: true,
+      help: NO_RATE,
+    },
+    { id: "car", label: "Car value, $", kind: "money", value: "", optional: true },
+    {
+      id: "car_rate",
+      label: "Car value change a year, %",
+      kind: "percent",
+      value: "",
+      optional: true,
+      help: NO_RATE,
+    },
+    {
+      id: "mort",
+      label: "Mortgage owed, $",
+      kind: "money",
+      value: "",
+      optional: true,
+      section: "What you owe",
+    },
+    { id: "mort_apr", label: "Mortgage rate, %", kind: "percent", value: "", optional: true },
+    {
+      id: "mort_pay",
+      label: "Mortgage payment a month, $",
+      kind: "money",
+      value: "",
+      optional: true,
+    },
+    { id: "debt", label: "Other debts owed, $", kind: "money", value: "6,000", optional: true },
+    { id: "debt_apr", label: "Their rate, %", kind: "percent", value: "18", optional: true },
+    {
+      id: "debt_pay",
+      label: "Paying on them a month, $",
+      kind: "money",
+      value: "250",
+      optional: true,
+    },
+    {
+      id: "years",
+      label: "Years from today",
+      kind: "whole",
+      value: "30",
+      chips: ["5", "10", "20", "30"],
+      section: "How far ahead",
+    },
+    {
+      id: "age",
+      label: "Your age (optional)",
+      kind: "whole",
+      value: "",
+      optional: true,
+      help: "With your age, the years show as ages.",
+    },
+  ],
+  run: guard((v, asOf) => {
+    const n = values(worth.fields, v);
+    const years = n("years");
+    if (years < 1 || years > 100)
+      throw new Stop({ field: "years", message: "From 1 to 100 years." });
+    const age = n("age");
+    if (age !== 0 && (age < 16 || age > 99))
+      throw new Stop({ field: "age", message: "An age from 16 to 99." });
+    const kinds: [string, string, string | null, string | null][] = [
+      ["cash", "Cash", null, null],
+      ["inv", "Investments", "inv_rate", "inv_add"],
+      ["ret", "Retirement", "ret_rate", "ret_add"],
+      ["home", "Home", "home_rate", null],
+      ["car", "Car", "car_rate", null],
+    ];
+    const owned = kinds
+      .map(([id, label, rate, add]) => ({
+        id,
+        label,
+        value_cents: n(id),
+        growth_bps: rate ? n(rate) : 0,
+        monthly_cents: add ? n(add) : 0,
+      }))
+      .filter((a) => a.value_cents > 0 || a.monthly_cents > 0);
+    const owing: [string, string, string, string, string][] = [
+      ["m", "Mortgage", "mort", "mort_apr", "mort_pay"],
+      ["d", "Other debts", "debt", "debt_apr", "debt_pay"],
+    ];
+    const debts = owing
+      .filter(([, , b]) => n(b) > 0)
+      .map(([id, label, b, apr, pay]) => ({
+        id,
+        label,
+        balance_cents: n(b),
+        apr_bps: n(apr),
+        min_payment_cents: n(pay),
+      }));
+    if (owned.length === 0 && debts.length === 0)
+      throw new Stop({ field: "cash", message: "Add something you own or owe." });
+    const out = rule("networth.projection", {
+      assets: owned,
+      debts,
+      extra_cents: 0,
+      years,
+      as_of: asOf,
+    });
+    const points = out.points as ProjPoint[];
+    const first = points[0] as ProjPoint;
+    const last = points[points.length - 1] as ProjPoint;
+    const when = (p: ProjPoint) =>
+      p.year === 0 ? "Today" : age ? `Age ${age + p.year}` : p.month.slice(0, 4);
+    if (out.stalled === true || last.net_cents === null)
+      return {
+        word: "Stalled",
+        tone: "bad",
+        line: "A debt payment doesn't cover its interest.",
+        details: ["Pay more on it to see your net worth."],
+        bars: [],
+      };
+    const up = last.net_cents >= (first.net_cents ?? 0);
+    const details = [`Today ${money(first.net_cents ?? 0)}.`];
+    if (out.debt_free_month)
+      details.push(`Debt-free by ${monthName(out.debt_free_month as string)}.`);
+    let prev = first.net_cents ?? 0;
+    const rows = points.slice(1).map((p) => {
+      const net = p.net_cents ?? 0;
+      const change = net - prev;
+      prev = net;
+      return [when(p), money(net), `${change >= 0 ? "+" : "-"}${money(Math.abs(change))}`];
+    });
+    return {
+      word: up ? "Up" : "Down",
+      tone: up ? "good" : "bad",
+      headline: dollars(last.net_cents),
+      line: age
+        ? `net worth at ${age + years}`
+        : `net worth in ${years} ${years === 1 ? "year" : "years"}`,
+      details,
+      bars: [],
+      chart: {
+        x: points.map(when),
+        series: [
+          { label: "Net worth", tone: "a", values: points.map((p) => p.net_cents) },
+          { label: "What you own", tone: "b", values: points.map((p) => p.assets_cents) },
+          { label: "What you owe", tone: "debt", values: points.map((p) => p.debt_cents) },
+        ],
+      },
+      table: { head: [age ? "Age" : "Year", "Net worth", "Change"], rows },
     };
   }),
 };
@@ -610,12 +954,20 @@ const retire: Scenario = {
 export { compare };
 
 export const SCENARIOS: Scenario[] = [
+  grow,
+  worth,
+  retire,
   loan,
   savings,
   transfer,
   save,
   grows,
-  subs,
   emergency,
-  retire,
+  subs,
+];
+
+export const GROUPS: { key: Group; title: string }[] = [
+  { key: "grow", title: "Grow my money" },
+  { key: "debt", title: "Get out of debt" },
+  { key: "save", title: "Save for life events" },
 ];
