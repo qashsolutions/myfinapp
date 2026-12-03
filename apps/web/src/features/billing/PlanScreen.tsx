@@ -548,7 +548,7 @@ export function PlanScreen() {
         "Couples: one price covers you both",
         "Everything in Private",
       ],
-      note: "Linked bank data goes through our server. It reaches your device and isn't kept.",
+      note: "Linked securely through Plaid. Only the last 4 digits reach your device. Nothing is kept.",
     },
   ];
   const access = limits?.access ?? null;

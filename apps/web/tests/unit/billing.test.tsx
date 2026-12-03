@@ -197,9 +197,9 @@ describe("Plans & billing", () => {
     for (const promise of ["No AI", "No ads, no analytics", "We can't see your money", "Read-only"])
       expect(within(every).getByText(promise)).toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Connected" })).toHaveTextContent(
-      "Linked bank data goes through our server. It reaches your device and isn't kept.",
+      "Linked securely through Plaid. Only the last 4 digits reach your device. Nothing is kept.",
     );
-    expect(priv).not.toHaveTextContent("goes through our server");
+    expect(priv).not.toHaveTextContent("through Plaid");
 
     await user.click(within(priv).getByRole("button", { name: "Choose Private" }));
     // Before you subscribe: the terms are read and ticked before the payment page.
