@@ -147,8 +147,9 @@ export function drawChart(chart: Chart, summary: string, width = 640): HTMLEleme
     t.textContent = label;
     svg.append(t);
   });
-  // The first line gets a soft fill under it; the rest are lines.
-  chart.series.forEach((s, si) => {
+  // The first line gets a soft fill under it and is drawn last, on top of the others.
+  const order = chart.series.map((s, si) => [s, si] as const).reverse();
+  order.forEach(([s, si]) => {
     const pts = s.values.map((v, i) => (v === null ? null : ([x(i), y(v)] as const)));
     const d = pts
       .map((p, i) =>

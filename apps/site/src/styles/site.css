@@ -2870,7 +2870,7 @@ a.lp-way:hover {
   min-width: 0;
   display: grid;
   gap: 16px 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
 }
 .wi-set + .wi-set {
   margin-top: 22px;
