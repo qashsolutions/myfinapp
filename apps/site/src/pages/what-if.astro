@@ -1,0 +1,163 @@
+---
+import DebtCalculator from "../components/DebtCalculator.astro";
+import PageHero from "../components/PageHero.astro";
+import Base from "../layouts/Base.astro";
+import { SCENARIOS } from "../calc/whatIf.ts";
+import { BLOCKS, MAX_DEBT_ROWS } from "../calc/whatIfBuilder.ts";
+import { NAME } from "../data/site.ts";
+
+// What if (owner, December 2, 2026): try a change before making it. Build your own drags changes
+// into a plan (whatif.plan); the rest are ready-made, each the app's own rule. Everything runs on
+// this page; only Build your own keeps its plan, in this browser (tests/pages.test.ts).
+const TABS = [
+  { key: "build", tab: "Build your own" },
+  { key: "debts", tab: "Pay off debts" },
+  ...SCENARIOS.map((s) => ({ key: s.key, tab: s.tab })),
+];
+---
+
+<Base title="What if" description={`Try a change before you make it: pay debt faster, save for a goal, cancel subscriptions, or build your own plan. Free. It runs on this page with the same math as the ${NAME} app.`}>
+  <PageHero pill="Free tools" title="What" accent="if" lede="Try a change before you make it. Runs on this page." />
+
+  <nav class="wi-tabs" aria-label="What if scenarios">
+    <ul>
+      {TABS.map((t) => (
+        <li><a class="wi-tab" href={`#${t.key}`} data-tab={t.key}>{t.tab}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <section id="build" class="wi-panel" aria-labelledby="build-h">
+    <h2 id="build-h">Build your own</h2>
+    <p class="wi-lede">Drag changes into your plan. See what they do together.</p>
+    <div class="wi-build">
+      <form id="plan-money" class="card wi-money" aria-label="Your money" novalidate>
+        <h3>Your money</h3>
+        {
+          Array.from({ length: MAX_DEBT_ROWS }, (_, i) => (
+            <fieldset class="wi-debt">
+              <legend>Debt {i + 1}{i > 0 ? " (optional)" : ""}</legend>
+              <div class="field">
+                <label for={`plan-balance-${i}`}>Balance, $</label>
+                <input id={`plan-balance-${i}`} inputmode="decimal" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for={`plan-apr-${i}`}>Rate, %</label>
+                <input id={`plan-apr-${i}`} inputmode="decimal" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for={`plan-minimum-${i}`}>Minimum, $</label>
+                <input id={`plan-minimum-${i}`} inputmode="decimal" autocomplete="off" />
+              </div>
+            </fieldset>
+          ))
+        }
+        <div class="wi-grid">
+          <div class="field">
+            <label for="plan-savings">Savings today, $</label>
+            <input id="plan-savings" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="plan-save">Saving a month, $</label>
+            <input id="plan-save" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="plan-rate">Savings grow a year, %</label>
+            <input id="plan-rate" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="plan-years">Show years</label>
+            <input id="plan-years" inputmode="numeric" autocomplete="off" />
+          </div>
+        </div>
+        <fieldset class="wi-route">
+          <legend>Money you free up goes to</legend>
+          <label><input type="radio" name="plan-route" value="debts" /> Debts first</label>
+          <label><input type="radio" name="plan-route" value="savings" /> Savings</label>
+        </fieldset>
+      </form>
+
+      <div class="card wi-palette">
+        <h3 id="palette-h">Changes</h3>
+        <p class="fine">Drag one into your plan, or tap it.</p>
+        <ul class="wi-blocks" aria-labelledby="palette-h">
+          {BLOCKS.map((b) => (
+            <li>
+              <button type="button" class="wi-block" draggable="true" data-kind={b.kind}>
+                <span class="wi-block__plus" aria-hidden="true">+</span>
+                <span><strong>{b.label}</strong> <span class="wi-block__hint">{b.hint}</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="card wi-plan">
+        <h3 id="plan-h">My plan</h3>
+        <ol id="plan-blocks" class="wi-drop" aria-labelledby="plan-h"></ol>
+        <p id="plan-empty" class="wi-drop__empty">Drag a change here, or tap one.</p>
+        <button id="plan-reset" class="button button--secondary" type="button">Start over</button>
+      </div>
+    </div>
+
+    <p id="plan-error" class="notice notice--danger" role="alert" hidden></p>
+    <div id="plan-result" class="card wi-result" aria-live="polite">
+      <p class="eyebrow">With your changes</p>
+      <p class="wi-word" data-out="word"></p>
+      <p class="wi-line" data-out="line"></p>
+      <ul class="wi-details" data-out="details"></ul>
+      <div class="wi-chart" data-out="chart"></div>
+      <p class="fine">An illustration from your numbers, not advice. Your plan stays in this browser only.</p>
+    </div>
+  </section>
+
+  <section id="debts" class="wi-panel" aria-labelledby="debts-h">
+    <h2 id="debts-h">Pay off debts</h2>
+    <p class="wi-lede">Highest rate first or smallest balance first, side by side.</p>
+    <DebtCalculator />
+  </section>
+
+  {SCENARIOS.map((s) => (
+    <section id={s.key} class="wi-panel" aria-labelledby={`${s.key}-h`}>
+      <h2 id={`${s.key}-h`}>{s.title}</h2>
+      <p class="wi-lede">{s.lede}</p>
+      <div class="wi-scenario">
+        <form class="card wi-form" data-scenario={s.key} aria-label={s.title} novalidate>
+          {s.fields.map((f) => (
+            <div class="field">
+              <label for={`${s.key}-${f.id}`}>{f.label}{f.optional ? " (optional)" : ""}</label>
+              {f.kind === "choice" ? (
+                <select id={`${s.key}-${f.id}`}>
+                  {f.options?.map((o) => (
+                    <option value={o.value} selected={o.value === f.value}>{o.label}</option>
+                  ))}
+                </select>
+              ) : (
+                <input id={`${s.key}-${f.id}`} value={f.value ?? ""} inputmode={f.kind === "whole" ? "numeric" : "decimal"} autocomplete="off" />
+              )}
+            </div>
+          ))}
+          <p class="notice notice--danger" role="alert" data-out="error" hidden></p>
+        </form>
+        <div class="card wi-result" aria-live="polite" data-result={s.key}>
+          <p class="wi-word" data-out="word"></p>
+          <p class="wi-line" data-out="line"></p>
+          <ul class="wi-details" data-out="details"></ul>
+          <div class="wi-bars" data-out="bars"></div>
+          <p class="fine">An illustration from your numbers, not advice.</p>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <noscript><p class="notice">These tools need JavaScript turned on.</p></noscript>
+  <p class="wi-foot">The {NAME} app does all of this with your real numbers, and keeps them up to date.</p>
+
+  <script>
+    // A bundled file, never inline (the site's CSP allows scripts from this origin only).
+    import { initDebtCalculator } from "../calc/debtPage.ts";
+    import { initWhatIf } from "../calc/whatIfPage.ts";
+    initDebtCalculator();
+    initWhatIf();
+  </script>
+</Base>

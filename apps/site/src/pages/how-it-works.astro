@@ -1,14 +1,16 @@
 ---
 import Icon from "../components/visuals/Icon.astro";
-import StepArt from "../components/visuals/StepArt.astro";
 import Base from "../layouts/Base.astro";
 import { APP_LIVE, APP_URL, NAME } from "../data/site.ts";
 
-// Visual first (owner, October 13–14, 2026): a drawing per step and one line of value,
-// 8–9 words. The detail lives in the app, on Security and in the privacy policy.
+// Visual first (owner, October 13–14, 2026): a picture per step and one line of value,
+// 8–9 words. The detail lives in the app, on Security and in the privacy policy. Each picture is
+// a real app screen (owner, December 2, 2026), from the made-up person in apps/web
+// e2e-audit/site-shots.spec.ts; no account name or last four is in any of them.
 const steps = [
   {
     art: "bring",
+    alt: "Import a statement: choose a file, read on this device, never uploaded",
     t: "Bring in your money",
     d: "Upload, snap or link. All your money, one place.",
     tags: [
@@ -16,9 +18,9 @@ const steps = [
       { label: "Connected", sub: "banks and cards update themselves", href: "/pricing#connected" },
     ],
   },
-  { art: "see", t: "See where it goes", d: "See what came in, went out and stayed." },
-  { art: "ahead", t: "Look 30 days ahead", d: "Spot a short week before it happens." },
-  { art: "save", t: "Save toward anything", d: "Pick a goal and date. Get your weekly pace." },
+  { art: "see", t: "See where it goes", d: "See what came in, went out and stayed.", alt: "Spent this month by category: rent, groceries, transport" },
+  { art: "ahead", t: "Look 30 days ahead", d: "Spot a short week before it happens.", alt: "Upcoming: each bill and payday in the next 30 days" },
+  { art: "save", t: "Save toward anything", d: "Pick a goal and date. Get your weekly pace.", alt: "A Travel jar: 62% saved, with buttons to log money set aside" },
 ] as const;
 
 const formats = [
@@ -51,7 +53,7 @@ const never = [
   {steps.map((s, i) => (
     <section class={`hiw-step ${i % 2 ? "hiw-step--flip" : ""}`} id={`step-${i + 1}`} aria-labelledby={`step-${i + 1}-t`}>
       <div class="hiw-step__art">
-        <StepArt kind={s.art} />
+        <img class="hiw-step__shot" src={`/how/${s.art}.jpg`} alt={s.alt} loading="lazy" decoding="async" />
       </div>
       <div class="hiw-step__copy">
         <span class="hiw-step__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
