@@ -130,7 +130,7 @@ export function LinkedAccounts() {
             account.
           </li>
           <li>
-            Transactions pass through our server to this device. Our server doesn't keep them.
+            This device gets only the last 4 digits. We never keep account numbers or transactions.
           </li>
           <li>Statement upload still works for every account.</li>
         </ul>
