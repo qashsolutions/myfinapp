@@ -716,6 +716,8 @@ summary {
 }
 
 .lp-feature {
+  display: flex;
+  flex-direction: column;
   background: var(--c-card);
   border-radius: 28px;
   box-shadow: var(--shadow-card);
@@ -731,17 +733,18 @@ summary {
 }
 
 .lp-feature__art {
+  flex: 1;
   background: var(--c-bg);
   border-radius: 20px;
   padding: 8px;
   margin-bottom: 18px;
 }
 
-/* A real app card at its full width, cut at the bottom so every tile is the same height. */
+/* A real app card, whole: nothing cut mid-row (owner, December 2, 2026). Tiles side by side
+   keep one height; the shorter card sits at the top of its panel and the titles line up. */
 .lp-feature__crop {
-  aspect-ratio: 764 / 700;
-  overflow: hidden;
   border-radius: 14px;
+  overflow: hidden;
 }
 .lp-feature__shot {
   display: block;
