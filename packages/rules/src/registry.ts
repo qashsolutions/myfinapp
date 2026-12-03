@@ -582,6 +582,36 @@ const BARE: Record<string, Rule> = {
     const a = args(input, ["remaining_cents", "per_month_cents", "add_cents", "as_of"]);
     return { ...whatif.goal(a.remaining_cents, a.per_month_cents, a.add_cents, a.as_of) };
   },
+  "whatif.plan": (input) => {
+    const a = args(
+      input,
+      [
+        "debts",
+        "extra_cents",
+        "savings_cents",
+        "save_cents",
+        "return_bps",
+        "months",
+        "changes",
+        "as_of",
+      ],
+      ["order", "freed_to"],
+    );
+    return {
+      ...whatif.plan(
+        a.debts,
+        a.extra_cents,
+        a.savings_cents,
+        a.save_cents,
+        a.return_bps,
+        a.months,
+        a.changes,
+        a.as_of,
+        a.order,
+        a.freed_to,
+      ),
+    };
+  },
   "notify.decide": (input) => {
     const { candidate, settings, prefs, sent, now_local } = args(input, [
       "candidate",
