@@ -567,6 +567,9 @@ export function WhatIfScreen() {
           </label>
         ))}
       </fieldset>
+      <p className="whatif-build">
+        <Link to="/what-if/plan">Build your own · several changes at once</Link>
+      </p>
 
       {lever === "loan" && loanResult && debt && !noDebts ? (
         <DebtResult r={loanResult} label={debt.label} planExtra={0} add={loanAdd} />

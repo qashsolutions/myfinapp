@@ -58,3 +58,152 @@
   opacity: 0.6;
   border-radius: 2px;
 }
+
+/* Build your own (December 2, 2026). */
+.whatif-build {
+  margin: 0 0 12px;
+}
+.plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.plan-list__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--c-bg);
+}
+.plan-list__row--dragging {
+  outline: 2px dashed var(--c-a1);
+}
+.plan-list__what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+}
+.plan-list__row .plan-amount {
+  grid-column: 2;
+}
+.plan-list__row .customize__moves {
+  grid-column: 2;
+  flex-direction: row;
+  gap: 8px;
+}
+/* Big enough to tap on a phone. */
+.plan-list__row .customize__move {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-card);
+}
+.plan-list__empty {
+  border: 1px dashed var(--c-line);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  color: var(--c-sub);
+  margin: 0;
+}
+.plan-amount {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+.plan-amount__input {
+  width: 9rem;
+}
+.plan-palette {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.plan-palette__block {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--c-a1);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font: inherit;
+  touch-action: none;
+  cursor: grab;
+}
+.plan-palette__block--dragging {
+  opacity: 0.6;
+}
+.plan-palette__plus {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--c-link);
+}
+.plan-numbers {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 8px 0;
+}
+.plan-route {
+  margin: 8px 0;
+}
+.plan-chart svg {
+  display: block;
+}
+.plan-chart__line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.plan-chart__line--debt {
+  stroke: var(--c-danger);
+}
+.plan-chart__line--save {
+  stroke: var(--c-success);
+}
+.plan-chart__line--now {
+  stroke-dasharray: 5 5;
+  opacity: 0.55;
+}
+.plan-chart__axis,
+.plan-chart__legend {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: var(--fs-caption);
+  color: var(--c-sub);
+  margin: 4px 0 0;
+}
+.plan-chart__legend {
+  justify-content: flex-start;
+}
+.plan-chart__key {
+  display: inline-block;
+  width: 16px;
+  border-top: 3px solid var(--c-sub);
+  vertical-align: middle;
+}
+.plan-chart__key--debt {
+  border-top-color: var(--c-danger);
+}
+.plan-chart__key--save {
+  border-top-color: var(--c-success);
+}
+.plan-chart__key--now {
+  border-top-style: dashed;
+}
