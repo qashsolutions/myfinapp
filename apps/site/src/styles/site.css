@@ -1283,10 +1283,12 @@ summary {
   box-shadow: var(--shadow-card);
   padding: 12px;
 }
-.step-art {
+/* A real app screen (December 2, 2026). */
+.hiw-step__shot {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 22px;
 }
 .hiw-step__n {
   display: block;
