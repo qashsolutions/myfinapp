@@ -13,6 +13,7 @@ const FOOTER_PRODUCT = [
   ["How it works", "/how-it-works"],
   ["Pricing", "/pricing"],
   ["What if", "/what-if"],
+  ["Split bills", "/split-bills"],
   ["Debt calculator", "/debt-calculator"],
 ] as const;
 const FOOTER_LEGAL = [

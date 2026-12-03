@@ -1,0 +1,145 @@
+---
+import Icon from "../components/visuals/Icon.astro";
+import Base from "../layouts/Base.astro";
+import { LIMITS } from "../data/plans.ts";
+import { APP_LIVE, APP_URL, NAME } from "../data/site.ts";
+
+// Split bills on the website (owner, December 3, 2026: "a user first comes to the website... and
+// it's not seen"). Visual first, like How it works: three real app screens from the made-up
+// group in apps/web e2e-audit/site-shots.spec.ts (Jordan, Sam and Alex; no real account), one
+// line each, then how settling works, who can start a group and the plain answers.
+const steps = [
+  {
+    art: "group",
+    t: "Start a group",
+    d: "Name it and invite by email. Friends join free.",
+    alt: "A split group called Lake house: $428 owed to you, Sam and Alex each pay you $214",
+  },
+  {
+    art: "add",
+    t: "Add a bill, split your way",
+    d: "Equally, exact, percent, shares or item by item.",
+    alt: "Adding a $120 bill split by shares: you, Sam and Alex each $40",
+  },
+  {
+    art: "friend",
+    t: "Everyone sees the same balance",
+    d: "Who pays whom, in the fewest payments.",
+    alt: "Sam's view of Lake house: $214 owed to Jordan, with Mark paid",
+  },
+] as const;
+
+const settle = [
+  { icon: "split", t: "Pay with Venmo, Cash App or PayPal" },
+  { icon: "check", t: "Check first, before every payment" },
+  { icon: "bell", t: "A gentle reminder, once a day at most" },
+  { icon: "repeat", t: "Rent repeats weekly, monthly or yearly" },
+  { icon: "switch", t: "Mark paid. Undo within 7 days." },
+  { icon: "rules", t: "Something wrong? Put a bill on hold." },
+] as const;
+
+const uses = ["Home & rent", "Trips", "Restaurants", "Just you and one friend"];
+
+const plans = [
+  { key: "private", name: "Private", href: "/pricing#private" },
+  { key: "connected", name: "Connected", href: "/pricing#connected" },
+] as const;
+
+const faq = [
+  {
+    q: "Do my friends pay for Qash?",
+    a: "No. Friends join free from an email invite.",
+  },
+  {
+    q: "Does Qash hold or move money?",
+    a: "Never. You pay each other in your usual app.",
+  },
+  {
+    q: "What do friends see?",
+    a: "The group's bills and balances. Never your other money.",
+  },
+  {
+    q: "Who decides the split?",
+    a: "The person who runs the group. They approve friends' bills.",
+  },
+] as const;
+---
+
+<Base title="Split bills" description={`Split rent, trips and dinners with friends. Friends join free, everyone sees the same balance, and ${NAME} never moves money.`}>
+  <section class="hiw-hero sp-hero">
+    <p class="lp-pill">Friends join free · {NAME} never moves money</p>
+    <h1 class="lp-title">Split bills, not <span class="lp-grad">friendships.</span></h1>
+    <p class="sp-lede">Rent, trips and dinners. Everyone sees who owes what.</p>
+    <ul class="sp-uses" aria-label="Good for">
+      {uses.map((u) => <li>{u}</li>)}
+    </ul>
+  </section>
+
+  {steps.map((s, i) => (
+    <section class={`hiw-step ${i % 2 ? "hiw-step--flip" : ""}`} id={`step-${i + 1}`} aria-labelledby={`step-${i + 1}-t`}>
+      <div class="hiw-step__art">
+        <img class="hiw-step__shot" src={`/split/${s.art}.jpg`} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+      </div>
+      <div class="hiw-step__copy">
+        <span class="hiw-step__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+        <h2 id={`step-${i + 1}-t`}>{s.t}</h2>
+        <p class="hiw-step__d">{s.d}</p>
+      </div>
+    </section>
+  ))}
+
+  <section class="lp-always" aria-labelledby="settle">
+    <h2 id="settle" class="lp-h2">Settle up your way</h2>
+    <ul class="lp-always__list">
+      {settle.map((n) => (
+        <li>
+          <span class="lp-always__icon"><Icon name={n.icon} /></span>
+          {n.t}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="lp-section" aria-labelledby="who">
+    <h2 id="who" class="lp-h2">Who can start a group</h2>
+    <p class="sp-sub">One person runs it. Everyone else joins free.</p>
+    <ul class="sp-plans">
+      {plans.map((p) => (
+        <li>
+          <a class="sp-plan" href={p.href}>
+            <strong>{p.name}</strong>
+            <span>Up to {LIMITS.split_people_max[p.key]} people a group</span>
+            <span>{LIMITS.split_bills_per_day[p.key]} bills a day</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a class="sp-plan sp-plan--free" href="/pricing">
+          <strong>Friends</strong>
+          <span>Join free from an invite</span>
+          <span>No plan, no card</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="lp-section" aria-labelledby="sp-faq">
+    <h2 id="sp-faq" class="lp-h2">Good to know</h2>
+    <dl class="sp-faq">
+      {faq.map((f) => (
+        <div>
+          <dt>{f.q}</dt>
+          <dd>{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  {APP_LIVE && (
+    <section class="lp-cta" aria-labelledby="start">
+      <h2 id="start">Split your next bill with {NAME}.</h2>
+      <p>Friends join free. No card needed.</p>
+      <a class="button button--light button--lg" href={APP_URL}>Open {NAME}</a>
+    </section>
+  )}
+</Base>

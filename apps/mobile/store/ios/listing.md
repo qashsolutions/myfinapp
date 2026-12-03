@@ -12,7 +12,7 @@ your phone.
 [Name] helps you keep more of what you earn: see money in and out, set savings jars, plan the
 next 30 days, and build an emergency fund, alone or with friendly challenges.
 
-Private by design. Your transactions, statements and receipts stay on your device. We never
+Privacy first by design. Your transactions, statements and receipts stay on your device. We never
 ask for a bank password, and there is no bank connection at all in this version. The optional
 encrypted backup is locked with keys only you hold; we cannot read it.
 

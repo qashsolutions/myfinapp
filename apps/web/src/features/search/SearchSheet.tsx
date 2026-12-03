@@ -313,8 +313,8 @@ function SearchSheet() {
       </div>
       <footer className="search-sheet__privacy">
         <p>
-          <strong>Private by design.</strong> Search runs only on this device. What you type is
-          never sent or saved.
+          <strong>Privacy first by design.</strong> Search runs only on this device. What you type
+          is never sent or saved.
         </p>
         <p>
           It covers the app, entries, jars and bills. Recent keeps only screens you opened. Clear it

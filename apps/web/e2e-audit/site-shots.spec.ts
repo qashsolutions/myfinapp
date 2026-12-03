@@ -321,5 +321,20 @@ test("website screens: a split group of three", async ({ browser }) => {
   await org
     .getByRole("region", { name: "Your balance" })
     .screenshot({ path: join(OUT, "splits-balance.png") });
+
+  // The Split bills page (December 3, 2026): a bill split by shares, and a friend's own view.
+  const hide = ".moment-toast-region,.install-offer,.update-toast{display:none!important}";
+  await org.getByRole("link", { name: "Add a bill" }).click();
+  await org.getByLabel("1 · How much?").fill("120");
+  await org.getByRole("radio", { name: "Shares" }).check();
+  await org.addStyleTag({ content: hide });
+  await org.waitForTimeout(500);
+  await org.screenshot({ path: join(OUT, "split-add.jpg"), type: "jpeg", quality: 82 });
+  const sam = friends[0] as Page;
+  await sam.goto(`/splits/${gid}`);
+  await expect(sam.getByRole("region", { name: "Your balance" })).toBeVisible();
+  await sam.waitForTimeout(800);
+  await sam.addStyleTag({ content: hide });
+  await sam.screenshot({ path: join(OUT, "split-friend.jpg"), type: "jpeg", quality: 82 });
   for (const f of friends) await f.close();
 });

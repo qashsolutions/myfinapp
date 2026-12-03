@@ -87,6 +87,7 @@ export const LIMITS = {
   household: { free: false, private: false, connected: true },
   backup: { free: false, private: true, connected: true },
   split_people_max: { free: 0, private: 6, connected: 12 },
+  split_bills_per_day: { free: 0, private: 6, connected: 12 },
 };
 
 export function dollars(cents: number): string {
