@@ -21,7 +21,7 @@ const url = `https://qash.solutions/blog/${post.slug}`;
 <Base
   title={post.title}
   searchTitle={`${post.searchTitle} · ${NAME}`}
-  description={`${post.dek} ${post.problem[0]}`}
+  description={`${post.hook} ${post.dek}`}
   ogType="article"
   image={{ src: `/blog/${post.slug}.jpg`, alt: post.title }}
   schema={{
@@ -39,14 +39,32 @@ const url = `https://qash.solutions/blog/${post.slug}`;
     <a class="bl-back" href="/blog">← All posts</a>
     <p class="lp-pill">Blog · {post.minutes} min read</p>
     <h1 class="bl-post__title">{post.title}</h1>
-    <p class="bl-post__dek">{post.dek}</p>
+    <p class="bl-post__hook">{post.hook}</p>
     <p class="bl-post__date">{when}</p>
     <BlogHero kind={post.hero} label={post.title} />
 
-    <h2>The problem</h2>
-    {post.problem.map((para) => <p>{para}</p>)}
+    <aside class="bl-story" aria-label="A made-up story">
+      <span class="bl-story__avatar" aria-hidden="true">{post.story[0].split(" ")[0][0]}</span>
+      <div>
+        <p class="bl-story__label">A made-up story. A common one.</p>
+        {post.story.map((line) => <p>{line}</p>)}
+      </div>
+    </aside>
+
+    <h2>Sound familiar?</h2>
+    <ul class="bl-pains">
+      {
+        post.pains.map((pain) => (
+          <li>
+            <span class="bl-pains__icon"><Icon name={pain.icon} /></span>
+            {pain.text}
+          </li>
+        ))
+      }
+    </ul>
 
     <h2>Your options</h2>
+    <p class="bl-sub">One size doesn't fit all. Here's what each way gives and costs.</p>
     <ol class="bl-opts">
       {
         post.options.map((o, i) => (
@@ -61,25 +79,42 @@ const url = `https://qash.solutions/blog/${post.slug}`;
       }
     </ol>
 
-    <h2>By where you are</h2>
-    <dl class="bl-stages">
+    <h2>Which one fits you?</h2>
+    <ul class="bl-paths">
       {
-        post.stages.map((s) => (
-          <div>
-            <dt>{s.who}</dt>
-            <dd>{s.what}</dd>
-          </div>
+        post.paths.map((p) => (
+          <li>
+            <span class="bl-paths__when">{p.when}</span>
+            <svg class="bl-paths__arrow" viewBox="0 0 48 24" aria-hidden="true">
+              <path d="M2 12 H38" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6" />
+              <path d="M32 5 L42 12 L32 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="bl-paths__then">{p.then}</span>
+          </li>
         ))
       }
-    </dl>
+    </ul>
 
     {
-      post.example ? (
-        <aside class="bl-example" aria-label={post.example.title}>
-          <strong>{post.example.title}</strong>
-          {post.example.lines.map((l) => <p>{l}</p>)}
-          <p class="bl-example__note">{post.example.note}</p>
-        </aside>
+      post.chart ? (
+        <figure class="bl-chart">
+          <figcaption>{post.chart.title}</figcaption>
+          {post.chart.bars.map((bar) => {
+            const max = Math.max(...(post.chart?.bars ?? []).map((x) => x.value));
+            const pct = Math.round((bar.value / max) * 100);
+            return (
+              <div class="bl-chart__row">
+                <span class="bl-chart__label">{bar.label}</span>
+                <svg class="bl-chart__bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                  <rect width="100" height="10" rx="5" fill="var(--c-line)" />
+                  <rect width={pct} height="10" rx="5" class={`bl-chart__fill bl-chart__fill--${bar.tone}`} />
+                </svg>
+                <span class="bl-chart__value">{bar.text}</span>
+              </div>
+            );
+          })}
+          <p class="bl-chart__note">{post.chart.note}</p>
+        </figure>
       ) : null
     }
 

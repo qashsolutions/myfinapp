@@ -1,10 +1,10 @@
 /**
- * The blog (owner, December 4, 2026): how to go about a money problem, never a pitch. Each post
- * is about 250 words: the problem, two to four ways with pros, cons and who each fits (age,
- * income, credit), next steps, then one free tool and one line on Qash. Facts are general and
- * checked; example numbers come from the app's own rules (bills.payoff_plan) with made-up
- * debts. Education, not financial advice. A new post is a new entry here; the index, its page,
- * the sitemap and the share picture follow.
+ * The blog (owner, December 4, 2026): a short story, the pain, the ways out with pros and cons,
+ * a "which one fits you?" path, next steps, one free tool and one line on Qash. Grade 8 English:
+ * short sentences, everyday words. People in stories are made up and say so. Facts are general
+ * and checked; example numbers come from the app's own rules (bills.payoff_plan). Education, not
+ * financial advice. A new post is a new entry here; the index, its page, the sitemap and the
+ * share picture follow.
  */
 export interface BlogOption {
   name: string;
@@ -17,15 +17,26 @@ export interface BlogPost {
   title: string;
   /** The words people type into search. */
   searchTitle: string;
+  /** The first line a reader sees: the pain in one sentence. */
+  hook: string;
   dek: string;
   /** ISO date published. */
   date: string;
   minutes: number;
   hero: "debt" | "school" | "family";
-  problem: string[];
+  /** A made-up person in a common spot. */
+  story: string[];
+  /** "Sound familiar?": three short pains. */
+  pains: Array<{ icon: "clock" | "money" | "maze" | "stack" | "heart" | "car"; text: string }>;
   options: BlogOption[];
-  stages: Array<{ who: string; what: string }>;
-  example?: { title: string; lines: string[]; note: string };
+  /** Which one fits you: a situation (with age, income or credit) and the way it points to. */
+  paths: Array<{ when: string; then: string }>;
+  /** A drawn chart under the options, when the post has numbers. */
+  chart?: {
+    title: string;
+    bars: Array<{ label: string; value: number; text: string; tone: "a" | "b" | "warn" }>;
+    note: string;
+  };
   steps: string[];
   tool: { href: string; label: string; line: string };
   kicker: string;
@@ -37,118 +48,123 @@ export const POSTS: BlogPost[] = [
     title: "Should you help pay for a sibling's college?",
     searchTitle:
       "Should I help pay for my sibling's college? How to help without hurting your finances",
+    hook: "Your sister got in. Your family says you can't afford it. You want to help.",
     dek: "How to help without putting your own plans at risk.",
     date: "2026-12-04",
     minutes: 2,
     hero: "family",
-    problem: [
-      "You want to help. But money you give can't come back for a car, rent or an emergency.",
-      "So set your own floor first: a cushion of savings, a plan for your next big cost, no high-interest debt.",
+    story: [
+      "Alex is 21 and just got a first full-time job. Alex's younger sister got into her dream school. The family says no. It costs too much.",
+      "Alex wants to help. But Alex's savings are almost gone, and the old car won't last much longer.",
+    ],
+    pains: [
+      { icon: "heart", text: "Saying no to family feels awful." },
+      { icon: "money", text: "Your own savings are thin." },
+      { icon: "car", text: "Big costs are coming: a car, rent, moving out." },
     ],
     options: [
       {
         name: "Give a set amount each year",
-        pros: "Predictable for both of you. You can plan around it.",
-        cons: "It may not cover the whole gap.",
-        fits: "Steady pay and savings already in place.",
+        pros: "Easy to plan. Everyone knows what to expect.",
+        cons: "It may not cover everything.",
+        fits: "Steady pay and some savings already.",
       },
       {
         name: "Fill only the gap after aid",
-        pros: "Your money goes further after grants, scholarships and federal loans.",
-        cons: "Your sibling still borrows some.",
+        pros: "Your money goes further after grants and scholarships.",
+        cons: "Your sibling still borrows a little.",
         fits: "When the school's aid offer leaves a clear gap.",
       },
       {
-        name: "Pay one clear cost",
-        pros: "One-time and easy to plan: books, a deposit or one semester.",
-        cons: "A smaller share of the total.",
-        fits: "Tight budgets or uneven hours.",
+        name: "Pay for one thing",
+        pros: "One-time and simple: books, a deposit or one semester.",
+        cons: "Covers only part of the cost.",
+        fits: "Tight budgets or changing hours.",
       },
       {
-        name: "Cosign a private loan",
-        pros: "Can unlock a loan or a lower rate.",
-        cons: "You owe it if they can't pay. It can make your own car loan or lease harder to get.",
-        fits: "Rarely. Only if you could repay it all yourself.",
+        name: "Cosign a loan",
+        pros: "Can help them get a loan or a lower rate.",
+        cons: "If they can't pay, you must. It can make your own car loan harder to get.",
+        fits: "Rarely. Only if you could pay it all yourself.",
       },
     ],
-    stages: [
+    paths: [
       {
-        who: "Just started working, early 20s",
-        what: "Build your cushion first. Then give a capped amount.",
+        when: "Early 20s, little savings",
+        then: "Build your cushion first. Then pay for one thing.",
       },
-      { who: "Steady income, no debt", what: "A set yearly amount, agreed in writing." },
-      {
-        who: "A big cost coming, like a car",
-        what: "Help with one clear cost now. Revisit next year.",
-      },
+      { when: "Steady pay, no debt", then: "Give a set amount each year. Write it down." },
+      { when: "The aid offer leaves a gap", then: "Fill only the gap." },
+      { when: "Asked to cosign", then: "Only if you could repay all of it." },
     ],
     steps: [
-      "Have your sibling file the FAFSA. It unlocks federal loans and many school scholarships, even when parents earn too much for grants.",
-      "Ask the school for the net price after aid.",
-      "Apply for department and local scholarships.",
-      "Decide your yearly cap after your own savings goal. Tell your family.",
+      "Have your sibling file the FAFSA, even if your parents earn too much for grants. It opens up federal loans and many scholarships.",
+      "Ask the school for the price after aid.",
+      "Apply for local and school scholarships.",
+      "Pick a yearly amount after your own savings goal. Tell your family.",
     ],
     tool: {
       href: "/what-if",
       label: "Try the free What if calculator",
-      line: "See what setting money aside each payday adds up to. It runs on the page. Nothing is sent.",
+      line: "See what setting a little aside each payday adds up to. It runs on the page. Nothing is sent.",
     },
     kicker:
-      "Qash shows what's left after bills each payday, so you know what you can spare without guessing.",
+      "Qash shows what's left after bills each payday, so you know what you can give without guessing.",
   },
   {
     slug: "student-loans-and-going-back-to-school",
     title: "Paying private student loans while going back to school",
     searchTitle: "How to pay private student loans while going back to school",
-    dek: "Four ways to fund prerequisite classes without falling behind.",
+    hook: "Your loan bill just started. And you need a few more classes for the career you want.",
+    dek: "Four ways to pay for classes without falling behind.",
     date: "2026-12-04",
     minutes: 2,
     hero: "school",
-    problem: [
-      "Private loan payments start soon after you graduate. Going back for prerequisites puts tuition on top.",
-      "Private loans don't have the income-driven plans federal loans do. So the plan is up to you and your lender.",
+    story: [
+      "Sam is 22 and finished college in May with private loans. Sam wants a health career that needs a few more classes first.",
+      "The first loan bill comes soon. The classes cost money too. Sam's pay is entry-level.",
+    ],
+    pains: [
+      { icon: "clock", text: "Loan bills start before the new career does." },
+      { icon: "maze", text: "Private loans don't have income-based plans." },
+      { icon: "money", text: "Most grants stop once you have a bachelor's degree." },
     ],
     options: [
       {
-        name: "Ask your lender for in-school deferment",
-        pros: "Payments pause while you're enrolled.",
-        cons: "Usually needs half-time enrollment. Interest keeps growing.",
+        name: "Pause payments while in school",
+        pros: "No bill while you're enrolled.",
+        cons: "Usually needs half-time classes. Interest keeps growing.",
         fits: "Taking about 6 or more credits a term.",
       },
       {
-        name: "Ask for a lower payment for a while",
-        pros: "Keeps your loan in good standing with a smaller bill.",
-        cons: "Up to the lender. Temporary. Costs more in total.",
+        name: "Ask for a lower payment",
+        pros: "A smaller bill, and your loan stays in good standing.",
+        cons: "Up to your lender. Short-term. Costs more overall.",
         fits: "Entry-level or part-time pay.",
       },
       {
-        name: "Federal aid for prerequisites",
-        pros: "Some students can get federal loans for up to 12 months of coursework a graduate program requires.",
-        cons: "No Pell Grant once you hold a bachelor's. It's still debt.",
-        fits: "Prerequisites for a specific graduate program.",
+        name: "Federal loans for required classes",
+        pros: "Some students can get federal loans for up to 12 months of classes a graduate program requires.",
+        cons: "No Pell Grant once you have a bachelor's. It's still debt.",
+        fits: "Classes a specific graduate program asks for.",
       },
       {
         name: "Pay as you go",
-        pros: "No new debt. Try college payment plans, employer tuition help and the Lifetime Learning Credit.",
-        cons: "Slower: maybe one class a term. The tax credit has income limits.",
+        pros: "No new debt. Use payment plans, job tuition help and the Lifetime Learning Credit.",
+        cons: "Slower, maybe one class a term. The tax credit has income limits.",
         fits: "Steady full-time work.",
       },
     ],
-    stages: [
-      {
-        who: "Just graduated, early 20s",
-        what: "Call your lender first. Take one or two classes a term.",
-      },
-      { who: "Working full time", what: "Ask HR about tuition help. Pay as you go." },
-      {
-        who: "Strong credit or a cosigner",
-        what: "Refinancing may lower the rate. You may lose the lender's hardship options.",
-      },
+    paths: [
+      { when: "Taking 6+ credits a term", then: "Ask your lender to pause payments." },
+      { when: "Entry-level pay, 1–2 classes", then: "Ask for a lower payment for a while." },
+      { when: "Classes required for a grad program", then: "Ask about federal loans for them." },
+      { when: "Working full time", then: "Pay as you go, with your job's tuition help." },
     ],
     steps: [
-      "Call your lender. Ask about in-school deferment and hardship plans.",
-      "Ask the college's financial aid office about preparatory coursework loans and payment plans.",
-      "Ask your employer about tuition help.",
+      "Call your lender. Ask about pausing for school and about hardship plans.",
+      "Ask the college's aid office about loans for required classes and payment plans.",
+      "Ask your boss or HR about tuition help.",
       "Put every loan due date on one calendar.",
     ],
     tool: {
@@ -157,66 +173,85 @@ export const POSTS: BlogPost[] = [
       line: "See your debt-free date, and what a little extra each month changes. It runs on the page. Nothing is sent.",
     },
     kicker:
-      "Qash keeps your loan payments, bills and paydays in one private view, so you see a tight month before it comes.",
+      "Qash keeps your loan payments, bills and paydays in one private view, so you see a tight month coming.",
   },
   {
     slug: "pay-off-credit-card-debt",
     title: "How to pay off credit card debt faster",
     searchTitle: "How to pay off credit card debt: avalanche vs snowball and more",
-    dek: "Four ways to clear it. Pick the one you'll stick with.",
+    hook: "You pay every month. The balance barely moves.",
+    dek: "Four ways out. Pick the one you'll stick with.",
     date: "2026-12-04",
     minutes: 2,
     hero: "debt",
-    problem: [
-      "Card interest often runs 20% or more. Pay only the minimum and most of it goes to interest.",
-      "Every way below starts the same: pay every minimum on time, then put any extra on one card.",
+    story: [
+      "Jordan owes $5,000 on two cards and pays the minimum: $150 a month.",
+      "After a year, Jordan has paid $1,800 but still owes $4,238. More than half went to interest.",
+    ],
+    pains: [
+      { icon: "money", text: "Most of your payment goes to interest." },
+      { icon: "stack", text: "Too many cards, too many due dates." },
+      { icon: "maze", text: "Not sure which card to pay first." },
     ],
     options: [
       {
         name: "Highest rate first (avalanche)",
         pros: "You pay the least interest.",
-        cons: "The first card can take a long time to clear.",
-        fits: "Steady income and a big gap between rates.",
+        cons: "Your first win can take a long time.",
+        fits: "Steady pay and a big gap between card rates.",
       },
       {
         name: "Smallest balance first (snowball)",
         pros: "A quick first win keeps you going.",
-        cons: "Usually costs more interest.",
-        fits: "Tight budgets, several small cards, anyone who quit before.",
+        cons: "Usually costs a bit more interest.",
+        fits: "Tight budgets, many small cards, or you quit before.",
       },
       {
         name: "0% balance transfer card",
         pros: "Months with no interest.",
-        cons: "A fee of about 3–5%. The rate jumps when the offer ends. Needs good credit.",
-        fits: "Good credit and a plan to clear it before the offer ends.",
+        cons: "A fee of about 3–5%. The rate jumps when the deal ends. Needs good credit.",
+        fits: "Good credit and a plan to pay it off before the deal ends.",
       },
       {
-        name: "Debt consolidation loan",
-        pros: "One fixed payment and an end date.",
-        cons: "The rate depends on your credit. Some charge a fee. Cards can fill up again.",
-        fits: "Several cards, steady pay, cards put away.",
+        name: "One consolidation loan",
+        pros: "One payment, one end date.",
+        cons: "Your rate depends on your credit. Some charge a fee. Cards can fill up again.",
+        fits: "Several cards, steady pay, and the cards put away.",
       },
     ],
-    stages: [
-      {
-        who: "Starting out, thin credit",
-        what: "Avalanche or snowball. Transfer offers are harder to get.",
-      },
-      { who: "Mid-career, steady income", what: "Avalanche, or a transfer you can clear in time." },
-      { who: "Tight or uneven income", what: "Snowball, with a small cash cushion first." },
+    paths: [
+      { when: "Want to pay the least", then: "Highest rate first." },
+      { when: "Need a win to stay motivated", then: "Smallest balance first." },
+      { when: "Good credit, can clear it in a year or so", then: "A 0% balance transfer." },
+      { when: "Starting out or thin credit", then: "Either method. Transfers are harder to get." },
     ],
-    example: {
-      title: "Made-up example",
-      lines: [
-        "$4,000 at 24% and $1,000 at 15%, paying $250 a month.",
-        "Highest rate first: debt-free in 26 months, $1,258 in interest.",
-        "Smallest balance first: also 26 months, $1,395 in interest. The first card is gone in month 9.",
+    chart: {
+      title: "Jordan's $5,000, three ways",
+      bars: [
+        {
+          label: "Minimum only, $150 a month",
+          value: 2923,
+          text: "$2,923 interest · 53 months",
+          tone: "warn",
+        },
+        {
+          label: "$250 a month, smallest first",
+          value: 1395,
+          text: "$1,395 interest · 26 months",
+          tone: "b",
+        },
+        {
+          label: "$250 a month, highest rate first",
+          value: 1258,
+          text: "$1,258 interest · 26 months",
+          tone: "a",
+        },
       ],
-      note: "That's $137 for an early win. Choose knowingly.",
+      note: "Adding $100 a month saves 27 months and up to $1,665 in interest.",
     },
     steps: [
       "List every card: balance, rate and minimum.",
-      "Pick a way.",
+      "Pick a way from the list above.",
       "Set every minimum to autopay.",
       "Stop adding new charges.",
     ],
