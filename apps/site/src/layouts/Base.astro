@@ -23,9 +23,13 @@ interface Props {
   /** A page's own share picture (a blog post's), 1200x630, else the landing hero. */
   image?: { src: string; alt: string };
   ogType?: "website" | "article";
+  /** A blog post's date and topics, as article:published_time and article:tag. */
+  article?: { published: string; tags: string[] };
+  /** Point feed readers at the blog's RSS. */
+  rss?: boolean;
 }
 
-const { title, description, searchTitle, schema, image, ogType = "website" } = Astro.props;
+const { title, description, searchTitle, schema, image, ogType = "website", article, rss } = Astro.props;
 const share = image ?? {
   src: "/og.jpg",
   alt: "Qash: budgeting that keeps your money private. No AI, no ads, can't move money.",
@@ -52,6 +56,9 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={share.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {article ? <meta property="article:published_time" content={article.published} /> : null}
+    {article ? article.tags.map((t) => <meta property="article:tag" content={t} />) : null}
+    {rss ? <link rel="alternate" type="application/rss+xml" title={`${NAME} blog`} href="/blog/rss.xml" /> : null}
     <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14163A" media="(prefers-color-scheme: dark)" />
     {[outfit400, outfit500, outfit600].map((href) => (

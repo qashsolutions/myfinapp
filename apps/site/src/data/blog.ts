@@ -9,6 +9,7 @@
 import { dollars, PLANS } from "./plans.ts";
 
 const PRIVATE = PLANS.find((p) => p.key === "private");
+const CONNECTED = PLANS.find((p) => p.key === "connected");
 
 export interface BlogOption {
   name: string;
@@ -16,8 +17,18 @@ export interface BlogOption {
   cons: string;
   fits: string;
 }
+export interface BlogFlow {
+  title: string;
+  sources: Array<{ label: string; value: number }>;
+  deductions: Array<{ label: string; value: number }>;
+  spending: Array<{ label: string; value: number }>;
+  surplusLabel: string;
+  note: string;
+}
 export interface BlogPost {
   slug: string;
+  /** Topics: shown as chips, used by blog search and written into the page as article tags. */
+  tags: string[];
   title: string;
   /** The words people type into search. */
   searchTitle: string;
@@ -27,7 +38,7 @@ export interface BlogPost {
   /** ISO date published. */
   date: string;
   minutes: number;
-  hero: "debt" | "school" | "family" | "house" | "budget" | "spend";
+  hero: "debt" | "school" | "family" | "house" | "budget" | "spend" | "busy" | "sheet";
   /** A made-up person in a common spot. */
   story: string[];
   /** "Sound familiar?": three short pains. */
@@ -44,6 +55,8 @@ export interface BlogPost {
     bars: Array<{ label: string; value: number; text: string; tone: "a" | "b" | "warn" }>;
     note: string;
   };
+  /** A money-flow (Sankey) diagram: made-up dollars a month that add up. */
+  flow?: BlogFlow;
   steps: string[];
   tool: { href: string; label: string; line: string };
   kicker: string;
@@ -53,7 +66,139 @@ export interface BlogPost {
 
 export const POSTS: BlogPost[] = [
   {
+    slug: "spreadsheet-or-budgeting-app",
+    tags: ["Budgeting", "Apps"],
+    title: "Spreadsheet or budgeting app? When each one wins",
+    searchTitle: "Google Sheets vs budgeting apps: which is better for your budget?",
+    hook: "You tried three budgeting apps. A plain spreadsheet still works better.",
+    dek: "Why people quit apps, and how to pick the setup you'll keep.",
+    date: "2026-12-05",
+    minutes: 2,
+    hero: "sheet",
+    story: [
+      "Casey tried three apps. One kept pushing a paid service. One wanted every purchase sorted by hand. One couldn't connect to Casey's bank.",
+      "So Casey went back to a spreadsheet. It's slower, but Casey trusts it.",
+    ],
+    pains: [
+      { icon: "money", text: "Apps that keep selling you extras." },
+      { icon: "stack", text: "Sorting every single purchase by hand." },
+      { icon: "lock", text: "Your bank won't connect." },
+    ],
+    options: [
+      {
+        name: "A spreadsheet",
+        pros: "Free and fully yours. Any layout, any formula.",
+        cons: "You type or paste everything. No reminders.",
+        fits: "You like control and enjoy numbers.",
+      },
+      {
+        name: "Spreadsheet plus your bank's download",
+        pros: "Most banks let you download a CSV file. Paste it in, no typing.",
+        cons: "Still sorted by hand. Needs a monthly habit.",
+        fits: "Spreadsheet fans who hate typing.",
+      },
+      {
+        name: "An app that links your bank",
+        pros: "Updates on its own. Bills and paydays found for you.",
+        cons: "Some banks won't connect. Watch for upsells and ads.",
+        fits: "You want it automatic and your bank is supported.",
+      },
+      {
+        name: "An app that reads statements",
+        pros: "Works with almost any bank that gives you a statement file. Nothing to link.",
+        cons: "You upload a file each month.",
+        fits: "Your bank won't connect, or you'd rather not link.",
+      },
+    ],
+    paths: [
+      { when: "You love formulas", way: "A spreadsheet. Keep it." },
+      { when: "You hate typing", way: "Paste your bank's CSV into the sheet." },
+      { when: "Your bank won't connect", way: "An app that reads statement files." },
+      { when: "Tired of sorting", way: "An app that remembers how you sort each store." },
+    ],
+    steps: [
+      "Write down why you quit the last app.",
+      "Before you pay for an app, check its pricing for add-ons and upsells.",
+      "Check that it works with every bank you use, or reads their statements.",
+      "Make sure you can export your data. Then you're never stuck.",
+    ],
+    tool: {
+      href: "/how-it-works",
+      label: "See how statement upload works",
+      line: "Pick your bank's CSV, OFX or PDF file. It's read on your device, never uploaded.",
+    },
+    kicker:
+      "Qash has no add-ons to sell, remembers how you sort each store, works with almost any bank through statements, and exports to CSV any time.",
+    kickerLink: { href: "/compare", label: "Compare Qash" },
+  },
+  {
+    slug: "are-money-apps-worth-it-for-busy-families",
+    tags: ["Budgeting", "Family", "Apps"],
+    title: "Are money apps worth it for a busy family?",
+    searchTitle: "Are money management apps worth it? Budgeting for busy couples with kids",
+    hook: "Two jobs, two kids, three bank accounts. Every money plan falls apart by Wednesday.",
+    dek: "Four ways for busy couples to see their money, from free to automatic.",
+    date: "2026-12-05",
+    minutes: 2,
+    hero: "busy",
+    story: [
+      "Mike and Dana both work shifts. They have a baby, a 10-year-old, and a calendar full of doctor visits.",
+      "They have his account, hers, and a joint one for bills. They sat down to budget twice. It never stuck.",
+    ],
+    pains: [
+      { icon: "clock", text: "No time to sit down and track." },
+      { icon: "stack", text: "Three accounts, no clear picture." },
+      { icon: "maze", text: "Plans fall apart by midweek." },
+    ],
+    options: [
+      {
+        name: "Yours, mine, ours on autopilot",
+        pros: "Each payday, a set amount moves to the bills account on its own. No tracking needed.",
+        cons: "You still don't see where the rest goes.",
+        fits: "Steady paychecks and bills that don't change much.",
+      },
+      {
+        name: "A 15-minute weekly check-in",
+        pros: "Free. Short enough to keep doing. You both stay on the same page.",
+        cons: "Easy to skip in a busy week.",
+        fits: "Couples who can protect one short slot a week.",
+      },
+      {
+        name: "A shared spreadsheet",
+        pros: "Free. You both see the same numbers.",
+        cons: "Someone has to type it all in. It falls behind fast.",
+        fits: "One partner who likes numbers and has time.",
+      },
+      {
+        name: "An app that links all your accounts",
+        pros: "Every account in one view, updated on its own. Bills and paydays spotted for you.",
+        cons: "A monthly cost. Check how each app makes money and handles your data.",
+        fits: "Busy couples with several accounts.",
+      },
+    ],
+    paths: [
+      { when: "Little time, steady pay", way: "Automatic transfers to the bills account." },
+      { when: "You both want to see everything", way: "An app that links every account." },
+      { when: "Money is tight right now", way: "Free first: transfers plus a weekly check-in." },
+      { when: "One of you loves numbers", way: "A shared spreadsheet." },
+    ],
+    steps: [
+      "Add up the bills that come out of the joint account each month.",
+      "Set an automatic transfer from each paycheck to cover them.",
+      "Pick 15 minutes a week to look together. Same time every week.",
+      "Try one app or method for a month before you judge it.",
+    ],
+    tool: {
+      href: "/what-if",
+      label: "Try the free What if calculator",
+      line: "See what your subscriptions really cost, and how long your savings would last. It runs on the page. Nothing is sent.",
+    },
+    kicker: `Qash Connected links up to 3 banks or cards, read-only, and one plan covers you both: ${dollars(CONNECTED?.monthlyCents ?? 0)} a month. No ads, and it can't move your money. Try it ${CONNECTED?.trialDays ?? 3} days free, no card.`,
+    kickerLink: { href: "/pricing#connected", label: "See Connected" },
+  },
+  {
     slug: "am-i-spending-too-much",
+    tags: ["Budgeting", "Student loans"],
     title: "Am I spending too much, or not earning enough?",
     searchTitle:
       "Am I spending too much? How to check your spending before student loan payments start",
@@ -120,6 +265,30 @@ export const POSTS: BlogPost[] = [
       ],
       note: "Over in one bucket? That's where to look first.",
     },
+    flow: {
+      title: "Follow one made-up month: where $6,000 goes",
+      sources: [
+        { label: "Salary", value: 5000 },
+        { label: "Room rented out", value: 700 },
+        { label: "Side gig", value: 300 },
+      ],
+      deductions: [
+        { label: "Taxes", value: 1100 },
+        { label: "Health insurance", value: 250 },
+      ],
+      spending: [
+        { label: "Mortgage", value: 1800 },
+        { label: "Loan payment", value: 580 },
+        { label: "Groceries", value: 500 },
+        { label: "Eating out and fun", value: 450 },
+        { label: "Transport", value: 300 },
+        { label: "Travel", value: 250 },
+        { label: "Home and car insurance", value: 200 },
+        { label: "Health costs", value: 150 },
+      ],
+      surplusLabel: "Left to save",
+      note: "Draw your own month like this. The widest bands are where to look first.",
+    },
     steps: [
       "Add up last month: needs, wants, and savings and debt.",
       "Compare each with 50/30/20 of your take-home pay.",
@@ -136,6 +305,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "pay-off-student-loans-or-save-for-a-house",
+    tags: ["Student loans", "Saving", "Housing"],
     title: "Pay off student loans or save for a house?",
     searchTitle: "Should I pay off student loans or save for a house down payment?",
     hook: "You have extra money each month. The loan wants it. So does the house.",
@@ -209,6 +379,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "how-to-budget-without-paying-for-an-app",
+    tags: ["Budgeting", "Apps"],
     title: "How to track a budget when you're on the go",
     searchTitle: "Free ways to budget on your phone: paper, spreadsheet or a budgeting app?",
     hook: "Your budget lives in a binder at home. You're at the store, and you need it now.",
@@ -279,6 +450,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "help-pay-for-sibling-college",
+    tags: ["Family", "College", "Saving"],
     title: "Should you help pay for a sibling's college?",
     searchTitle:
       "Should I help pay for my sibling's college? How to help without hurting your finances",
@@ -347,6 +519,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "student-loans-and-going-back-to-school",
+    tags: ["Student loans", "College"],
     title: "Paying private student loans while going back to school",
     searchTitle: "How to pay private student loans while going back to school",
     hook: "Your loan bill just started. And you need a few more classes for the career you want.",
@@ -411,6 +584,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "pay-off-credit-card-debt",
+    tags: ["Debt", "Credit cards"],
     title: "How to pay off credit card debt faster",
     searchTitle: "How to pay off credit card debt: avalanche vs snowball and more",
     hook: "You pay every month. The balance barely moves.",
@@ -498,5 +672,13 @@ export const POSTS: BlogPost[] = [
       "Qash builds your payoff plan from your own accounts and tracks it as you pay. Privately. No AI, no ads.",
   },
 ];
+
+/** Newest first. */
+export const SORTED = [...POSTS].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+/** Every topic in use, in a fixed reading order. */
+export const TOPICS = [...new Set(SORTED.flatMap((p) => p.tags))].sort((a, b) =>
+  a < b ? -1 : a > b ? 1 : 0,
+);
 
 export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);
