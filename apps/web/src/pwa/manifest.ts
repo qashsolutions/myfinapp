@@ -12,7 +12,7 @@ export const manifest: Partial<ManifestOptions> = {
   id: "/",
   name: "Qash",
   short_name: "Qash",
-  description: `${TAGLINE} No AI. No ads. Your money stays on your device.`,
+  description: `${TAGLINE} Your money stays on your device.`,
   start_url: "/",
   scope: "/",
   display: "standalone",
