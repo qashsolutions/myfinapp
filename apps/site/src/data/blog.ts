@@ -16,6 +16,14 @@ export interface BlogOption {
   cons: string;
   fits: string;
 }
+export interface BlogFlow {
+  title: string;
+  sources: Array<{ label: string; value: number }>;
+  deductions: Array<{ label: string; value: number }>;
+  spending: Array<{ label: string; value: number }>;
+  surplusLabel: string;
+  note: string;
+}
 export interface BlogPost {
   slug: string;
   title: string;
@@ -44,6 +52,8 @@ export interface BlogPost {
     bars: Array<{ label: string; value: number; text: string; tone: "a" | "b" | "warn" }>;
     note: string;
   };
+  /** A money-flow (Sankey) diagram: made-up dollars a month that add up. */
+  flow?: BlogFlow;
   steps: string[];
   tool: { href: string; label: string; line: string };
   kicker: string;
@@ -119,6 +129,30 @@ export const POSTS: BlogPost[] = [
         { label: "Savings and debt, loans included", value: 720, text: "$720 a month", tone: "a" },
       ],
       note: "Over in one bucket? That's where to look first.",
+    },
+    flow: {
+      title: "Follow one made-up month: where $6,000 goes",
+      sources: [
+        { label: "Salary", value: 5000 },
+        { label: "Room rented out", value: 700 },
+        { label: "Side gig", value: 300 },
+      ],
+      deductions: [
+        { label: "Taxes", value: 1100 },
+        { label: "Health insurance", value: 250 },
+      ],
+      spending: [
+        { label: "Mortgage", value: 1800 },
+        { label: "Loan payment", value: 580 },
+        { label: "Groceries", value: 500 },
+        { label: "Eating out and fun", value: 450 },
+        { label: "Transport", value: 300 },
+        { label: "Travel", value: 250 },
+        { label: "Home and car insurance", value: 200 },
+        { label: "Health costs", value: 150 },
+      ],
+      surplusLabel: "Left to save",
+      note: "Draw your own month like this. The widest bands are where to look first.",
     },
     steps: [
       "Add up last month: needs, wants, and savings and debt.",

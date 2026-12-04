@@ -1,5 +1,6 @@
 ---
 import BlogHero from "../../components/blog/BlogHero.astro";
+import Sankey from "../../components/blog/Sankey.astro";
 import Icon from "../../components/visuals/Icon.astro";
 import Base from "../../layouts/Base.astro";
 import { type BlogPost, POSTS } from "../../data/blog.ts";
@@ -117,6 +118,8 @@ const url = `https://qash.solutions/blog/${post.slug}`;
         </figure>
       ) : null
     }
+
+    {post.flow ? <Sankey flow={post.flow} /> : null}
 
     <h2>Do this next</h2>
     <ol class="bl-steps">{post.steps.map((s) => <li>{s}</li>)}</ol>

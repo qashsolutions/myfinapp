@@ -4189,3 +4189,90 @@ a.lp-way:hover {
   margin: 4px 0 0;
   font-weight: 700;
 }
+
+/* The money-flow diagram (December 5, 2026). */
+.bl-flow {
+  margin: 30px 0 0;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+}
+.bl-flow figcaption {
+  font-weight: 800;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+.bl-flow__scroll {
+  overflow-x: auto;
+}
+.bl-flow__scroll svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.bl-flow__swipe {
+  display: none;
+  margin: -4px 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--c-link);
+}
+@media (max-width: 700px) {
+  .bl-flow__scroll svg {
+    min-width: 760px;
+  }
+  .bl-flow__swipe {
+    display: block;
+  }
+}
+.bl-flow__node--in,
+.bl-flow__node--save {
+  fill: var(--c-success);
+}
+.bl-flow__node--gross,
+.bl-flow__node--home {
+  fill: var(--c-a1);
+}
+.bl-flow__node--off {
+  fill: var(--c-danger);
+}
+.bl-flow__node--spend {
+  fill: var(--c-a3);
+}
+.bl-flow__link {
+  opacity: 0.28;
+}
+.bl-flow__link--in,
+.bl-flow__link--save {
+  fill: var(--c-success);
+}
+.bl-flow__link--home {
+  fill: var(--c-a1);
+}
+.bl-flow__link--off {
+  fill: var(--c-danger);
+}
+.bl-flow__link--spend {
+  fill: var(--c-a3);
+}
+.bl-flow__label {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--c-ink);
+  paint-order: stroke;
+  stroke: var(--c-card);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.bl-flow__amt {
+  font-weight: 800;
+  fill: var(--c-sub);
+}
+.bl-flow__label--save {
+  fill: var(--c-success);
+}
+.bl-flow__note {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
