@@ -17,6 +17,7 @@ const REQUIRED = [
   "support.html",
   "licenses.html",
   "compare.html",
+  "privacy-first.html",
   "404.html",
   ".well-known/security.txt",
 ];

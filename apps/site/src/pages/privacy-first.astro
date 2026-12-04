@@ -1,0 +1,100 @@
+---
+import Icon from "../components/visuals/Icon.astro";
+import PrivacyHero from "../components/visuals/PrivacyHero.astro";
+import Base from "../layouts/Base.astro";
+import { NAME } from "../data/site.ts";
+
+// Privacy first, in one place (owner, December 4, 2026). Every line is true as built and
+// checked: the website sets no cookies and loads nothing from another site (tests/pages.test.ts,
+// the CSP); the app sets one sign-in cookie; no analytics or ads anywhere; no AI judges money;
+// backups are encrypted on the device; receipts lose location and camera data; alerts carry no
+// amounts or merchants; groups see percentages only; the leak sweep runs on every app change.
+// Change the product and this page together.
+const never = [
+  { icon: "nosell", t: "No ads. Never sold.", d: "Nothing about you is sold or shown to advertisers." },
+  { icon: "nocookie", t: "No tracking cookies", d: "Our website sets none. The app uses one, to keep you signed in." },
+  { icon: "nochart", t: "No analytics", d: "We don't count your clicks, visits or screens." },
+  { icon: "noai", t: "No AI", d: "Fixed, tested rules do every sum. Nothing guesses." },
+  { icon: "nocode", t: "No outside code", d: "No third-party scripts, fonts or trackers on our pages." },
+  { icon: "bank", t: "Can't move money", d: "Read-only by design. Not a cent, ever." },
+  { icon: "key", t: "Never your bank password", d: "You sign in on your bank's own page." },
+  { icon: "web", t: "No app store needed", d: "Install it from your browser in one tap." },
+] as const;
+
+const built = [
+  { icon: "device", t: "Kept on your device", d: "Transactions, statements and receipts live on your device." },
+  { icon: "lock", t: "A backup we can't open", d: "Encrypted on your device first. Only you hold the key." },
+  { icon: "passkey", t: "No passwords", d: "Passkeys: Face ID, Touch ID or a PIN. Nothing to steal." },
+  { icon: "camera", t: "Receipts cleaned", d: "Location and camera details removed before saving." },
+  { icon: "bell", t: "Alerts without amounts", d: "Reminders never show a number or a store." },
+  { icon: "people", t: "Friends see percentages", d: "Challenges share your progress, never your amounts." },
+  { icon: "export", t: "Take it all with you", d: "Download everything you have, on any plan." },
+  { icon: "trash", t: "Delete in two taps", d: "Your account is gone within 30 days." },
+] as const;
+---
+
+<Base
+  title="Privacy first"
+  searchTitle={`Privacy first budgeting: no ads, no cookies, no analytics, no AI · ${NAME}`}
+  description={`${NAME} is a budget app built privacy first: no ads, no tracking cookies, no analytics and no AI. Your money stays on your device, and it can't move your money.`}
+  schema={{ "@type": "WebPage", name: `Privacy first at ${NAME}`, url: "https://qash.solutions/privacy-first" }}
+>
+  <section class="pv">
+    <div class="pv__copy">
+      <p class="lp-pill">Privacy first</p>
+      <h1 class="lp-title">Your money stays <span class="lp-grad">yours.</span></h1>
+      <p class="pv__lede">No ads. No cookies. No analytics. No AI. Built that way from day one.</p>
+    </div>
+    <div class="pv__art">
+      <PrivacyHero />
+    </div>
+  </section>
+
+  <section class="lp-section" aria-labelledby="pv-never">
+    <h2 id="pv-never" class="lp-h2">What we never do</h2>
+    <ul class="pv-grid">
+      {
+        never.map((n) => (
+          <li class="pv-card pv-card--never">
+            <span class="pv-card__icon">
+              <Icon name={n.icon} />
+            </span>
+            <strong>{n.t}</strong>
+            <span>{n.d}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="lp-section" aria-labelledby="pv-built">
+    <h2 id="pv-built" class="lp-h2">Built in, not bolted on</h2>
+    <ul class="pv-grid">
+      {
+        built.map((b) => (
+          <li class="pv-card">
+            <span class="pv-card__icon">
+              <Icon name={b.icon} />
+            </span>
+            <strong>{b.t}</strong>
+            <span>{b.d}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="pv-proof" aria-labelledby="pv-proof">
+    <span class="pv-proof__icon"><Icon name="check" /></span>
+    <div>
+      <h2 id="pv-proof">Checked on every change</h2>
+      <p>Automated tests search every request the app sends for your data. A change that leaks anything can't ship.</p>
+    </div>
+  </section>
+
+  <p class="lp-center pv-links">
+    <a href="/security">See where your data lives</a>
+    <span aria-hidden="true">·</span>
+    <a href="/privacy">Read the privacy policy</a>
+  </p>
+</Base>

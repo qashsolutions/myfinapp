@@ -1,0 +1,125 @@
+---
+/**
+ * The Privacy first page's picture (December 4, 2026): your device inside a shield, holding
+ * your money; ads, AI and trackers bounce off it; the only line out is an encrypted backup we
+ * can't open. Decorative: the page says the same in words.
+ */
+const MARIGOLD = "#FFB020";
+---
+
+<svg class="pv-hero" viewBox="0 0 640 440" role="img" aria-labelledby="pv-hero-t" xmlns="http://www.w3.org/2000/svg">
+  <title id="pv-hero-t">Your money stays inside your device. Ads, AI and trackers can't get in. Only an encrypted backup leaves, and we can't open it.</title>
+  <defs>
+    <linearGradient id="pv-shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--c-a1)" />
+      <stop offset="1" stop-color="var(--c-a3)" />
+    </linearGradient>
+    <radialGradient id="pv-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="var(--c-a1)" stop-opacity="0.28" />
+      <stop offset="1" stop-color="var(--c-a1)" stop-opacity="0" />
+    </radialGradient>
+    <filter id="pv-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#1b1070" flood-opacity="0.25" />
+    </filter>
+    <pattern id="pv-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="var(--c-a1)" opacity="0.14" />
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="640" height="440" fill="url(#pv-dots)" />
+  <circle cx="230" cy="220" r="210" fill="url(#pv-glow)" />
+
+  <!-- Rings: the device's own space. -->
+  <circle cx="230" cy="220" r="176" fill="none" stroke="var(--c-a1)" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="3 7" />
+  <circle cx="230" cy="220" r="138" fill="none" stroke="var(--c-a1)" stroke-opacity="0.3" stroke-width="1.5" />
+
+  <!-- The shield. -->
+  <path
+    d="M230 70 L330 108 V214 C330 286 286 336 230 362 C174 336 130 286 130 214 V108 Z"
+    fill="url(#pv-shield)"
+    filter="url(#pv-soft)"
+  />
+  <path d="M230 86 L316 118 V214 C316 276 279 320 230 344 C181 320 144 276 144 214 V118 Z" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2" />
+
+  <!-- The device, with your money on it. -->
+  <g transform="translate(192 132)">
+    <rect width="76" height="150" rx="16" fill="#fff" />
+    <rect x="30" y="7" width="16" height="4" rx="2" fill="var(--c-a1)" opacity="0.35" />
+    <rect x="9" y="20" width="58" height="30" rx="7" fill="var(--c-a1)" opacity="0.12" />
+    <rect x="15" y="27" width="26" height="5" rx="2.5" fill="var(--c-a1)" />
+    <rect x="15" y="37" width="40" height="7" rx="3" fill="var(--c-a1)" opacity="0.55" />
+    <g fill="var(--c-sub)" opacity="0.55">
+      <rect x="9" y="60" width="34" height="5" rx="2.5" />
+      <rect x="9" y="76" width="40" height="5" rx="2.5" />
+      <rect x="9" y="92" width="28" height="5" rx="2.5" />
+      <rect x="9" y="108" width="36" height="5" rx="2.5" />
+    </g>
+    <g fill={MARIGOLD}>
+      <rect x="54" y="60" width="13" height="5" rx="2.5" />
+      <rect x="56" y="76" width="11" height="5" rx="2.5" />
+      <rect x="52" y="92" width="15" height="5" rx="2.5" />
+      <rect x="55" y="108" width="12" height="5" rx="2.5" />
+    </g>
+    <rect x="22" y="128" width="32" height="12" rx="6" fill="var(--c-a1)" />
+  </g>
+
+  <!-- Lock badge on the shield. -->
+  <g transform="translate(300 270)">
+    <circle r="24" fill={MARIGOLD} stroke="#fff" stroke-width="4" />
+    <rect x="-9" y="-3" width="18" height="14" rx="3" fill="#1b1070" />
+    <path d="M-5.5 -3 V-7 A5.5 5.5 0 0 1 5.5 -7 V-3" fill="none" stroke="#1b1070" stroke-width="3" />
+  </g>
+
+  <!-- What can't get in: each bounces off the outer ring, labelled underneath. -->
+  <g class="pv-hero__blocked">
+    <path d="M100 118 Q126 130 140 150" fill="none" stroke="var(--c-danger)" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5" />
+    <path d="M96 300 Q118 290 132 276" fill="none" stroke="var(--c-danger)" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5" />
+    <path d="M320 380 Q308 372 300 360" fill="none" stroke="var(--c-danger)" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5" />
+    <g transform="translate(70 92)">
+      <circle r="30" fill="var(--c-card)" stroke="var(--c-danger)" stroke-width="2.5" />
+      <g transform="translate(-12 -12)" fill="none" stroke="var(--c-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12.5 12.5 20a1.5 1.5 0 0 1-2.1 0L4 13.6V4h9.6l6.4 6.4a1.5 1.5 0 0 1 0 2.1z" /><circle cx="8.5" cy="8.5" r="1.3" />
+      </g>
+      <line x1="-21" y1="21" x2="21" y2="-21" stroke="var(--c-danger)" stroke-width="3" stroke-linecap="round" />
+      <text y="52" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c-ink)">Ads</text>
+    </g>
+    <g transform="translate(62 314)">
+      <circle r="30" fill="var(--c-card)" stroke="var(--c-danger)" stroke-width="2.5" />
+      <g transform="translate(-12 -12)" fill="none" stroke="var(--c-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="5" width="14" height="14" rx="3" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+      </g>
+      <line x1="-21" y1="21" x2="21" y2="-21" stroke="var(--c-danger)" stroke-width="3" stroke-linecap="round" />
+      <text y="52" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c-ink)">AI</text>
+    </g>
+    <g transform="translate(352 392)">
+      <circle r="30" fill="var(--c-card)" stroke="var(--c-danger)" stroke-width="2.5" />
+      <g transform="translate(-12 -12)" fill="none" stroke="var(--c-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" />
+      </g>
+      <line x1="-21" y1="21" x2="21" y2="-21" stroke="var(--c-danger)" stroke-width="3" stroke-linecap="round" />
+      <text x="44" y="6" font-size="17" font-weight="700" fill="var(--c-ink)">Trackers</text>
+    </g>
+  </g>
+
+  <!-- The one line out: an encrypted backup, if you turn it on. -->
+  <path d="M332 190 C400 170 440 150 480 150" fill="none" stroke="var(--c-a1)" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round" />
+  <g transform="translate(404 162)">
+    <rect x="-34" y="-14" width="68" height="28" rx="14" fill="var(--c-card)" stroke="var(--c-a1)" stroke-opacity="0.4" />
+    <text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="var(--c-ink)" letter-spacing="2">••••</text>
+  </g>
+  <g transform="translate(482 92)" filter="url(#pv-soft)">
+    <rect width="128" height="116" rx="20" fill="var(--c-card)" />
+    <rect x="16" y="20" width="96" height="16" rx="8" fill="var(--c-a1)" opacity="0.12" />
+    <rect x="16" y="44" width="96" height="16" rx="8" fill="var(--c-a1)" opacity="0.12" />
+    <circle cx="28" cy="28" r="3.5" fill="var(--c-success)" />
+    <circle cx="28" cy="52" r="3.5" fill="var(--c-success)" />
+    <g transform="translate(64 88)">
+      <rect x="-10" y="-4" width="20" height="16" rx="3.5" fill="var(--c-a1)" />
+      <path d="M-6 -4 V-9 A6 6 0 0 1 6 -9 V-4" fill="none" stroke="var(--c-a1)" stroke-width="3.2" />
+    </g>
+  </g>
+  <text x="546" y="236" text-anchor="middle" font-size="18" font-weight="700" fill="var(--c-ink)">Our server</text>
+  <text x="546" y="258" text-anchor="middle" font-size="15" fill="var(--c-sub)">Can't open</text>
+  <text x="546" y="277" text-anchor="middle" font-size="15" fill="var(--c-sub)">your backup</text>
+  <text x="230" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="var(--c-ink)">Your device</text>
+</svg>
