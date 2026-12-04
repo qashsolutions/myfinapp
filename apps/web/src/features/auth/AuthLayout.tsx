@@ -18,6 +18,7 @@ const FOOTER_PRODUCT = [
   ["Compare", "/compare"],
   ["Privacy first", "/privacy-first"],
   ["Blog", "/blog"],
+  ["Free templates", "/templates"],
 ] as const;
 const FOOTER_LEGAL = [
   ["Security", "/security"],

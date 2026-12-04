@@ -54,6 +54,7 @@ export const FOOTER_PRODUCT = [
   { href: "/compare", label: "Compare" },
   { href: "/privacy-first", label: "Privacy first" },
   { href: "/blog", label: "Blog" },
+  { href: "/templates", label: "Free templates" },
 ];
 /** Security and Support live here, not in the header; account deletion lives in the app
  * (Me → Delete account), and its public page is linked from the privacy policy and Support. */

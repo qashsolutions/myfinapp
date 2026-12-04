@@ -4351,3 +4351,71 @@ a.lp-way:hover {
   text-align: center;
   margin-top: 26px;
 }
+
+/* Free templates (December 5, 2026). */
+.tp-grid {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 700px) {
+  .tp-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1080px) {
+  .tp-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.tp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 20px;
+  border-radius: 24px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+}
+.tp-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--c-line);
+  margin-bottom: 6px;
+}
+.tp-card__t {
+  font-size: 1.2rem;
+}
+.tp-card__d {
+  color: var(--c-sub);
+  flex: 1;
+}
+.tp-card__get {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tp-card__get .icon {
+  width: 18px;
+  height: 18px;
+}
+.tp-notes {
+  margin: 26px 0 0;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  color: var(--c-sub);
+}
+.tp-notes p {
+  margin: 0;
+}
+.tp-cta {
+  max-width: 44rem;
+  margin: 26px auto 0;
+}

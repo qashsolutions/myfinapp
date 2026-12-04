@@ -1,0 +1,99 @@
+---
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/visuals/Icon.astro";
+import SheetArt from "../components/visuals/SheetArt.astro";
+import Base from "../layouts/Base.astro";
+import { NAME } from "../data/site.ts";
+
+// Free Excel templates (owner, December 5, 2026), built by scripts/build_templates.py and
+// checked by recalculating each one. Each sheet carries "Built by Qash Solutions ·
+// qash.solutions" in a locked top row, the print header and footer, and the file's properties.
+// They open in Google Sheets too (File → Import). Nothing to sign up for.
+const TEMPLATES = [
+  {
+    file: "monthly-budget",
+    t: "Monthly budget",
+    d: "Plan each category, track what you spend, and see a 50/30/20 check.",
+    cols: ["Category", "Type", "Planned", "Left"],
+    tone: "a",
+  },
+  {
+    file: "debt-payoff",
+    t: "Debt payoff",
+    d: "List your debts. See interest, months to pay off, and which to pay first.",
+    cols: ["Debt", "Balance", "Rate", "Rank"],
+    tone: "gold",
+  },
+  {
+    file: "bills-calendar",
+    t: "Bills calendar",
+    d: "Every bill and its due day, with a Paid mark for each month.",
+    cols: ["Bill", "Amount", "Due", "Paid"],
+    tone: "green",
+  },
+  {
+    file: "savings-goals",
+    t: "Savings goals",
+    d: "Add a goal and a date. See what to set aside each month.",
+    cols: ["Goal", "Target", "Saved", "Progress"],
+    tone: "a",
+  },
+  {
+    file: "split-bills",
+    t: "Split bills with roommates",
+    d: "Shared costs, who paid, and who owes whom.",
+    cols: ["What", "Amount", "Paid by", "Balance"],
+    tone: "gold",
+  },
+] as const;
+---
+
+<Base
+  title="Free templates"
+  searchTitle={`Free budget templates for Excel and Google Sheets · ${NAME}`}
+  description="Free budget templates for Excel and Google Sheets: monthly budget with 50/30/20, debt payoff, bills calendar, savings goals and split bills. No sign-up."
+  schema={{
+    "@type": "ItemList",
+    name: "Free budget templates",
+    itemListElement: TEMPLATES.map((t, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "DigitalDocument",
+        name: `${t.t} template`,
+        description: t.d,
+        url: `https://qash.solutions/templates/${t.file}.xlsx`,
+        encodingFormat: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        isAccessibleForFree: true,
+        author: { "@type": "Organization", name: "Qash Solutions Inc." },
+      },
+    })),
+  }}
+>
+  <PageHero title="Free budget" accent="templates." lede="For Excel and Google Sheets. No sign-up, nothing to install." />
+
+  <ul class="tp-grid">
+    {
+      TEMPLATES.map((t) => (
+        <li class="tp-card">
+          <SheetArt cols={[...t.cols]} tone={t.tone} />
+          <strong class="tp-card__t">{t.t}</strong>
+          <span class="tp-card__d">{t.d}</span>
+          <a class="button tp-card__get" href={`/templates/${t.file}.xlsx`} download>
+            <Icon name="export" /> Download for Excel
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="tp-notes">
+    <p><b>Google Sheets:</b> download the file, then in Sheets choose File → Import → Upload.</p>
+    <p><b>Your numbers stay in your file.</b> Nothing is sent anywhere.</p>
+  </div>
+
+  <div class="bl-cta tp-cta">
+    <p class="bl-cta__tool">Tired of typing it all in?</p>
+    <p>{NAME} fills this in for you from your bank statements, privately. No AI, no ads. <a href="/how-it-works">See how {NAME} works</a></p>
+  </div>
+</Base>
