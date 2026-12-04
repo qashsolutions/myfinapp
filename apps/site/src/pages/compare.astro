@@ -1,0 +1,112 @@
+---
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/visuals/Icon.astro";
+import Base from "../layouts/Base.astro";
+import { dollars, PLANS } from "../data/plans.ts";
+import { NAME } from "../data/site.ts";
+
+// Qash beside other budget apps (owner, December 4, 2026). Every competitor fact comes from the
+// company's own pricing or help page, checked December 4, 2026 (YNAB ynab.com/pricing, Monarch
+// monarch.com/pricing and its "AI in Monarch" help page, Rocket Money's "How much does Rocket
+// Money cost?" help page). A row is left out where a company's own page doesn't say; re-check
+// before changing a cell, and say "as of" when prices move.
+const plan = (key: "private" | "connected") => PLANS.find((p) => p.key === key);
+const priv = plan("private");
+const conn = plan("connected");
+const qashMonthly = `${dollars(priv?.monthlyCents ?? 0)} or ${dollars(conn?.monthlyCents ?? 0)}`;
+const qashYearly = `${dollars(priv?.yearlyCents ?? 0)} or ${dollars(conn?.yearlyCents ?? 0)}`;
+
+type Cell = { t: string; good?: boolean };
+const APPS = [NAME, "YNAB", "Monarch", "Rocket Money"];
+const ROWS: Array<{ label: string; cells: Cell[] }> = [
+  {
+    label: "Monthly price",
+    cells: [{ t: qashMonthly, good: true }, { t: "$14.99" }, { t: "$14.99" }, { t: "Free; Premium, your price; Premium+ $15" }],
+  },
+  {
+    label: "Yearly price",
+    cells: [{ t: qashYearly, good: true }, { t: "$109" }, { t: "$99.99" }, { t: "Not listed" }],
+  },
+  {
+    label: "Free trial",
+    cells: [{ t: `${priv?.trialDays ?? 3} days, no card` }, { t: "34 days, no card" }, { t: "1 week" }, { t: "7 days of Premium" }],
+  },
+  {
+    label: "AI assistant",
+    cells: [{ t: "None. Never.", good: true }, { t: "None listed" }, { t: "Yes, optional" }, { t: "Yes, on Premium+" }],
+  },
+];
+
+const why = [
+  { icon: "device", t: "Kept on your device", d: "Your transactions live on your device. We never keep them." },
+  { icon: "noai", t: "No AI", d: "Fixed, tested rules do every sum. Nothing guesses." },
+  { icon: "bank", t: "Can't move money", d: "Read-only by design. Not a cent, ever." },
+  { icon: "split", t: "Friends join free", d: "Split bills with friends. They never pay." },
+] as const;
+---
+
+<Base
+  title="Compare"
+  searchTitle={`${NAME} vs YNAB, Monarch and Rocket Money: a private budget app compared`}
+  description={`How ${NAME} compares with YNAB, Monarch and Rocket Money on price, free trial and AI. ${NAME} is a private budget app: no AI, no ads, and it can't move your money.`}
+  schema={{
+    "@type": "WebPage",
+    name: `${NAME} compared with other budget apps`,
+    url: "https://qash.solutions/compare",
+  }}
+>
+  <PageHero pill="Compare" title="How Qash" accent="compares." lede="Price, trial and AI, side by side." />
+
+  <div class="cmp-scroll" role="region" aria-label="Budget apps compared" tabindex="0">
+    <table class="cmp">
+      <caption class="sr-only">{NAME}, YNAB, Monarch and Rocket Money compared</caption>
+      <thead>
+        <tr>
+          <td></td>
+          {APPS.map((a, i) => <th scope="col" class={i === 0 ? "cmp__us" : undefined}>{a}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          ROWS.map((r) => (
+            <tr>
+              <th scope="row">{r.label}</th>
+              {r.cells.map((c, i) => (
+                <td class={i === 0 ? "cmp__us" : undefined}>
+                  {c.good ? (
+                    <span class="cmp__good">
+                      <Icon name="check" />
+                      {c.t}
+                    </span>
+                  ) : (
+                    c.t
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="cmp__swipe" aria-hidden="true">Swipe the table to see all four.</p>
+  <p class="cmp__note">From each company's own pricing and help pages, December 2026. Prices change; check before you buy. Names are trademarks of their owners.</p>
+
+  <h2>Why people pick {NAME}</h2>
+  <ul class="cmp-why">
+    {
+      why.map((w) => (
+        <li>
+          <span class="cmp-why__icon">
+            <Icon name={w.icon} />
+          </span>
+          <strong>{w.t}</strong>
+          <span>{w.d}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="cmp__fair">They're all good apps. Pick the one that fits you.</p>
+  <p class="lp-center"><a href="/pricing">See {NAME} plans</a></p>
+</Base>

@@ -3602,3 +3602,110 @@ a.lp-way:hover {
 .lp-why__lede .lp-grad {
   display: inline-block;
 }
+
+/* Compare (December 4, 2026): one table, Qash's column tinted, scrolls sideways on a phone. */
+.cmp-scroll {
+  overflow-x: auto;
+  margin: 8px 0 10px;
+  border-radius: 20px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+}
+.cmp {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+.cmp th,
+.cmp td {
+  padding: 14px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--c-line);
+}
+.cmp tbody tr:last-child th,
+.cmp tbody tr:last-child td {
+  border-bottom: 0;
+}
+.cmp thead th {
+  font-size: 1.05rem;
+}
+.cmp tbody th {
+  color: var(--c-sub);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cmp .cmp__us {
+  background: color-mix(in srgb, var(--c-a1) 9%, var(--c-card));
+  font-weight: 700;
+}
+.cmp__good {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.cmp__good .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--c-link);
+}
+.cmp__note {
+  font-size: 0.9rem;
+  color: var(--c-sub);
+}
+.cmp-why {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .cmp-why {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.cmp-why li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+}
+.cmp-why li span:last-child {
+  color: var(--c-sub);
+}
+.cmp-why__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--c-a1), var(--c-a3));
+  color: var(--c-on-accent);
+  margin-bottom: 4px;
+}
+.cmp-why__icon .icon {
+  width: 26px;
+  height: 26px;
+}
+.cmp__fair {
+  text-align: center;
+  font-weight: 600;
+  margin-top: 22px;
+}
+.cmp__swipe {
+  display: none;
+  font-size: 0.9rem;
+  color: var(--c-sub);
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .cmp__swipe {
+    display: block;
+  }
+}

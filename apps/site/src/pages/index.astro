@@ -126,7 +126,25 @@ const always = [
 ] as const;
 ---
 
-<Base title={NAME} description="A budget app built privacy first, by design. No AI, no ads or analytics, and it can't move your money. Your money data is kept on your device; we never see your bank password.">
+<Base
+  title={NAME}
+  searchTitle={`${NAME}: private budget app with no AI and no ads`}
+  description="A budget app built privacy first, by design. No AI, no ads or analytics, and it can't move your money. Your money data is kept on your device; we never see your bank password."
+  schema={{
+    "@type": "SoftwareApplication",
+    name: NAME,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web browser",
+    url: "https://qash.solutions/",
+    description: "A budget app built privacy first, by design. No AI, no ads, and it can't move your money.",
+    offers: PLANS.map((p) => ({
+      "@type": "Offer",
+      name: p.name,
+      price: (p.monthlyCents / 100).toFixed(2),
+      priceCurrency: "USD",
+    })),
+  }}
+>
   <section class="lp-hero">
     <div class="lp-hero__copy">
       <p class="lp-pill">Private or connected. Your choice.</p>
