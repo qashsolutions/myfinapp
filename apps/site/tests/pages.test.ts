@@ -24,6 +24,7 @@ const REQUIRED = [
   "blog/help-pay-for-sibling-college.html",
   "blog/pay-off-student-loans-or-save-for-a-house.html",
   "blog/how-to-budget-without-paying-for-an-app.html",
+  "blog/am-i-spending-too-much.html",
   "404.html",
   ".well-known/security.txt",
 ];

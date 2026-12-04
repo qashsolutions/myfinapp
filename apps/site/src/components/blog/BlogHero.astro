@@ -5,7 +5,7 @@
  * share image (public/blog/<slug>.jpg).
  */
 interface Props {
-  kind: "debt" | "school" | "family" | "house" | "budget";
+  kind: "debt" | "school" | "family" | "house" | "budget" | "spend";
   label: string;
 }
 const { kind, label } = Astro.props;
@@ -53,6 +53,34 @@ const GOLD = "#FFB020";
           <path d="M0 -62 L34 -52 L0 -40 Z" fill={GOLD} />
         </g>
         <text x="590" y="280" text-anchor="end" font-size="15" font-weight="700" fill="var(--c-sub)">Debt-free</text>
+      </g>
+    ) : kind === "spend" ? (
+      <g>
+        {/* A long receipt, a 50/30/20 ring, and a question mark between them. */}
+        <g transform="translate(96 40)" filter={`url(#bl-sh-${kind})`}>
+          <path d="M0 0 H150 V210 L137 220 L124 210 L111 220 L98 210 L85 220 L72 210 L59 220 L46 210 L33 220 L20 210 L7 220 L0 214 Z" fill="var(--c-card)" />
+          <g fill="var(--c-sub)" opacity="0.5">
+            <rect x="16" y="24" width="70" height="7" rx="3.5" /><rect x="16" y="48" width="88" height="7" rx="3.5" />
+            <rect x="16" y="72" width="60" height="7" rx="3.5" /><rect x="16" y="96" width="80" height="7" rx="3.5" />
+            <rect x="16" y="120" width="66" height="7" rx="3.5" /><rect x="16" y="144" width="92" height="7" rx="3.5" />
+          </g>
+          <g fill="var(--c-ink)">
+            <rect x="112" y="24" width="24" height="7" rx="3.5" /><rect x="118" y="48" width="18" height="7" rx="3.5" />
+            <rect x="108" y="72" width="28" height="7" rx="3.5" /><rect x="114" y="96" width="22" height="7" rx="3.5" />
+            <rect x="110" y="120" width="26" height="7" rx="3.5" /><rect x="116" y="144" width="20" height="7" rx="3.5" />
+          </g>
+          <rect x="16" y="176" width="120" height="3" rx="1.5" fill="var(--c-line)" />
+          <rect x="90" y="186" width="46" height="10" rx="5" fill="var(--c-danger)" />
+        </g>
+        <text x="318" y="178" text-anchor="middle" font-size="86" font-weight="800" fill={`url(#bl-g-${kind})`}>?</text>
+        <g transform="translate(482 150)">
+          <circle r="86" fill="none" stroke="var(--c-line)" stroke-width="30" />
+          <circle r="86" fill="none" stroke="var(--c-a1)" stroke-width="30" stroke-dasharray="270.2 540.4" transform="rotate(-90)" />
+          <circle r="86" fill="none" stroke={GOLD} stroke-width="30" stroke-dasharray="162.1 540.4" stroke-dashoffset="-270.2" transform="rotate(-90)" />
+          <circle r="86" fill="none" stroke="var(--c-success)" stroke-width="30" stroke-dasharray="108.1 540.4" stroke-dashoffset="-432.3" transform="rotate(-90)" />
+          <text y="-4" text-anchor="middle" font-size="26" font-weight="800" fill="var(--c-ink)">50/30/20</text>
+          <text y="22" text-anchor="middle" font-size="14" font-weight="700" fill="var(--c-sub)">a yardstick</text>
+        </g>
       </g>
     ) : kind === "house" ? (
       <g>
