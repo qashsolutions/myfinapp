@@ -97,6 +97,17 @@ const promises = [
   { icon: "refund", t: "Unused months back", d: "Delete your account, get unused months refunded. Less the card fee." },
 ] as const;
 
+// Why we built it (owner, December 3, 2026). Each line true word for word: entries and
+// statements are kept on the device and transactions are never kept on our server (on Connected
+// they pass through); no AI judges or sorts money; no ads, trackers or analytics; the web app
+// installs from the browser (the store apps stay planned, so nothing here speaks against them).
+const why = [
+  { icon: "lock", t: "Privacy first", d: "Your money stays on your device. We never keep your transactions." },
+  { icon: "noai", t: "No AI", d: "Nothing guesses about your money. Fixed rules do every sum." },
+  { icon: "notrack", t: "No ads. No tracking.", d: "We don't sell anything about you." },
+  { icon: "web", t: "A web app", d: "Open it in your browser. Install it in one tap." },
+] as const;
+
 const trust = [
   { icon: "rules", t: "Same numbers in, same answer out" },
   { icon: "steps", t: "The forecast shows how it was worked out" },
@@ -139,6 +150,25 @@ const always = [
     <div class="lp-hero__art">
       <HeroPhone />
     </div>
+  </section>
+
+  <section class="lp-section lp-why" aria-labelledby="why">
+    <h2 id="why" class="lp-h2">Why we built {NAME}</h2>
+    <p class="lp-why__lede">Money is personal. <span class="lp-grad">It should stay that way.</span></p>
+    <ul class="lp-why__list">
+      {
+        why.map((w) => (
+          <li class="lp-why__item">
+            <span class="lp-why__icon">
+              <Icon name={w.icon} />
+            </span>
+            <strong>{w.t}</strong>
+            <span>{w.d}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="lp-why__sign">We use {NAME} every day. We hope you will too.</p>
   </section>
 
   <section class="lp-section lp-screens" aria-labelledby="screens">
