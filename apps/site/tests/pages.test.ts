@@ -40,6 +40,26 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     }
   });
 
+  it("lists every public page in the sitemap, which robots.txt names, and every page has a share picture", () => {
+    const xml = page("sitemap.xml");
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const pages = REQUIRED.filter(
+      (n) => n.endsWith(".html") && n !== "404.html" && n !== "delete-account.html",
+    );
+    for (const name of pages) {
+      const path = name === "index.html" ? "" : name.replace(/\.html$/, "");
+      expect(locs, name).toContain(`https://qash.solutions/${path}`);
+    }
+    expect(locs.some((l) => /404|delete-account/.test(l))).toBe(false);
+    expect(page("robots.txt")).toContain("Sitemap: https://qash.solutions/sitemap.xml");
+    expect(existsSync(resolve(dist, "og.jpg"))).toBe(true);
+    for (const name of REQUIRED.filter((n) => n.endsWith(".html"))) {
+      expect(page(name), name).toContain(
+        '<meta property="og:image" content="https://qash.solutions/og.jpg"',
+      );
+    }
+  });
+
   it("loads nothing from a third party: fonts and scripts are local", () => {
     for (const name of REQUIRED.filter((n) => n.endsWith(".html"))) {
       const html = page(name);

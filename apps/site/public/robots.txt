@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /delete-account
+
+Sitemap: https://qash.solutions/sitemap.xml

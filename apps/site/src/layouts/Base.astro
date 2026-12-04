@@ -33,6 +33,14 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(path, Astro.site)} />
+    <meta property="og:site_name" content={NAME} />
+    <!-- The share picture (December 3, 2026): the landing hero with the made-up person's screens. -->
+    <meta property="og:image" content={new URL("/og.jpg", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Qash: budgeting that keeps your money private. No AI, no ads, can't move money." />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14163A" media="(prefers-color-scheme: dark)" />
     {[outfit400, outfit500, outfit600].map((href) => (
