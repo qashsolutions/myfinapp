@@ -1,0 +1,97 @@
+---
+import BlogHero from "../../components/blog/BlogHero.astro";
+import Icon from "../../components/visuals/Icon.astro";
+import Base from "../../layouts/Base.astro";
+import { type BlogPost, POSTS } from "../../data/blog.ts";
+import { NAME } from "../../data/site.ts";
+
+export function getStaticPaths() {
+  return POSTS.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props as { post: BlogPost };
+const when = new Date(`${post.date}T12:00:00Z`).toLocaleDateString("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const url = `https://qash.solutions/blog/${post.slug}`;
+---
+
+<Base
+  title={post.title}
+  searchTitle={`${post.searchTitle} · ${NAME}`}
+  description={`${post.dek} ${post.problem[0]}`}
+  ogType="article"
+  image={{ src: `/blog/${post.slug}.jpg`, alt: post.title }}
+  schema={{
+    "@type": "Article",
+    headline: post.title,
+    description: post.dek,
+    datePublished: post.date,
+    url,
+    image: `https://qash.solutions/blog/${post.slug}.jpg`,
+    author: { "@type": "Organization", name: "Qash Solutions Inc." },
+    publisher: { "@type": "Organization", name: "Qash Solutions Inc." },
+  }}
+>
+  <article class="bl-post">
+    <a class="bl-back" href="/blog">← All posts</a>
+    <p class="lp-pill">Blog · {post.minutes} min read</p>
+    <h1 class="bl-post__title">{post.title}</h1>
+    <p class="bl-post__dek">{post.dek}</p>
+    <p class="bl-post__date">{when}</p>
+    <BlogHero kind={post.hero} label={post.title} />
+
+    <h2>The problem</h2>
+    {post.problem.map((para) => <p>{para}</p>)}
+
+    <h2>Your options</h2>
+    <ol class="bl-opts">
+      {
+        post.options.map((o, i) => (
+          <li class="bl-opt">
+            <span class="bl-opt__n" aria-hidden="true">{i + 1}</span>
+            <strong class="bl-opt__name">{o.name}</strong>
+            <p class="bl-opt__row bl-opt__row--pro"><Icon name="check" /><span><b>Pros:</b> {o.pros}</span></p>
+            <p class="bl-opt__row bl-opt__row--con"><Icon name="cancel" /><span><b>Cons:</b> {o.cons}</span></p>
+            <p class="bl-opt__row bl-opt__row--fit"><Icon name="people" /><span><b>Fits:</b> {o.fits}</span></p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h2>By where you are</h2>
+    <dl class="bl-stages">
+      {
+        post.stages.map((s) => (
+          <div>
+            <dt>{s.who}</dt>
+            <dd>{s.what}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    {
+      post.example ? (
+        <aside class="bl-example" aria-label={post.example.title}>
+          <strong>{post.example.title}</strong>
+          {post.example.lines.map((l) => <p>{l}</p>)}
+          <p class="bl-example__note">{post.example.note}</p>
+        </aside>
+      ) : null
+    }
+
+    <h2>Do this next</h2>
+    <ol class="bl-steps">{post.steps.map((s) => <li>{s}</li>)}</ol>
+
+    <div class="bl-cta">
+      <p class="bl-cta__tool"><a href={post.tool.href}>{post.tool.label} →</a></p>
+      <p>{post.tool.line}</p>
+      <p class="bl-cta__kicker">{post.kicker} <a href="/how-it-works">See how {NAME} works</a></p>
+    </div>
+
+    <p class="bl-note">Education, not financial advice. Rules and offers change; check with your lender or school.</p>
+  </article>
+</Base>

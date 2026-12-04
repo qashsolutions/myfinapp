@@ -1,0 +1,33 @@
+---
+import BlogHero from "../components/blog/BlogHero.astro";
+import PageHero from "../components/PageHero.astro";
+import Base from "../layouts/Base.astro";
+import { POSTS } from "../data/blog.ts";
+import { NAME } from "../data/site.ts";
+
+const when = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+---
+
+<Base
+  title="Blog"
+  searchTitle={`Money how-tos: debt, budgets and bills · ${NAME} blog`}
+  description="Short, practical guides to money problems: paying off debt, student loans, budgets and bills. The ways to go about it, with pros and cons."
+  schema={{ "@type": "Blog", name: `${NAME} blog`, url: "https://qash.solutions/blog" }}
+>
+  <PageHero pill="Blog" title="Money, made" accent="doable." lede="Short how-tos. The ways to go about it, with pros and cons." />
+  <ul class="bl-list">
+    {
+      POSTS.map((p) => (
+        <li>
+          <a class="bl-card" href={`/blog/${p.slug}`}>
+            <BlogHero kind={p.hero} label="" />
+            <span class="bl-card__meta">{when(p.date)} · {p.minutes} min read</span>
+            <strong class="bl-card__title">{p.title}</strong>
+            <span class="bl-card__dek">{p.dek}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

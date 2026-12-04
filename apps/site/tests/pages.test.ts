@@ -18,6 +18,10 @@ const REQUIRED = [
   "licenses.html",
   "compare.html",
   "privacy-first.html",
+  "blog.html",
+  "blog/pay-off-credit-card-debt.html",
+  "blog/student-loans-and-going-back-to-school.html",
+  "blog/help-pay-for-sibling-college.html",
   "404.html",
   ".well-known/security.txt",
 ];
@@ -56,9 +60,13 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     expect(page("robots.txt")).toContain("Sitemap: https://qash.solutions/sitemap.xml");
     expect(existsSync(resolve(dist, "og.jpg"))).toBe(true);
     for (const name of REQUIRED.filter((n) => n.endsWith(".html"))) {
+      // A blog post shares its own picture (public/blog/<slug>.jpg); every other page the hero.
+      const post = name.match(/^blog\/(.+)\.html$/)?.[1];
+      const src = post ? `blog/${post}.jpg` : "og.jpg";
       expect(page(name), name).toContain(
-        '<meta property="og:image" content="https://qash.solutions/og.jpg"',
+        `<meta property="og:image" content="https://qash.solutions/${src}"`,
       );
+      expect(existsSync(resolve(dist, src)), src).toBe(true);
     }
   });
 
