@@ -16,6 +16,7 @@ const FOOTER_PRODUCT = [
   ["Split bills", "/split-bills"],
   ["Debt calculator", "/debt-calculator"],
   ["Compare", "/compare"],
+  ["Privacy first", "/privacy-first"],
 ] as const;
 const FOOTER_LEGAL = [
   ["Security", "/security"],

@@ -51,6 +51,7 @@ export const FOOTER_PRODUCT = [
   { href: "/split-bills", label: "Split bills" },
   { href: "/debt-calculator", label: "Debt calculator" },
   { href: "/compare", label: "Compare" },
+  { href: "/privacy-first", label: "Privacy first" },
 ];
 /** Security and Support live here, not in the header; account deletion lives in the app
  * (Me → Delete account), and its public page is linked from the privacy policy and Support. */

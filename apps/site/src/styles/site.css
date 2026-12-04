@@ -3709,3 +3709,120 @@ a.lp-way:hover {
     display: block;
   }
 }
+
+/* Privacy first (December 4, 2026): the shield picture, then two grids of promises. */
+.pv {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 0 8px;
+}
+@media (min-width: 900px) {
+  .pv {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 40px;
+    padding: 48px 0 16px;
+  }
+}
+.pv__copy .lp-title {
+  margin: 14px 0 12px;
+}
+.pv__lede {
+  font-size: 1.2rem;
+  color: var(--c-sub);
+  max-width: 30ch;
+}
+.pv-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pv-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .pv-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1000px) {
+  .pv-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.pv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+}
+.pv-card strong {
+  font-size: 1.1rem;
+}
+.pv-card span:last-child {
+  color: var(--c-sub);
+}
+.pv-card__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--c-a1), var(--c-a3));
+  color: var(--c-on-accent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--c-a1) 28%, transparent);
+}
+.pv-card--never .pv-card__icon {
+  background: color-mix(in srgb, var(--c-a1) 12%, var(--c-card));
+  color: var(--c-link);
+  box-shadow: none;
+}
+.pv-card__icon .icon {
+  width: 28px;
+  height: 28px;
+}
+.pv-proof {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 40px 0 8px;
+  padding: 24px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--c-a1), var(--c-a3));
+  color: var(--c-on-accent);
+}
+.pv-proof h2 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+.pv-proof p {
+  margin: 0;
+  opacity: 0.92;
+}
+.pv-proof__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.pv-proof__icon .icon {
+  width: 30px;
+  height: 30px;
+}
+.pv-links {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
