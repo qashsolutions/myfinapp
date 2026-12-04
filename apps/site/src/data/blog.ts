@@ -27,7 +27,7 @@ export interface BlogPost {
   /** ISO date published. */
   date: string;
   minutes: number;
-  hero: "debt" | "school" | "family" | "house" | "budget";
+  hero: "debt" | "school" | "family" | "house" | "budget" | "spend";
   /** A made-up person in a common spot. */
   story: string[];
   /** "Sound familiar?": three short pains. */
@@ -52,6 +52,88 @@ export interface BlogPost {
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "am-i-spending-too-much",
+    title: "Am I spending too much, or not earning enough?",
+    searchTitle:
+      "Am I spending too much? How to check your spending before student loan payments start",
+    hook: "Your loan bill starts soon. You can't tell if the problem is your spending or your pay.",
+    dek: "A simple yardstick, then four ways to make room.",
+    date: "2026-12-05",
+    minutes: 2,
+    hero: "spend",
+    story: [
+      "Riley is 22, just graduated, and works full time while looking for a job in their field. Pay covers rent, food and fun, with a little left over.",
+      "In January, a $580 loan bill starts. Riley wonders: am I spending too much?",
+    ],
+    pains: [
+      { icon: "maze", text: "You don't know what normal spending looks like." },
+      { icon: "clock", text: "Loan bills start before the career pay does." },
+      { icon: "heart", text: "Cutting back feels like giving up everything." },
+    ],
+    options: [
+      {
+        name: "Check against 50/30/20",
+        pros: "A quick yardstick: 50% needs, 30% wants, 20% savings and debt, of take-home pay.",
+        cons: "Rough. In high-rent cities, needs often run over 50%.",
+        fits: "Anyone who wants a reference point.",
+      },
+      {
+        name: "Trim your top two wants",
+        pros: "Small cuts to your biggest spends free the most money.",
+        cons: "You need a month of tracking to see them.",
+        fits: "A big card bill with lots of mixed spending.",
+      },
+      {
+        name: "Lower the loan bill",
+        pros: "Federal loans offer plans based on your income. Private lenders may offer help too.",
+        cons: "A lower payment can cost more over time.",
+        fits: "Entry-level pay and federal loans.",
+      },
+      {
+        name: "Earn a little more",
+        pros: "Extra shifts or a side gig cover the gap without cuts.",
+        cons: "Takes time and energy while you job hunt.",
+        fits: "A job with extra hours available.",
+      },
+    ],
+    paths: [
+      { when: "Wants over 30% of take-home", way: "Trim your top two wants." },
+      {
+        when: "Rent over a third of take-home",
+        way: "It's not just spending. Look at pay or rent.",
+      },
+      { when: "Federal loans, entry-level pay", way: "Ask about an income-based plan." },
+      { when: "Extra shifts available", way: "Earn a little more while you look." },
+    ],
+    chart: {
+      title: "50/30/20 on $3,600 take-home a month (made-up)",
+      bars: [
+        { label: "Needs: rent, bills, transport", value: 1800, text: "$1,800 a month", tone: "b" },
+        {
+          label: "Wants: food out, fun, shopping",
+          value: 1080,
+          text: "$1,080 a month",
+          tone: "warn",
+        },
+        { label: "Savings and debt, loans included", value: 720, text: "$720 a month", tone: "a" },
+      ],
+      note: "Over in one bucket? That's where to look first.",
+    },
+    steps: [
+      "Add up last month: needs, wants, and savings and debt.",
+      "Compare each with 50/30/20 of your take-home pay.",
+      "Pick your two biggest wants. Set a monthly limit for each.",
+      "Before the first loan bill, ask your loan servicer about payment plans.",
+    ],
+    tool: {
+      href: "/what-if",
+      label: "Try the free What if calculator",
+      line: "See what your subscriptions really cost in a year, and what a small cut adds up to. It runs on the page. Nothing is sent.",
+    },
+    kicker:
+      "Qash sorts your spending into needs and wants and shows your 50/30/20, privately. No AI, no ads.",
+  },
   {
     slug: "pay-off-student-loans-or-save-for-a-house",
     title: "Pay off student loans or save for a house?",
