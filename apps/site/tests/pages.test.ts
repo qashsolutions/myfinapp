@@ -16,6 +16,7 @@ const REQUIRED = [
   "what-if.html",
   "support.html",
   "licenses.html",
+  "compare.html",
   "404.html",
   ".well-known/security.txt",
 ];
@@ -116,9 +117,15 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     // Round 7 (November 30, 2026): the website's Content-Security-Policy is script-src 'self'.
     for (const name of REQUIRED.filter((n) => n.endsWith(".html"))) {
       const html = page(name);
-      const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].filter(
-        (m) => (m[1] ?? "").trim() !== "",
-      );
+      // A schema.org data block is never run, so the CSP doesn't apply to it; it must parse.
+      for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+        expect(() => JSON.parse(m[1] ?? ""), name).not.toThrow();
+      }
+      const inline = [
+        ...html.matchAll(
+          /<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g,
+        ),
+      ].filter((m) => (m[1] ?? "").trim() !== "");
       expect(inline, name).toEqual([]);
       expect(html, name).not.toMatch(/\son[a-z]+="/);
     }

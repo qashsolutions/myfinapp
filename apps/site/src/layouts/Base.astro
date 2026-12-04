@@ -16,9 +16,13 @@ import { APP_LIVE, APP_URL, COMPANY, FOOTER_LEGAL, FOOTER_PRODUCT, INSTALL_URL, 
 interface Props {
   title: string;
   description: string;
+  /** The full <title> for search results when it should say more than "<title> · Qash". */
+  searchTitle?: string;
+  /** schema.org structured data for search engines, as a data block (never run as a script). */
+  schema?: Record<string, unknown>;
 }
 
-const { title, description } = Astro.props;
+const { title, description, searchTitle, schema } = Astro.props;
 // With build.format "file" the pathname carries ".html"; links and the canonical never do.
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/\/$/, "") || "/";
 ---
@@ -28,7 +32,7 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title === NAME ? NAME : `${title} · ${NAME}`}</title>
+    <title>{searchTitle ?? (title === NAME ? NAME : `${title} · ${NAME}`)}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -48,6 +52,7 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
     ))}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(path, Astro.site)} />
+    {schema ? <script type="application/ld+json" is:inline set:html={JSON.stringify({ "@context": "https://schema.org", ...schema })} /> : null}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

@@ -36,6 +36,7 @@ export const NAV = [
   { href: "/pricing", label: "Pricing" },
   { href: "/what-if", label: "What if" },
   { href: "/split-bills", label: "Split bills" },
+  { href: "/compare", label: "Compare" },
 ];
 
 /**
@@ -49,6 +50,7 @@ export const FOOTER_PRODUCT = [
   { href: "/what-if", label: "What if" },
   { href: "/split-bills", label: "Split bills" },
   { href: "/debt-calculator", label: "Debt calculator" },
+  { href: "/compare", label: "Compare" },
 ];
 /** Security and Support live here, not in the header; account deletion lives in the app
  * (Me → Delete account), and its public page is linked from the privacy policy and Support. */

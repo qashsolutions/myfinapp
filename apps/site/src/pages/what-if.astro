@@ -32,7 +32,20 @@ const sections = (fields: Field[]) => {
 };
 ---
 
-<Base title="What if" description={`See where your money is headed. Plan for a home, a baby, retirement or being debt-free: your money in any number of years, your net worth year by year, and what one change does. The same math as the ${NAME} app.`}>
+<Base
+  title="What if"
+  searchTitle={`What if calculator: savings, net worth and debt-free date · ${NAME}`}
+  description={`Free what-if calculator. See your savings in any number of years, your net worth year by year, and your debt-free date. Runs on this page. The same math as the ${NAME} app.`}
+  schema={{
+    "@type": "WebApplication",
+    name: "What if calculator",
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web browser",
+    url: "https://qash.solutions/what-if",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  }}
+>
   <section class="wi-hero">
     <h1 class="wi-hero__title">See where your money is <span class="lp-grad">headed.</span></h1>
     <p class="wi-hero__lede">Plan for a home, a baby, retirement or being debt-free. Change one thing and watch the years ahead move.</p>

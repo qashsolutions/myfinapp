@@ -9,7 +9,20 @@ import { NAME } from "../data/site.ts";
 // (tests/pages.test.ts checks its script for any way to send).
 ---
 
-<Base title="Debt payoff calculator" description={`See your debt-free month, free. Highest rate first or smallest balance first, side by side. It runs on this page and nothing is sent. The same math as the ${NAME} app.`}>
+<Base
+  title="Debt payoff calculator"
+  searchTitle={`Free debt payoff calculator: avalanche vs snowball · ${NAME}`}
+  description="Free debt payoff calculator. See your debt-free month, highest rate first (avalanche) or smallest balance first (snowball), side by side. Runs on this page; nothing is sent."
+  schema={{
+    "@type": "WebApplication",
+    name: "Debt payoff calculator",
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web browser",
+    url: "https://qash.solutions/debt-calculator",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  }}
+>
   <PageHero pill="Free tool" title="Debt payoff" accent="calculator" lede="See your debt-free month. Runs on this page. Nothing is sent." />
 
   <DebtCalculator />
