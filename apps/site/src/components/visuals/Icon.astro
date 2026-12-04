@@ -5,7 +5,7 @@ interface Props {
     | "upload" | "chart" | "jar" | "device" | "key" | "noai" | "passkey" | "camera" | "bank" | "nosell"
     | "budget" | "debt" | "networth" | "bills" | "insight" | "tag" | "couple" | "layout" | "lock"
     | "card" | "cancel" | "switch" | "refund" | "export" | "rules" | "steps" | "check"
-    | "bell" | "whatif" | "repeat" | "credit" | "split" | "notrack" | "web" | "nocookie" | "nochart" | "nocode" | "trash" | "people" | "clock" | "money" | "maze" | "stack" | "heart" | "car";
+    | "bell" | "whatif" | "repeat" | "credit" | "split" | "notrack" | "web" | "nocookie" | "nochart" | "nocode" | "trash" | "people" | "clock" | "money" | "maze" | "stack" | "heart" | "car" | "phone";
 }
 const { name } = Astro.props;
 ---
@@ -56,4 +56,5 @@ const { name } = Astro.props;
   {name === "stack" && (<g><rect x="3" y="9" width="15" height="10" rx="2" /><path d="M6 9V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1" /><path d="M3 13h15" /></g>)}
   {name === "heart" && (<g><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></g>)}
   {name === "car" && (<g><path d="M5 16V12l2-5h10l2 5v4" /><path d="M3 16h18v2H3z" /><circle cx="7.5" cy="18.5" r="1.5" /><circle cx="16.5" cy="18.5" r="1.5" /><path d="M5 12h14" /></g>)}
+  {name === "phone" && (<g><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></g>)}
 </svg>
