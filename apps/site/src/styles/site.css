@@ -4284,3 +4284,70 @@ a.lp-way:hover {
   font-weight: 600;
   margin: -14px 0 22px;
 }
+
+/* Blog search, topic chips and month headings (December 5, 2026). */
+.bl-find {
+  margin: 4px 0 18px;
+}
+.bl-find__label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.bl-find__input {
+  width: 100%;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--c-line);
+  background: var(--c-card);
+  color: var(--c-ink);
+}
+.bl-find__input:focus {
+  outline: 3px solid color-mix(in srgb, var(--c-a1) 40%, transparent);
+  border-color: var(--c-a1);
+}
+.bl-find__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bl-chip {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--c-line);
+  background: var(--c-card);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+.bl-chip[aria-pressed="true"] {
+  background: var(--c-a1);
+  border-color: var(--c-a1);
+  color: var(--c-on-accent);
+}
+.bl-find__count {
+  margin: 10px 0 0;
+  color: var(--c-sub);
+  min-height: 1.4em;
+}
+.bl-month {
+  margin-top: 18px;
+}
+.bl-month__label {
+  font-size: 1.2rem;
+  margin: 0 0 12px;
+  color: var(--c-sub);
+}
+.bl-find__none {
+  text-align: center;
+  font-weight: 600;
+  margin: 30px 0;
+}
+.bl-rss {
+  text-align: center;
+  margin-top: 26px;
+}

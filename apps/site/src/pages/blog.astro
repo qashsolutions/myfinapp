@@ -2,32 +2,79 @@
 import BlogHero from "../components/blog/BlogHero.astro";
 import PageHero from "../components/PageHero.astro";
 import Base from "../layouts/Base.astro";
-import { POSTS } from "../data/blog.ts";
+import { SORTED, TOPICS } from "../data/blog.ts";
 import { NAME } from "../data/site.ts";
 
+// The blog index (December 5, 2026): search as you type, topic chips, and posts under a heading
+// per month, newest first. The filter runs in this page's own script; nothing is sent.
 const when = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const monthOf = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const months: Array<{ label: string; posts: typeof SORTED }> = [];
+for (const p of SORTED) {
+  const label = monthOf(p.date);
+  const last = months[months.length - 1];
+  if (last && last.label === label) last.posts.push(p);
+  else months.push({ label, posts: [p] });
+}
 ---
 
 <Base
   title="Blog"
   searchTitle={`Money how-tos: debt, budgets and bills · ${NAME} blog`}
   description="Short, practical guides to money problems: paying off debt, student loans, budgets and bills. The ways to go about it, with pros and cons."
-  schema={{ "@type": "Blog", name: `${NAME} blog`, url: "https://qash.solutions/blog" }}
+  rss
+  schema={{
+    "@type": "Blog",
+    name: `${NAME} blog`,
+    url: "https://qash.solutions/blog",
+    blogPost: SORTED.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.title,
+      url: `https://qash.solutions/blog/${p.slug}`,
+      datePublished: p.date,
+      keywords: p.tags.join(", "),
+    })),
+  }}
 >
   <PageHero pill="Blog" title="Money, made" accent="doable." lede="Short how-tos. The ways to go about it, with pros and cons." />
-  <ul class="bl-list">
-    {
-      POSTS.map((p) => (
-        <li>
-          <a class="bl-card" href={`/blog/${p.slug}`}>
-            <BlogHero kind={p.hero} label="" />
-            <span class="bl-card__meta">{when(p.date)} · {p.minutes} min read</span>
-            <strong class="bl-card__title">{p.title}</strong>
-            <span class="bl-card__dek">{p.hook}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+
+  <div class="bl-find" data-blog-find>
+    <label class="bl-find__label" for="bl-q">Search the blog</label>
+    <input id="bl-q" class="bl-find__input" type="search" placeholder="Try: debt, student loans, budget" autocomplete="off" />
+    <div class="bl-find__chips" role="group" aria-label="Topics">
+      <button type="button" class="bl-chip" aria-pressed="true" data-topic="">All</button>
+      {TOPICS.map((t) => <button type="button" class="bl-chip" aria-pressed="false" data-topic={t}>{t}</button>)}
+    </div>
+    <p class="bl-find__count" role="status" aria-live="polite" data-count></p>
+  </div>
+
+  {
+    months.map((m) => (
+      <section class="bl-month" aria-label={m.label} data-month>
+        <h2 class="bl-month__label">{m.label}</h2>
+        <ul class="bl-list">
+          {m.posts.map((p) => (
+            <li data-post data-topics={p.tags.join("|")} data-text={`${p.title} ${p.hook} ${p.dek} ${p.tags.join(" ")}`.toLowerCase()}>
+              <a class="bl-card" href={`/blog/${p.slug}`}>
+                <BlogHero kind={p.hero} label="" />
+                <span class="bl-card__meta">{when(p.date)} · {p.tags.join(" · ")}</span>
+                <strong class="bl-card__title">{p.title}</strong>
+                <span class="bl-card__dek">{p.hook}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p class="bl-find__none" data-none hidden>No posts match. Try another word or topic.</p>
+  <p class="bl-rss"><a href="/blog/rss.xml">Follow by RSS</a></p>
+
+  <script>
+    // A bundled file, never inline (the site's CSP allows scripts from this origin only).
+    import { initBlogSearch } from "../scripts/blogSearch.ts";
+    initBlogSearch();
+  </script>
 </Base>

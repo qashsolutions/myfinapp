@@ -24,24 +24,42 @@ const url = `https://qash.solutions/blog/${post.slug}`;
   searchTitle={`${post.searchTitle} · ${NAME}`}
   description={`${post.hook} ${post.dek}`}
   ogType="article"
+  article={{ published: post.date, tags: post.tags }}
+  rss
   image={{ src: `/blog/${post.slug}.jpg`, alt: post.title }}
   schema={{
-    "@type": "Article",
-    headline: post.title,
-    description: post.dek,
-    datePublished: post.date,
-    url,
-    image: `https://qash.solutions/blog/${post.slug}.jpg`,
-    author: { "@type": "Organization", name: "Qash Solutions Inc." },
-    publisher: { "@type": "Organization", name: "Qash Solutions Inc." },
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: post.title,
+        description: post.dek,
+        datePublished: post.date,
+        dateModified: post.date,
+        keywords: post.tags.join(", "),
+        articleSection: post.tags[0],
+        url,
+        mainEntityOfPage: url,
+        image: `https://qash.solutions/blog/${post.slug}.jpg`,
+        author: { "@type": "Organization", name: "Qash Solutions Inc.", url: "https://qash.solutions" },
+        publisher: { "@type": "Organization", name: "Qash Solutions Inc.", url: "https://qash.solutions" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Blog", item: "https://qash.solutions/blog" },
+          { "@type": "ListItem", position: 2, name: post.title, item: url },
+        ],
+      },
+    ],
   }}
+>
 >
   <article class="bl-post">
     <a class="bl-back" href="/blog">← All posts</a>
     <p class="lp-pill">Blog · {post.minutes} min read</p>
     <h1 class="bl-post__title">{post.title}</h1>
     <p class="bl-post__hook">{post.hook}</p>
-    <p class="bl-post__date">{when}</p>
+    <p class="bl-post__date">{when} · {post.tags.join(" · ")}</p>
     <BlogHero kind={post.hero} label={post.title} />
 
     <aside class="bl-story" aria-label="A made-up story">

@@ -27,6 +27,8 @@ export interface BlogFlow {
 }
 export interface BlogPost {
   slug: string;
+  /** Topics: shown as chips, used by blog search and written into the page as article tags. */
+  tags: string[];
   title: string;
   /** The words people type into search. */
   searchTitle: string;
@@ -65,6 +67,7 @@ export interface BlogPost {
 export const POSTS: BlogPost[] = [
   {
     slug: "spreadsheet-or-budgeting-app",
+    tags: ["Budgeting", "Apps"],
     title: "Spreadsheet or budgeting app? When each one wins",
     searchTitle: "Google Sheets vs budgeting apps: which is better for your budget?",
     hook: "You tried three budgeting apps. A plain spreadsheet still works better.",
@@ -130,6 +133,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "are-money-apps-worth-it-for-busy-families",
+    tags: ["Budgeting", "Family", "Apps"],
     title: "Are money apps worth it for a busy family?",
     searchTitle: "Are money management apps worth it? Budgeting for busy couples with kids",
     hook: "Two jobs, two kids, three bank accounts. Every money plan falls apart by Wednesday.",
@@ -194,6 +198,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "am-i-spending-too-much",
+    tags: ["Budgeting", "Student loans"],
     title: "Am I spending too much, or not earning enough?",
     searchTitle:
       "Am I spending too much? How to check your spending before student loan payments start",
@@ -300,6 +305,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "pay-off-student-loans-or-save-for-a-house",
+    tags: ["Student loans", "Saving", "Housing"],
     title: "Pay off student loans or save for a house?",
     searchTitle: "Should I pay off student loans or save for a house down payment?",
     hook: "You have extra money each month. The loan wants it. So does the house.",
@@ -373,6 +379,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "how-to-budget-without-paying-for-an-app",
+    tags: ["Budgeting", "Apps"],
     title: "How to track a budget when you're on the go",
     searchTitle: "Free ways to budget on your phone: paper, spreadsheet or a budgeting app?",
     hook: "Your budget lives in a binder at home. You're at the store, and you need it now.",
@@ -443,6 +450,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "help-pay-for-sibling-college",
+    tags: ["Family", "College", "Saving"],
     title: "Should you help pay for a sibling's college?",
     searchTitle:
       "Should I help pay for my sibling's college? How to help without hurting your finances",
@@ -511,6 +519,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "student-loans-and-going-back-to-school",
+    tags: ["Student loans", "College"],
     title: "Paying private student loans while going back to school",
     searchTitle: "How to pay private student loans while going back to school",
     hook: "Your loan bill just started. And you need a few more classes for the career you want.",
@@ -575,6 +584,7 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "pay-off-credit-card-debt",
+    tags: ["Debt", "Credit cards"],
     title: "How to pay off credit card debt faster",
     searchTitle: "How to pay off credit card debt: avalanche vs snowball and more",
     hook: "You pay every month. The balance barely moves.",
@@ -662,5 +672,13 @@ export const POSTS: BlogPost[] = [
       "Qash builds your payoff plan from your own accounts and tracks it as you pay. Privately. No AI, no ads.",
   },
 ];
+
+/** Newest first. */
+export const SORTED = [...POSTS].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+/** Every topic in use, in a fixed reading order. */
+export const TOPICS = [...new Set(SORTED.flatMap((p) => p.tags))].sort((a, b) =>
+  a < b ? -1 : a > b ? 1 : 0,
+);
 
 export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);

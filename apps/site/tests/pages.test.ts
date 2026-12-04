@@ -75,6 +75,25 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     }
   });
 
+  it("the blog has search, topics, month headings and RSS; each post carries its date, topics and breadcrumbs", () => {
+    const index = page("blog.html");
+    expect(index).toContain('id="bl-q"');
+    expect(index).toContain('data-topic="Debt"');
+    expect(index).toMatch(/class="bl-month__label">[A-Z][a-z]+ \d{4}</);
+    expect(index).toContain('type="application/rss+xml"');
+    const rss = page("blog/rss.xml");
+    expect(rss).toContain('<rss version="2.0">');
+    expect(rss).toContain("https://qash.solutions/blog/pay-off-credit-card-debt");
+    const post = page("blog/pay-off-credit-card-debt.html");
+    expect(post).toContain('<meta property="article:published_time" content="2026-12-04"');
+    expect(post).toContain('<meta property="article:tag" content="Debt"');
+    expect(post).toContain('"@type":"BreadcrumbList"');
+    // The search script sends nothing.
+    expect(scriptsOf("blog.html")).not.toMatch(
+      /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie/,
+    );
+  });
+
   it("loads nothing from a third party: fonts and scripts are local", () => {
     for (const name of REQUIRED.filter((n) => n.endsWith(".html"))) {
       const html = page(name);
