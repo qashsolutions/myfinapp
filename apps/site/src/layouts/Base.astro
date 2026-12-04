@@ -83,6 +83,23 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
         ))}
         {APP_LIVE ? <a class="button" href={APP_URL}>Open the app</a> : <a class="button" href={INSTALL_URL}>Install the app</a>}
       </nav>
+      <div class="header__small">
+        {APP_LIVE ? <a class="button" href={APP_URL}>Open the app</a> : <a class="button" href={INSTALL_URL}>Install the app</a>}
+        <details class="menu">
+          <summary aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+            </svg>
+          </summary>
+          <nav class="menu__list" aria-label="Menu">
+            {NAV.map((item) => (
+              <a href={item.href} aria-current={path === item.href ? "page" : undefined}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </details>
+      </div>
     </header>
     <main id="main" class="wrap" tabindex="-1">
       <slot />
