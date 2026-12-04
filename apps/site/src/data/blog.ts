@@ -6,6 +6,10 @@
  * financial advice. A new post is a new entry here; the index, its page, the sitemap and the
  * share picture follow.
  */
+import { dollars, PLANS } from "./plans.ts";
+
+const PRIVATE = PLANS.find((p) => p.key === "private");
+
 export interface BlogOption {
   name: string;
   pros: string;
@@ -23,11 +27,14 @@ export interface BlogPost {
   /** ISO date published. */
   date: string;
   minutes: number;
-  hero: "debt" | "school" | "family";
+  hero: "debt" | "school" | "family" | "house" | "budget";
   /** A made-up person in a common spot. */
   story: string[];
   /** "Sound familiar?": three short pains. */
-  pains: Array<{ icon: "clock" | "money" | "maze" | "stack" | "heart" | "car"; text: string }>;
+  pains: Array<{
+    icon: "clock" | "money" | "maze" | "stack" | "heart" | "car" | "phone" | "lock";
+    text: string;
+  }>;
   options: BlogOption[];
   /** Which one fits you: a situation (with age, income or credit) and the way it points to. */
   paths: Array<{ when: string; way: string }>;
@@ -40,9 +47,154 @@ export interface BlogPost {
   steps: string[];
   tool: { href: string; label: string; line: string };
   kicker: string;
+  /** Where the kicker points: How it works unless a post says otherwise. */
+  kickerLink?: { href: string; label: string };
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "pay-off-student-loans-or-save-for-a-house",
+    title: "Pay off student loans or save for a house?",
+    searchTitle: "Should I pay off student loans or save for a house down payment?",
+    hook: "You have extra money each month. The loan wants it. So does the house.",
+    dek: "Compare two rates, then pick the plan that fits your next five years.",
+    date: "2026-12-04",
+    minutes: 2,
+    hero: "house",
+    story: [
+      "Priya is 33, lives with family to save, and has a big student loan at a low rate. She also has savings for a home.",
+      "Every month she asks the same thing: where should the extra money go?",
+    ],
+    pains: [
+      { icon: "money", text: "The loan feels heavy, even at a low rate." },
+      { icon: "clock", text: "Home prices keep moving while you save." },
+      { icon: "maze", text: "Every choice seems to cost you something." },
+    ],
+    options: [
+      {
+        name: "Put it all on the loan",
+        pros: "Debt-free sooner. One less bill.",
+        cons: "Your house fund grows slower. Cash paid on a loan is hard to get back.",
+        fits: "Loan rate higher than what your savings earn.",
+      },
+      {
+        name: "Put it all into the house fund",
+        pros: "Your down payment grows faster. Cash stays yours if plans change.",
+        cons: "The loan lasts longer. Interest you earn is taxed.",
+        fits: "Loan rate lower than your savings rate, and a buy within a few years.",
+      },
+      {
+        name: "Split it",
+        pros: "Progress on both. Easier to stick with.",
+        cons: "Neither goal moves as fast.",
+        fits: "Rates close together, or you're not sure when you'll buy.",
+      },
+      {
+        name: "Emergency fund first",
+        pros: "A surprise bill doesn't send you back to a credit card.",
+        cons: "Both big goals wait a little.",
+        fits: "Less than 3 months of costs saved.",
+      },
+    ],
+    paths: [
+      { when: "Loan rate above your savings rate", way: "Pay the loan first." },
+      { when: "Loan rate below your savings rate", way: "Save for the house first." },
+      { when: "Buying in 1–3 years", way: "Save first. Keep cash ready." },
+      { when: "Unsure, or rates are close", way: "Split it, after an emergency fund." },
+    ],
+    chart: {
+      title: "Where $10,000 does more, in a year (before tax)",
+      bars: [
+        { label: "Paid off a 7% loan", value: 700, text: "saves about $700", tone: "a" },
+        { label: "Saved at 4.5%", value: 450, text: "earns about $450", tone: "b" },
+        { label: "Paid off a 3% loan", value: 300, text: "saves about $300", tone: "warn" },
+      ],
+      note: "Higher rate wins. Then think about when you'll need the cash.",
+    },
+    steps: [
+      "Find your loan's interest rate and your savings rate.",
+      "Pick a target date for buying a home.",
+      "Keep 3 months of costs saved, whatever you choose.",
+      "Set the plan as an automatic transfer each payday.",
+    ],
+    tool: {
+      href: "/what-if",
+      label: "Try the free What if calculator",
+      line: "See your savings in any number of years, or your debt-free date. It runs on the page. Nothing is sent.",
+    },
+    kicker:
+      "Qash shows your loans, savings and net worth in one private place, and What if lets you test a plan before you commit.",
+  },
+  {
+    slug: "how-to-budget-without-paying-for-an-app",
+    title: "How to track a budget when you're on the go",
+    searchTitle: "Free ways to budget on your phone: paper, spreadsheet or a budgeting app?",
+    hook: "Your budget lives in a binder at home. You're at the store, and you need it now.",
+    dek: "Five ways to keep your budget with you, free and paid, with the trade-offs.",
+    date: "2026-12-04",
+    minutes: 2,
+    hero: "budget",
+    story: [
+      "Taylor tracks every dollar in a binder. It works, until Taylor is out and needs to check if there's room for a purchase.",
+      "Most apps cost money. Taylor is trying to spend less, not more.",
+    ],
+    pains: [
+      { icon: "phone", text: "Your budget isn't with you when you need it." },
+      { icon: "money", text: "Paying for an app feels like the wrong move." },
+      { icon: "lock", text: "Linking your bank to an app feels risky." },
+    ],
+    options: [
+      {
+        name: "Keep the binder, snap a photo",
+        pros: "Free. Nothing changes. A photo of this month's page goes with you.",
+        cons: "The photo goes out of date. No totals done for you.",
+        fits: "You like paper and only check now and then.",
+      },
+      {
+        name: "A free spreadsheet",
+        pros: "Free, on your phone and computer. Totals add up on their own.",
+        cons: "You type everything in. Easy to fall behind.",
+        fits: "You like numbers and don't mind typing.",
+      },
+      {
+        name: "Your bank's own tools",
+        pros: "Free and already there. Spending sorted for you.",
+        cons: "One bank only. Few planning tools.",
+        fits: "Most of your money is at one bank.",
+      },
+      {
+        name: "A free budgeting app",
+        pros: "No cost. Often links your bank.",
+        cons: "Many free apps make money from ads or from your data.",
+        fits: "Cost matters most, and you're fine with ads.",
+      },
+      {
+        name: "A low-cost private app",
+        pros: "No ads. Totals, bills and goals done for you.",
+        cons: "A small monthly fee.",
+        fits: "You want it automatic and want your data kept private.",
+      },
+    ],
+    paths: [
+      { when: "Love paper", way: "Keep the binder. Photo each month's page." },
+      { when: "Like numbers, have time", way: "A free spreadsheet." },
+      { when: "One bank, simple needs", way: "Your bank's own tools." },
+      { when: "Want it automatic and private", way: "A low-cost app with no ads." },
+    ],
+    steps: [
+      "Pick one way. Use it every day for two weeks.",
+      "Check your budget before any purchase over $50.",
+      "Before you link a bank to any app, read how it makes money.",
+      "Keep whatever works. Drop what doesn't.",
+    ],
+    tool: {
+      href: "/privacy-first",
+      label: "What to look for in a private budget app",
+      line: "No ads, no tracking, your data on your device. See what that looks like.",
+    },
+    kicker: `Qash Private is ${dollars(PRIVATE?.monthlyCents ?? 0)} a month, reads your bank statements on your device and never links a bank. Try it ${PRIVATE?.trialDays ?? 3} days free, no card.`,
+    kickerLink: { href: "/pricing", label: "See plans" },
+  },
   {
     slug: "help-pay-for-sibling-college",
     title: "Should you help pay for a sibling's college?",

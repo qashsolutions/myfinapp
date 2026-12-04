@@ -22,6 +22,8 @@ const REQUIRED = [
   "blog/pay-off-credit-card-debt.html",
   "blog/student-loans-and-going-back-to-school.html",
   "blog/help-pay-for-sibling-college.html",
+  "blog/pay-off-student-loans-or-save-for-a-house.html",
+  "blog/how-to-budget-without-paying-for-an-app.html",
   "404.html",
   ".well-known/security.txt",
 ];

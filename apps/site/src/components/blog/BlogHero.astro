@@ -5,7 +5,7 @@
  * share image (public/blog/<slug>.jpg).
  */
 interface Props {
-  kind: "debt" | "school" | "family";
+  kind: "debt" | "school" | "family" | "house" | "budget";
   label: string;
 }
 const { kind, label } = Astro.props;
@@ -53,6 +53,57 @@ const GOLD = "#FFB020";
           <path d="M0 -62 L34 -52 L0 -40 Z" fill={GOLD} />
         </g>
         <text x="590" y="280" text-anchor="end" font-size="15" font-weight="700" fill="var(--c-sub)">Debt-free</text>
+      </g>
+    ) : kind === "house" ? (
+      <g>
+        {/* A scale: a loan on one side, a house on the other. */}
+        <path d="M320 70 V250" stroke="var(--c-ink)" stroke-width="5" stroke-linecap="round" />
+        <path d="M280 262 H360" stroke="var(--c-ink)" stroke-width="6" stroke-linecap="round" />
+        <path d="M150 112 L490 92" stroke="var(--c-ink)" stroke-width="5" stroke-linecap="round" />
+        <circle cx="320" cy="102" r="9" fill={GOLD} />
+        <path d="M150 112 L110 180 M150 112 L190 180" stroke="var(--c-sub)" stroke-width="2.5" />
+        <path d="M490 92 L450 160 M490 92 L530 160" stroke="var(--c-sub)" stroke-width="2.5" />
+        <path d="M100 180 H200 C200 200 100 200 100 180 Z" fill="var(--c-line)" />
+        <path d="M440 160 H540 C540 180 440 180 440 160 Z" fill="var(--c-line)" />
+        <g transform="translate(118 128)" filter={`url(#bl-sh-${kind})`}>
+          <rect width="64" height="48" rx="8" fill="var(--c-card)" stroke="var(--c-danger)" stroke-width="2.5" />
+          <text x="32" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="var(--c-danger)">LOAN</text>
+          <rect x="14" y="30" width="36" height="6" rx="3" fill="var(--c-danger)" opacity="0.4" />
+        </g>
+        <g transform="translate(458 96)" filter={`url(#bl-sh-${kind})`}>
+          <path d="M0 26 L32 0 L64 26 V62 H0 Z" fill={`url(#bl-g-${kind})`} />
+          <rect x="24" y="38" width="16" height="24" rx="3" fill={GOLD} />
+        </g>
+        <text x="150" y="226" text-anchor="middle" font-size="15" font-weight="700" fill="var(--c-sub)">Pay it down</text>
+        <text x="490" y="206" text-anchor="middle" font-size="15" font-weight="700" fill="var(--c-sub)">Save for it</text>
+      </g>
+    ) : kind === "budget" ? (
+      <g>
+        {/* A binder on the left, the same budget on a phone on the right. */}
+        <g transform="translate(90 60) rotate(-6)" filter={`url(#bl-sh-${kind})`}>
+          <rect width="190" height="200" rx="14" fill="var(--c-card)" stroke="var(--c-a1)" stroke-width="2.5" />
+          <rect width="26" height="200" rx="12" fill={`url(#bl-g-${kind})`} />
+          <g fill="var(--c-sub)" opacity="0.45">
+            <rect x="44" y="34" width="110" height="7" rx="3.5" /><rect x="44" y="62" width="90" height="7" rx="3.5" />
+            <rect x="44" y="90" width="120" height="7" rx="3.5" /><rect x="44" y="118" width="80" height="7" rx="3.5" />
+            <rect x="44" y="146" width="104" height="7" rx="3.5" />
+          </g>
+          <g fill={GOLD}><circle cx="13" cy="44" r="5" /><circle cx="13" cy="100" r="5" /><circle cx="13" cy="156" r="5" /></g>
+        </g>
+        <path d="M310 160 C350 140 380 140 410 160" fill="none" stroke="var(--c-a1)" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 8" />
+        <path d="M400 148 L414 162 L398 172" fill="none" stroke="var(--c-a1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <g transform="translate(430 40)" filter={`url(#bl-sh-${kind})`}>
+          <rect width="124" height="228" rx="24" fill="var(--c-ink)" />
+          <rect x="8" y="8" width="108" height="212" rx="18" fill="var(--c-card)" />
+          <text x="62" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--c-sub)">Left this month</text>
+          <text x="62" y="76" text-anchor="middle" font-size="24" font-weight="800" fill="var(--c-ink)">$412</text>
+          <g>
+            <rect x="22" y="98" width="80" height="10" rx="5" fill="var(--c-line)" /><rect x="22" y="98" width="56" height="10" rx="5" fill="var(--c-success)" />
+            <rect x="22" y="122" width="80" height="10" rx="5" fill="var(--c-line)" /><rect x="22" y="122" width="34" height="10" rx="5" fill={`url(#bl-g-${kind})`} />
+            <rect x="22" y="146" width="80" height="10" rx="5" fill="var(--c-line)" /><rect x="22" y="146" width="68" height="10" rx="5" fill={GOLD} />
+          </g>
+          <rect x="34" y="182" width="56" height="20" rx="10" fill={`url(#bl-g-${kind})`} />
+        </g>
       </g>
     ) : kind === "family" ? (
       <g>

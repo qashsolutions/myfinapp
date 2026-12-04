@@ -124,7 +124,7 @@ const url = `https://qash.solutions/blog/${post.slug}`;
     <div class="bl-cta">
       <p class="bl-cta__tool"><a href={post.tool.href}>{post.tool.label} →</a></p>
       <p>{post.tool.line}</p>
-      <p class="bl-cta__kicker">{post.kicker} <a href="/how-it-works">See how {NAME} works</a></p>
+      <p class="bl-cta__kicker">{post.kicker} <a href={post.kickerLink?.href ?? "/how-it-works"}>{post.kickerLink?.label ?? `See how ${NAME} works`}</a></p>
     </div>
 
     <p class="bl-note">Education, not financial advice. Rules and offers change; check with your lender or school.</p>
