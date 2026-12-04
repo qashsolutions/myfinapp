@@ -88,6 +88,8 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     expect(post).toContain('<meta property="article:published_time" content="2026-12-04"');
     expect(post).toContain('<meta property="article:tag" content="Debt"');
     expect(post).toContain('"@type":"BreadcrumbList"');
+    // No stray text before the post (a template slip once printed ">" above every post).
+    expect(post).not.toMatch(/<main[^>]*>\s*>/);
     // The search script sends nothing.
     expect(scriptsOf("blog.html")).not.toMatch(
       /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie/,
