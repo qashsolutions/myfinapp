@@ -53,13 +53,11 @@ const url = `https://qash.solutions/blog/${post.slug}`;
     ],
   }}
 >
->
   <article class="bl-post">
     <a class="bl-back" href="/blog">← All posts</a>
-    <p class="lp-pill">Blog · {post.minutes} min read</p>
     <h1 class="bl-post__title">{post.title}</h1>
     <p class="bl-post__hook">{post.hook}</p>
-    <p class="bl-post__date">{when} · {post.tags.join(" · ")}</p>
+    <p class="bl-post__date">{when} · {post.minutes} min read · {post.tags.join(" · ")}</p>
     <BlogHero kind={post.hero} label={post.title} />
 
     <aside class="bl-story" aria-label="A made-up story">
