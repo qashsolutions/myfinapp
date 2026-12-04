@@ -5,7 +5,7 @@
  * share image (public/blog/<slug>.jpg).
  */
 interface Props {
-  kind: "debt" | "school" | "family" | "house" | "budget" | "spend";
+  kind: "debt" | "school" | "family" | "house" | "budget" | "spend" | "busy";
   label: string;
 }
 const { kind, label } = Astro.props;
@@ -53,6 +53,38 @@ const GOLD = "#FFB020";
           <path d="M0 -62 L34 -52 L0 -40 Z" fill={GOLD} />
         </g>
         <text x="590" y="280" text-anchor="end" font-size="15" font-weight="700" fill="var(--c-sub)">Debt-free</text>
+      </g>
+    ) : kind === "busy" ? (
+      <g>
+        {/* Three accounts (Mine, Yours, Bills) flowing into one clear view. */}
+        {[
+          ["Mine", 60, "var(--c-a1)"],
+          ["Yours", 128, GOLD],
+          ["Bills", 196, "var(--c-a3)"],
+        ].map(([label, y, color]) => (
+          <g transform={`translate(70 ${y})`} filter={`url(#bl-sh-${kind})`}>
+            <rect width="150" height="50" rx="12" fill="var(--c-card)" />
+            <rect width="10" height="50" rx="5" fill={color as string} />
+            <text x="26" y="31" font-size="17" font-weight="800" fill="var(--c-ink)">{label}</text>
+            <rect x="96" y="20" width="38" height="10" rx="5" fill="var(--c-line)" />
+          </g>
+        ))}
+        <g fill="none" stroke-width="4" stroke-linecap="round" opacity="0.55">
+          <path d="M224 85 C300 85 320 150 392 150" stroke="var(--c-a1)" />
+          <path d="M224 153 C300 153 320 150 392 150" stroke={GOLD} />
+          <path d="M224 221 C300 221 320 150 392 150" stroke="var(--c-a3)" />
+        </g>
+        <g transform="translate(400 50)" filter={`url(#bl-sh-${kind})`}>
+          <rect width="180" height="200" rx="22" fill="var(--c-card)" />
+          <rect width="180" height="48" rx="22" fill={`url(#bl-g-${kind})`} />
+          <rect y="28" width="180" height="20" fill={`url(#bl-g-${kind})`} />
+          <text x="90" y="32" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">One view</text>
+          <text x="22" y="84" font-size="13" font-weight="700" fill="var(--c-sub)">This month</text>
+          <rect x="22" y="96" width="136" height="10" rx="5" fill="var(--c-line)" /><rect x="22" y="96" width="90" height="10" rx="5" fill="var(--c-success)" />
+          <rect x="22" y="118" width="136" height="10" rx="5" fill="var(--c-line)" /><rect x="22" y="118" width="64" height="10" rx="5" fill="var(--c-danger)" />
+          <g fill={GOLD}><circle cx="34" cy="160" r="8" /><circle cx="62" cy="160" r="8" /></g>
+          <rect x="80" y="154" width="78" height="12" rx="6" fill="var(--c-line)" />
+        </g>
       </g>
     ) : kind === "spend" ? (
       <g>

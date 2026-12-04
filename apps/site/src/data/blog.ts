@@ -9,6 +9,7 @@
 import { dollars, PLANS } from "./plans.ts";
 
 const PRIVATE = PLANS.find((p) => p.key === "private");
+const CONNECTED = PLANS.find((p) => p.key === "connected");
 
 export interface BlogOption {
   name: string;
@@ -35,7 +36,7 @@ export interface BlogPost {
   /** ISO date published. */
   date: string;
   minutes: number;
-  hero: "debt" | "school" | "family" | "house" | "budget" | "spend";
+  hero: "debt" | "school" | "family" | "house" | "budget" | "spend" | "busy";
   /** A made-up person in a common spot. */
   story: string[];
   /** "Sound familiar?": three short pains. */
@@ -62,6 +63,70 @@ export interface BlogPost {
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "are-money-apps-worth-it-for-busy-families",
+    title: "Are money apps worth it for a busy family?",
+    searchTitle: "Are money management apps worth it? Budgeting for busy couples with kids",
+    hook: "Two jobs, two kids, three bank accounts. Every money plan falls apart by Wednesday.",
+    dek: "Four ways for busy couples to see their money, from free to automatic.",
+    date: "2026-12-05",
+    minutes: 2,
+    hero: "busy",
+    story: [
+      "Mike and Dana both work shifts. They have a baby, a 10-year-old, and a calendar full of doctor visits.",
+      "They have his account, hers, and a joint one for bills. They sat down to budget twice. It never stuck.",
+    ],
+    pains: [
+      { icon: "clock", text: "No time to sit down and track." },
+      { icon: "stack", text: "Three accounts, no clear picture." },
+      { icon: "maze", text: "Plans fall apart by midweek." },
+    ],
+    options: [
+      {
+        name: "Yours, mine, ours on autopilot",
+        pros: "Each payday, a set amount moves to the bills account on its own. No tracking needed.",
+        cons: "You still don't see where the rest goes.",
+        fits: "Steady paychecks and bills that don't change much.",
+      },
+      {
+        name: "A 15-minute weekly check-in",
+        pros: "Free. Short enough to keep doing. You both stay on the same page.",
+        cons: "Easy to skip in a busy week.",
+        fits: "Couples who can protect one short slot a week.",
+      },
+      {
+        name: "A shared spreadsheet",
+        pros: "Free. You both see the same numbers.",
+        cons: "Someone has to type it all in. It falls behind fast.",
+        fits: "One partner who likes numbers and has time.",
+      },
+      {
+        name: "An app that links all your accounts",
+        pros: "Every account in one view, updated on its own. Bills and paydays spotted for you.",
+        cons: "A monthly cost. Check how each app makes money and handles your data.",
+        fits: "Busy couples with several accounts.",
+      },
+    ],
+    paths: [
+      { when: "Little time, steady pay", way: "Automatic transfers to the bills account." },
+      { when: "You both want to see everything", way: "An app that links every account." },
+      { when: "Money is tight right now", way: "Free first: transfers plus a weekly check-in." },
+      { when: "One of you loves numbers", way: "A shared spreadsheet." },
+    ],
+    steps: [
+      "Add up the bills that come out of the joint account each month.",
+      "Set an automatic transfer from each paycheck to cover them.",
+      "Pick 15 minutes a week to look together. Same time every week.",
+      "Try one app or method for a month before you judge it.",
+    ],
+    tool: {
+      href: "/what-if",
+      label: "Try the free What if calculator",
+      line: "See what your subscriptions really cost, and how long your savings would last. It runs on the page. Nothing is sent.",
+    },
+    kicker: `Qash Connected links up to 3 banks or cards, read-only, and one plan covers you both: ${dollars(CONNECTED?.monthlyCents ?? 0)} a month. No ads, and it can't move your money. Try it ${CONNECTED?.trialDays ?? 3} days free, no card.`,
+    kickerLink: { href: "/pricing#connected", label: "See Connected" },
+  },
   {
     slug: "am-i-spending-too-much",
     title: "Am I spending too much, or not earning enough?",
