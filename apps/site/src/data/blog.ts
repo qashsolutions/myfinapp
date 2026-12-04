@@ -36,7 +36,7 @@ export interface BlogPost {
   /** ISO date published. */
   date: string;
   minutes: number;
-  hero: "debt" | "school" | "family" | "house" | "budget" | "spend" | "busy";
+  hero: "debt" | "school" | "family" | "house" | "budget" | "spend" | "busy" | "sheet";
   /** A made-up person in a common spot. */
   story: string[];
   /** "Sound familiar?": three short pains. */
@@ -63,6 +63,71 @@ export interface BlogPost {
 }
 
 export const POSTS: BlogPost[] = [
+  {
+    slug: "spreadsheet-or-budgeting-app",
+    title: "Spreadsheet or budgeting app? When each one wins",
+    searchTitle: "Google Sheets vs budgeting apps: which is better for your budget?",
+    hook: "You tried three budgeting apps. A plain spreadsheet still works better.",
+    dek: "Why people quit apps, and how to pick the setup you'll keep.",
+    date: "2026-12-05",
+    minutes: 2,
+    hero: "sheet",
+    story: [
+      "Casey tried three apps. One kept pushing a paid service. One wanted every purchase sorted by hand. One couldn't connect to Casey's bank.",
+      "So Casey went back to a spreadsheet. It's slower, but Casey trusts it.",
+    ],
+    pains: [
+      { icon: "money", text: "Apps that keep selling you extras." },
+      { icon: "stack", text: "Sorting every single purchase by hand." },
+      { icon: "lock", text: "Your bank won't connect." },
+    ],
+    options: [
+      {
+        name: "A spreadsheet",
+        pros: "Free and fully yours. Any layout, any formula.",
+        cons: "You type or paste everything. No reminders.",
+        fits: "You like control and enjoy numbers.",
+      },
+      {
+        name: "Spreadsheet plus your bank's download",
+        pros: "Most banks let you download a CSV file. Paste it in, no typing.",
+        cons: "Still sorted by hand. Needs a monthly habit.",
+        fits: "Spreadsheet fans who hate typing.",
+      },
+      {
+        name: "An app that links your bank",
+        pros: "Updates on its own. Bills and paydays found for you.",
+        cons: "Some banks won't connect. Watch for upsells and ads.",
+        fits: "You want it automatic and your bank is supported.",
+      },
+      {
+        name: "An app that reads statements",
+        pros: "Works with almost any bank that gives you a statement file. Nothing to link.",
+        cons: "You upload a file each month.",
+        fits: "Your bank won't connect, or you'd rather not link.",
+      },
+    ],
+    paths: [
+      { when: "You love formulas", way: "A spreadsheet. Keep it." },
+      { when: "You hate typing", way: "Paste your bank's CSV into the sheet." },
+      { when: "Your bank won't connect", way: "An app that reads statement files." },
+      { when: "Tired of sorting", way: "An app that remembers how you sort each store." },
+    ],
+    steps: [
+      "Write down why you quit the last app.",
+      "Before you pay for an app, check its pricing for add-ons and upsells.",
+      "Check that it works with every bank you use, or reads their statements.",
+      "Make sure you can export your data. Then you're never stuck.",
+    ],
+    tool: {
+      href: "/how-it-works",
+      label: "See how statement upload works",
+      line: "Pick your bank's CSV, OFX or PDF file. It's read on your device, never uploaded.",
+    },
+    kicker:
+      "Qash has no add-ons to sell, remembers how you sort each store, works with almost any bank through statements, and exports to CSV any time.",
+    kickerLink: { href: "/compare", label: "Compare Qash" },
+  },
   {
     slug: "are-money-apps-worth-it-for-busy-families",
     title: "Are money apps worth it for a busy family?",

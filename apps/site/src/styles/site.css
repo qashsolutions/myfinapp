@@ -4276,3 +4276,11 @@ a.lp-way:hover {
   margin: 10px 0 0;
   font-weight: 700;
 }
+
+/* How it works: the any-bank line under "Works with what you have" (December 5, 2026). */
+.hiw-anybank {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: -14px 0 22px;
+}
