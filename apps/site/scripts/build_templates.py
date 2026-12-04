@@ -7,8 +7,13 @@ Writes apps/site/public/templates/*.xlsx. Every formula works in Excel and Googl
 Branding (owner asked for a watermark that can't be removed; no spreadsheet can promise that,
 so it is made hard to remove by accident): a locked row 1 on every sheet ("Built by Qash
 Solutions · qash.solutions", linked), the print header and footer, and the file's properties.
-Each sheet is protected with a random password made at build time and never kept; every input
-cell is unlocked, and rows can still be added, removed, sorted and formatted.
+Each sheet is protected with a random password made at build time and never kept.
+
+Customization (owner, December 5, 2026): only row 1 is locked. Every other cell, formulas
+included, is editable; rows and columns can be added, removed, moved, sorted and filtered; charts
+can be edited. Excel won't grow a Table on a protected sheet, so lists are plain ranges with
+filter buttons and spare rows that already hold their formulas: a new category is a new row typed
+in. Charts read totals or whole lists, so they follow whatever people add.
 Example rows use made-up numbers.
 """
 
@@ -16,6 +21,10 @@ import secrets
 from pathlib import Path
 
 from openpyxl import Workbook
+from openpyxl.chart import BarChart, DoughnutChart, Reference
+from openpyxl.chart.label import DataLabelList
+from openpyxl.chart.text import RichText
+from openpyxl.drawing.text import CharacterProperties, Paragraph, ParagraphProperties
 from openpyxl.formatting.rule import CellIsRule, DataBarRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Protection, Side
 from openpyxl.utils import get_column_letter
@@ -84,12 +93,20 @@ def cell(ws, row: int, col: int, value=None, fmt: str | None = None, edit: bool 
 
 
 def protect(ws) -> None:
+    """Lock row 1 (the branding) only: every other cell people can use is unlocked."""
+    for row in ws.iter_rows(min_row=2, max_row=max(ws.max_row, 80) + 40, max_col=max(ws.max_column, 12) + 6):
+        for c in row:
+            c.protection = UNLOCKED
     p = ws.protection
     p.sheet = True
     p.password = secrets.token_urlsafe(12)
     # False means "allowed" here: people can still shape the sheet to fit them.
     p.insertRows = False
     p.deleteRows = False
+    p.insertColumns = False
+    p.deleteColumns = False
+    p.insertHyperlinks = False
+    p.objects = False
     p.formatCells = False
     p.formatColumns = False
     p.formatRows = False
@@ -97,6 +114,27 @@ def protect(ws) -> None:
     p.autoFilter = False
     p.selectLockedCells = False
     p.selectUnlockedCells = False
+
+
+def small_text(size: int = 900) -> RichText:
+    """Axis and legend text at a readable size (hundredths of a point)."""
+    return RichText(p=[Paragraph(pPr=ParagraphProperties(defRPr=CharacterProperties(sz=size)), endParaRPr=CharacterProperties(sz=size))])
+
+
+def chart_style(chart, title: str, width: float = 16, height: float = 8) -> None:
+    chart.title = title
+    chart.width = width
+    chart.height = height
+    chart.legend.position = "r"
+    chart.legend.txPr = small_text()
+    if hasattr(chart, "x_axis"):
+        chart.x_axis.delete = False
+        chart.y_axis.delete = False
+        chart.x_axis.txPr = small_text(800)
+        chart.x_axis.tickLblPos = "low"
+        chart.y_axis.txPr = small_text(800)
+        chart.y_axis.numFmt = '"$"#,##0'
+        chart.y_axis.majorGridlines = None
 
 
 def widths(ws, values: list[int]) -> None:
@@ -120,7 +158,7 @@ def monthly_budget() -> None:
     ws = wb.active
     ws.title = "Budget"
     widths(ws, [26, 12, 14, 14, 14, 3, 18, 14, 14, 14])
-    brand(ws, "Monthly budget", "Type your income and each category's plan and actual. Pick Need, Want or Save. Left goes red when you're over.", 10)
+    brand(ws, "Monthly budget", "Type your plan and what you spent. Add your own categories in the blank rows, rename any, add columns. Charts update as you type.", 10)
     header(ws, 5, ["Income", "", "Planned"])
     incomes = [("Paycheck", 3600), ("Side income", 0), ("Other", 0)]
     for i, (name, amt) in enumerate(incomes):
@@ -140,7 +178,7 @@ def monthly_budget() -> None:
         ("Subscriptions", "Want", 40), ("Travel", "Want", 100), ("Gifts", "Want", 50),
         ("Emergency fund", "Save", 300), ("Retirement", "Save", 200), ("Savings goals", "Save", 100),
         ("Extra debt payment", "Save", 0), ("Other", "Want", 0),
-    ]
+    ] + [(None, None, None)] * 10  # your own categories: type a name, pick a type
     first, last = 12, 12 + len(rows) - 1
     dv = DataValidation(type="list", formula1='"Need,Want,Save"', allow_blank=True)
     ws.add_data_validation(dv)
@@ -173,6 +211,22 @@ def monthly_budget() -> None:
     ws.conditional_formatting.add("I12:J13", CellIsRule(operator="greaterThan", formula=["$H12"], fill=over))
     ws["G16"].value = "Over in Needs or Wants? That's where to look first."
     ws["G16"].font = Font(italic=True, size=10, color="5A5F75")
+    ws.auto_filter.ref = f"A11:E{last}"
+    cats = Reference(ws, min_col=7, min_row=12, max_row=14)
+    donut = DoughnutChart()
+    donut.add_data(Reference(ws, min_col=9, min_row=11, max_row=14), titles_from_data=True)
+    donut.set_categories(cats)
+    donut.dataLabels = DataLabelList()
+    donut.dataLabels.showPercent = True
+    donut.holeSize = 55
+    chart_style(donut, "Your plan by bucket", 12, 8)
+    ws.add_chart(donut, "G18")
+    bars = BarChart()
+    bars.type = "col"
+    bars.add_data(Reference(ws, min_col=8, max_col=10, min_row=11, max_row=14), titles_from_data=True)
+    bars.set_categories(cats)
+    chart_style(bars, "Target, planned and actual", 16, 8)
+    ws.add_chart(bars, "G35")
     protect(ws)
     wb.save(OUT / "monthly-budget.xlsx")
 
@@ -185,7 +239,7 @@ def debt_payoff() -> None:
     brand(ws, "Debt payoff", "List each debt. Pay every minimum, then put extra on rank 1: highest rate first saves the most; smallest balance first wins fastest.", 8)
     header(ws, 5, ["Debt", "Balance", "Rate (APR %)", "Minimum a month", "Interest a month", "Months at minimum", "Highest rate first", "Smallest balance first"])
     sample = [("Credit card A", 4000, 24, 120), ("Credit card B", 1000, 15, 30), ("Car loan", 8000, 7, 250)]
-    first, last = 6, 25
+    first, last = 6, 13
     for r in range(first, last + 1):
         name, bal, apr, mn = sample[r - first] if r - first < len(sample) else (None, None, None, None)
         cell(ws, r, 1, name)
@@ -206,6 +260,14 @@ def debt_payoff() -> None:
     cell(ws, s + 3, 1, "Monthly debt budget", edit=False, bold=True)
     cell(ws, s + 3, 2, f"=B{s + 1}+B{s + 2}", MONEY, edit=False, bold=True)
     ws.cell(row=s + 5, column=1, value="Rank 1 gets the extra. When it's paid off, its minimum and the extra move to rank 2.").font = Font(italic=True, size=10, color="5A5F75")
+    ws.auto_filter.ref = f"A5:H{last}"
+    chart = BarChart()
+    chart.type = "col"
+    chart.add_data(Reference(ws, min_col=2, min_row=5, max_row=last), titles_from_data=True)
+    chart.set_categories(Reference(ws, min_col=1, min_row=first, max_row=last))
+    chart_style(chart, "What you owe on each debt", 22, 9)
+    chart.legend = None
+    ws.add_chart(chart, "J5")
     protect(ws)
     wb.save(OUT / "debt-payoff.xlsx")
 
@@ -224,7 +286,7 @@ def bills_calendar() -> None:
     for dvx in (paid, yn, day):
         ws.add_data_validation(dvx)
     sample = [("Rent", 1200, 1, "No"), ("Electric", 90, 15, "Yes"), ("Phone", 60, 20, "Yes"), ("Car insurance", 110, 25, "Yes"), ("Internet", 55, 28, "Yes")]
-    first, last = 6, 30
+    first, last = 6, 25
     for r in range(first, last + 1):
         name, amt, d, ap = sample[r - first] if r - first < len(sample) else (None, None, None, None)
         cell(ws, r, 1, name)
@@ -240,6 +302,14 @@ def bills_calendar() -> None:
     cell(ws, t + 1, 2, f'=SUMIF(D{first}:D{last},"Yes",B{first}:B{last})', MONEY, edit=False, bold=True)
     green = PatternFill("solid", fgColor="DDF5E5")
     ws.conditional_formatting.add(f"E{first}:P{last}", CellIsRule(operator="equal", formula=['"Paid"'], fill=green))
+    ws.auto_filter.ref = f"A5:P{last}"
+    chart = BarChart()
+    chart.type = "col"
+    chart.add_data(Reference(ws, min_col=2, min_row=5, max_row=last), titles_from_data=True)
+    chart.set_categories(Reference(ws, min_col=1, min_row=first, max_row=last))
+    chart_style(chart, "What each bill costs a month", 30, 9)
+    chart.legend = None
+    ws.add_chart(chart, f"A{t + 3}")
     protect(ws)
     wb.save(OUT / "bills-calendar.xlsx")
 
@@ -255,7 +325,7 @@ def savings_goals() -> None:
 
     year = date.today().year
     sample = [("Emergency fund", 3000, 800, date(year + 1, 6, 1)), ("Holiday", 1500, 300, date(year + 1, 8, 1)), ("New laptop", 1200, 200, date(year + 1, 3, 1))]
-    first, last = 6, 20
+    first, last = 6, 15
     for r in range(first, last + 1):
         name, tgt, saved, when = sample[r - first] if r - first < len(sample) else (None, None, None, None)
         cell(ws, r, 1, name)
@@ -269,6 +339,13 @@ def savings_goals() -> None:
     t = last + 2
     cell(ws, t, 1, "Set aside each month, all goals", edit=False, bold=True)
     cell(ws, t, 6, f"=SUM(F{first}:F{last})", MONEY, edit=False, bold=True)
+    ws.auto_filter.ref = f"A5:G{last}"
+    chart = BarChart()
+    chart.type = "col"
+    chart.add_data(Reference(ws, min_col=2, max_col=3, min_row=5, max_row=last), titles_from_data=True)
+    chart.set_categories(Reference(ws, min_col=1, min_row=first, max_row=last))
+    chart_style(chart, "Target and saved so far", 22, 9)
+    ws.add_chart(chart, "I5")
     protect(ws)
     wb.save(OUT / "savings-goals.xlsx")
 
@@ -306,6 +383,14 @@ def split_bills() -> None:
         who.add(cell(ws, r, 4, payer))
     ws["F12"].value = "Settle up: people with a minus pay people with a plus."
     ws["F12"].font = Font(italic=True, size=10, color="5A5F75")
+    ws.auto_filter.ref = "A5:D60"
+    chart = BarChart()
+    chart.type = "col"
+    chart.add_data(Reference(ws, min_col=9, min_row=5, max_row=pl), titles_from_data=True)
+    chart.set_categories(Reference(ws, min_col=6, min_row=pf, max_row=pl))
+    chart_style(chart, "Who's owed (above 0) and who owes (below)", 14, 8)
+    chart.legend = None
+    ws.add_chart(chart, "F14")
     protect(ws)
     wb.save(OUT / "split-bills.xlsx")
 
