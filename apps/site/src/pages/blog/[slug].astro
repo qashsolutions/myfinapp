@@ -1,0 +1,132 @@
+---
+import BlogHero from "../../components/blog/BlogHero.astro";
+import Icon from "../../components/visuals/Icon.astro";
+import Base from "../../layouts/Base.astro";
+import { type BlogPost, POSTS } from "../../data/blog.ts";
+import { NAME } from "../../data/site.ts";
+
+export function getStaticPaths() {
+  return POSTS.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props as { post: BlogPost };
+const when = new Date(`${post.date}T12:00:00Z`).toLocaleDateString("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const url = `https://qash.solutions/blog/${post.slug}`;
+---
+
+<Base
+  title={post.title}
+  searchTitle={`${post.searchTitle} · ${NAME}`}
+  description={`${post.hook} ${post.dek}`}
+  ogType="article"
+  image={{ src: `/blog/${post.slug}.jpg`, alt: post.title }}
+  schema={{
+    "@type": "Article",
+    headline: post.title,
+    description: post.dek,
+    datePublished: post.date,
+    url,
+    image: `https://qash.solutions/blog/${post.slug}.jpg`,
+    author: { "@type": "Organization", name: "Qash Solutions Inc." },
+    publisher: { "@type": "Organization", name: "Qash Solutions Inc." },
+  }}
+>
+  <article class="bl-post">
+    <a class="bl-back" href="/blog">← All posts</a>
+    <p class="lp-pill">Blog · {post.minutes} min read</p>
+    <h1 class="bl-post__title">{post.title}</h1>
+    <p class="bl-post__hook">{post.hook}</p>
+    <p class="bl-post__date">{when}</p>
+    <BlogHero kind={post.hero} label={post.title} />
+
+    <aside class="bl-story" aria-label="A made-up story">
+      <span class="bl-story__avatar" aria-hidden="true">{post.story[0].split(" ")[0][0]}</span>
+      <div>
+        <p class="bl-story__label">A made-up story. A common one.</p>
+        {post.story.map((line) => <p>{line}</p>)}
+      </div>
+    </aside>
+
+    <h2>Sound familiar?</h2>
+    <ul class="bl-pains">
+      {
+        post.pains.map((pain) => (
+          <li>
+            <span class="bl-pains__icon"><Icon name={pain.icon} /></span>
+            {pain.text}
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2>Your options</h2>
+    <p class="bl-sub">One size doesn't fit all. Here's what each way gives and costs.</p>
+    <ol class="bl-opts">
+      {
+        post.options.map((o, i) => (
+          <li class="bl-opt">
+            <span class="bl-opt__n" aria-hidden="true">{i + 1}</span>
+            <strong class="bl-opt__name">{o.name}</strong>
+            <p class="bl-opt__row bl-opt__row--pro"><Icon name="check" /><span><b>Pros:</b> {o.pros}</span></p>
+            <p class="bl-opt__row bl-opt__row--con"><Icon name="cancel" /><span><b>Cons:</b> {o.cons}</span></p>
+            <p class="bl-opt__row bl-opt__row--fit"><Icon name="people" /><span><b>Fits:</b> {o.fits}</span></p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h2>Which one fits you?</h2>
+    <ul class="bl-paths">
+      {
+        post.paths.map((p) => (
+          <li>
+            <span class="bl-paths__when">{p.when}</span>
+            <svg class="bl-paths__arrow" viewBox="0 0 48 24" aria-hidden="true">
+              <path d="M2 12 H38" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6" />
+              <path d="M32 5 L42 12 L32 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="bl-paths__then">{p.way}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      post.chart ? (
+        <figure class="bl-chart">
+          <figcaption>{post.chart.title}</figcaption>
+          {post.chart.bars.map((bar) => {
+            const max = Math.max(...(post.chart?.bars ?? []).map((x) => x.value));
+            const pct = Math.round((bar.value / max) * 100);
+            return (
+              <div class="bl-chart__row">
+                <span class="bl-chart__label">{bar.label}</span>
+                <svg class="bl-chart__bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                  <rect width="100" height="10" rx="5" fill="var(--c-line)" />
+                  <rect width={pct} height="10" rx="5" class={`bl-chart__fill bl-chart__fill--${bar.tone}`} />
+                </svg>
+                <span class="bl-chart__value">{bar.text}</span>
+              </div>
+            );
+          })}
+          <p class="bl-chart__note">{post.chart.note}</p>
+        </figure>
+      ) : null
+    }
+
+    <h2>Do this next</h2>
+    <ol class="bl-steps">{post.steps.map((s) => <li>{s}</li>)}</ol>
+
+    <div class="bl-cta">
+      <p class="bl-cta__tool"><a href={post.tool.href}>{post.tool.label} →</a></p>
+      <p>{post.tool.line}</p>
+      <p class="bl-cta__kicker">{post.kicker} <a href="/how-it-works">See how {NAME} works</a></p>
+    </div>
+
+    <p class="bl-note">Education, not financial advice. Rules and offers change; check with your lender or school.</p>
+  </article>
+</Base>
