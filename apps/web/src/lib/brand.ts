@@ -6,8 +6,10 @@ export const TAGLINE =
   "Personal budgeting and fiscal prudence for everyone. Privacy first, zero AI, no ads ever.";
 
 /** The public website (chunk 1W). Terms and privacy open there as web pages. */
+// `?.`: vite.config.ts loads this file (through pwa/manifest.ts) before Vite defines
+// import.meta.env, so it must read as unset there.
 export const SITE_URL =
-  (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://qash.solutions";
+  (import.meta.env?.VITE_SITE_URL as string | undefined) ?? "https://qash.solutions";
 export const TERMS_URL = `${SITE_URL}/terms`;
 export const PRIVACY_URL = `${SITE_URL}/privacy`;
 
