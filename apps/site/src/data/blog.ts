@@ -30,7 +30,7 @@ export interface BlogPost {
   pains: Array<{ icon: "clock" | "money" | "maze" | "stack" | "heart" | "car"; text: string }>;
   options: BlogOption[];
   /** Which one fits you: a situation (with age, income or credit) and the way it points to. */
-  paths: Array<{ when: string; then: string }>;
+  paths: Array<{ when: string; way: string }>;
   /** A drawn chart under the options, when the post has numbers. */
   chart?: {
     title: string;
@@ -91,11 +91,11 @@ export const POSTS: BlogPost[] = [
     paths: [
       {
         when: "Early 20s, little savings",
-        then: "Build your cushion first. Then pay for one thing.",
+        way: "Build your cushion first. Then pay for one thing.",
       },
-      { when: "Steady pay, no debt", then: "Give a set amount each year. Write it down." },
-      { when: "The aid offer leaves a gap", then: "Fill only the gap." },
-      { when: "Asked to cosign", then: "Only if you could repay all of it." },
+      { when: "Steady pay, no debt", way: "Give a set amount each year. Write it down." },
+      { when: "The aid offer leaves a gap", way: "Fill only the gap." },
+      { when: "Asked to cosign", way: "Only if you could repay all of it." },
     ],
     steps: [
       "Have your sibling file the FAFSA, even if your parents earn too much for grants. It opens up federal loans and many scholarships.",
@@ -156,10 +156,10 @@ export const POSTS: BlogPost[] = [
       },
     ],
     paths: [
-      { when: "Taking 6+ credits a term", then: "Ask your lender to pause payments." },
-      { when: "Entry-level pay, 1–2 classes", then: "Ask for a lower payment for a while." },
-      { when: "Classes required for a grad program", then: "Ask about federal loans for them." },
-      { when: "Working full time", then: "Pay as you go, with your job's tuition help." },
+      { when: "Taking 6+ credits a term", way: "Ask your lender to pause payments." },
+      { when: "Entry-level pay, 1–2 classes", way: "Ask for a lower payment for a while." },
+      { when: "Classes required for a grad program", way: "Ask about federal loans for them." },
+      { when: "Working full time", way: "Pay as you go, with your job's tuition help." },
     ],
     steps: [
       "Call your lender. Ask about pausing for school and about hardship plans.",
@@ -220,10 +220,10 @@ export const POSTS: BlogPost[] = [
       },
     ],
     paths: [
-      { when: "Want to pay the least", then: "Highest rate first." },
-      { when: "Need a win to stay motivated", then: "Smallest balance first." },
-      { when: "Good credit, can clear it in a year or so", then: "A 0% balance transfer." },
-      { when: "Starting out or thin credit", then: "Either method. Transfers are harder to get." },
+      { when: "Want to pay the least", way: "Highest rate first." },
+      { when: "Need a win to stay motivated", way: "Smallest balance first." },
+      { when: "Good credit, can clear it in a year or so", way: "A 0% balance transfer." },
+      { when: "Starting out or thin credit", way: "Either method. Transfers are harder to get." },
     ],
     chart: {
       title: "Jordan's $5,000, three ways",
