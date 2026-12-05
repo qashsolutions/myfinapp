@@ -547,7 +547,7 @@ export function readySession(overrides: Partial<SessionInfo> = {}): SessionInfo 
 
 /** The tester agreement as the server builds it (consent_text.tester_terms). */
 export const FAKE_TESTER_CONSENT = {
-  version: "t-2026-12-01",
+  version: "t-2026-12-05",
   points: [
     { text: "This is an early test of Qash.", icon: "term", head: "Early test" },
     { text: "Free for 31 days. No card needed.", icon: "price", head: "Free" },

@@ -28,7 +28,7 @@ export const FAQ: Array<{ q: string; a: string[] }> = [
       "Our servers hold only what the service needs. That's your account, plan and challenge percentages. Also a minimal alert schedule.",
       "With backup on, we keep an encrypted copy. We cannot read it.",
       "Connected links through Plaid, read-only and secure. Your device gets only the last 4 digits. We never keep account numbers or transactions.",
-      "We keep only an encrypted access token.",
+      "We keep an encrypted token. Also the bank's name.",
       "The full list is in the privacy policy.",
     ],
   },
@@ -36,7 +36,7 @@ export const FAQ: Array<{ q: string; a: string[] }> = [
     q: "What does the encrypted backup actually encrypt?",
     a: [
       "Your accounts, entries, categories, budgets and jars. Also goals, bills, debts and settings.",
-      "Some things never leave their device. That's statement files, receipt photos and card details. Each device works out its own figures.",
+      "Some things aren't in the backup. That's statement files, receipt photos and card details. Each device works out its own figures.",
       "The key is made on your device. We store copies locked by your recovery key. Your passkey can lock one too, where supported.",
       "Lose both, and the backup can't be restored.",
     ],
@@ -80,7 +80,7 @@ export const FAQ: Array<{ q: string; a: string[] }> = [
     a: [
       "Credit or debit cards from a US bank. Visa, Mastercard, Amex or Discover. Or a US bank account.",
       "Type your card in. Or use Apple Pay, Google Pay or Link.",
-      "Cards from other countries are declined. Bank payments take up to 4 business days. Your plan starts once it clears.",
+      "Foreign cards get a full refund. Bank payments take up to 4 business days. Your plan starts once it clears.",
       "Payments go through Stripe. We never see your card or bank details.",
     ],
   },
@@ -108,7 +108,8 @@ export const FAQ: Array<{ q: string; a: string[] }> = [
     a: [
       "Yes. Your plan ends at once. The app shows the amount before you confirm.",
       "Yearly plan? Used months cost the monthly price. This month counts as used.",
-      "The rest comes back to your card. Any credit comes back too. Stripe keeps its card fee: 2.9% + 30¢.",
+      "The rest comes back to your card. Any credit comes back too.",
+      "Stripe keeps its fee. Cards: 2.9% + 30¢. Bank payments: 0.8%, at most $5.",
       "First bank payment still clearing? You get all of it back.",
     ],
   },

@@ -19,7 +19,7 @@ const PRIVACY = `privacy@${DOMAIN}`;
       "We send email codes, security alerts and, if you choose, push notifications with fixed generic wording. We never sell or share your data, and we set no advertising cookies.",
       "If you link a bank or card (Connected only), Plaid reads your transactions and card details read-only and they pass through our server to your device. We keep only what keeps the connection working (an encrypted access token, Plaid's identifier for it and the bank's name), never the transactions or your bank login. Disconnect any time and the token is revoked.",
       "You can export everything from the app and delete your account in the app (Me → Delete account) or from this site. Deletion completes within " + DELETION_DAYS + " days.",
-      "Cookies: this website sets none. The app sets one cookie that keeps you signed in and keeps your data in your browser's storage on your device. Neither tracks you or shows ads, so there is nothing to accept or opt out of, and a Global Privacy Control signal changes nothing because we never sell or share data.",
+      "Cookies: this website sets none. The app sets two cookies, both for signing in, and keeps your data in your browser's storage on your device. Neither tracks you or shows ads, so there is nothing to accept or opt out of, and a Global Privacy Control signal changes nothing because we never sell or share data.",
       `Questions: ${PRIVACY}.`,
     ]}
     sections={[
@@ -81,7 +81,14 @@ const PRIVACY = `privacy@${DOMAIN}`;
             "A security log: sign-ins, failed sign-in attempts and security changes (for example, a new passkey or an export), with the time and a keyed hash of the network address. It never contains financial information.",
             "A request to sign in with your phone: the requesting browser and system (for example “Chrome on Mac”) and a keyed hash of its network, so your phone can show what is asking and warn when it is on a different network. It expires after 2 minutes and is deleted within 2 days.",
           ],
-          "This website collects nothing: no cookies, no analytics, no tracking.",
+          [
+            "Split bills: an encrypted copy of each group's bills that we can't open, a keyed hash of each email address invited, invite and bill dates, and any disputes or reports with their reason. An invite is emailed to the address you enter, who may not use Qash.",
+            "Feedback you send from the app: emailed to our team with your words, email, name, the screen you were on, your device and your plan. It is not stored on our servers.",
+            "If you are in a household: the partner you choose who can let you back in if you lose every passkey.",
+            "Your choices in a challenge's What helped, and a history of your plan (started, switched, cancelled, ended).",
+            "Tester passes: the email address an admin invited.",
+          ],
+          "This website collects nothing, no cookies, no analytics and no tracking, except the email you type on the Delete account page.",
         ],
       },
       {
@@ -120,12 +127,12 @@ const PRIVACY = `privacy@${DOMAIN}`;
           "We use these service providers. Each receives only what its job needs and is bound by its terms to protect it:",
           [
             "Amazon Web Services (United States): hosting, the database, encrypted backup storage, and sending email.",
-            "Stripe: payments and subscription billing.",
+            "Stripe: payments and subscription billing. After a payment is disputed and lost, or flagged as fraud, the card or bank account is added to Stripe's block list so it can't buy again.",
             "Plaid: bank and card linking, only if you link an account.",
             "Apple, Google, Mozilla and Microsoft push services: delivering push notifications, only if you turn them on. They receive fixed generic wording, never amounts or names.",
             "ImprovMX: forwarding email you send to our addresses, such as support or privacy, to our inbox.",
           ],
-          "Other people see only what you choose to share: members of a challenge see your display name and percentage; a household partner sees the jars you share with them and, if you turn it on, your month totals.",
+          "Other people see only what you choose to share: members of a challenge see your display name and percentage; members of a split group see your display name and the bills and payments in that group; a household partner sees the jars you share with them and, if you turn it on, your month totals.",
           "We disclose information if the law requires it, and only what is required. If Qash Solutions Inc. is ever reorganised, merged or sold, this policy continues to apply to your information and we will tell you before anything changes.",
         ],
       },
@@ -135,7 +142,7 @@ const PRIVACY = `privacy@${DOMAIN}`;
         text: [
           [
             "This website sets no cookies and loads nothing from other companies.",
-            "The app sets one cookie that keeps you signed in. It is secure and cannot be read by scripts.",
+            "The app sets two cookies, both for signing in: one keeps you signed in, one is used only while you sign in with your phone. They are secure and cannot be read by scripts.",
             "The app keeps your data in your browser's storage on your device, and remembers display choices (such as dark mode) there.",
           ],
           "None of these track you or show ads, so there is nothing to accept or opt out of. Because we never sell or share data, a Global Privacy Control signal changes nothing.",
@@ -152,7 +159,7 @@ const PRIVACY = `privacy@${DOMAIN}`;
             "After a payment dispute decided in your favour, or a payment refunded because the card's bank flagged it as possibly not yours: a keyed pseudonym of your email inbox (not the address itself) so it can't buy a plan again, also after your account is deleted, until we lift it.",
             "\"Before you subscribe\" agreements: what you were shown and ticked before paying, the plan, price and time, keyed pseudonyms of your email and IP address, and Stripe's reference for the customer that paid: 7 years, also after your account is deleted (for payment disputes and tax records).",
             "Signed-in devices: shown to you for 30 days after a session ends; session records are deleted with your account.",
-            "Encrypted backups: the three newest are kept and older ones deleted automatically; all of them are deleted when you turn backup off or delete your account.",
+            "Encrypted backups: the three newest, and the newest from each of the 7 days before, are kept and older ones deleted automatically; all of them are deleted when you turn backup off or delete your account.",
             "Plaid access tokens: until you disconnect, delete your account, or 60 days pass without you opening the app; then revoked at Plaid and deleted.",
             "Linked transactions and card details: never kept on our servers.",
             "Security log: 13 months, then deleted automatically.",

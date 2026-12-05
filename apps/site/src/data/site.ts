@@ -25,7 +25,7 @@ export const API_URL = import.meta.env.PUBLIC_API_URL ?? APP_URL;
 export const INSTALL_URL = `${APP_URL}/install`;
 export const SUPPORT_EMAIL = `support@${DOMAIN}`;
 export const SECURITY_EMAIL = `security@${DOMAIN}`;
-export const LEGAL_UPDATED = "October 15, 2026";
+export const LEGAL_UPDATED = "December 5, 2026";
 export const DELETION_DAYS = "30"; // STACKD_DELETION_GRACE_DAYS in the API
 
 /** The header: the product, nothing else (owner, October 15, 2026), plus What if, the site's

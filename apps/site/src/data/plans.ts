@@ -33,7 +33,6 @@ export const PLANS: Plan[] = [
   {
     key: "private",
     name: "Private",
-    tag: "Most popular",
     trialDays: 3,
     monthlyCents: 300,
     yearlyCents: 2000,

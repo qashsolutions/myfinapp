@@ -85,7 +85,7 @@ describe("Plans & billing", () => {
     const api = installFakeApi({ session: readySession(), billing: freeBilling() });
     const fake = globalThis.fetch;
     const words = {
-      version: "2026-11-29",
+      version: "2026-12-05",
       points: [
         { icon: "price", text: "Words only the server wrote." },
         { icon: null, text: "A second line, also the server's." },
@@ -179,7 +179,7 @@ describe("Plans & billing", () => {
     const priv = screen.getByRole("article", { name: "Private" });
     expect(priv).toHaveTextContent("$20.00 a year");
     expect(priv).toHaveTextContent("$1.67 a month, billed yearly");
-    expect(priv).toHaveTextContent("Most popular");
+    expect(priv).not.toHaveTextContent("Most popular"); // nothing backs it yet (December 5, 2026)
     expect(screen.getByRole("article", { name: "Connected" })).toHaveTextContent(
       "$65.00 a year$5.42 a month, billed yearly",
     );
@@ -219,7 +219,7 @@ describe("Plans & billing", () => {
       plan: "private",
       interval: "yearly",
       consent: {
-        version: "2026-11-29",
+        version: "2026-12-05",
         lines: [
           "$20.00 today, then every year.",
           "Renews automatically each year until you cancel.",
@@ -736,7 +736,7 @@ describe("Plans & billing", () => {
     expect(
       screen.queryByRole("button", { name: "Become a Founding member" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/Before your term ends/)).toBeInTheDocument();
+    expect(screen.getByText(/Pick a plan before your term ends/)).toBeInTheDocument();
   });
 
   it("Free caps jars at 2: a third is refused, and after a downgrade the newest extra is read-only", async () => {
