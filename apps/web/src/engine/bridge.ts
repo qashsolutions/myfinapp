@@ -482,6 +482,20 @@ export interface BudgetPace {
   items: Array<{ category_id: string; level_bps: number; spent_bps: number | null }>;
 }
 
+export interface RolloverMonth {
+  month: string;
+  carried_in_cents: number;
+  available_cents: number;
+  left_cents: number;
+}
+
+/** budget.rollover (December 5, 2026): what's left of each month carries into the next. */
+export async function budgetRollover(
+  months: Array<{ month: string; planned_cents: number; spent_cents: number }>,
+): Promise<{ months: RolloverMonth[]; carry_out_cents: number }> {
+  return engine.call("budget.rollover", { months });
+}
+
 /** budget.pace: the highest level of its plan each line's spending reached this month. */
 export async function budgetPace(
   month: string,

@@ -39,9 +39,13 @@ export function readAlertOff(value: unknown): string[] {
 }
 
 /** The lines the alert schedule reads: every pace line but the ones turned off. */
-export function alertLines(summary: BudgetSummary, off: readonly string[]): BudgetPaceLine[] {
+export function alertLines(
+  summary: BudgetSummary,
+  off: readonly string[],
+  carried?: ReadonlyMap<string, number>,
+): BudgetPaceLine[] {
   const skip = new Set(off);
-  return paceLines(summary).filter((l) => !skip.has(l.category_id));
+  return paceLines(summary, carried).filter((l) => !skip.has(l.category_id));
 }
 
 /** The level a line's marker sits at and "Close" starts from, in bps: the person's own "Tell
@@ -68,13 +72,22 @@ export function paceMarks(
   return { scaleBps, marks: levelBps < PLAN_BPS ? [level, plan] : [plan, level] };
 }
 
-export function paceLines(summary: BudgetSummary): BudgetPaceLine[] {
+/**
+ * `carried`: what a rolling line brought in from last month (`budget.rollover`, December 5,
+ * 2026); its plan here is the plan plus that, the same for the words and the alert.
+ */
+export function paceLines(
+  summary: BudgetSummary,
+  carried?: ReadonlyMap<string, number>,
+): BudgetPaceLine[] {
   if (summary.method === "zero_based") {
+    const plan = (c: { category_id: string; planned_cents: number | null }) =>
+      (c.planned_cents ?? 0) + (carried?.get(c.category_id) ?? 0);
     return summary.categories
-      .filter((c) => c.planned_cents !== null && c.planned_cents > 0 && c.bucket !== "save")
+      .filter((c) => plan(c) > 0 && c.bucket !== "save")
       .map((c) => ({
         category_id: c.category_id,
-        planned_cents: c.planned_cents ?? 0,
+        planned_cents: plan(c),
         spent_cents: c.spent_cents,
       }));
   }
@@ -107,6 +120,7 @@ export function useBudgetPace(
   summary: BudgetSummary | null,
   asOf: string,
   thresholdPct: number | null = null,
+  carried?: ReadonlyMap<string, number>,
 ): Map<string, PaceWord> | null {
   const [words, setWords] = useState<Map<string, PaceWord> | null>(null);
   useEffect(() => {
@@ -115,7 +129,7 @@ export function useBudgetPace(
       return;
     }
     let alive = true;
-    const lines = paceLines(summary);
+    const lines = paceLines(summary, carried);
     void budgetPace(summary.start.slice(0, 7), asOf, lines, alertLevels(thresholdPct))
       .then((pace) => {
         if (!alive) return;
@@ -134,6 +148,6 @@ export function useBudgetPace(
     return () => {
       alive = false;
     };
-  }, [summary, asOf, thresholdPct]);
+  }, [summary, asOf, thresholdPct, carried]);
   return words;
 }

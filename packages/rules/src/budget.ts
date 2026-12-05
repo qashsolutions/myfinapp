@@ -416,3 +416,48 @@ export function suggest(
     short_after_cents: remaining,
   };
 }
+
+export interface RolloverMonth {
+  month: string;
+  carried_in_cents: number;
+  available_cents: number;
+  left_cents: number;
+}
+
+function monthIndex(value: unknown): number {
+  if (typeof value !== "string" || !MONTH.test(value)) throw new RuleError("invalid_date");
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5));
+  if (month < 1 || month > 12 || year < 1) throw new RuleError("invalid_date");
+  return year * 12 + month - 1;
+}
+
+/** Budget rollover (docs/spec.md): what's left of a month carries into the next; over never does. */
+export function rollover(months: unknown): { months: RolloverMonth[]; carry_out_cents: number } {
+  if (!Array.isArray(months)) throw new RuleError("invalid_months");
+  const out: RolloverMonth[] = [];
+  let carried = 0;
+  let previous: number | null = null;
+  let left = 0;
+  for (const item of months) {
+    if (typeof item !== "object" || item === null || Array.isArray(item))
+      throw new RuleError("invalid_months");
+    const m = item as Record<string, unknown>;
+    const index = monthIndex(m.month);
+    const planned = assertInt(m.planned_cents);
+    const spent = assertInt(m.spent_cents);
+    if (planned < 0) throw new RuleError("invalid_amount");
+    if (previous !== null && index !== previous + 1) throw new RuleError("months_not_consecutive");
+    if (previous !== null) carried = Math.max(0, left);
+    previous = index;
+    const available = planned + carried;
+    left = available - spent;
+    out.push({
+      month: m.month as string,
+      carried_in_cents: carried,
+      available_cents: available,
+      left_cents: left,
+    });
+  }
+  return { months: out, carry_out_cents: out.length ? Math.max(0, left) : 0 };
+}

@@ -24,6 +24,7 @@ import {
   alertLines,
   readAlertOff,
 } from "../features/budget/pace.ts";
+import { rolloverCarry } from "../features/budget/rollover.ts";
 import { loadWatches, watchLineId, watchSpent } from "../features/watch/watches.ts";
 import { compareText } from "../lib/order.ts";
 import { backgroundApi, failureOf, type NotificationSettingsOut } from "./api.ts";
@@ -116,7 +117,16 @@ async function budgetItems(db: StackdDb, sources: ScheduleSources): Promise<Aler
   if (summary && summary.start.slice(0, 7) === month) {
     // A line the person turned off ("Don't alert me for this one") makes no item at all.
     const off = readAlertOff((await db.settings.get(ALERT_OFF_SETTING))?.value);
-    lines.push(...alertLines(summary, off));
+    // A rolling line's plan includes what it carried in (budget.rollover, December 5, 2026).
+    const carried =
+      summary.method === "zero_based"
+        ? await rolloverCarry(
+            db,
+            month,
+            new Map((await db.categories.toArray()).map((c) => [c.id, c])),
+          )
+        : undefined;
+    lines.push(...alertLines(summary, off, carried));
   }
   // Watches (December 5, 2026) ride the same alert at the same levels, with or without a
   // budget; each goes by `watch:<id>`, so only its 16-letter tag reaches the schedule.
