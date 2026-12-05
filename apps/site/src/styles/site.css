@@ -159,9 +159,75 @@ p {
 }
 
 /* The header's Open the app button: smaller than the page buttons, same white on accent. */
-.nav .button {
+.nav .button,
+.header__small .button {
   padding: 8px 16px;
   font-size: 0.875rem;
+}
+
+/* Below 960px (December 5, 2026): the links fold into a menu and the tagline is left out, so
+   the header stays one line. A <details> opens it, since the site runs no inline script. */
+.header__small {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+.menu {
+  position: relative;
+}
+.menu summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu[open] summary {
+  outline: 2px solid var(--c-a1);
+}
+.menu__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 20;
+  display: grid;
+  min-width: 200px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--c-card);
+  box-shadow:
+    var(--shadow-card),
+    0 12px 32px rgb(0 0 0 / 0.12);
+}
+.menu__list a {
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--c-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.menu__list a:hover {
+  background: var(--c-bg);
+}
+.menu__list a[aria-current="page"] {
+  color: var(--c-link);
+}
+@media (max-width: 959px) {
+  .header .nav,
+  .header .tagline {
+    display: none;
+  }
+  .header__small {
+    display: flex;
+  }
 }
 
 .hero {
