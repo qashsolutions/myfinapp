@@ -13,6 +13,7 @@ import { formatCents, formatMonth, todayIso } from "../../lib/format.ts";
 import { cardText } from "../../moments/catalog.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { MonthPicker } from "../money/MonthPicker.tsx";
+import { WatchBudgetCard } from "../watch/WatchCards.tsx";
 import { AdjustBudgetAlerts } from "./BudgetAlertOptions.tsx";
 import { BudgetSetup } from "./BudgetSetup.tsx";
 import { paceLines, useBudgetPace } from "./pace.ts";
@@ -152,6 +153,7 @@ export function BudgetScreen() {
         {!view.budget && !isCurrentMonth ? (
           <MonthPicker start={view.bounds.start} onShift={shift} />
         ) : null}
+        {isCurrentMonth && !editing ? <WatchBudgetCard today={todayIso()} /> : null}
       </>
     );
   }
@@ -192,6 +194,7 @@ export function BudgetScreen() {
           />
         )
       ) : null}
+      {isCurrentMonth ? <WatchBudgetCard today={todayIso()} /> : null}
       {insight ? (
         <Card as="section" className="insight" aria-label={insight.title}>
           <h2 className="sk-card__title">{insight.title}</h2>
