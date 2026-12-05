@@ -28,6 +28,9 @@ import { useRangeTotals } from "../ranges/useSeries.ts";
 import { needsSorting } from "../review/review.ts";
 import { nextQuestion, questionText } from "../subscriptions/SubscriptionCheckCard.tsx";
 import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
+import "../flow/flow.css";
+import { FlowChart } from "../flow/FlowChart.tsx";
+import { useFlow } from "../flow/useFlow.ts";
 import { YearReviewInsight } from "../yearreview/YearReviewCards.tsx";
 import { BalanceRunway, BucketBars, InOutBars, InsightCard, Ring } from "./InsightCard.tsx";
 import { useSafeToSpend } from "./useSafeToSpend.ts";
@@ -42,6 +45,7 @@ import { useTopSpending } from "./useTopSpending.ts";
  */
 export const INSIGHT_CARDS = [
   ["money", "Money in & out", "This month in and out"],
+  ["flow", "Money flow", "Where every dollar went"],
   ["sorted", "Auto-sorted spending", "How much is sorted"],
   ["spending", "Biggest & most often", "Top amounts and merchants"],
   ["fixed", "Fixed vs flexible", "Bills against the rest, and what you keep"],
@@ -106,6 +110,7 @@ export function InsightsHub() {
   }, [spending.length, unsorted]);
 
   const totals = month.totals;
+  const flow = useFlow(totals, lookups?.categories);
   const upcomingBills = (bills ?? []).filter((s) => s.kind === "bill");
   const summary = budget.summary;
   const jars = (goals ?? []).filter((g) => g.kind === "save" && g.group_id === null);
@@ -113,6 +118,20 @@ export function InsightsHub() {
 
   const card = (id: InsightId) => {
     switch (id) {
+      case "flow":
+        return flow ? (
+          <InsightCard
+            title="Money flow"
+            to="/money"
+            word={flow.word}
+            line={flow.line}
+            next={
+              flow.acts[0] ? { lead: "Next", text: flow.acts[0].text, to: flow.acts[0].to } : null
+            }
+          >
+            <FlowChart flow={flow.flow} compact />
+          </InsightCard>
+        ) : null;
       case "money":
         return (
           <InsightCard

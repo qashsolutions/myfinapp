@@ -13,6 +13,7 @@ import { addMonths, monthViewAsOf } from "../../engine/bridge.ts";
 import { formatCents, todayIso } from "../../lib/format.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { FixedFlexibleMonthCard } from "../fixed/FixedFlexibleCard.tsx";
+import { FlowCard } from "../flow/FlowCard.tsx";
 import { ByAccount } from "../insights/ByAccount.tsx";
 import { MoreThanUsual } from "../insights/MoreThanUsual.tsx";
 import { RangeBars } from "../ranges/RangeBars.tsx";
@@ -36,6 +37,7 @@ import { useMonthTotals } from "./useMonthTotals.ts";
 /** The month view's cards; each person arranges their own (October 25, 2026). */
 export const MONEY_CARDS = [
   ["summary", "In, out and kept", "The month's totals"],
+  ["flow", "Money flow", "Where every dollar went"],
   ["weeks", "In vs out by week", "A bar per week"],
   ["fixed", "Fixed vs flexible", "Bills against the rest, and what you keep"],
   ["details", "Categories and transactions", "Where it went, entry by entry"],
@@ -127,6 +129,8 @@ export function MoneyScreen() {
             transferNote={transferNote}
           />
         );
+      case "flow":
+        return <FlowCard totals={view.totals} categories={lookups?.categories} />;
       case "weeks":
         return (
           <>

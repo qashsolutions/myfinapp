@@ -1,0 +1,75 @@
+.flow-box {
+  width: 100%;
+  overflow: hidden;
+}
+.flow {
+  display: block;
+}
+.flow__band {
+  fill-opacity: 0.28;
+}
+.flow__node {
+  fill-opacity: 1;
+}
+.flow__lead {
+  fill: none;
+  stroke: var(--c-sub);
+  stroke-width: 1;
+}
+.flow__label {
+  font: 700 var(--fs-small) var(--font-body);
+  fill: var(--c-ink);
+}
+.flow__amount {
+  font: 600 var(--fs-caption) var(--font-body);
+  fill: var(--c-sub);
+}
+.flow--in {
+  fill: var(--c-success);
+}
+.flow--a1 {
+  fill: var(--c-a1);
+}
+.flow--a2 {
+  fill: var(--c-a2);
+}
+.flow--a3 {
+  fill: var(--c-a3);
+}
+.flow--warning {
+  fill: var(--c-warning);
+}
+.flow--danger {
+  fill: var(--c-danger);
+}
+.flow--sub {
+  fill: var(--c-sub);
+}
+.flow--save,
+.flow--left {
+  fill: var(--c-success);
+}
+.flow-card__title {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--c-sub);
+}
+.flow-card__line {
+  margin: 0 0 8px;
+}
+/* Buttons in a card share one width: stacked on a phone, side by side from 600px. */
+.flow-card__acts {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.flow-card__acts > * {
+  text-align: center;
+}
+@media (min-width: 600px) {
+  .flow-card__acts {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+}
