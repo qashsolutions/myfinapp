@@ -167,7 +167,8 @@ describe("Money in & out", () => {
     const user = userEvent.setup();
     await seedOctober();
     await renderSignedIn("/money");
-    await screen.findByText("$412.00");
+    // The flow chart labels Left over with the same amount (December 5, 2026).
+    await screen.findAllByText("$412.00");
     await user.click(screen.getByRole("radio", { name: "Transactions" }));
     // Grouped by day, as the old Entries screen was (October 23, 2026).
     const list = screen.getByRole("region", { name: "Transactions" });
@@ -220,14 +221,15 @@ describe("Money in & out", () => {
     const user = userEvent.setup();
     await seedOctober();
     await renderSignedIn("/money");
-    await screen.findByText("$412.00");
+    // The flow chart labels Left over with the same amount (December 5, 2026).
+    await screen.findAllByText("$412.00");
     await user.click(screen.getByRole("button", { name: "Previous month" }));
     await screen.findByText("September 2026");
     await waitFor(() => expect(screen.getByText("+$1,000.00")).toBeInTheDocument());
     expect(screen.getByText(/No entries in August to compare/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next month" }));
     await screen.findByText("October 2026");
-    await waitFor(() => expect(screen.getByText("$412.00")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getAllByText("$412.00").length).toBeGreaterThan(0));
   });
 
   it("never steps past this month, so no range ends before it starts", async () => {
@@ -238,7 +240,7 @@ describe("Money in & out", () => {
     try {
       await seedOctober();
       await renderSignedIn("/money");
-      await screen.findByText("$412.00");
+      await screen.findAllByText("$412.00");
       expect(screen.getByRole("button", { name: "Next month" })).toBeDisabled();
       await user.click(screen.getByRole("button", { name: "Next month" }));
       expect(screen.getByText("October 2026")).toBeInTheDocument();
