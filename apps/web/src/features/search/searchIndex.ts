@@ -500,6 +500,7 @@ export const NOT_SEARCHABLE: Readonly<Record<string, string>> = {
   "/household/join": "opened from an invite link",
   "/tags/:tag": "one tag: found by searching the person's own data",
   "/entries/:id": "one entry: found by searching the person's own data",
+  "/entries/:id/items": "one entry's items: opened from that entry",
   "/entries": "old link; Your entries is the way",
   "/learn": "old link; Insights is the way",
   "/learn/:slug": "old link; Insights is the way",

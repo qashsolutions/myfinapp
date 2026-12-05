@@ -7,6 +7,7 @@ import { CategoriesScreen } from "../features/categories/CategoriesScreen.tsx";
 import { CreditHabitsScreen } from "../features/credit/CreditHabits.tsx";
 import { EmergencyScreen } from "../features/emergency/EmergencyScreen.tsx";
 import { AddEntrySheet } from "../features/entries/AddEntrySheet.tsx";
+import { ItemsScreen } from "../features/entries/ItemsScreen.tsx";
 import { TagDetail, TagsScreen } from "../features/entries/TagScreens.tsx";
 import { FirstLook } from "../features/firstlook/FirstLook.tsx";
 import { FixedFlexibleScreen } from "../features/fixed/FixedFlexibleScreen.tsx";
@@ -160,6 +161,7 @@ export function SignedInRoutes() {
           <Route path="milestones" element={<MilestonesScreen />} />
           <Route path="import" element={<ImportFlow />} />
           <Route path="entries/:id" element={<AddEntrySheet />} />
+          <Route path="entries/:id/items" element={<ItemsScreen />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

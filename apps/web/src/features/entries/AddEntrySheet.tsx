@@ -616,6 +616,14 @@ export function AddEntrySheet() {
                   onChange={setPaidBack}
                 />
               ) : null}
+              {existing && direction === "out" && !isTransfer && !existing.split_parent_id ? (
+                <Link
+                  className={buttonClass({ variant: "secondary", size: "sm" })}
+                  to={`/entries/${existing.id}/items`}
+                >
+                  Split by items
+                </Link>
+              ) : null}
               {existing && direction === "out" && !isTransfer ? (
                 <Toggle
                   label="Waiting for a refund"
