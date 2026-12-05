@@ -1,6 +1,8 @@
 import { formatCents } from "../../lib/format.ts";
 import { useBoxWidth } from "../../lib/useBoxWidth.ts";
 import { type Flow, labelSpots, layoutFlow } from "./flow.ts";
+import { LevelsChart } from "./LevelsChart.tsx";
+import type { Levels } from "./levels.ts";
 
 const LABEL_LEFT = 76;
 const LABEL_RIGHT = 150;
@@ -12,8 +14,27 @@ const GAP = 8;
  * The money-flow river: sources on the left, uses on the right, a band for each dollar's path.
  * Drawn one unit to one pixel (useBoxWidth) so its labels keep their size on any screen.
  */
-export function FlowChart({ flow, compact = false }: { flow: Flow; compact?: boolean }) {
+/** From this width the card draws three columns (In → buckets → categories). */
+export const LEVELS_MIN_WIDTH = 560;
+
+export function FlowChart({
+  flow,
+  compact = false,
+  levels = null,
+  shares = new Map(),
+}: {
+  flow: Flow;
+  compact?: boolean;
+  levels?: Levels | null;
+  shares?: ReadonlyMap<string, number>;
+}) {
   const [box, W] = useBoxWidth(320);
+  if (!compact && levels && W >= LEVELS_MIN_WIDTH)
+    return (
+      <div ref={box} className="flow-box">
+        <LevelsChart levels={levels} W={W} shares={shares} />
+      </div>
+    );
   const rows = Math.max(flow.uses.length, flow.sources.length);
   const H = compact ? 120 : Math.max(160, rows * 44);
   const top = 6;

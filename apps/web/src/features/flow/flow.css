@@ -73,3 +73,42 @@
     grid-auto-columns: 1fr;
   }
 }
+/* The month's tiles (December 5, 2026): two by two on a phone, four across from 600px. */
+.flow-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+@media (min-width: 600px) {
+  .flow-tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.flow-tile {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--c-bg);
+  text-align: center;
+}
+.flow-tile__value {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  font-variant-numeric: var(--numeric-data);
+}
+.flow-tile__value--in {
+  color: var(--c-success);
+}
+.flow-tile__value--out {
+  color: var(--c-danger);
+}
+.flow-tile__label {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--c-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
