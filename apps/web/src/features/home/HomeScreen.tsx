@@ -31,6 +31,7 @@ import { StorageCard } from "../pwa/StorageCard.tsx";
 import { RestoreOffer } from "../security/RestoreOffer.tsx";
 import { StreakHomeCard } from "../streaks/StreakHomeCard.tsx";
 import { SubCheckHomeCard } from "../subscriptions/SubscriptionCheckCard.tsx";
+import { WatchHomeCard } from "../watch/WatchCards.tsx";
 import { CustomizeHome } from "./CustomizeHome.tsx";
 import { DebtFreeCard } from "./DebtFreeCard.tsx";
 import { FoundCard } from "./FoundCard.tsx";
@@ -183,6 +184,7 @@ export function HomeScreen() {
     ),
     found: <FoundCard asOf={today} />,
     sub_check: <SubCheckHomeCard today={today} />,
+    watch: <WatchHomeCard today={today} />,
     owed: <OwedHomeCard />,
     month_review: <MonthReviewHomeCard today={today} />,
     where:

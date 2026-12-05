@@ -60,6 +60,8 @@ import { MilestonesScreen } from "../features/streaks/MilestonesScreen.tsx";
 import { PathScreen } from "../features/streaks/PathScreen.tsx";
 import { SubscriptionsScreen } from "../features/subscriptions/SubscriptionsScreen.tsx";
 import { SubscriptionWordsScreen } from "../features/subscriptions/SubscriptionWordsScreen.tsx";
+import { WatchEditor } from "../features/watch/WatchEditor.tsx";
+import { WatchScreen } from "../features/watch/WatchScreen.tsx";
 import { BuildYourOwn } from "../features/whatif/BuildYourOwn.tsx";
 import { WhatIfScreen } from "../features/whatif/WhatIfScreen.tsx";
 import { AppShell } from "./layout/AppShell.tsx";
@@ -105,6 +107,8 @@ export function SignedInRoutes() {
           <Route path="subscriptions" element={<SubscriptionsScreen />} />
           <Route path="credit-habits" element={<CreditHabitsScreen />} />
           <Route path="insights/later" element={<LaterScreen />} />
+          <Route path="watch" element={<WatchScreen />} />
+          <Route path="watch/new" element={<WatchEditor />} />
           <Route path="what-if" element={<WhatIfScreen />} />
           <Route path="what-if/plan" element={<BuildYourOwn />} />
           <Route path="month-review" element={<MonthReviewScreen />} />

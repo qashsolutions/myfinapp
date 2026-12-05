@@ -18,6 +18,7 @@ export const HOME_CARDS = [
   ["streak", "Streaks", "Your longest streak and the rest"],
   ["month_review", "Your month", "Last month at a glance, in week one"],
   ["budget", "Budget", "On track or over, and what's left"],
+  ["watch", "Watching", "What you watch against a monthly limit"],
   ["jars", "Jars", "Your top jars and their pace"],
   ["owed", "Split bills", "Who owes whom in your groups, if anyone"],
   ["challenge", "Challenge", "Your group challenge"],

@@ -29,6 +29,10 @@ export interface MatchSpec {
   words: string[];
   cents: number | null;
   merchant?: string;
+  /** One category's entries (a watch's See the entries). */
+  category?: string;
+  /** One tag's entries, matched ignoring case. */
+  tag?: string;
 }
 
 export interface DataResults {
@@ -73,6 +77,11 @@ export const merchantKey = (e: Entry) => plain(e.merchant).replace(/\s+/g, " ").
 /** Whether an entry matches a spec (shared by the sheet and the full list). */
 export function entryMatches(e: Entry, spec: MatchSpec): boolean {
   if (spec.merchant !== undefined) return merchantKey(e) === spec.merchant;
+  if (spec.category !== undefined) return e.category_id === spec.category;
+  if (spec.tag !== undefined) {
+    const tag = spec.tag.toLowerCase();
+    return (e.tags ?? []).some((t) => t.toLowerCase() === tag);
+  }
   if (spec.cents !== null && e.amount_cents === spec.cents) return true;
   if (spec.words.length === 0) return false;
   const text = `${e.merchant} ${e.clean_description} ${e.note ?? ""} ${(e.tags ?? []).map((t) => `#${t} ${t}`).join(" ")}`;

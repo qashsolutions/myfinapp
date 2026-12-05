@@ -8,10 +8,12 @@ import {
   type AlertInputs,
   alertsSchedule,
   alertsTag,
+  type BudgetPaceLine,
   type BudgetSummary,
   budgetPace,
   cardTrend,
   goalProgress,
+  monthBounds,
   type Projection,
   payInFull,
   type Upcoming,
@@ -22,6 +24,7 @@ import {
   alertLines,
   readAlertOff,
 } from "../features/budget/pace.ts";
+import { loadWatches, watchLineId, watchSpent } from "../features/watch/watches.ts";
 import { compareText } from "../lib/order.ts";
 import { backgroundApi, failureOf, type NotificationSettingsOut } from "./api.ts";
 import type { Goal, StackdDb } from "./db.ts";
@@ -105,14 +108,30 @@ async function tagSalt(db: StackdDb): Promise<string> {
  * name and every amount stay here (invariant 29).
  */
 async function budgetItems(db: StackdDb, sources: ScheduleSources): Promise<AlertInputs["budget"]> {
-  const summary = sources.budget;
   const pref = sources.prefs.budget_pace;
-  if (!summary || !pref?.enabled) return [];
-  const month = summary.start.slice(0, 7);
-  if (month !== sources.asOf.slice(0, 7)) return [];
-  // A line the person turned off ("Don't alert me for this one") makes no item at all.
-  const off = readAlertOff((await db.settings.get(ALERT_OFF_SETTING))?.value);
-  const lines = alertLines(summary, off);
+  if (!pref?.enabled) return [];
+  const month = sources.asOf.slice(0, 7);
+  const lines: BudgetPaceLine[] = [];
+  const summary = sources.budget;
+  if (summary && summary.start.slice(0, 7) === month) {
+    // A line the person turned off ("Don't alert me for this one") makes no item at all.
+    const off = readAlertOff((await db.settings.get(ALERT_OFF_SETTING))?.value);
+    lines.push(...alertLines(summary, off));
+  }
+  // Watches (December 5, 2026) ride the same alert at the same levels, with or without a
+  // budget; each goes by `watch:<id>`, so only its 16-letter tag reaches the schedule.
+  const watches = await loadWatches(db);
+  if (watches.length) {
+    const bounds = await monthBounds(sources.asOf);
+    const categories = new Map((await db.categories.toArray()).map((c) => [c.id, c]));
+    const spent = await watchSpent(db, watches, bounds.start, sources.asOf, categories);
+    for (const w of watches)
+      lines.push({
+        category_id: watchLineId(w),
+        planned_cents: w.limit_cents,
+        spent_cents: spent.get(w.id) ?? 0,
+      });
+  }
   if (!lines.length) return [];
   const pace = await budgetPace(month, sources.asOf, lines, alertLevels(pref.threshold));
   if (!pace.items.length) return [];
