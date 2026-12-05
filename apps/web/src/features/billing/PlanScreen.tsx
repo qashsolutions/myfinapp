@@ -522,13 +522,11 @@ export function PlanScreen() {
     name: string;
     value: string;
     features: string[];
-    popular?: boolean;
     note?: string;
   }> = [
     {
       key: "private",
       name: "Private",
-      popular: true,
       value: "Every account. Never linked. Fully private.",
       features: [
         "Unlimited statement accounts",
@@ -837,7 +835,7 @@ export function PlanScreen() {
         </Card>
       ) : founding ? (
         <Card>
-          <p>Before your term ends you'll choose a plan. Nothing is deleted either way.</p>
+          <p>Pick a plan before your term ends. Or download your data within 7 days.</p>
         </Card>
       ) : (
         <>
@@ -886,11 +884,7 @@ export function PlanScreen() {
                   <div className="plan-card">
                     <div className="plan-card__top">
                       <span className="plan-card__name">{p.name}</span>
-                      {current ? (
-                        <Chip tone="success">Current</Chip>
-                      ) : p.popular ? (
-                        <Chip tone="accent">Most popular</Chip>
-                      ) : null}
+                      {current ? <Chip tone="success">Current</Chip> : null}
                       {save > 0 ? <span className="plan-card__save">Save {save}%</span> : null}
                     </div>
                     {endsOn ? (

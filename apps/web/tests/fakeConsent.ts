@@ -12,7 +12,7 @@ type ConsentText = components["schemas"]["ConsentTextOut"];
 type Point = ConsentText["points"][number];
 type Interval = "monthly" | "yearly";
 
-export const FAKE_CONSENT_VERSION = "2026-11-29";
+export const FAKE_CONSENT_VERSION = "2026-12-05";
 
 const PRICES = {
   private: { monthly: 300, yearly: 2000 },
@@ -67,7 +67,7 @@ export function purchaseConsent(
       [
         { icon: "price", text: "$150.00 today, once. No renewal." },
         { icon: "term", text: "4 years of Connected, every feature." },
-        { icon: "cancel", text: "Before it ends, you pick a plan. Nothing is deleted." },
+        { icon: "cancel", text: "Pick a plan before it ends, or download within 7 days." },
         {
           icon: "refund",
           text: "Delete your account: we keep this month and refund the rest, less Stripe's fee.",

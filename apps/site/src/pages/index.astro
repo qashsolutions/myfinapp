@@ -94,7 +94,7 @@ const promises = [
   { icon: "noai", t: "No AI", d: "Your money is never sent to an AI." },
   { icon: "bank", t: "Read-only", d: "Qash can't move money. Not a cent, ever." },
   { icon: "cancel", t: "Cancel in the app", d: "No calls, no forms. Your plan runs until your paid time ends." },
-  { icon: "refund", t: "Unused months back", d: "Delete your account, get unused months refunded. Less the card fee." },
+  { icon: "refund", t: "Refund when you delete", d: "The unused part comes back, less Stripe's fee. Yearly plans pay the monthly price for months used." },
 ] as const;
 
 // Why we built it (owner, December 3, 2026). Each line true word for word: entries and
@@ -157,7 +157,7 @@ const always = [
       <ul class="lp-promise-chips" aria-label="Our promises">
         <li><Icon name="device" />Kept on your device</li>
         <li><Icon name="key" />Never your bank password</li>
-        <li><Icon name="refund" />Unused months refunded</li>
+        <li><Icon name="refund" />Refund when you delete</li>
       </ul>
       <ul class="lp-trust" aria-label="Works on">
         <li>iPhone</li>

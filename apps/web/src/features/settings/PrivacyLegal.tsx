@@ -32,10 +32,10 @@ export function PrivacyLegal() {
               bank's page.
             </li>
             <li>
-              Your money data on our servers. It all lives on this device. Linked transactions pass
-              through, never stored.
+              Readable money data on our servers. Backups are encrypted first. Linked transactions
+              are never stored.
             </li>
-            <li>Other members' amounts. Groups share percentages and display names only.</li>
+            <li>Other members' amounts in challenges. They share percentages and names only.</li>
             <li>Location or camera details from receipt photos. We strip them before saving.</li>
             <li>Anything for advertising. No ad trackers, no data sales.</li>
           </ul>

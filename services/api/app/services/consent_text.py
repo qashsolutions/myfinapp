@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # The "Before you subscribe" wording. Bump it whenever any line below changes; an app holding
 # an older version gets 409 consent_outdated and loads the terms again.
-CONSENT_VERSION = "2026-11-29"
+CONSENT_VERSION = "2026-12-05"
 
 # During a trial the first charge is on the trial-end day (owner decision, October 28, 2026),
 # through Stripe's trial or, closer than 49 hours, a billing cycle anchored on the trial end.
@@ -39,7 +39,7 @@ CANCEL_AGREEMENT = "I have read and understood these terms."
 
 # The tester agreement (owner decision, December 1, 2026; invariant 128): ticked once before a
 # tester pass starts. Bump TESTER_VERSION whenever a line below changes.
-TESTER_VERSION = "t-2026-12-01"
+TESTER_VERSION = "t-2026-12-05"
 TESTER_AGREEMENT = "I understand this is an early test."
 
 
@@ -165,7 +165,7 @@ def purchase(
                     f"{money(int(founding['one_time_cents']))} today, once. No renewal.", "price"
                 ),
                 Point(f"{int(founding['term_years'])} years of Connected, every feature.", "term"),
-                Point("Before it ends, you pick a plan. Nothing is deleted.", "cancel"),
+                Point("Pick a plan before it ends, or download within 7 days.", "cancel"),
                 Point(
                     "Delete your account: we keep this month and refund the rest, less Stripe's "
                     "fee.",
@@ -340,6 +340,7 @@ def tester_terms(*, days: int, grace_days: int) -> ConsentText:
             Point(
                 f"When it ends, you have {grace_days} days to download your data.", "cancel", "Ends"
             ),
+            Point("Then the account closes and linked banks disconnect.", "unlink", "Closes"),
         ],
         agreement=TESTER_AGREEMENT,
     )

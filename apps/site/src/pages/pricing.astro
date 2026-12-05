@@ -30,7 +30,7 @@ const terms = [
 const everyPlan = [
   { icon: "noai", t: "No AI", d: "Your money is never sent to an AI." },
   { icon: "nosell", t: "No ads, no analytics", d: "Nothing tracks you." },
-  { icon: "device", t: "We can't see your money", d: "It stays on your device. Backups are locked before they leave." },
+  { icon: "device", t: "We don't keep your money data", d: "It's stored on your device. Backups are locked before they leave." },
   { icon: "bank", t: "Read-only", d: "Qash can't move a cent." },
 ] as const;
 ---
@@ -57,7 +57,7 @@ const everyPlan = [
   <div class="pr-switch">
     <fieldset class="segmented pr-period" id="period">
       <legend class="sr-only">Billing period</legend>
-      <label><input type="radio" name="period" value="yearly" checked /> Yearly · save {saving}%</label>
+      <label><input type="radio" name="period" value="yearly" checked /> Yearly · save up to {saving}%</label>
       <label><input type="radio" name="period" value="monthly" /> Monthly</label>
     </fieldset>
   </div>

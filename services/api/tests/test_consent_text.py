@@ -24,7 +24,7 @@ from tests.test_billing_cancel import sub_row
 from tests.test_billing_change import FakeStripe as ChangeStripe
 from tests.test_billing_change import started_days_ago
 
-VERSION = "2026-11-29"
+VERSION = "2026-12-05"
 PAY_WITH = [
     "A card from a US bank (Visa, Mastercard, Amex, Discover) or a US bank account.",
     "Paid through Stripe. We never see your card or bank details.",
@@ -56,7 +56,7 @@ AGREE_MONTHLY = "I understand my plan renews every month until I cancel."
 FOUNDING = [
     "$150.00 today, once. No renewal.",
     "4 years of Connected, every feature.",
-    "Before it ends, you pick a plan. Nothing is deleted.",
+    "Pick a plan before it ends, or download within 7 days.",
     "Delete your account: we keep this month and refund the rest, less Stripe's fee.",
     *PAY_WITH,
 ]

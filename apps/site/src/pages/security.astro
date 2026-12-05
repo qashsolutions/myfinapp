@@ -8,14 +8,14 @@ import { SECURITY_EMAIL } from "../data/site.ts";
 // Visual first (owner, October 15, 2026): one icon and one line per promise. Every line matches
 // what the app and the server do (docs/security/); change the product and this page together.
 const promises = [
-  { icon: "device", t: "Stays on your device", d: "Transactions, statements and receipts stay on your device." },
+  { icon: "device", t: "Stored on your device", d: "Transactions, statements and receipts are stored on your device." },
   { icon: "lock", t: "Encrypted before it leaves", d: "Backups are locked on your device. We never have the key." },
   { icon: "fingerprint", t: "No passwords", d: "Use Face ID, Touch ID or a PIN. Or approve a computer from your phone. Passkeys can't be phished." },
   { icon: "bank", t: "Read-only bank links", d: "Connected links through Plaid. Nothing can ever move money." },
   { icon: "eyeoff", t: "We never see bank logins", d: "You sign in on your bank's own page." },
   { icon: "people", t: "Groups see percentages", d: "Never your amounts, never your email." },
   { icon: "bell", t: "Alerts you can't switch off", d: "We email you on every new sign-in. Also on passkey, export and email changes." },
-  { icon: "noai", t: "No AI services, no trackers", d: "Everything runs on your device. No ads, no analytics." },
+  { icon: "noai", t: "No AI services, no trackers", d: "Every calculation runs on your device. No ads, no analytics." },
 ] as const;
 
 const keep = [
@@ -25,6 +25,8 @@ const keep = [
   "Alert dates and types, never amounts",
   "Your backup, encrypted on your device",
   "On Connected: an encrypted bank token",
+  "A sign-in log, never amounts",
+  "Encrypted split and household data",
 ];
 const never = [
   "Bank passwords or logins",
@@ -52,7 +54,7 @@ const never = [
     <h2 id="what-we-hold" class="lp-h2">What our servers hold</h2>
     <div class="sec-split__cols">
       <div class="sec-list sec-list--keep">
-        <p class="sec-list__title"><span class="sec-list__mark"><SecIcon name="server" /></span>Only this</p>
+        <p class="sec-list__title"><span class="sec-list__mark"><SecIcon name="server" /></span>Mainly this</p>
         <ul>
           {keep.map((k) => <li><SecIcon name="check" /><span set:html={linkPlans(k)} /></li>)}
         </ul>
