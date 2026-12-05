@@ -257,6 +257,15 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "inbox",
+    label: "New entries",
+    section: "Money in & out",
+    line: "What the bank brought in, to tick",
+    path: "/inbox",
+    words: "inbox new entries review reviewed check transactions unreviewed duplicates odd",
+    kind: "place",
+  },
+  {
     id: "watch",
     label: "Watching",
     section: "Budget",

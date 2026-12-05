@@ -21,6 +21,7 @@ import { HomeScreen } from "../features/home/HomeScreen.tsx";
 import { HouseholdScreen } from "../features/household/HouseholdScreen.tsx";
 import { JoinHousehold } from "../features/household/JoinHousehold.tsx";
 import { ImportFlow } from "../features/imports/ImportFlow.tsx";
+import { InboxScreen } from "../features/inbox/InboxScreen.tsx";
 import { InsightsHub } from "../features/insights/InsightsHub.tsx";
 import { SpendingScreen } from "../features/insights/SpendingScreen.tsx";
 import { LaterScreen } from "../features/later/LaterScreen.tsx";
@@ -107,6 +108,7 @@ export function SignedInRoutes() {
           <Route path="subscriptions" element={<SubscriptionsScreen />} />
           <Route path="credit-habits" element={<CreditHabitsScreen />} />
           <Route path="insights/later" element={<LaterScreen />} />
+          <Route path="inbox" element={<InboxScreen />} />
           <Route path="watch" element={<WatchScreen />} />
           <Route path="watch/new" element={<WatchEditor />} />
           <Route path="what-if" element={<WhatIfScreen />} />

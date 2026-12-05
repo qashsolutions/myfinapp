@@ -23,6 +23,7 @@ export const HOME_CARDS = [
   ["owed", "Split bills", "Who owes whom in your groups, if anyone"],
   ["challenge", "Challenge", "Your group challenge"],
   ["found", "Found in your statements", "Bills and pay to confirm"],
+  ["inbox", "New entries", "What the bank brought in, to tick"],
   ["where", "Where it went", "Spending by category"],
   ["aside", "Set aside", "This month's saving"],
   ["rainy", "Rainy day funds", "Small jars for car, home and medical surprises"],
