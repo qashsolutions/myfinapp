@@ -37,8 +37,18 @@ export const NAV = [
   { href: "/what-if", label: "What if" },
   { href: "/split-bills", label: "Split bills" },
   { href: "/compare", label: "Compare" },
-  { href: "/blog", label: "Blog" },
 ];
+
+/** The header's last item, a menu that opens on hover, keyboard focus or tap (owner, December 5,
+ * 2026: templates and the calculator were only in the footer). */
+export const NAV_TOOLS = {
+  label: "Free tools",
+  items: [
+    { href: "/blog", label: "Blog" },
+    { href: "/templates", label: "Free templates" },
+    { href: "/debt-calculator", label: "Debt calculator" },
+  ],
+};
 
 /**
  * One footer for the website and the app's signed-out pages (owner, October 13, 2026: "the

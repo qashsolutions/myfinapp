@@ -11,7 +11,7 @@ import outfit400 from "@fontsource/outfit/files/outfit-latin-400-normal.woff2?ur
 import outfit500 from "@fontsource/outfit/files/outfit-latin-500-normal.woff2?url";
 import outfit600 from "@fontsource/outfit/files/outfit-latin-600-normal.woff2?url";
 import Logo from "../components/Logo.astro";
-import { APP_LIVE, APP_URL, COMPANY, FOOTER_LEGAL, FOOTER_PRODUCT, INSTALL_URL, NAME, NAV, TAGLINE } from "../data/site.ts";
+import { APP_LIVE, APP_URL, COMPANY, FOOTER_LEGAL, FOOTER_PRODUCT, INSTALL_URL, NAME, NAV, NAV_TOOLS, TAGLINE } from "../data/site.ts";
 
 interface Props {
   title: string;
@@ -36,6 +36,8 @@ const share = image ?? {
 };
 // With build.format "file" the pathname carries ".html"; links and the canonical never do.
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/\/$/, "") || "/";
+// Free tools reads as the current item on any of its pages, a blog post included.
+const inTools = NAV_TOOLS.items.some((item) => path === item.href || path.startsWith(`${item.href}/`));
 ---
 
 <!doctype html>
@@ -81,6 +83,21 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
             {item.label}
           </a>
         ))}
+        <div class="drop">
+          <button type="button" class="drop__btn" aria-haspopup="true" data-current={inTools ? "true" : undefined}>
+            {NAV_TOOLS.label}
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </svg>
+          </button>
+          <div class="drop__list">
+            {NAV_TOOLS.items.map((item) => (
+              <a href={item.href} aria-current={path === item.href ? "page" : undefined}>
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
         {APP_LIVE ? <a class="button" href={APP_URL}>Open the app</a> : <a class="button" href={INSTALL_URL}>Install the app</a>}
       </nav>
       <div class="header__small">
@@ -94,6 +111,12 @@ const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").
           <nav class="menu__list" aria-label="Menu">
             {NAV.map((item) => (
               <a href={item.href} aria-current={path === item.href ? "page" : undefined}>
+                {item.label}
+              </a>
+            ))}
+            <p class="menu__group">{NAV_TOOLS.label}</p>
+            {NAV_TOOLS.items.map((item) => (
+              <a class="menu__sub" href={item.href} aria-current={path === item.href ? "page" : undefined}>
                 {item.label}
               </a>
             ))}

@@ -158,6 +158,62 @@ p {
   cursor: default;
 }
 
+/* Free tools: a menu in the header that opens on hover, on keyboard focus, or on a tap (a tap
+   focuses the button). The list sits flush under the button so the pointer never leaves it. */
+.drop {
+  position: relative;
+}
+.drop__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.drop__btn[data-current="true"] {
+  color: var(--c-link);
+  font-weight: 600;
+}
+.drop__list {
+  display: none;
+  position: absolute;
+  left: -14px;
+  top: 100%;
+  z-index: 20;
+  min-width: 200px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--c-card);
+  box-shadow:
+    var(--shadow-card),
+    0 12px 32px rgb(0 0 0 / 0.12);
+}
+.drop:hover .drop__list,
+.drop:focus-within .drop__list {
+  display: grid;
+}
+.nav .drop__list a {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.nav .drop__list a:hover {
+  background: var(--c-bg);
+}
+.menu__group {
+  margin: 8px 14px 2px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--c-sub);
+}
+.menu__list a.menu__sub {
+  padding-left: 26px;
+}
+
 /* The header's Open the app button: smaller than the page buttons, same white on accent. */
 .nav .button,
 .header__small .button {
