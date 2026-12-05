@@ -65,6 +65,7 @@ import { WatchEditor } from "../features/watch/WatchEditor.tsx";
 import { WatchScreen } from "../features/watch/WatchScreen.tsx";
 import { BuildYourOwn } from "../features/whatif/BuildYourOwn.tsx";
 import { WhatIfScreen } from "../features/whatif/WhatIfScreen.tsx";
+import { YearReviewScreen } from "../features/yearreview/YearReviewScreen.tsx";
 import { AppShell } from "./layout/AppShell.tsx";
 import { NotFound } from "./NotYet.tsx";
 import { RequireAuth } from "./RequireAuth.tsx";
@@ -114,6 +115,7 @@ export function SignedInRoutes() {
           <Route path="what-if" element={<WhatIfScreen />} />
           <Route path="what-if/plan" element={<BuildYourOwn />} />
           <Route path="month-review" element={<MonthReviewScreen />} />
+          <Route path="year-review" element={<YearReviewScreen />} />
           <Route path="review" element={<ReviewScreen />} />
           <Route path="net-worth" element={<NetWorthScreen />} />
           <Route path="setup" element={<SetupHub />} />

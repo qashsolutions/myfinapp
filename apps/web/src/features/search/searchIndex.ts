@@ -257,6 +257,15 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "year-review",
+    label: "Your year",
+    section: "Insights",
+    line: "This year so far, and one change",
+    path: "/year-review",
+    words: "year review annual recap wrapped summary this year kept best month",
+    kind: "place",
+  },
+  {
     id: "inbox",
     label: "New entries",
     section: "Money in & out",
