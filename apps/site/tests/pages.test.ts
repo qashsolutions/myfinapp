@@ -115,11 +115,21 @@ describe.skipIf(!existsSync(dist))("the built site", () => {
     }
   });
 
-  it("no page links to the app until it opens (PUBLIC_APP_LIVE) except its install page, and the delete page posts only to the API", () => {
+  it("app links follow PUBLIC_APP_LIVE: closed, only the install page; open, every header opens the app; the delete page posts only to the API", () => {
+    // Open to everyone since December 5, 2026 (deploy.yml builds with PUBLIC_APP_LIVE=true).
+    const live = process.env.PUBLIC_APP_LIVE === "true";
     for (const name of REQUIRED.filter((n) => n.endsWith(".html"))) {
-      expect(page(name), name).not.toMatch(/href="https:\/\/app\.qash\.solutions(?!\/install")/);
-      // Every page offers the install page in its header (owner decision, October 19, 2026)
-      expect(page(name), name).toContain('href="https://app.qash.solutions/install"');
+      if (live) {
+        expect(page(name), name).toContain('href="https://app.qash.solutions">Open the app</a>');
+      } else {
+        expect(page(name), name).not.toMatch(/href="https:\/\/app\.qash\.solutions(?!\/install")/);
+        // Every page offers the install page in its header (owner decision, October 19, 2026)
+        expect(page(name), name).toContain('href="https://app.qash.solutions/install"');
+      }
+    }
+    if (live) {
+      expect(page("index.html")).toContain("Start your free trial");
+      expect(page("pricing.html")).toContain("Become a Founding member");
     }
     expect(page("index.html")).toContain('<link rel="canonical" href="https://qash.solutions/">');
     expect(page("pricing.html")).toContain(
