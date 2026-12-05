@@ -96,7 +96,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      - name: Build the app and the website (app links stay hidden until PUBLIC_APP_LIVE)
+      - name: Build the app and the website
+        # The website shows every app link (owner decision, December 5, 2026: open to everyone).
+        env:
+          PUBLIC_APP_LIVE: "true"
         run: pnpm turbo run build --filter=@stackd/web --filter=@stackd/site
 
       - name: Upload the app

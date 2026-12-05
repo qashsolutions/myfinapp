@@ -9,7 +9,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["GITHUB_SHA"],
+      "env": ["GITHUB_SHA", "PUBLIC_APP_LIVE"],
       "outputs": ["dist/**"]
     },
     "typecheck": {
