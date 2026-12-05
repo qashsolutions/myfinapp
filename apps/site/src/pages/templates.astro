@@ -12,46 +12,82 @@ import { NAME } from "../data/site.ts";
 const TEMPLATES = [
   {
     file: "monthly-budget",
+    group: "budget",
     t: "Monthly budget",
     d: "Plan each category, track what you spend, and see a 50/30/20 check.",
     cols: ["Category", "Type", "Planned", "Left"],
     tone: "a",
   },
   {
-    file: "debt-payoff",
-    t: "Debt payoff",
-    d: "List your debts. See interest, months to pay off, and which to pay first.",
-    cols: ["Debt", "Balance", "Rate", "Rank"],
-    tone: "gold",
-  },
-  {
     file: "bills-calendar",
+    group: "budget",
     t: "Bills calendar",
     d: "Every bill and its due day, with a Paid mark for each month.",
     cols: ["Bill", "Amount", "Due", "Paid"],
     tone: "green",
   },
   {
+    file: "split-bills",
+    group: "budget",
+    t: "Split bills with roommates",
+    d: "Shared costs, who paid, and who owes whom.",
+    cols: ["What", "Amount", "Paid by", "Balance"],
+    tone: "gold",
+  },
+  {
+    file: "debt-payoff",
+    group: "debt",
+    t: "Debt payoff",
+    d: "List your debts. See interest, months to pay off, and which to pay first.",
+    cols: ["Debt", "Balance", "Rate", "Rank"],
+    tone: "gold",
+  },
+  {
+    file: "emergency-fund",
+    group: "save",
+    t: "Emergency fund",
+    d: "See how many months you're covered, and when you'll reach 1, 3 and 6 months.",
+    cols: ["Mark", "Target", "Months", "Date"],
+    tone: "green",
+  },
+  {
     file: "savings-goals",
+    group: "save",
     t: "Savings goals",
     d: "Add a goal and a date. See what to set aside each month.",
     cols: ["Goal", "Target", "Saved", "Progress"],
     tone: "a",
   },
   {
-    file: "split-bills",
-    t: "Split bills with roommates",
-    d: "Shared costs, who paid, and who owes whom.",
-    cols: ["What", "Amount", "Paid by", "Balance"],
+    file: "net-worth",
+    group: "grow",
+    t: "Net worth tracker",
+    d: "What you own minus what you owe, month by month, with charts.",
+    cols: ["What", "Type", "Jan", "Feb"],
+    tone: "a",
+  },
+  {
+    file: "retirement-401k",
+    group: "grow",
+    t: "Retirement and 401(k) growth",
+    d: "Your savings by age at three rates you choose, and what to add for a goal. Plus: what will my money grow to?",
+    cols: ["Age", "Low", "Middle", "High"],
     tone: "gold",
   },
+] as const;
+
+const GROUPS = [
+  { id: "budget", t: "Budget and bills" },
+  { id: "debt", t: "Debt" },
+  { id: "save", t: "Savings" },
+  { id: "grow", t: "Growing your money" },
 ] as const;
 ---
 
 <Base
   title="Free templates"
   searchTitle={`Free budget templates for Excel and Google Sheets · ${NAME}`}
-  description="Free budget templates for Excel and Google Sheets: monthly budget with 50/30/20, debt payoff, bills calendar, savings goals and split bills. No sign-up."
+  description="Free templates for Excel and Google Sheets: monthly budget, bills, debt payoff, emergency fund, savings goals, net worth and retirement 401(k) growth. No sign-up."
   schema={{
     "@type": "ItemList",
     name: "Free budget templates",
@@ -72,24 +108,30 @@ const TEMPLATES = [
 >
   <PageHero title="Free budget" accent="templates." lede="For Excel and Google Sheets. No sign-up, nothing to install." />
 
-  <ul class="tp-grid">
-    {
-      TEMPLATES.map((t) => (
-        <li class="tp-card">
-          <SheetArt cols={[...t.cols]} tone={t.tone} />
-          <strong class="tp-card__t">{t.t}</strong>
-          <span class="tp-card__d">{t.d}</span>
-          <a class="button tp-card__get" href={`/templates/${t.file}.xlsx`} download>
-            <Icon name="export" /> Download for Excel
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    GROUPS.map((g) => (
+      <section class="tp-group" aria-labelledby={`tp-${g.id}`}>
+        <h2 class="tp-group__t" id={`tp-${g.id}`}>{g.t}</h2>
+        <ul class="tp-grid">
+          {TEMPLATES.filter((t) => t.group === g.id).map((t) => (
+            <li class="tp-card">
+              <SheetArt cols={[...t.cols]} tone={t.tone} />
+              <strong class="tp-card__t">{t.t}</strong>
+              <span class="tp-card__d">{t.d}</span>
+              <a class="button tp-card__get" href={`/templates/${t.file}.xlsx`} download>
+                <Icon name="export" /> Download for Excel
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
 
   <div class="tp-notes">
     <p><b>Google Sheets:</b> download the file, then in Sheets choose File → Import → Upload.</p>
     <p><b>Your numbers stay in your file.</b> Nothing is sent anywhere.</p>
+    <p><b>Growth sheets are an illustration, not advice.</b> Returns are not guaranteed. You choose the rates.</p>
   </div>
 
   <div class="bl-cta tp-cta">
