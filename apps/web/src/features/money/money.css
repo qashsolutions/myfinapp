@@ -161,3 +161,26 @@
   font-size: var(--fs-small);
   color: var(--c-sub);
 }
+/* The transactions summary (December 5, 2026). */
+.txn-summary__line {
+  margin: 0 0 8px;
+}
+.txn-summary__rows {
+  margin: 0 0 12px;
+}
+.txn-summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--c-line);
+}
+.txn-summary__row dt {
+  color: var(--c-sub);
+}
+.txn-summary__row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: var(--numeric-data);
+}
