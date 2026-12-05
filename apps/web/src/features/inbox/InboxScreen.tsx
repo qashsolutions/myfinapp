@@ -5,9 +5,10 @@ import { useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import { formatCents, formatDay } from "../../lib/format.ts";
+import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { setCounted } from "../entries/entryActions.ts";
 import { useLookups } from "../entries/useEntries.ts";
+import { RefundsCard } from "../refunds/RefundsCard.tsx";
 import { FLAG_TEXT, type InboxItem, markReviewed } from "./inbox.ts";
 import { useInbox } from "./useInbox.ts";
 
@@ -97,6 +98,7 @@ export function InboxScreen() {
   return (
     <>
       <ScreenHeader title="New entries" back="/" actions={null} />
+      <RefundsCard today={todayIso()} />
       {summary ? (
         <Card as="section" aria-label="New entries summary">
           <Word>{summary.word}</Word>

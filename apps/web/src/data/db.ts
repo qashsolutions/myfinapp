@@ -105,6 +105,11 @@ export interface Entry {
    */
   reviewed_at?: string;
   /**
+   * Waiting for a refund on this charge (owner, December 5, 2026): how much and since when (a
+   * date). Unindexed, so no Dexie version; cleared once the person says it came back.
+   */
+  refund_wait?: { cents: number; since: string } | null;
+  /**
    * December 1, 2026: pay from a month's last days the person said is for the next month counts
    * in that month (YYYY-MM). Not indexed, so no new Dexie version.
    */

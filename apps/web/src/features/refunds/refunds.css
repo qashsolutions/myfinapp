@@ -1,0 +1,33 @@
+.refund-line {
+  margin: 0 0 8px;
+}
+.refund-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+}
+.refund-row__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+.refund-row__state {
+  margin: 2px 0 0;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.refund-row__state--back {
+  color: var(--c-success);
+  font-weight: 600;
+}
+.refund-row__state--late {
+  color: var(--c-warning);
+  font-weight: 600;
+}
+/* Buttons in a card share one width (owner). */
+.refund-row__acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}

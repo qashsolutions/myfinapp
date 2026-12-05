@@ -1,4 +1,4 @@
-import type { Entry, StackdDb } from "../../data/db.ts";
+import type { Entry, RecurringSeries, StackdDb } from "../../data/db.ts";
 import { compareText } from "../../lib/order.ts";
 import { needsSorting } from "../review/review.ts";
 import { merchantKey } from "../search/dataSearch.ts";
@@ -13,7 +13,7 @@ import { merchantKey } from "../search/dataSearch.ts";
  */
 export const INBOX_SINCE = "inbox.since";
 
-export type InboxFlag = "duplicate" | "no_category" | "new_merchant";
+export type InboxFlag = "duplicate" | "no_category" | "new_merchant" | "price_up";
 
 export interface InboxItem {
   entry: Entry;
@@ -32,7 +32,18 @@ export async function inboxSince(db: StackdDb): Promise<string> {
 const broughtIn = (e: Entry) => e.source === "import" || e.source === "linked";
 
 /** Every entry waiting for a look, with its flags; flagged first, then newest. */
-export function inboxItems(all: Entry[], since: string): InboxItem[] {
+export function inboxItems(
+  all: Entry[],
+  since: string,
+  series: RecurringSeries[] = [],
+): InboxItem[] {
+  // A confirmed bill's usual amount by its payee (the bank text cleaned like a fingerprint):
+  // a charge above it costs more than usual (December 5, 2026; any rise, no threshold).
+  const usual = new Map(
+    series
+      .filter((s) => s.status === "confirmed" && s.kind === "bill")
+      .map((s) => [s.payee, s.expected_cents] as const),
+  );
   const waiting = all.filter(
     (e) =>
       broughtIn(e) && !e.reviewed_at && !e.split_parent_id && compareText(e.created_at, since) > 0,
@@ -65,6 +76,9 @@ export function inboxItems(all: Entry[], since: string): InboxItem[] {
     const m = merchantKey(e).toLowerCase();
     if (e.direction === "out" && !e.is_transfer && m && firstSeen.get(m)?.id === e.id)
       flags.push("new_merchant");
+    const expected = usual.get(e.clean_description);
+    if (e.direction === "out" && expected !== undefined && e.amount_cents > expected)
+      flags.push("price_up");
     return { entry: e, flags };
   });
   return items.sort(
@@ -87,4 +101,5 @@ export const FLAG_TEXT: Record<InboxFlag, string> = {
   duplicate: "Twice the same day?",
   no_category: "No category",
   new_merchant: "First time here",
+  price_up: "Costs more than usual",
 };

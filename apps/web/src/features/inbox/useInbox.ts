@@ -20,7 +20,14 @@ export function useInbox(): InboxItem[] | undefined {
     };
   }, [db]);
   return useLiveQuery(
-    async () => (since ? inboxItems(await db.entries.toArray(), since) : undefined),
+    async () =>
+      since
+        ? inboxItems(
+            await db.entries.toArray(),
+            since,
+            await db.recurring_series.where("status").equals("confirmed").toArray(),
+          )
+        : undefined,
     [db, since],
   );
 }

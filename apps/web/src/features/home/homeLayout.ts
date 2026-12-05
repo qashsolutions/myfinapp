@@ -24,6 +24,7 @@ export const HOME_CARDS = [
   ["challenge", "Challenge", "Your group challenge"],
   ["found", "Found in your statements", "Bills and pay to confirm"],
   ["inbox", "New entries", "What the bank brought in, to tick"],
+  ["refunds", "Refunds", "Refunds back, or late"],
   ["where", "Where it went", "Spending by category"],
   ["aside", "Set aside", "This month's saving"],
   ["rainy", "Rainy day funds", "Small jars for car, home and medical surprises"],

@@ -29,6 +29,7 @@ import { SavedLine } from "../money/SavedLine.tsx";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
 import { StorageCard } from "../pwa/StorageCard.tsx";
+import { RefundsCard } from "../refunds/RefundsCard.tsx";
 import { RestoreOffer } from "../security/RestoreOffer.tsx";
 import { StreakHomeCard } from "../streaks/StreakHomeCard.tsx";
 import { SubCheckHomeCard } from "../subscriptions/SubscriptionCheckCard.tsx";
@@ -187,6 +188,7 @@ export function HomeScreen() {
     sub_check: <SubCheckHomeCard today={today} />,
     watch: <WatchHomeCard today={today} />,
     inbox: <InboxHomeCard />,
+    refunds: <RefundsCard today={today} home />,
     owed: <OwedHomeCard />,
     month_review: <MonthReviewHomeCard today={today} />,
     where:

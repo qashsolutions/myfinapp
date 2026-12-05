@@ -23,13 +23,13 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     const before = cardTitles();
     expect(before.indexOf("Next 30 days")).toBeGreaterThan(-1);
 
-    // Next 30 days up to the top: it is 16th (Budget, Jars, Split bills and Challenge sit after
+    // Next 30 days up to the top: it is 17th (Budget, Jars, Split bills and Challenge sit after
     // Your month; Streaks after Set aside, November 19, 2026; At a glance after This month and
-    // Rainy day funds after Set aside, December 1, 2026; Watching after Budget and New entries
-    // after Found, December 5, 2026), fifteen moves up
-    for (let i = 0; i < 15; i++)
+    // Rainy day funds after Set aside, December 1, 2026; Watching after Budget, New entries and
+    // Refunds after Found, December 5, 2026), sixteen moves up
+    for (let i = 0; i < 16; i++)
       await user.click(within(sheet).getByRole("button", { name: "Move Next 30 days up" }));
-    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 21");
+    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 22");
 
     // Switch "Make Qash yours" off
     await user.click(within(sheet).getByRole("switch", { name: /Make Qash yours/ }));
