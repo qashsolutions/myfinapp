@@ -35,6 +35,7 @@ def test_two_job_loops_at_once_never_run_a_job_at_the_same_moment(
     calls: list = []
     names = (
         "dispatch_alerts",
+        "busy_check",
         "plan_lifecycle",
         "settle_deletions",
         "purge_deleted",

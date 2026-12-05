@@ -161,6 +161,17 @@ def plan_lifecycle() -> int:
     return 0
 
 
+def busy_check() -> int:
+    """Email the admins when 100 or more people use the app at once (every minute)."""
+    from app.db import get_session_factory
+    from app.jobs.busy_check import check
+
+    with get_session_factory()() as session:
+        count = check(session)
+    print(f"active now {count}")
+    return 0
+
+
 def settle_deletions() -> int:
     """End and refund plans Stripe still holds for deleted accounts (hourly; it was unreachable
     when they were deleted, October 25, 2026)."""
@@ -227,7 +238,7 @@ def jobs_loop(rounds: int | None = None, sleep=None, clock=None) -> int:
     done = 0
     while rounds is None or done < rounds:
         started = clock()
-        jobs = [dispatch_alerts] + [
+        jobs = [dispatch_alerts, busy_check] + [
             j for j in (*hourly, *daily) if due_at.get(j.__name__, 0.0) <= started
         ]
         for job in jobs:
