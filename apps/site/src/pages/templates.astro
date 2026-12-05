@@ -33,7 +33,15 @@ const TEMPLATES = [
     d: "Shared costs, who paid, and who owes whom.",
     cols: ["What", "Amount", "Paid by", "Balance"],
     tone: "gold",
+  },  {
+    file: "subscriptions-tracker",
+    group: "budget",
+    t: "Subscriptions tracker",
+    d: "Every subscription, its yearly cost and when it renews. See what cancelling saves.",
+    cols: ["Name", "Price", "Renews", "A year"],
+    tone: "a",
   },
+
   {
     file: "debt-payoff",
     group: "debt",
@@ -57,7 +65,15 @@ const TEMPLATES = [
     d: "Add a goal and a date. See what to set aside each month.",
     cols: ["Goal", "Target", "Saved", "Progress"],
     tone: "a",
+  },  {
+    file: "sinking-funds",
+    group: "save",
+    t: "Sinking funds",
+    d: "Bills that come once or twice a year. See what to set aside each month.",
+    cols: ["What", "Amount", "Due", "A month"],
+    tone: "gold",
   },
+
   {
     file: "net-worth",
     group: "grow",
@@ -73,7 +89,31 @@ const TEMPLATES = [
     d: "Your savings by age at three rates you choose, and what to add for a goal. Plus: what will my money grow to?",
     cols: ["Age", "Low", "Middle", "High"],
     tone: "gold",
+  },  {
+    file: "wealth-growth",
+    group: "grow",
+    t: "What will my money grow to?",
+    d: "A starting amount, a monthly add and a rate you pick. See what you put in and what it grew.",
+    cols: ["Year", "Put in", "Growth", "Balance"],
+    tone: "green",
   },
+  {
+    file: "spend-less",
+    group: "whatif",
+    t: "What if I spend less?",
+    d: "Spend a little less in a few categories. See what it adds up to in 1, 5 and 10 years.",
+    cols: ["Category", "Now", "Instead", "10 years"],
+    tone: "green",
+  },
+  {
+    file: "pay-off-debt-with-savings",
+    group: "whatif",
+    t: "What if I pay off debt with savings?",
+    d: "Use some savings on your highest-rate debt. See the interest saved and the new debt-free date.",
+    cols: ["Debt", "Rate", "Used", "Saved"],
+    tone: "gold",
+  },
+
 ] as const;
 
 const GROUPS = [
@@ -81,13 +121,14 @@ const GROUPS = [
   { id: "debt", t: "Debt" },
   { id: "save", t: "Savings" },
   { id: "grow", t: "Growing your money" },
+  { id: "whatif", t: "What if" },
 ] as const;
 ---
 
 <Base
   title="Free templates"
   searchTitle={`Free budget templates for Excel and Google Sheets · ${NAME}`}
-  description="Free templates for Excel and Google Sheets: monthly budget, bills, debt payoff, emergency fund, savings goals, net worth and retirement 401(k) growth. No sign-up."
+  description="Free templates for Excel and Google Sheets: budget, bills, subscriptions, debt payoff, emergency fund, sinking funds, net worth, 401(k) growth and what-if sheets. No sign-up."
   schema={{
     "@type": "ItemList",
     name: "Free budget templates",
