@@ -136,3 +136,16 @@
   flex-direction: column;
   gap: 4px;
 }
+/* Lower a bill (December 5, 2026). */
+.lower-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lower-steps,
+.lower-tips {
+  margin: 8px 0 16px;
+  padding-left: 22px;
+  line-height: 1.6;
+}
