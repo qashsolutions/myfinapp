@@ -21,7 +21,7 @@ import secrets
 from pathlib import Path
 
 from openpyxl import Workbook
-from openpyxl.chart import BarChart, DoughnutChart, Reference
+from openpyxl.chart import BarChart, DoughnutChart, LineChart, Reference, Series
 from openpyxl.chart.label import DataLabelList
 from openpyxl.chart.text import RichText
 from openpyxl.drawing.text import CharacterProperties, Paragraph, ParagraphProperties
@@ -394,9 +394,227 @@ def split_bills() -> None:
     protect(ws)
     wb.save(OUT / "split-bills.xlsx")
 
+NOTE = "An illustration, not advice. Returns are not guaranteed. The rates are examples: type your own."
+# Numbers reads any formula holding NA() or TEXT() as 0, so neither is used: an empty month is
+# "" (a zero-height column), and the growth tables step through the years to retirement.
+
+
+def note(ws, row: int, text: str, col: int = 1) -> None:
+    c = ws.cell(row=row, column=col, value=text)
+    c.font = Font(italic=True, size=10, color="5A5F75")
+
+
+def net_worth() -> None:
+    wb = book("Net worth tracker", "What you own minus what you owe, month by month")
+    ws = wb.active
+    ws.title = "Net worth"
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    widths(ws, [24, 13] + [12] * 12)
+    brand(ws, "Net worth tracker", "List what you own and what you owe. Type each balance once a month; type what you owe as a plain amount and pick Debt. Add your own rows.", 14)
+    header(ws, 5, ["What", "Type"] + months)
+    kinds = DataValidation(type="list", formula1='"Cash,Investments,Retirement,Home,Car,Other,Debt"', allow_blank=True)
+    ws.add_data_validation(kinds)
+    sample = [
+        ("Checking", "Cash", [2500, 2700, 2600]), ("Savings", "Cash", [6000, 6300, 6600]),
+        ("401(k)", "Retirement", [25000, 25600, 26100]), ("Brokerage", "Investments", [8000, 8150, 8400]),
+        ("Home", "Home", [300000, 300000, 300000]), ("Car", "Car", [12000, 11800, 11600]),
+        ("Mortgage", "Debt", [240000, 239400, 238800]), ("Car loan", "Debt", [7000, 6750, 6500]),
+        ("Credit card", "Debt", [1200, 900, 700]),
+    ]
+    first, last = 6, 35
+    for r in range(first, last + 1):
+        name, kind, vals = sample[r - first] if r - first < len(sample) else (None, None, [])
+        cell(ws, r, 1, name)
+        kinds.add(cell(ws, r, 2, kind))
+        for m in range(12):
+            cell(ws, r, 3 + m, vals[m] if m < len(vals) else None, '"$"#,##0')
+    t = last + 2
+    labels = [("You own", '<>Debt'), ("You owe", "Debt")]
+    for i, (label, crit) in enumerate(labels):
+        r = t + i
+        cell(ws, r, 1, label, edit=False, bold=True)
+        for m in range(12):
+            col = get_column_letter(3 + m)
+            cell(ws, r, 3 + m, f'=IF(COUNT({col}{first}:{col}{last})=0,"",SUMIFS({col}{first}:{col}{last},$B${first}:$B${last},"{crit}"))', '"$"#,##0', edit=False, bold=True)
+    nw = t + 2
+    cell(ws, nw, 1, "Net worth", edit=False, bold=True)
+    for m in range(12):
+        col = get_column_letter(3 + m)
+        cell(ws, nw, 3 + m, f'=IF({col}{t}="","",{col}{t}-{col}{t + 1})', '"$"#,##0', edit=False, bold=True)
+    ws.cell(row=nw, column=1).fill = PatternFill("solid", fgColor=SOFT)
+    ch = nw + 1
+    cell(ws, ch, 1, "Change since Jan", edit=False, bold=True)
+    for m in range(1, 12):
+        col = get_column_letter(3 + m)
+        cell(ws, ch, 3 + m, f'=IF(OR({col}{nw}="",$C${nw}=""),"",{col}{nw}-$C${nw})', '"$"#,##0;[Red]-"$"#,##0;"$"0', edit=False)
+    note(ws, ch + 2, "Months you haven't filled in stay empty on the charts. Rename the months to start anywhere.")
+    ws.auto_filter.ref = f"A5:N{last}"
+    line = BarChart()
+    line.type = "col"
+    line.series.append(Series(Reference(ws, min_col=3, max_col=14, min_row=nw), title="Net worth"))
+    line.set_categories(Reference(ws, min_col=3, max_col=14, min_row=5))
+    chart_style(line, "Your net worth each month", 22, 9)
+    line.y_axis.scaling.min = 0
+    line.legend = None
+    ws.add_chart(line, f"A{ch + 4}")
+    bars = BarChart()
+    bars.type = "col"
+    for i, (label, _) in enumerate(labels):
+        bars.series.append(Series(Reference(ws, min_col=3, max_col=14, min_row=t + i), title=label))
+    bars.set_categories(Reference(ws, min_col=3, max_col=14, min_row=5))
+    chart_style(bars, "What you own and what you owe", 22, 9)
+    ws.add_chart(bars, f"H{ch + 4}")
+    protect(ws)
+    wb.save(OUT / "net-worth.xlsx")
+
+
+def retirement() -> None:
+    wb = book("Retirement and 401(k) growth", "Savings by age at three rates, and what to add for a goal")
+    ws = wb.active
+    ws.title = "Retirement"
+    widths(ws, [34, 16, 16, 8, 16, 16, 16, 16])
+    brand(ws, "Retirement and 401(k) growth", "Type your numbers in the left column. The table shows your savings by age at a low, middle and high rate. " + NOTE, 8)
+    header(ws, 5, ["Your numbers", ""])
+    inputs = [
+        ("Your age today", 30, "0"), ("Age you'd like to retire", 67, "0"), ("Saved for retirement today", 25000, MONEY),
+        ("You add each month", 400, MONEY), ("Employer match (% of what you add)", 0.5, PCT),
+        ("Employer match limit a month (blank = none)", 250, MONEY),
+        ("Low rate a year (example)", 0.03, "0.0%"), ("Middle rate a year (example)", 0.05, "0.0%"),
+        ("High rate a year (example)", 0.07, "0.0%"), ("Goal at retirement (optional)", 1000000, MONEY),
+    ]
+    for i, (label, val, fmt) in enumerate(inputs):
+        r = 6 + i
+        cell(ws, r, 1, label, edit=False)
+        c = cell(ws, r, 2, val, fmt)
+        c.fill = PatternFill("solid", fgColor="FFF8E1")
+    # B6 age, B7 retire, B8 saved, B9 add, B10 match %, B11 cap, B12-14 rates, B15 goal
+    cell(ws, 17, 1, "Employer adds each month", edit=False, bold=True)
+    cell(ws, 17, 2, '=IF(B11="",B9*B10,MIN(B9*B10,B11))', MONEY, edit=False, bold=True)
+    cell(ws, 18, 1, "Total going in each month", edit=False, bold=True)
+    cell(ws, 18, 2, "=B9+B17", MONEY, edit=False, bold=True)
+    cell(ws, 19, 1, "Years to go", edit=False, bold=True)
+    cell(ws, 19, 2, "=MAX(0,B7-B6)", "0", edit=False, bold=True)
+    cell(ws, 21, 1, "At retirement, middle rate", edit=False, bold=True)
+    cell(ws, 21, 2, "=FV(B13/12,12*B19,-B18,-B8)", MONEY, edit=False, bold=True)
+    cell(ws, 22, 1, "At retirement, low and high rates", edit=False)
+    cell(ws, 22, 2, "=FV(B12/12,12*B19,-B18,-B8)", MONEY, edit=False)
+    cell(ws, 22, 3, "=FV(B14/12,12*B19,-B18,-B8)", MONEY, edit=False)
+    cell(ws, 23, 1, "To reach your goal, add a month (with match)", edit=False, bold=True)
+    cell(ws, 23, 2, '=IF(OR(B15="",B19=0),"",MAX(0,PMT(B13/12,12*B19,B8,-B15)))', MONEY, edit=False, bold=True)
+    cell(ws, 24, 1, "Goal reached at the middle rate?", edit=False, bold=True)
+    cell(ws, 24, 2, '=IF(B15="","",IF(B21>=B15,"Yes","Not yet"))', None, edit=False, bold=True)
+    note(ws, 26, NOTE)
+    note(ws, 27, "Rates are after fees and before inflation. Money is added monthly and grows monthly.")
+    header(ws, 5, ["Age", "Put in", "Low", "Middle", "High"], col=4)
+    first, last = 6, 26  # 20 even steps from today to retirement, whatever the years
+    for i, r in enumerate(range(first, last + 1)):
+        n = f"($B$19*{i}/20)"
+        cell(ws, r, 4, f"=$B$6+{n}", "0", edit=False)
+        cell(ws, r, 5, f"=$B$8+$B$18*12*{n}", '"$"#,##0', edit=False)
+        for j, rate in enumerate(["$B$12", "$B$13", "$B$14"]):
+            cell(ws, r, 6 + j, f"=FV({rate}/12,12*{n},-$B$18,-$B$8)", '"$"#,##0', edit=False)
+    note(ws, last + 2, "The table steps from today to your retirement age.", col=4)
+    line = LineChart()
+    line.add_data(Reference(ws, min_col=5, max_col=8, min_row=5, max_row=last), titles_from_data=True)
+    line.set_categories(Reference(ws, min_col=4, min_row=first, max_row=last))
+    chart_style(line, "Your savings by age", 18, 10)
+    line.x_axis.title = "Age"
+    ws.add_chart(line, "J5")
+    protect(ws)
+
+    g = wb.create_sheet("Grow my money")
+    widths(g, [30, 16, 3, 8, 16, 16, 16])
+    brand(g, "What will my money grow to?", "Type a starting amount, what you add each month, and a rate. See how much you put in and how much it grew. " + NOTE, 7)
+    header(g, 5, ["Your numbers", ""])
+    for i, (label, val, fmt) in enumerate([("Starting amount", 5000, MONEY), ("Add each month", 200, MONEY), ("Rate a year (example)", 0.05, "0.0%"), ("Years", 20, "0")]):
+        r = 6 + i
+        cell(g, r, 1, label, edit=False)
+        c = cell(g, r, 2, val, fmt)
+        c.fill = PatternFill("solid", fgColor="FFF8E1")
+    cell(g, 11, 1, "After those years", edit=False, bold=True)
+    cell(g, 11, 2, "=FV(B8/12,12*B9,-B7,-B6)", MONEY, edit=False, bold=True)
+    cell(g, 12, 1, "You put in", edit=False, bold=True)
+    cell(g, 12, 2, "=B6+B7*12*B9", MONEY, edit=False, bold=True)
+    cell(g, 13, 1, "It grew by", edit=False, bold=True)
+    cell(g, 13, 2, "=B11-B12", MONEY, edit=False, bold=True)
+    note(g, 15, NOTE)
+    header(g, 5, ["Year", "Put in", "Growth", "Balance"], col=4)
+    first, last = 6, 26  # 20 even steps over the years chosen
+    for i, r in enumerate(range(first, last + 1)):
+        n = f"($B$9*{i}/20)"
+        cell(g, r, 4, f"={n}", "0.#", edit=False)
+        cell(g, r, 5, f"=$B$6+$B$7*12*{n}", '"$"#,##0', edit=False)
+        cell(g, r, 7, f"=FV($B$8/12,12*{n},-$B$7,-$B$6)", '"$"#,##0', edit=False)
+        cell(g, r, 6, f"=G{r}-E{r}", '"$"#,##0', edit=False)
+    bars = BarChart()
+    bars.type = "col"
+    bars.grouping = "stacked"
+    bars.overlap = 100
+    bars.add_data(Reference(g, min_col=5, max_col=6, min_row=5, max_row=last), titles_from_data=True)
+    bars.set_categories(Reference(g, min_col=4, min_row=first, max_row=last))
+    chart_style(bars, "What you put in and what it grew", 18, 10)
+    g.add_chart(bars, "I5")
+    protect(g)
+    wb.save(OUT / "retirement-401k.xlsx")
+
+
+def emergency_fund() -> None:
+    wb = book("Emergency fund", "How many months you're covered, and when you'll reach each mark")
+    ws = wb.active
+    ws.title = "Emergency fund"
+    widths(ws, [26, 14, 3, 22, 14, 14, 16, 10])
+    brand(ws, "Emergency fund", "List what you must pay each month, what you've saved and what you save each month. See how long you're covered and when you'll reach each mark.", 8)
+    header(ws, 5, ["Must-pay each month", "Amount"])
+    sample = [("Rent or mortgage", 1200), ("Utilities", 150), ("Groceries", 400), ("Insurance", 120), ("Transport", 200), ("Phone", 60), ("Minimum debt payments", 150)]
+    first, last = 6, 20
+    for r in range(first, last + 1):
+        name, amt = sample[r - first] if r - first < len(sample) else (None, None)
+        cell(ws, r, 1, name)
+        cell(ws, r, 2, amt, MONEY)
+    cell(ws, 22, 1, "Essentials a month", edit=False, bold=True)
+    cell(ws, 22, 2, f"=SUM(B{first}:B{last})", MONEY, edit=False, bold=True)
+    cell(ws, 23, 1, "Saved so far", bold=True)
+    c = cell(ws, 23, 2, 2500, MONEY)
+    c.fill = PatternFill("solid", fgColor="FFF8E1")
+    cell(ws, 24, 1, "You save each month", bold=True)
+    c = cell(ws, 24, 2, 300, MONEY)
+    c.fill = PatternFill("solid", fgColor="FFF8E1")
+    cell(ws, 26, 1, "Months covered", edit=False, bold=True)
+    cell(ws, 26, 2, '=IF(B22=0,"",B23/B22)', "0.0", edit=False, bold=True)
+    header(ws, 5, ["Mark", "Target", "Still to save", "Months to go", "Reached by", "Done", "Saved toward it"], col=4)
+    marks = [("Starter fund", "=1000"), ("1 month", "=$B$22"), ("3 months", "=$B$22*3"), ("6 months", "=$B$22*6")]
+    for i, (label, target) in enumerate(marks):
+        r = 6 + i
+        cell(ws, r, 4, label)
+        cell(ws, r, 5, target, MONEY)
+        cell(ws, r, 6, f"=MAX(0,E{r}-$B$23)", MONEY, edit=False)
+        cell(ws, r, 7, f'=IF(F{r}=0,0,IF($B$24<=0,"Add a monthly amount",ROUNDUP(F{r}/$B$24,0)))', "0", edit=False)
+        cell(ws, r, 8, f'=IF(F{r}=0,"Done",IF(ISNUMBER(G{r}),EDATE(TODAY(),G{r}),""))', "mmm yyyy", edit=False)
+        cell(ws, r, 9, f'=IF(E{r}=0,"",MIN(1,$B$23/E{r}))', PCT, edit=False)
+        cell(ws, r, 10, f"=MIN($B$23,E{r})", MONEY, edit=False)
+    ws.column_dimensions["I"].width = 10
+    ws.column_dimensions["J"].width = 16
+    ws.conditional_formatting.add("I6:I9", DataBarRule(start_type="num", start_value=0, end_type="num", end_value=1, color="1E9E5A"))
+    note(ws, 11, "Most people start with $1,000, then build to 3 to 6 months of essentials.", col=4)
+    note(ws, 12, "Keep it somewhere easy to reach, like a savings account.", col=4)
+    chart = BarChart()
+    chart.type = "col"
+    chart.series.append(Series(Reference(ws, min_col=5, min_row=6, max_row=9), title="Target"))
+    chart.series.append(Series(Reference(ws, min_col=10, min_row=6, max_row=9), title="Saved"))
+    chart.set_categories(Reference(ws, min_col=4, min_row=6, max_row=9))
+    chart_style(chart, "Each mark, and what you've saved", 16, 8)
+    ws.add_chart(chart, "D14")
+    protect(ws)
+    wb.save(OUT / "emergency-fund.xlsx")
+
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for build in (monthly_budget, debt_payoff, bills_calendar, savings_goals, split_bills):
-        build()
+    import sys
+
+    builds = {f.__name__: f for f in (monthly_budget, debt_payoff, bills_calendar, savings_goals, split_bills, net_worth, retirement, emergency_fund)}
+    # Name some to build only those (each build makes a new random password, so a file changes
+    # whenever it is rebuilt); no names builds all.
+    for name in sys.argv[1:] or builds:
+        builds[name]()
     print("\n".join(sorted(p.name for p in OUT.glob("*.xlsx"))))

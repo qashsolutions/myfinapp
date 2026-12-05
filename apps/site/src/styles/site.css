@@ -4419,6 +4419,13 @@ a.lp-way:hover {
 }
 
 /* Free templates (December 5, 2026). */
+.tp-group {
+  margin-top: 30px;
+}
+.tp-group__t {
+  font-size: 1.25rem;
+  margin: 0 0 4px;
+}
 .tp-grid {
   list-style: none;
   padding: 0;
