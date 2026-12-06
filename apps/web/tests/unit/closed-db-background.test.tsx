@@ -58,7 +58,10 @@ async function closeWhileSaving(): Promise<unknown[]> {
   const onRejection = (reason: unknown) => escaped.push(reason);
   process.on("unhandledRejection", onRejection);
   try {
-    for (let i = 0; i < 200 && gate.asked === 0; i++) await ticks(1);
+    // Up to 5 seconds, not a count of turns: on a busy CI runner Net worth's reads took more
+    // than 200 turns to reach the engine and the test failed with nothing wrong (December 6, 2026).
+    const until = Date.now() + 5000;
+    while (gate.asked === 0 && Date.now() < until) await new Promise((r) => setTimeout(r, 10));
     expect(gate.asked).toBeGreaterThan(0);
     closeDb("u1");
     gate.release();
