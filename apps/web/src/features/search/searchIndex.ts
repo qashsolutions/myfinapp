@@ -257,6 +257,15 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "fee-check",
+    label: "What fees cost",
+    section: "Insights",
+    line: "An investment fee, in dollars by retirement",
+    path: "/fee-check",
+    words: "fee fees expense ratio advisory management fund 401k ira investment cost",
+    kind: "place",
+  },
+  {
     id: "year-review",
     label: "Your year",
     section: "Insights",

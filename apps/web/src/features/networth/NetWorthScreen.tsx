@@ -4,7 +4,7 @@ import "../insights/insights.css";
 
 import { addDays, iso, parseDate } from "@stackd/rules/dates";
 import { compareText } from "@stackd/rules/text";
-import { Button, Card, Chip, List, ListRow, Sheet, Toggle } from "@stackd/ui";
+import { Button, buttonClass, Card, Chip, List, ListRow, Sheet, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -410,6 +410,10 @@ export function NetWorthScreen() {
             }
           />
         ) : null}
+
+        <Link to="/fee-check" className={buttonClass({ variant: "secondary" })}>
+          What fees cost you
+        </Link>
 
         <section aria-labelledby={`${ids}-own`}>
           <h2 className="worth__h" id={`${ids}-own`}>
