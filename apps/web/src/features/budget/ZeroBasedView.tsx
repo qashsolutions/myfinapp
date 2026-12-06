@@ -1,6 +1,6 @@
 import "../entries/entries.css";
 
-import { Button, Card, ProgressBar, Sheet } from "@stackd/ui";
+import { Button, Card, ProgressBar, Sheet, Toggle } from "@stackd/ui";
 import { useId, useState } from "react";
 import { Word, wordTone } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
@@ -11,6 +11,7 @@ import { formatCents } from "../../lib/format.ts";
 import { showUndo } from "../entries/undoToast.ts";
 import { PaceBar } from "./PaceBar.tsx";
 import { CLOSE_BPS, type PaceWord } from "./pace.ts";
+import { setRollover } from "./rollover.ts";
 import {
   assignRest,
   fillFromLastMonth,
@@ -42,6 +43,8 @@ export function ZeroBasedView({
   pace = null,
   levelBps = CLOSE_BPS,
   alerting = () => false,
+  carried,
+  rollStarts = {},
 }: {
   summary: BudgetSummary;
   lines: BudgetLine[];
@@ -54,7 +57,12 @@ export function ZeroBasedView({
   levelBps?: number;
   /** Whether a line's alert is on (the alert is on and the line wasn't turned off). */
   alerting?: (lineId: string) => boolean;
+  /** What each rolling line carried in from last month (`budget.rollover`). */
+  carried?: ReadonlyMap<string, number>;
+  /** Rolling lines: category id → the month rollover started. */
+  rollStarts?: Record<string, string>;
 }) {
+  const month = summary.start.slice(0, 7);
   const { db } = useDb();
   const ids = useId();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -118,10 +126,14 @@ export function ZeroBasedView({
 
   function lineRow(line: BudgetLine) {
     const spent = spentFor.get(line.category_id) ?? 0;
-    const remaining = line.planned_cents - spent;
+    const carry = carried?.get(line.category_id) ?? 0;
+    // A rolling line's plan this month is its plan plus what it carried in.
+    const available = line.planned_cents + carry;
+    const remaining = available - spent;
     // Nothing planned isn't "over": it's a line still waiting for its job.
-    const unplanned = line.planned_cents === 0;
-    const over = !unplanned && spent > line.planned_cents;
+    const unplanned = available === 0;
+    const over = !unplanned && spent > available;
+    const rolling = rollStarts[line.category_id] !== undefined;
     const label = name(line);
     const word = pace?.get(line.category_id) ?? null;
     return (
@@ -144,25 +156,30 @@ export function ZeroBasedView({
           <div className={`zb-line__spent${over ? " zb-line__spent--over" : ""}`}>
             {unplanned
               ? `${formatCents(spent)} spent · nothing planned yet`
-              : `${formatCents(spent)} of ${formatCents(line.planned_cents)} · ${
+              : `${formatCents(spent)} of ${formatCents(available)} · ${
                   over ? `${formatCents(-remaining)} over` : `${formatCents(remaining)} left`
                 }`}
           </div>
-          {line.planned_cents > 0 ? (
+          {carry > 0 ? (
+            <div className="zb-line__carry">
+              Plan {formatCents(line.planned_cents)} + {formatCents(carry)} carried
+            </div>
+          ) : null}
+          {available > 0 ? (
             categories.get(line.category_id)?.bucket === "save" ? (
               <ProgressBar
-                fraction={spent / line.planned_cents}
+                fraction={spent / available}
                 label={`${label} spent of planned`}
-                valueText={`${formatCents(spent)} of ${formatCents(line.planned_cents)}`}
+                valueText={`${formatCents(spent)} of ${formatCents(available)}`}
               />
             ) : (
               <PaceBar
                 spentCents={spent}
-                plannedCents={line.planned_cents}
+                plannedCents={available}
                 levelBps={levelBps}
                 alerts={alerting(line.category_id)}
                 label={`${label} spent of planned`}
-                valueText={`${formatCents(spent)} of ${formatCents(line.planned_cents)}`}
+                valueText={`${formatCents(spent)} of ${formatCents(available)}`}
                 tone={over ? "warning" : undefined}
               />
             )
@@ -194,6 +211,15 @@ export function ZeroBasedView({
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           }}
         />
+        {line.planned_cents > 0 && categories.get(line.category_id)?.bucket !== "save" ? (
+          <Toggle
+            className="zb-line__roll"
+            checked={rolling}
+            label={`Carry what's left of ${label}`}
+            description="Leftover joins next month's plan."
+            onChange={(on) => void setRollover(db, line.category_id, on ? month : null)}
+          />
+        ) : null}
       </div>
     );
   }

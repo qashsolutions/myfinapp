@@ -31,6 +31,7 @@ import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
 import "../flow/flow.css";
 import { FlowChart } from "../flow/FlowChart.tsx";
 import { useFlow } from "../flow/useFlow.ts";
+import { YearReviewInsight } from "../yearreview/YearReviewCards.tsx";
 import { BalanceRunway, BucketBars, InOutBars, InsightCard, Ring } from "./InsightCard.tsx";
 import { useSafeToSpend } from "./useSafeToSpend.ts";
 import { useTopSpending } from "./useTopSpending.ts";
@@ -56,6 +57,7 @@ export const INSIGHT_CARDS = [
   ["credit", "Credit habits", "On-time payments and limit used"],
   ["whatif", "What if", "Move one thing, see what changes"],
   ["month_review", "Your month", "Last month, and one change to try"],
+  ["year", "Your year", "This year so far, and one change"],
 ] as const;
 type InsightId = (typeof INSIGHT_CARDS)[number][0];
 
@@ -385,6 +387,8 @@ export function InsightsHub() {
         return <CreditHabitsInsight asOf={asOf} title="Credit habits" />;
       case "month_review":
         return <MonthReviewInsight today={asOf} />;
+      case "year":
+        return <YearReviewInsight today={asOf} />;
       case "whatif":
         return (
           <InsightCard

@@ -31,6 +31,7 @@ import { MonthPicker } from "./MonthPicker.tsx";
 import { NextMoney } from "./NextMoney.tsx";
 import { RangeMoney } from "./RangeMoney.tsx";
 import { TransactionList } from "./TransactionList.tsx";
+import { TransactionSummary } from "./TransactionSummary.tsx";
 import { useMonthTotals } from "./useMonthTotals.ts";
 
 /** Money in & out (mockup F3Money): the month view, from Home's summary card and the top of Budget. */
@@ -221,6 +222,13 @@ export function MoneyScreen() {
                     Not counted ({notCounted.length})
                   </button>
                 ) : null}
+                <TransactionSummary
+                  entries={
+                    onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? [])
+                  }
+                  lookups={lookups}
+                  label={view.bounds?.start.slice(0, 7) ?? "month"}
+                />
                 <TransactionList
                   entries={
                     onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? [])

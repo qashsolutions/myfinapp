@@ -21,6 +21,7 @@ import { EntryRow } from "../entries/EntryList.tsx";
 import { useLookups, useRecentEntries } from "../entries/useEntries.ts";
 import { shortfallLine } from "../forecast/ForecastScreen.tsx";
 import { RainyDayCard } from "../goals/RainyDay.tsx";
+import { InboxHomeCard } from "../inbox/InboxHomeCard.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
 import { keptOf, spentOf } from "../money/kept.ts";
@@ -28,6 +29,7 @@ import { SavedLine } from "../money/SavedLine.tsx";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
 import { StorageCard } from "../pwa/StorageCard.tsx";
+import { RefundsCard } from "../refunds/RefundsCard.tsx";
 import { RestoreOffer } from "../security/RestoreOffer.tsx";
 import { StreakHomeCard } from "../streaks/StreakHomeCard.tsx";
 import { SubCheckHomeCard } from "../subscriptions/SubscriptionCheckCard.tsx";
@@ -185,6 +187,8 @@ export function HomeScreen() {
     found: <FoundCard asOf={today} />,
     sub_check: <SubCheckHomeCard today={today} />,
     watch: <WatchHomeCard today={today} />,
+    inbox: <InboxHomeCard />,
+    refunds: <RefundsCard today={today} home />,
     owed: <OwedHomeCard />,
     month_review: <MonthReviewHomeCard today={today} />,
     where:

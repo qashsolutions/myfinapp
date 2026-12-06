@@ -1,0 +1,52 @@
+.inbox-line {
+  margin: 0 0 12px;
+}
+.inbox-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--c-line);
+}
+.inbox-row:first-of-type {
+  border-top: 0;
+}
+.inbox-row__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+.inbox-row__amount--in {
+  color: var(--c-success);
+}
+.inbox-row__meta {
+  margin: 2px 0 0;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.inbox-row__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.inbox-flag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  background: var(--c-pending-bg);
+  color: var(--c-pending-text);
+}
+/* Buttons in a card share one width (owner): two a row on a phone, all in one from 600px. */
+.inbox-row__acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (min-width: 600px) {
+  .inbox-row__acts {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+}

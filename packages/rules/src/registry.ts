@@ -254,6 +254,10 @@ const BARE: Record<string, Rule> = {
     ]);
     return { ...budget.pace(month, as_of, lines, levels_bps) };
   },
+  "budget.rollover": (input) => {
+    const { months } = args(input, ["months"]);
+    return { ...budget.rollover(months) };
+  },
   "goals.progress": (input) => {
     const { goal, events, as_of } = args(input, ["goal", "events", "as_of"]);
     return { ...goals.progress(goal, events, as_of) };

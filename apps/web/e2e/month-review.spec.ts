@@ -73,7 +73,7 @@ test("@phone the month review shows last month over plan and opens What if with 
   await page.getByRole("button", { name: "Read file" }).click();
   await page.getByRole("button", { name: "Looks right" }).click();
   await page.getByRole("button", { name: "Import 3 transactions" }).click();
-  await expect(page.getByText("ACME PAYROLL")).toBeVisible();
+  await expect(page.getByText("ACME PAYROLL").first()).toBeVisible();
 
   // That month's budget, zero-based: Dining planned $20, spent $120 → $100 over (Groceries,
   // with nothing planned, is waiting for its job, not over: as on Budget and in the alert).

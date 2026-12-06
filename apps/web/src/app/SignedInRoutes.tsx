@@ -7,6 +7,7 @@ import { CategoriesScreen } from "../features/categories/CategoriesScreen.tsx";
 import { CreditHabitsScreen } from "../features/credit/CreditHabits.tsx";
 import { EmergencyScreen } from "../features/emergency/EmergencyScreen.tsx";
 import { AddEntrySheet } from "../features/entries/AddEntrySheet.tsx";
+import { ItemsScreen } from "../features/entries/ItemsScreen.tsx";
 import { TagDetail, TagsScreen } from "../features/entries/TagScreens.tsx";
 import { FirstLook } from "../features/firstlook/FirstLook.tsx";
 import { FixedFlexibleScreen } from "../features/fixed/FixedFlexibleScreen.tsx";
@@ -21,6 +22,7 @@ import { HomeScreen } from "../features/home/HomeScreen.tsx";
 import { HouseholdScreen } from "../features/household/HouseholdScreen.tsx";
 import { JoinHousehold } from "../features/household/JoinHousehold.tsx";
 import { ImportFlow } from "../features/imports/ImportFlow.tsx";
+import { InboxScreen } from "../features/inbox/InboxScreen.tsx";
 import { InsightsHub } from "../features/insights/InsightsHub.tsx";
 import { SpendingScreen } from "../features/insights/SpendingScreen.tsx";
 import { LaterScreen } from "../features/later/LaterScreen.tsx";
@@ -64,6 +66,7 @@ import { WatchEditor } from "../features/watch/WatchEditor.tsx";
 import { WatchScreen } from "../features/watch/WatchScreen.tsx";
 import { BuildYourOwn } from "../features/whatif/BuildYourOwn.tsx";
 import { WhatIfScreen } from "../features/whatif/WhatIfScreen.tsx";
+import { YearReviewScreen } from "../features/yearreview/YearReviewScreen.tsx";
 import { AppShell } from "./layout/AppShell.tsx";
 import { NotFound } from "./NotYet.tsx";
 import { RequireAuth } from "./RequireAuth.tsx";
@@ -107,11 +110,13 @@ export function SignedInRoutes() {
           <Route path="subscriptions" element={<SubscriptionsScreen />} />
           <Route path="credit-habits" element={<CreditHabitsScreen />} />
           <Route path="insights/later" element={<LaterScreen />} />
+          <Route path="inbox" element={<InboxScreen />} />
           <Route path="watch" element={<WatchScreen />} />
           <Route path="watch/new" element={<WatchEditor />} />
           <Route path="what-if" element={<WhatIfScreen />} />
           <Route path="what-if/plan" element={<BuildYourOwn />} />
           <Route path="month-review" element={<MonthReviewScreen />} />
+          <Route path="year-review" element={<YearReviewScreen />} />
           <Route path="review" element={<ReviewScreen />} />
           <Route path="net-worth" element={<NetWorthScreen />} />
           <Route path="setup" element={<SetupHub />} />
@@ -156,6 +161,7 @@ export function SignedInRoutes() {
           <Route path="milestones" element={<MilestonesScreen />} />
           <Route path="import" element={<ImportFlow />} />
           <Route path="entries/:id" element={<AddEntrySheet />} />
+          <Route path="entries/:id/items" element={<ItemsScreen />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

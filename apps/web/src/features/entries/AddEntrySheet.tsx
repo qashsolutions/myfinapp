@@ -14,6 +14,7 @@ import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { emitMoment } from "../../moments/bus.ts";
 import { CategorySheet } from "../categories/CategorySheet.tsx";
 import { ReceiptCard } from "../receipts/ReceiptCard.tsx";
+import { setRefundWait } from "../refunds/refunds.ts";
 import { likeThis, renameEntry } from "./entryActions.ts";
 import { ENTRIES_PATH } from "./paths.ts";
 import { centsBackToParent, splitTree } from "./splits.ts";
@@ -613,6 +614,28 @@ export function AddEntrySheet() {
                   description="Settles a shared bill, so it isn't income"
                   checked={paidBack}
                   onChange={setPaidBack}
+                />
+              ) : null}
+              {existing && direction === "out" && !isTransfer && !existing.split_parent_id ? (
+                <Link
+                  className={buttonClass({ variant: "secondary", size: "sm" })}
+                  to={`/entries/${existing.id}/items`}
+                >
+                  Split by items
+                </Link>
+              ) : null}
+              {existing && direction === "out" && !isTransfer ? (
+                <Toggle
+                  label="Waiting for a refund"
+                  description="We'll watch for it coming back."
+                  checked={Boolean(existing.refund_wait)}
+                  onChange={(on) =>
+                    void setRefundWait(
+                      db,
+                      existing.id,
+                      on ? { cents: existing.amount_cents, since: todayIso() } : null,
+                    )
+                  }
                 />
               ) : null}
               <Toggle

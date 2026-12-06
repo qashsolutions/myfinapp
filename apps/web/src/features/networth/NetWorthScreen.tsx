@@ -16,6 +16,7 @@ import { dayOf, formatCents, formatDate, formatDay, todayIso } from "../../lib/f
 import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 import { RangePicker, RangeStepper } from "../ranges/RangePicker.tsx";
 import { type Range, useRange } from "../ranges/ranges.ts";
+import { Sparkline, useAccountTrends } from "./accountTrends.tsx";
 import { AheadCard, ReachCard } from "./ReachAhead.tsx";
 import {
   ASSET_GROUPS,
@@ -212,6 +213,7 @@ export function NetWorthScreen() {
   const view = useNetWorth(today);
   const { range, setRange, back, setBack } = useRange("networth", "Year");
   const ranged = useNetWorthRange(view.rows, range, today, back);
+  const trends = useAccountTrends(view.rows, today);
   // Under a month of history there is nothing to compare: no ranges and no "Steady", just
   // today's total (round 8, November 30, 2026). The earliest balance or entry decides.
   const historyFrom = useLiveQuery(async () => {
@@ -257,9 +259,12 @@ export function NetWorthScreen() {
 
   function row(r: WorthRow) {
     const value = r.valueCents === null ? "No balance yet" : formatCents(r.valueCents);
+    const trend = r.source === "account" && r.refId ? trends.get(r.refId) : undefined;
     const where =
       r.source === "account"
-        ? "Account"
+        ? trend?.updated
+          ? `Updated ${formatDay(trend.updated)}`
+          : "Account"
         : r.source === "debt"
           ? "From Debt payoff"
           : r.fromDocument && r.asOf
@@ -302,10 +307,23 @@ export function NetWorthScreen() {
             ) : null}
           </span>
         </div>
+        {trend ? (
+          <span className="worth-row__trend">
+            <Sparkline points={trend.points} label={`${r.label}, the last two months`} />
+          </span>
+        ) : null}
         <span
           className={r.included ? "worth-row__value" : "worth-row__value worth-row__value--off"}
         >
           {value}
+          {trend?.monthChange ? (
+            <span
+              className={`worth-row__sub worth-row__change--${trend.monthChange > 0 ? "up" : "down"}`}
+            >
+              {trend.monthChange > 0 ? "▲ " : "▼ "}
+              {formatCents(Math.abs(trend.monthChange))} in 4 weeks
+            </span>
+          ) : null}
         </span>
         <Toggle
           className="worth-row__switch"

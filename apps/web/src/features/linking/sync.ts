@@ -561,6 +561,8 @@ async function carryEdits(db: StackdDb, plan: Planned, pending: Entry, posted: E
   if (pending.note) posted.note = pending.note;
   if (pending.tags?.length) posted.tags = pending.tags;
   if (pending.not_counted) posted.not_counted = true;
+  // Ticked in New entries: the posted row stays ticked (December 5, 2026).
+  if (pending.reviewed_at) posted.reviewed_at = pending.reviewed_at;
   posted.is_recurring = pending.is_recurring;
   if (pending.receipt_id) {
     posted.receipt_id = pending.receipt_id;

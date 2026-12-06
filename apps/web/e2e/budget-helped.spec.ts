@@ -31,7 +31,7 @@ test("@phone a budget line past 90% says Close, and the alert leaves as a tag an
   await page.getByRole("button", { name: "Read file" }).click();
   await page.getByRole("button", { name: "Looks right" }).click();
   await page.getByRole("button", { name: "Import 4 transactions" }).click();
-  await expect(page.getByText("ACME PAYROLL")).toBeVisible();
+  await expect(page.getByText("ACME PAYROLL").first()).toBeVisible();
 
   // Zero-based, $2,000 a month; Groceries planned $45 against $42.17 spent (94%).
   await page.goto("/budget");

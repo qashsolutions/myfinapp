@@ -16,8 +16,10 @@ import { MonthPicker } from "../money/MonthPicker.tsx";
 import { WatchBudgetCard } from "../watch/WatchCards.tsx";
 import { AdjustBudgetAlerts } from "./BudgetAlertOptions.tsx";
 import { BudgetSetup } from "./BudgetSetup.tsx";
+import { RolloverOffer } from "./CarryOffer.tsx";
 import { paceLines, useBudgetPace } from "./pace.ts";
 import { BUCKET_LABELS, RuleView } from "./RuleView.tsx";
+import { useRollover } from "./rollover.ts";
 import { SuggestedBudget } from "./SuggestedBudget.tsx";
 import { useAlertMarks } from "./useAlertMarks.ts";
 import { monthKey, useBudget } from "./useBudget.ts";
@@ -33,7 +35,9 @@ export function BudgetScreen() {
   const alerts = marks.settings;
   const alertPrefs = alerts.data?.prefs;
   const threshold = marks.threshold;
-  const pace = useBudgetPace(view.summary, asOf, threshold);
+  // Rolling lines (December 5, 2026) carry last month's leftover into this month's plan.
+  const roll = useRollover(view.budget?.method === "zero_based" ? monthKey(asOf) : null);
+  const pace = useBudgetPace(view.summary, asOf, threshold, roll?.carried);
   const alertOff = marks.off;
   const alerting = marks.alerting;
   const [adjusting, setAdjusting] = useState(false);
@@ -183,15 +187,22 @@ export function BudgetScreen() {
             />
           </div>
         ) : (
-          <ZeroBasedView
-            summary={summary}
-            lines={view.lines}
-            categories={lookups.categories}
-            lastMonth={lastMonth}
-            pace={pace}
-            levelBps={marks.levelBps}
-            alerting={alerting}
-          />
+          <>
+            {roll && isCurrentMonth ? (
+              <RolloverOffer view={roll} month={monthKey(asOf)} categories={lookups.categories} />
+            ) : null}
+            <ZeroBasedView
+              carried={roll?.carried}
+              rollStarts={roll?.starts}
+              summary={summary}
+              lines={view.lines}
+              categories={lookups.categories}
+              lastMonth={lastMonth}
+              pace={pace}
+              levelBps={marks.levelBps}
+              alerting={alerting}
+            />
+          </>
         )
       ) : null}
       {isCurrentMonth ? <WatchBudgetCard today={todayIso()} /> : null}

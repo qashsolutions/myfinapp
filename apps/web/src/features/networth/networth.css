@@ -275,3 +275,25 @@
 .worth-ahead__note {
   margin: 0;
 }
+/* Account rows (December 5, 2026): a line of the last two months and when it last updated. */
+.spark {
+  display: block;
+  flex: none;
+}
+.spark__line {
+  fill: none;
+  stroke: var(--c-a1);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.worth-row__trend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.worth-row__change--up {
+  color: var(--c-success);
+}
+.worth-row__change--down {
+  color: var(--c-danger);
+}

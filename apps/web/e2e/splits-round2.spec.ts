@@ -117,7 +117,10 @@ test("split bills round two: usual split by shares, a bill's history, paying bac
   await expect(log.getByText(/Added Firewood 9X, \$30\.00, by Riley/)).toBeVisible();
   await org.keyboard.press("Escape");
   await org.goto("/money?view=transactions");
-  await expect(org.getByText("Paid Riley")).toHaveCount(1);
+  // In the list itself (the summary above it names the largest out, which can be this one too).
+  await expect(
+    org.getByRole("region", { name: "Transactions" }).getByText("Paid Riley"),
+  ).toHaveCount(1);
 
   // Jordan deletes their account; Riley runs the group, and the correction stands.
   await org.goto("/me");

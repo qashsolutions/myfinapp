@@ -13,7 +13,7 @@ test("@phone zero-based: every dollar gets a job, money moves between lines, Hom
   await page.getByRole("button", { name: "Read file" }).click();
   await page.getByRole("button", { name: "Looks right" }).click();
   await page.getByRole("button", { name: "Import 4 transactions" }).click();
-  await expect(page.getByText("ACME PAYROLL")).toBeVisible(); // saved before moving on
+  await expect(page.getByText("ACME PAYROLL").first()).toBeVisible(); // saved before moving on
 
   // Take-home $2,000 a month, zero-based; paid on the suggested 1st.
   await page.goto("/budget");

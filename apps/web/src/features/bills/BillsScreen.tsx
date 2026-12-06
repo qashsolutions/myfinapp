@@ -37,6 +37,7 @@ import { DebtSheet } from "./DebtSheet.tsx";
 import { usePlanDebts } from "./debtPlan.ts";
 import { FoundBills } from "./FoundBills.tsx";
 import { LinkedCards } from "./LinkedCards.tsx";
+import { LowerBill } from "./LowerBill.tsx";
 import { PayoffPlan } from "./PayoffPlan.tsx";
 import { YourCards } from "./YourCards.tsx";
 
@@ -203,6 +204,9 @@ export function BillsScreen() {
             />
           ) : null}
           {series?.some((s) => s.kind === "bill") ? <SubscriptionsLink today={today} /> : null}
+          {series ? (
+            <LowerBill series={series} month={today.slice(0, 7)} onEdit={(s) => setEditing(s)} />
+          ) : null}
           {series && series.length > 0 ? (
             <List card aria-label="Bills and income">
               {series.map((s) => (

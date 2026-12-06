@@ -5,7 +5,7 @@
  */
 
 import type { ExportOut } from "./api.ts";
-import type { StackdDb } from "./db.ts";
+import type { Entry, StackdDb } from "./db.ts";
 import { readBytes } from "./receipts.ts";
 
 export interface ExportFile {
@@ -32,6 +32,34 @@ function csvCell(value: unknown): string {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
+/**
+ * A list of entries as the person reads them (Money in & out's Download CSV, December 5, 2026):
+ * date, merchant, category, account, in or out, amount, tags, note, counted. Through the same
+ * cell guard as the export, so a bank's text never runs as a formula.
+ */
+export function entriesCsv(
+  entries: Entry[],
+  categoryName: (id: string | null) => string,
+  accountName: (id: string) => string,
+): Uint8Array {
+  return encoder.encode(
+    toCsv([
+      ["date", "merchant", "category", "account", "direction", "amount", "tags", "note", "counted"],
+      ...entries.map((e) => [
+        e.date,
+        e.merchant,
+        categoryName(e.category_id),
+        accountName(e.account_id),
+        e.direction,
+        dollars(e.amount_cents),
+        (e.tags ?? []).join(" "),
+        e.note ?? "",
+        e.not_counted ? "no" : "yes",
+      ]),
+    ]),
+  );
+}
+
 /** RFC 4180: comma separated, CRLF line ends, quotes doubled. */
 export function toCsv(rows: unknown[][]): string {
   return `${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
@@ -42,7 +70,7 @@ function json(value: unknown): Uint8Array {
 }
 
 /** Integer cents as "12.34", with integer maths only (no float rounding near a cent). */
-function dollars(cents: number): string {
+export function dollars(cents: number): string {
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(cents);
   return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
@@ -393,14 +421,16 @@ export function zipEntryNames(zip: Uint8Array): string[] {
 }
 
 /** Hands the file to the browser; false where there is no download (tests, some webviews). */
-export function downloadBytes(bytes: Uint8Array, filename: string): boolean {
+export function downloadBytes(
+  bytes: Uint8Array,
+  filename: string,
+  type = "application/zip",
+): boolean {
   if (typeof URL.createObjectURL !== "function" || typeof document === "undefined") return false;
   try {
     const blob = new Blob(
       [bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer],
-      {
-        type: "application/zip",
-      },
+      { type },
     );
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

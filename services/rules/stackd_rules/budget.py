@@ -391,3 +391,48 @@ def suggest(
         "trims": trims,
         "short_after_cents": remaining,
     }
+
+
+def _month_index(value: object) -> int:
+    if not isinstance(value, str) or not _MONTH.fullmatch(value):
+        raise RuleError("invalid_date")
+    year, month = int(value[:4]), int(value[5:])
+    if not 1 <= month <= 12 or year < 1:
+        raise RuleError("invalid_date")
+    return year * 12 + month - 1
+
+
+def rollover(months: list) -> dict:
+    """Budget rollover (docs/spec.md "Calculation rules"): one line's months in order, from the
+    month rollover was turned on. What's left of a month carries into the next; an overspent
+    month carries nothing, so the next starts at its own plan."""
+    if not isinstance(months, list):
+        raise RuleError("invalid_months")
+    out = []
+    carried = 0
+    previous: int | None = None
+    left = 0
+    for item in months:
+        if not isinstance(item, dict):
+            raise RuleError("invalid_months")
+        index = _month_index(item.get("month"))
+        planned = _int(item.get("planned_cents"))
+        spent = _int(item.get("spent_cents"))
+        if planned < 0:
+            raise RuleError("invalid_amount")
+        if previous is not None and index != previous + 1:
+            raise RuleError("months_not_consecutive")
+        if previous is not None:
+            carried = max(0, left)
+        previous = index
+        available = planned + carried
+        left = available - spent
+        out.append(
+            {
+                "month": item["month"],
+                "carried_in_cents": carried,
+                "available_cents": available,
+                "left_cents": left,
+            }
+        )
+    return {"months": out, "carry_out_cents": max(0, left) if out else 0}

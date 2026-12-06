@@ -5,6 +5,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { type Category, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import { buildFlow, labelSpots, layoutFlow, trimTarget } from "../../src/features/flow/flow.ts";
+import { buildLevels, layoutColumns } from "../../src/features/flow/levels.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
 
@@ -141,6 +142,74 @@ describe("buildFlow", () => {
   });
 });
 
+describe("buildLevels", () => {
+  it("groups In into needs, wants, saved and left over, then each category, every column adding up", () => {
+    // In 3,000; rent 1,500 (need); dining 300 + fun 100 (wants); savings 400; left over 700.
+    const levels = buildLevels(
+      {
+        in_cents: 300000,
+        out_cents: 230000,
+        by_category: [
+          { category_id: "rent", out_cents: 150000 },
+          { category_id: "savings", out_cents: 40000 },
+          { category_id: "dining", out_cents: 30000 },
+          { category_id: "fun", out_cents: 10000 },
+        ],
+      },
+      cats,
+    );
+    if (!levels) throw new Error("no levels");
+    expect(levels.columns[1].map((n) => [n.label, n.cents])).toEqual([
+      ["Needs", 150000],
+      ["Wants", 40000],
+      ["Saved", 40000],
+      ["Left over", 70000],
+    ]);
+    expect(levels.columns[2].map((n) => [n.label, n.cents])).toEqual([
+      ["Rent", 150000],
+      ["Dining", 30000],
+      ["Fun", 10000],
+    ]);
+    const sum = (c: number) => (levels.columns[c] ?? []).reduce((s, n) => s + n.cents, 0);
+    expect(sum(0)).toBe(300000);
+    expect(sum(1)).toBe(300000);
+    // Every bucket is fed exactly its amount, and each need and want bucket feeds its categories
+    const into = (key: string) =>
+      levels.links.filter((l) => l.to === key).reduce((s, l) => s + l.cents, 0);
+    const outOf = (key: string) =>
+      levels.links.filter((l) => l.from === key).reduce((s, l) => s + l.cents, 0);
+    for (const b of levels.columns[1]) expect(into(b.key)).toBe(b.cents);
+    expect(outOf("b:want")).toBe(40000);
+    // Drawn, the bands leaving In stack to In's whole height, with no gap between them
+    const { links } = layoutColumns(levels, 300, 0);
+    const fromIn = links.filter((l) => l.link.from === "in").sort((a, b) => a.from[0] - b.from[0]);
+    expect(fromIn[0]?.from[0]).toBeCloseTo(0);
+    expect(fromIn.at(-1)?.from[1]).toBeCloseTo(300);
+  });
+
+  it("folds wants past the third into Other wants, and more out than in into an Over source", () => {
+    const many = new Map(cats);
+    for (const id of ["w1", "w2", "w3", "w4"])
+      many.set(id, { id, name: id, kind: "expense", bucket: "want" } as Category);
+    const levels = buildLevels(
+      {
+        in_cents: 10000,
+        out_cents: 14000,
+        by_category: [4000, 4000, 3000, 3000].map((c, i) => ({
+          category_id: `w${i + 1}`,
+          out_cents: c,
+        })),
+      },
+      many,
+    );
+    expect(levels?.columns[0].map((n) => [n.label, n.cents])).toEqual([
+      ["In", 10000],
+      ["Over", 4000],
+    ]);
+    expect(levels?.columns[2].at(-1)).toMatchObject({ label: "Other wants", cents: 3000 });
+  });
+});
+
 describe("Money flow card", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -172,5 +241,9 @@ describe("Money flow card", () => {
       /^\/what-if\?lever=spend&category=cat-dining&amount=\d+$/,
     );
     expect(within(card).getByRole("link", { name: "See the entries" })).toBeTruthy();
+    // The tiles: in 3,000; out 2,000; kept 1,000 = 3333 bps → 33% of pay
+    expect(card).toHaveTextContent("$3,000.00In");
+    expect(card).toHaveTextContent("$2,000.00Out");
+    await waitFor(() => expect(card).toHaveTextContent("33%Kept of pay"));
   });
 });

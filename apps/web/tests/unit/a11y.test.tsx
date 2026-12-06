@@ -103,6 +103,8 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/subscriptions", "Subscriptions"],
   ["/credit-habits", "Credit habits"],
   ["/insights/later", "Later"],
+  ["/inbox", "New entries"],
+  ["/year-review", "Your year"],
   ["/watch", "Watching"],
   ["/watch/new", "Watch something"],
   ["/what-if", "What if"],

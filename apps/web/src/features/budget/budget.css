@@ -344,3 +344,29 @@
   margin: 0;
   text-align: center;
 }
+/* Budget rollover (December 5, 2026): what a line carried in, and its switch. */
+.zb-line__carry {
+  font-size: var(--fs-small);
+  color: var(--c-success);
+  font-weight: 600;
+}
+/* Spans the line under its name and amount, and keeps the switch's hidden input inside it so
+   a long name never widens a phone's page. */
+.zb-line__roll {
+  grid-column: 1 / -1;
+  position: relative;
+  min-width: 0;
+  margin-top: -6px;
+}
+.roll-offer__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.roll-offer__acts {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
