@@ -87,6 +87,13 @@ past_due:
 linking_alerts:
   unpaid_links_per_day: 20
 
+# How long a person's permission to read a bank lasts, and when Qash asks to renew it (owner,
+# December 6, 2026; Section 1033 as written in 2024 caps it at a year). Past the end, reads stop
+# until they renew; their entries stay.
+linking:
+  authorization_days: 365
+  renew_notice_days: 30
+
 # Changing plans (owner decision, October 17, 2026): every switch happens at once. Up is charged
 # the difference for the time left; down leaves the unused part as credit for the next bills.
 # A downgrade opens this many days after the plan started or last changed, so linking banks on

@@ -12,7 +12,7 @@ from app.models.audit_log import AuditLog
 from app.models.linking import BankConnection, LinkSession
 from tests.auth_flow import new_client, outbox, sign_up
 from tests.billing_helpers import grant_plan
-from tests.plaid_fake import FakePlaid
+from tests.plaid_fake import FakePlaid, link_body
 from tests.webauthn_fake import FakeAuthenticator
 
 
@@ -42,7 +42,9 @@ def member(name: str, plan: str | None = "connected"):
 
 
 def start(client, fake: FakePlaid, *institutions: str) -> str:
-    r = client.post("/api/linking/start", headers={"Origin": "http://localhost:5173"})
+    r = client.post(
+        "/api/linking/start", json=link_body(), headers={"Origin": "http://localhost:5173"}
+    )
     assert r.status_code == 200, r.text
     session_id = r.json()["session_id"]
     assert r.json()["url"].startswith("https://hosted.plaid.example/")
@@ -358,7 +360,9 @@ def test_plaid_errors_log_the_request_id_and_nothing_else(
 
 
 def client_post_start(client):
-    return client.post("/api/linking/start", headers={"Origin": "http://localhost:5173"})
+    return client.post(
+        "/api/linking/start", json=link_body(), headers={"Origin": "http://localhost:5173"}
+    )
 
 
 def test_disconnect_revokes_at_the_provider_then_deletes(fake: FakePlaid) -> None:

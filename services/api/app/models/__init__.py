@@ -16,7 +16,7 @@ from app.models.device_link import DeviceLink
 from app.models.group import Group
 from app.models.group_member import GroupMember
 from app.models.household import Household, HouseholdBlob, HouseholdInvite, HouseholdMember
-from app.models.linking import BankConnection, LinkSession
+from app.models.linking import BankConnection, LinkConsent, LinkSession
 from app.models.notification import (
     AlertSchedule,
     NotificationLog,
@@ -64,6 +64,7 @@ __all__ = [
     "HouseholdBlob",
     "HouseholdInvite",
     "HouseholdMember",
+    "LinkConsent",
     "LinkSession",
     "NotificationLog",
     "NotificationPref",

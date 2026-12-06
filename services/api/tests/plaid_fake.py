@@ -219,3 +219,19 @@ class FakePlaid:
             return httpx2.Response(404, json={"error_code": "NOT_FOUND"})
 
         return httpx2.MockTransport(handle)
+
+
+def link_body(institution: str | None = None) -> dict:
+    """The permission a person ticks before linking (or renewing) a bank, as the app sends it
+    back (December 6, 2026)."""
+    from app.linking import authorization
+
+    text = authorization.text(institution)
+    return {
+        "consent": {
+            "version": authorization.LINK_CONSENT_VERSION,
+            "lines": text.lines,
+            "agreement": text.agreement,
+            "accepted": True,
+        }
+    }

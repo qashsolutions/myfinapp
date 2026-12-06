@@ -24,7 +24,7 @@ from app.models.linking import BankConnection
 from app.models.session import Session as UserSession
 from tests.auth_flow import new_client, outbox, sign_up
 from tests.billing_helpers import grant_plan
-from tests.plaid_fake import FakePlaid
+from tests.plaid_fake import FakePlaid, link_body
 from tests.webauthn_fake import FakeAuthenticator
 
 ORIGIN = {"Origin": "http://localhost:5173"}
@@ -56,7 +56,7 @@ def member(name: str, plan: str | None = "connected"):
 
 def linked(fake: FakePlaid, name: str = "maya"):
     client, user_id = member(name)
-    r = client.post("/api/linking/start", headers=ORIGIN)
+    r = client.post("/api/linking/start", json=link_body(), headers=ORIGIN)
     assert r.status_code == 200, r.text
     fake.link(r.json()["url"].rsplit("/", 1)[-1], "First Platypus Bank")
     r = client.post("/api/linking/finish", json={"session_id": r.json()["session_id"]})
@@ -120,7 +120,10 @@ def test_a_plan_that_doesnt_link_reads_no_bank_and_reaches_plaid_not_at_all(
     for method, path, kw in reads(conn_id):
         r = client.request(method, path, **kw)
         assert r.status_code in (403, 404), (path, r.status_code, r.text)
-    assert client.post("/api/linking/start", headers=ORIGIN).status_code in (403, 409)
+    assert client.post("/api/linking/start", json=link_body(), headers=ORIGIN).status_code in (
+        403,
+        409,
+    )
     # Nothing at all went to Plaid, not even a token lookup.
     assert [p for p, _, _ in fake.requests[calls:] if p != "/item/remove"] == []
     # Leaving is never blocked (invariant 97).
@@ -134,7 +137,10 @@ def test_a_locked_session_reaches_no_bank(fake: FakePlaid) -> None:
     assert client.get("/api/auth/session").json()["locked"] is True
     calls = len(fake.requests)
     # A locked session is a 403 "locked" (principal.require_unlocked), on every route.
-    for method, path, kw in [*reads(conn_id), ("POST", "/api/linking/start", {"headers": ORIGIN})]:
+    for method, path, kw in [
+        *reads(conn_id),
+        ("POST", "/api/linking/start", {"json": link_body(), "headers": ORIGIN}),
+    ]:
         r = client.request(method, path, **kw)
         assert r.status_code == 403 and r.json()["detail"] == "locked", path
     assert client.get("/api/linking").json()["detail"] == "locked"
@@ -144,7 +150,7 @@ def test_a_locked_session_reaches_no_bank(fake: FakePlaid) -> None:
 def test_starting_a_link_needs_a_fresh_passkey_check(fake: FakePlaid) -> None:
     client, user_id = member("sam")
     age(user_id, 10, activity=False)  # active, but the last passkey check is old
-    r = client.post("/api/linking/start", headers=ORIGIN)
+    r = client.post("/api/linking/start", json=link_body(), headers=ORIGIN)
     assert r.status_code == 403 and r.json()["detail"] == "step_up_required"
     assert fake.bodies("/link/token/create") == []
 
@@ -275,7 +281,10 @@ def test_forged_webhooks_change_nothing(fake: FakePlaid) -> None:
 
 def test_flooding_link_start_is_rate_limited(fake: FakePlaid) -> None:
     client, _ = member("flo")
-    codes = [client.post("/api/linking/start", headers=ORIGIN).status_code for _ in range(12)]
+    codes = [
+        client.post("/api/linking/start", json=link_body(), headers=ORIGIN).status_code
+        for _ in range(12)
+    ]
     assert codes[:10] == [200] * 10
     assert codes[10:] == [429, 429]
     assert len(fake.bodies("/link/token/create")) == 10
@@ -284,7 +293,7 @@ def test_flooding_link_start_is_rate_limited(fake: FakePlaid) -> None:
 def test_another_persons_session_and_connection_are_invisible(fake: FakePlaid) -> None:
     alice, _, conn_id, _ = linked(fake, "alice")
     bob, _ = member("bob")
-    r = alice.post("/api/linking/start", headers=ORIGIN)
+    r = alice.post("/api/linking/start", json=link_body(), headers=ORIGIN)
     session_id = r.json()["session_id"]
     calls = len(fake.requests)
     for method, path, kw in reads(conn_id):
