@@ -57,6 +57,7 @@ class FakeStripe:
             {"id": "ch_new", "created": 2, "amount": 9288, "amount_refunded": 0},
         ]
         self.calls: list[tuple[str, str, dict[str, list[str]], str | None]] = []
+        self.lines: list[dict] = []  # the preview invoice's lines, when a test sets them
         self.down = False  # Stripe unreachable: every call answers 503
         # No answer at all (a dropped connection, DNS, a timeout) for a call whose path holds
         # one of these; "" matches every call.
@@ -113,6 +114,7 @@ class FakeStripe:
                         "total": self.total,
                         "starting_balance": self.balance,
                         "ending_balance": min(0, self.balance + self.total),
+                        "lines": {"data": self.lines},
                     },
                 )
             if path.startswith("/v1/customers/") and path.endswith("/balance_transactions"):

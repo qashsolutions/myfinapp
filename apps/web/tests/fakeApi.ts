@@ -1623,7 +1623,14 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         price_cents: prices[plan][interval],
         proration_date: 1_792_000_000,
         disconnects_banks: disconnects,
-        consent: changeConsent(plan, interval, amounts, disconnects, billingOut().label),
+        consent: changeConsent(
+          plan,
+          interval,
+          amounts,
+          disconnects,
+          billingOut().label,
+          state.billing.interval ?? null,
+        ),
       };
     };
     const trialEnd = () =>
