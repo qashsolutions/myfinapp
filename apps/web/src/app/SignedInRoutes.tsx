@@ -9,6 +9,7 @@ import { EmergencyScreen } from "../features/emergency/EmergencyScreen.tsx";
 import { AddEntrySheet } from "../features/entries/AddEntrySheet.tsx";
 import { ItemsScreen } from "../features/entries/ItemsScreen.tsx";
 import { TagDetail, TagsScreen } from "../features/entries/TagScreens.tsx";
+import { FeeCheckScreen } from "../features/fees/FeeCheckScreen.tsx";
 import { FirstLook } from "../features/firstlook/FirstLook.tsx";
 import { FixedFlexibleScreen } from "../features/fixed/FixedFlexibleScreen.tsx";
 import { ForecastScreen } from "../features/forecast/ForecastScreen.tsx";
@@ -119,6 +120,7 @@ export function SignedInRoutes() {
           <Route path="year-review" element={<YearReviewScreen />} />
           <Route path="review" element={<ReviewScreen />} />
           <Route path="net-worth" element={<NetWorthScreen />} />
+          <Route path="fee-check" element={<FeeCheckScreen />} />
           <Route path="setup" element={<SetupHub />} />
           <Route path="first-look" element={<FirstLook />} />
           <Route path="tags" element={<TagsScreen />} />

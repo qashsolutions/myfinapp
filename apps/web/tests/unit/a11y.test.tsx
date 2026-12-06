@@ -105,6 +105,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/insights/later", "Later"],
   ["/inbox", "New entries"],
   ["/year-review", "Your year"],
+  ["/fee-check", "What fees cost"],
   ["/watch", "Watching"],
   ["/watch/new", "Watch something"],
   ["/what-if", "What if"],

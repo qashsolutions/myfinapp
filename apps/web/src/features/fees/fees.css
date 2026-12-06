@@ -1,0 +1,48 @@
+.fee-line {
+  margin: 0 0 12px;
+}
+.fee-bars {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.fee-bars__row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.fee-bars__track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.fee-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.fee-bars__fill--no {
+  background: var(--c-success);
+}
+.fee-bars__fill--with {
+  background: var(--c-warning);
+}
+.fee-keep {
+  margin: 0 0 12px;
+  font-weight: 600;
+  color: var(--c-success);
+}
+.fee-hint {
+  margin: -4px 0 12px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.fee-steps {
+  margin: 4px 0 14px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
