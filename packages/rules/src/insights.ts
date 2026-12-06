@@ -4,7 +4,7 @@
  * cents, UTC day numbers, every rounding through roundDiv.
  */
 
-import { addDays, addMonths, type Day, daysInMonth, iso, parseDate } from "./dates.ts";
+import { addDays, addMonths, type Day, daysInMonth, daysUntil, iso, parseDate } from "./dates.ts";
 import { RuleError } from "./errors.ts";
 import { cleanDescription } from "./fingerprint.ts";
 import { assertInt, mul, roundDiv } from "./money.ts";
@@ -516,4 +516,58 @@ export function oneChange(candidates: unknown, order: unknown): { pick: OneChang
     }
   }
   return { pick };
+}
+
+/** Age of money (docs/spec.md): oldest money spent first; the last `window` spends, cents-weighted. */
+export function ageOfMoney(
+  asOf: unknown,
+  entries: unknown,
+  window: unknown,
+): { days: number | null; outflows: number; uncovered_cents: number } {
+  const today = parseDate(asOf);
+  const size = assertInt(window);
+  if (size < 1 || size > 1000) throw new RuleError("invalid_window");
+  if (!Array.isArray(entries)) throw new RuleError("invalid_entry");
+  const rows: Array<{ day: Day; kind: number; i: number; cents: number }> = [];
+  entries.forEach((raw, i) => {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw))
+      throw new RuleError("invalid_entry");
+    const e = raw as Record<string, unknown>;
+    if (e.direction !== "in" && e.direction !== "out") throw new RuleError("invalid_entry");
+    const cents = assertInt(e.amount_cents);
+    if (cents < 0) throw new RuleError("invalid_entry");
+    const day = parseDate(e.date);
+    if (daysUntil(today, day) > 0) return;
+    rows.push({ day, kind: e.direction === "in" ? 0 : 1, i, cents });
+  });
+  rows.sort((a, b) => daysUntil(b.day, a.day) || a.kind - b.kind || a.i - b.i);
+  const lots: Array<{ day: Day; left: number }> = [];
+  const outs: Array<{ cents: number; covered: number; weighted: bigint }> = [];
+  for (const r of rows) {
+    if (r.kind === 0) {
+      if (r.cents > 0) lots.push({ day: r.day, left: r.cents });
+      continue;
+    }
+    let need = r.cents;
+    let weighted = 0n;
+    let covered = 0;
+    while (need > 0 && lots.length > 0) {
+      const lot = lots[0] as { day: Day; left: number };
+      const take = Math.min(need, lot.left);
+      weighted += mul(take, daysUntil(lot.day, r.day));
+      covered += take;
+      need -= take;
+      lot.left -= take;
+      if (lot.left === 0) lots.shift();
+    }
+    outs.push({ cents: r.cents, covered, weighted });
+  }
+  const last = outs.slice(-size);
+  const covered = last.reduce((s, o) => s + o.covered, 0);
+  const weighted = last.reduce((s, o) => s + o.weighted, 0n);
+  return {
+    days: covered > 0 ? roundDiv(weighted, covered) : null,
+    outflows: last.length,
+    uncovered_cents: last.reduce((s, o) => s + (o.cents - o.covered), 0),
+  };
 }

@@ -52,6 +52,10 @@ export function ItemsScreen() {
   const [found, setFound] = useState(0);
   const [itemsCents, setItemsCents] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Paste an order (December 5, 2026; Monarch syncs Amazon orders, ours reads pasted text on the
+  // device): an order email's items, read the same way as a receipt's.
+  const [pasting, setPasting] = useState(false);
+  const [pasted, setPasted] = useState("");
 
   // The receipt's text, read once: its items with suggested categories, else one empty row.
   useEffect(() => {
@@ -115,6 +119,26 @@ export function ItemsScreen() {
   const rest = itemsCents === null ? null : entry.amount_cents - itemsCents;
   const used = new Set((rows ?? []).filter((r) => r.price.trim()).map((r) => r.category));
 
+  async function readPasted() {
+    const items = parseItems(pasted);
+    if (!items.length) {
+      setError("No items found there. Type them below.");
+      return;
+    }
+    const categorize = await loadCategorizer(db);
+    const fallback = entry?.category_id ?? "";
+    const out: Row[] = [];
+    for (const item of items) {
+      const guess = await categorize(item.name, "out");
+      out.push({ ...blank(guess.category_id ?? fallback), name: item.name, price: item.price });
+    }
+    setRows(out);
+    setFound(out.length);
+    setPasting(false);
+    setPasted("");
+    setError(null);
+  }
+
   async function save() {
     if (!entry || !rows) return;
     const priced: Array<{ cents: number; category: string }> = [];
@@ -159,6 +183,31 @@ export function ItemsScreen() {
         <p className="items-total">
           {entry.merchant} · {formatCents(entry.amount_cents)}
         </p>
+        {pasting ? (
+          <div className="items-paste">
+            <label className="auth__field" htmlFor={`${ids}-paste`}>
+              <span className="auth__label">The order or receipt text</span>
+              <textarea
+                id={`${ids}-paste`}
+                className="auth__input items-paste__box"
+                rows={6}
+                placeholder="Paste the order email here"
+                value={pasted}
+                onChange={(e) => {
+                  setPasted(e.target.value);
+                  setError(null);
+                }}
+              />
+            </label>
+            <Button size="sm" onClick={() => void readPasted()}>
+              Read the items
+            </Button>
+          </div>
+        ) : (
+          <Button variant="secondary" size="sm" onClick={() => setPasting(true)}>
+            Paste an order
+          </Button>
+        )}
         {(rows ?? []).map((r, i) => (
           <fieldset className="items-row" key={r.key}>
             <legend className="sr-only">Item {i + 1}</legend>

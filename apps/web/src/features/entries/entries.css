@@ -345,3 +345,12 @@ fieldset.tag-field__offers {
   color: var(--c-danger);
   font-weight: 600;
 }
+.items-paste {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.items-paste__box {
+  min-height: 120px;
+  font: inherit;
+}

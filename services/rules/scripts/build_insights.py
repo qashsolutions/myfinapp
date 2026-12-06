@@ -43,6 +43,7 @@ def compile_config() -> dict:
             "on_time_payments": [int(v) for v in data["milestones"]["on_time_payments"]],
             "jars_cents": [int(v) for v in data["milestones"]["jars_cents"]],
         },
+        "age_of_money": {"window": int(data["age_of_money"]["window"])},
     }
 
 

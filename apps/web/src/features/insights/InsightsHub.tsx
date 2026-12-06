@@ -29,6 +29,7 @@ import { needsSorting } from "../review/review.ts";
 import { nextQuestion, questionText } from "../subscriptions/SubscriptionCheckCard.tsx";
 import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
 import "../flow/flow.css";
+import { AgeOfMoneyCard } from "../aging/AgeOfMoneyCard.tsx";
 import { FlowChart } from "../flow/FlowChart.tsx";
 import { useFlow } from "../flow/useFlow.ts";
 import { YearReviewInsight } from "../yearreview/YearReviewCards.tsx";
@@ -58,6 +59,7 @@ export const INSIGHT_CARDS = [
   ["whatif", "What if", "Move one thing, see what changes"],
   ["month_review", "Your month", "Last month, and one change to try"],
   ["year", "Your year", "This year so far, and one change"],
+  ["age", "Age of money", "How long money waits before you spend it"],
 ] as const;
 type InsightId = (typeof INSIGHT_CARDS)[number][0];
 
@@ -389,6 +391,8 @@ export function InsightsHub() {
         return <MonthReviewInsight today={asOf} />;
       case "year":
         return <YearReviewInsight today={asOf} />;
+      case "age":
+        return <AgeOfMoneyCard today={asOf} />;
       case "whatif":
         return (
           <InsightCard

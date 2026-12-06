@@ -208,6 +208,10 @@ def _budget_pace(month: str, as_of: str, lines: list, levels_bps: list) -> dict:
     return budget.pace(month, as_of, lines, levels_bps)
 
 
+def _insights_age_of_money(as_of: str, entries: list, window: int) -> dict:
+    return insights.age_of_money(as_of, entries, window)
+
+
 def _budget_rollover(months: list) -> dict:
     return budget.rollover(months)
 
@@ -637,6 +641,7 @@ _BARE: dict[str, Rule] = {
     "budget.pace": _budget_pace,
     "budget.suggest": _budget_suggest,
     "budget.rollover": _budget_rollover,
+    "insights.age_of_money": _insights_age_of_money,
     "goals.progress": _goals_progress,
     "goals.spend_less_baseline": _goals_spend_less_baseline,
     "goals_custom.jar": _goals_custom_jar,
