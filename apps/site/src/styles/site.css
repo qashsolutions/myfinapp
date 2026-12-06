@@ -3735,7 +3735,7 @@ a.lp-way:hover {
 }
 .cmp {
   width: 100%;
-  min-width: 640px;
+  min-width: 1040px;
   border-collapse: collapse;
 }
 .cmp th,
@@ -3814,6 +3814,19 @@ a.lp-way:hover {
 .cmp-why__icon .icon {
   width: 26px;
   height: 26px;
+}
+/* The two things only Qash does lead the page (December 5, 2026). */
+.cmp-lead {
+  margin: 8px 0 20px;
+}
+.cmp-lead li {
+  border: 2px solid color-mix(in srgb, var(--c-a1) 35%, transparent);
+}
+.cmp th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--c-card);
 }
 .cmp__fair {
   text-align: center;
