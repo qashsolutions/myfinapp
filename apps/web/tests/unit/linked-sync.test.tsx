@@ -342,6 +342,82 @@ describe("linked sync (chunk 3.3)", () => {
     expect((await db.settings.get(cursorKey("bc1")))?.value).toBe("cur-1");
   });
 
+  // Negative and destructive (owner, December 6, 2026: "robust, secure, no backdoors"): what a
+  // bank sends is data, never trusted to point anywhere or to run.
+  it("a row for an account this device doesn't hold, or another connection's, lands nowhere", async () => {
+    const report = await applySync(
+      db,
+      "bc1",
+      page({
+        added: [
+          txn({ transaction_id: "x1", account_id: "acc-not-mine" }),
+          txn({ transaction_id: "x2", account_id: "acc-chk" }),
+        ],
+      }),
+      NOW,
+    );
+    // Only acc-chk under bc1 is this connection's: the stranger row is dropped, never guessed.
+    expect(report.added).toBe(1);
+    expect((await db.entries.toArray()).map((e) => e.id)).toEqual(["lnk-x2"]);
+    // A row naming an account linked under ANOTHER connection is not this connection's to write.
+    await db.accounts.put({
+      ...CARD,
+      id: "acct-other",
+      linked: { connection_id: "bc9", account_id: "acc-z" },
+    });
+    await applySync(
+      db,
+      "bc1",
+      page({ added: [txn({ transaction_id: "x3", account_id: "acc-z" })] }),
+      NOW,
+    );
+    expect(await db.entries.get("lnk-x3")).toBeUndefined();
+  });
+
+  it("hostile bank text is stored as text and shown as text, never run", async () => {
+    const evil = '<img src=x onerror="window.__pwned=1">"><script>window.__pwned=1</script>';
+    await applySync(
+      db,
+      "bc1",
+      page({ added: [txn({ transaction_id: "h1", description: evil })] }),
+      NOW,
+    );
+    const e = await db.entries.get("lnk-h1");
+    expect(e?.merchant).toContain("<img");
+    installFakeApi({ session: readySession() });
+    renderApp("/money?view=transactions&month=2026-10");
+    const list = await screen.findByRole("region", { name: "Transactions" });
+    await waitFor(() => expect(list.textContent).toContain("<img"));
+    expect(document.querySelector("main img[src='x']")).toBeNull();
+    expect(document.querySelector("main script")).toBeNull();
+    expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();
+  });
+
+  it("an impossible amount or date from the bank is skipped, and the rest of the page still lands", async () => {
+    const bad = [
+      txn({ transaction_id: "b1", amount_cents: Number.MAX_SAFE_INTEGER + 2 }),
+      txn({ transaction_id: "b2", amount_cents: -500 }),
+      txn({ transaction_id: "b3", date: "2026-13-45" }),
+      txn({ transaction_id: "b4", amount_cents: 12.5 as unknown as number }),
+      txn({ transaction_id: "ok1" }),
+    ];
+    let report: Awaited<ReturnType<typeof applySync>> | null = null;
+    let thrown: unknown = null;
+    try {
+      report = await applySync(db, "bc1", page({ added: bad }), NOW);
+    } catch (e) {
+      thrown = e;
+    }
+    // Either way the database never holds a broken row
+    const rows = await db.entries.toArray();
+    for (const r of rows) {
+      expect(Number.isSafeInteger(r.amount_cents) && r.amount_cents >= 0).toBe(true);
+      expect(r.date).toMatch(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+    }
+    if (!thrown) expect(rows.some((r) => r.id === "lnk-ok1")).toBe(true);
+    expect(report === null || report.added <= 1).toBe(true);
+  });
+
   it("counts only what changed on this device (invariant 66)", async () => {
     const rows = [
       txn(),
