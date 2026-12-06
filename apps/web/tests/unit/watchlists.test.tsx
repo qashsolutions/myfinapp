@@ -88,8 +88,13 @@ describe("Watching", () => {
     installFakeApi({ session: readySession() });
     renderApp("/watch");
     const ideas = await screen.findByRole("region", { name: "Worth watching" });
+    // The ideas settle once every want's month is added up.
+    await waitFor(() =>
+      expect(within(ideas).getAllByRole("button")[0]).toHaveTextContent(
+        "Dining · $320.00 last month",
+      ),
+    );
     const first = within(ideas).getAllByRole("button")[0];
-    expect(first).toHaveTextContent("Dining · $320.00 last month");
     await user.click(first as HTMLElement);
     expect(await screen.findByRole("heading", { level: 1, name: "Watch something" })).toBeTruthy();
     // Never a dead button: with no limit it says what's missing
