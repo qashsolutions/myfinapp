@@ -13,7 +13,7 @@ test("@phone swipe an entry to Don't count and undo, arrange Home, the bills cal
   await page.getByRole("button", { name: "Read file" }).click();
   await page.getByRole("button", { name: "Looks right" }).click();
   await page.getByRole("button", { name: "Import 4 transactions" }).click();
-  await expect(page.getByText("ACME PAYROLL")).toBeVisible(); // saved before moving on
+  await expect(page.getByText("ACME PAYROLL").first()).toBeVisible(); // saved before moving on
 
   // Swipe left on an entry: the actions show; Don't count, then Undo.
   const row = page.getByRole("button", { name: /CORNER MKT #214/ });

@@ -103,7 +103,7 @@ test("@phone the subscription check asks, shows the price rise and two video ser
   await page.getByRole("button", { name: "Read file" }).click();
   await page.getByRole("button", { name: "Looks right" }).click();
   await page.getByRole("button", { name: "Import 15 transactions" }).click();
-  await expect(page.getByText("ACME PAYROLL")).toBeVisible();
+  await expect(page.getByText("ACME PAYROLL").first()).toBeVisible();
 
   // Home finds the four bills; confirming them makes three subscriptions and the rent.
   await page.goto("/");

@@ -196,15 +196,6 @@ export function ZeroBasedView({
               Cover it
             </button>
           ) : null}
-          {line.planned_cents > 0 && categories.get(line.category_id)?.bucket !== "save" ? (
-            <Toggle
-              className="zb-line__roll"
-              checked={rolling}
-              label={`Carry what's left of ${label}`}
-              description="Leftover joins next month's plan."
-              onChange={(on) => void setRollover(db, line.category_id, on ? month : null)}
-            />
-          ) : null}
         </div>
         <input
           aria-label={`${label} planned`}
@@ -220,6 +211,15 @@ export function ZeroBasedView({
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           }}
         />
+        {line.planned_cents > 0 && categories.get(line.category_id)?.bucket !== "save" ? (
+          <Toggle
+            className="zb-line__roll"
+            checked={rolling}
+            label={`Carry what's left of ${label}`}
+            description="Leftover joins next month's plan."
+            onChange={(on) => void setRollover(db, line.category_id, on ? month : null)}
+          />
+        ) : null}
       </div>
     );
   }

@@ -77,7 +77,7 @@ test("@phone search your own data: a merchant and an amount from a statement, no
   await page.getByRole("button", { name: "Read file" }).click();
   await page.getByRole("button", { name: "Looks right" }).click();
   await page.getByRole("button", { name: "Import 4 transactions" }).click();
-  await expect(page.getByText("ACME PAYROLL")).toBeVisible();
+  await expect(page.getByText("ACME PAYROLL").first()).toBeVisible();
 
   const sent: string[] = [];
   page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));

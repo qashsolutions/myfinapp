@@ -19,7 +19,7 @@ test("import a statement, add an entry, your own category, Don't count, ranges a
   await page.getByRole("button", { name: "Looks right" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Review import" })).toBeVisible();
   await page.getByRole("button", { name: "Import 4 transactions" }).click();
-  await expect(page.getByText("ACME PAYROLL")).toBeVisible();
+  await expect(page.getByText("ACME PAYROLL").first()).toBeVisible();
 
   // Home: Kept this month is In − Out (2,400 − 42.17 − 2.75; the card payment is a transfer).
   await page.goto("/");
