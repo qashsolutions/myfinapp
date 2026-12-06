@@ -579,3 +579,21 @@
   padding: 10px 0;
   border-top: 1px solid var(--c-line);
 }
+/* Planned purchases (December 5, 2026). */
+.planned-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--c-line);
+}
+.planned-row__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.planned-form {
+  margin-top: 8px;
+}

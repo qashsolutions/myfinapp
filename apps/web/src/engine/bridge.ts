@@ -482,6 +482,15 @@ export interface BudgetPace {
   items: Array<{ category_id: string; level_bps: number; spent_bps: number | null }>;
 }
 
+/** insights.age_of_money (December 5, 2026): how long money waited before it was spent. */
+export async function ageOfMoney(
+  asOf: string,
+  entries: Array<{ date: string; amount_cents: number; direction: "in" | "out" }>,
+  window: number,
+): Promise<{ days: number | null; outflows: number; uncovered_cents: number }> {
+  return engine.call("insights.age_of_money", { as_of: asOf, entries, window });
+}
+
 export interface RolloverMonth {
   month: string;
   carried_in_cents: number;

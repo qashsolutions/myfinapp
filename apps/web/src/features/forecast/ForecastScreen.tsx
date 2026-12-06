@@ -17,6 +17,7 @@ import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
 import { balanceSourceText } from "../linking/anchorText.ts";
 import { ForecastChart } from "./ForecastChart.tsx";
 import { PayFirst } from "./PayFirst.tsx";
+import { PlannedCard } from "./PlannedCard.tsx";
 import { type ForecastView, setBalance, setBuffer, useForecast } from "./useForecast.ts";
 import { INTERVAL_LABELS, useRecurringSuggestions } from "./useRecurring.ts";
 import { WhatIf, type WhatIfInput } from "./WhatIf.tsx";
@@ -25,6 +26,7 @@ import { WhatIf, type WhatIfInput } from "./WhatIf.tsx";
 export const FORECAST_CARDS = [
   ["status", "Covered or short", "One word on the days ahead"],
   ["balance", "Estimated balance", "The line with pay and bills"],
+  ["planned", "Planned", "Big buys set aside ahead"],
   ["try", "Try", "What if you spent less or saved more"],
   ["upcoming", "Upcoming", "Bills and pay, as a list or calendar"],
   ["bigger", "Bigger months ahead", "Quarterly and yearly bills"],
@@ -90,6 +92,7 @@ function kindLine(item: UpcomingItem, view: ForecastView): string {
     ? (INTERVAL_LABELS[s.interval as keyof typeof INTERVAL_LABELS] ?? s.interval)
     : "";
   const what = item.kind === "income" ? "Income" : "Bill";
+  if (s?.source === "planned") return "Planned · set aside ahead";
   if (s?.source === "pay") return `${what} · ${interval.toLowerCase()} · from your pay settings`;
   return `${what} · ${interval.toLowerCase()}`;
 }
@@ -303,6 +306,8 @@ export function ForecastScreen() {
             ) : null}
           </>
         );
+      case "planned":
+        return <PlannedCard today={today} />;
       case "try":
         // The sliders wait behind one button, so the screen leads with the answer (round 8).
         return (

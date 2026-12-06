@@ -31,6 +31,26 @@ describe("parseItems", () => {
   });
 });
 
+const ORDER = `Your order has shipped
+Arrives Thursday
+USB-C cable, 2 pack
+Qty: 1
+$12.99
+Sold by: Some Store
+Kitchen towels
+Quantity 2
+$8.50
+Order total: $23.62`;
+
+describe("parseItems on a pasted order", () => {
+  it("takes a name, skips Qty and seller lines, and pairs it with the price under it", () => {
+    expect(parseItems(ORDER)).toEqual([
+      { name: "USB-C cable, 2 pack", price: "12.99" },
+      { name: "Kitchen towels", price: "8.50" },
+    ]);
+  });
+});
+
 describe("itemShares", () => {
   it("spreads tax over the items exactly, the odd cent to the kept category", async () => {
     // 4.99 + 10.00 = 14.99 of 16.00: 1.01 extra. ⌊101 × 499 ÷ 1499⌋ = 33, ⌊101 × 1000 ÷ 1499⌋ = 67,
@@ -53,6 +73,48 @@ describe("itemShares", () => {
     ).toEqual({
       error: "too_much",
     });
+  });
+});
+
+describe("Paste an order", () => {
+  it("reads pasted order text into items", async () => {
+    const user = userEvent.setup();
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.add({
+      id: "o1",
+      date: "2026-10-05",
+      amount_cents: 2362,
+      direction: "out",
+      merchant: "Online store",
+      clean_description: "ONLINE STORE",
+      raw_description: null,
+      category_id: "cat-shopping",
+      account_id: "acct-cash",
+      source: "manual",
+      receipt_id: null,
+      import_id: null,
+      is_transfer: false,
+      transfer_pair_id: null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: "2026-10-05T10:00:00Z",
+      updated_at: "2026-10-05T10:00:00Z",
+    } as Entry);
+    installFakeApi({ session: readySession() });
+    renderApp("/entries/o1/items");
+    await user.click(await screen.findByRole("button", { name: "Paste an order" }));
+    await user.click(screen.getByLabelText("The order or receipt text"));
+    await user.paste(ORDER);
+    await user.click(screen.getByRole("button", { name: "Read the items" }));
+    expect(await screen.findByText("2 items read from the receipt. Check each one.")).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Item 1 name" })).toHaveValue("USB-C cable, 2 pack");
+    // 12.99 + 8.50 = 21.49 of 23.62: 2.13 of tax and the rest
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Items $21.49 · tax and the rest $2.13, spread over them",
+      ),
+    );
   });
 });
 

@@ -93,7 +93,8 @@ describe("Budget rollover", () => {
       updated_at: "2026-10-01T00:00:00Z",
     });
     const api = installFakeApi({ session: readySession() });
-    renderApp("/insights");
+    // The alert schedule syncs from the shell on any screen; a light one keeps this quick.
+    renderApp("/me");
     await screen.findByRole("navigation", { name: "Primary" });
     const items = () =>
       (

@@ -412,3 +412,55 @@ def one_change(candidates: object, order: object) -> dict:
             best = key
             pick = {"index": index, "kind": kind, "yearly_cents": yearly}
     return {"pick": pick}
+
+
+def age_of_money(as_of: str, entries: list, window: int) -> dict:
+    """Age of money (docs/spec.md "Calculation rules"): how long money waited between coming in
+    and going out. Money in is a lot; money out takes from the oldest lots first; over the last
+    `window` money-out rows, the cents-weighted age of the cents a lot covered."""
+    today = dates.parse_date(as_of)
+    window = _int(window)
+    if window < 1 or window > 1000:
+        raise RuleError("invalid_window")
+    if not isinstance(entries, list):
+        raise RuleError("invalid_entry")
+    rows = []
+    for i, e in enumerate(entries):
+        if not isinstance(e, dict) or e.get("direction") not in ("in", "out"):
+            raise RuleError("invalid_entry")
+        cents = _int(e.get("amount_cents"))
+        if cents < 0:
+            raise RuleError("invalid_entry")
+        day = dates.parse_date(e.get("date"))
+        if day > today:
+            continue
+        rows.append((day, 0 if e["direction"] == "in" else 1, i, cents))
+    rows.sort()
+    lots: list[list] = []
+    outs = []
+    for day, kind, _, cents in rows:
+        if kind == 0:
+            if cents > 0:
+                lots.append([day, cents])
+            continue
+        need = cents
+        weighted = 0
+        covered = 0
+        while need > 0 and lots:
+            lot = lots[0]
+            take = min(need, lot[1])
+            weighted += take * (day - lot[0]).days
+            covered += take
+            need -= take
+            lot[1] -= take
+            if lot[1] == 0:
+                lots.pop(0)
+        outs.append((cents, covered, weighted))
+    last = outs[-window:]
+    covered = sum(o[1] for o in last)
+    weighted = sum(o[2] for o in last)
+    return {
+        "days": money.round_div(weighted, covered) if covered > 0 else None,
+        "outflows": len(last),
+        "uncovered_cents": sum(o[0] - o[1] for o in last),
+    }

@@ -174,6 +174,10 @@ const BARE: Record<string, Rule> = {
     const { start, end, entries, limit } = args(input, ["start", "end", "entries", "limit"]);
     return { ...insights.topSpending(start, end, entries, limit) };
   },
+  "insights.age_of_money": (input) => {
+    const { as_of, entries, window } = args(input, ["as_of", "entries", "window"]);
+    return { ...insights.ageOfMoney(as_of, entries, window) };
+  },
   "insights.one_change": (input) => {
     const { candidates, order } = args(input, ["candidates", "order"]);
     return { ...insights.oneChange(candidates, order) };

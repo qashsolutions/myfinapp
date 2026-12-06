@@ -28,6 +28,7 @@ import { compareText } from "../../lib/order.ts";
 import { payDaysOf } from "../budget/payDays.ts";
 import { useBudget } from "../budget/useBudget.ts";
 import { bankRows } from "../entries/splits.ts";
+import { PLANNED_SETTING, plannedItems, readPlanned } from "./planned.ts";
 import { backfillSeriesDays, seriesInput, toRecurringEntry } from "./useRecurring.ts";
 
 export const FORECAST_DAYS = 30;
@@ -44,7 +45,7 @@ export interface ForecastView {
   projection: Projection | null;
   bufferCents: number;
   /** Series shown on the list: confirmed bills and income plus the paycheck from Budget's pay settings. */
-  series: Map<string, { label: string; interval: string; source: "confirmed" | "pay" }>;
+  series: Map<string, { label: string; interval: string; source: "confirmed" | "pay" | "planned" }>;
   needsBalance: boolean;
   /**
    * No pay known yet: no pay set in Budget and no income confirmed (December 1, 2026, found on a
@@ -144,6 +145,7 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
       pay: (await db.settings.get("pay"))?.value as PaySettings | undefined,
       buffer: ((await db.settings.get(BUFFER_KEY))?.value as number | undefined) ?? 0,
       accountId: (await db.settings.get(ACCOUNT_KEY))?.value as string | undefined,
+      planned: readPlanned((await db.settings.get(PLANNED_SETTING))?.value),
     }),
     [db],
   );
@@ -206,12 +208,20 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
         ),
         ...pay,
       ];
-      const upcoming = await upcomingItems(
+      const found = await upcomingItems(
         inputs,
         bankRows(entries).map(toRecurringEntry),
         asOf,
         days,
       );
+      // Planned purchases (December 5, 2026) join as one-off bills on their days.
+      const upcoming = {
+        ...found,
+        // By date only: a stable sort keeps the engine's own order within a day, plans after.
+        items: [...found.items, ...plannedItems(settings.planned, asOf, found.end)].sort((a, b) =>
+          compareText(a.date, b.date),
+        ),
+      };
       const payUnknown = pay.length === 0 && !confirmed.some((s) => s.kind === "income");
       const raw =
         start.balance_cents === null
@@ -232,8 +242,10 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
       if (!alive) return;
       const series = new Map<
         string,
-        { label: string; interval: string; source: "confirmed" | "pay" }
+        { label: string; interval: string; source: "confirmed" | "pay" | "planned" }
       >();
+      for (const p of settings.planned)
+        series.set(`planned:${p.id}`, { label: p.label, interval: "once", source: "planned" });
       for (const s of confirmed)
         series.set(s.id, { label: s.label, interval: s.interval, source: "confirmed" });
       for (const p of pay)
