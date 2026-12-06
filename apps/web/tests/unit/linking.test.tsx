@@ -247,6 +247,25 @@ describe("linked banks & cards (chunk 3.2)", () => {
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Connect a bank or card" })).toBeNull();
   });
+
+  it("a paused bank names the plan and offers Turn on Connected, which opens the plan", async () => {
+    const api = installFakeApi({ session: readySession() }); // private
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2026-10-01T12:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: null,
+    });
+    renderApp("/me/linking");
+    const card = await screen.findByRole("group", { name: "First Platypus Bank" });
+    expect(card).toHaveTextContent("Private doesn't read banks. Entries stay.");
+    expect(within(card).queryByRole("button", { name: "Refresh now" })).toBeNull();
+    expect(within(card).queryByRole("button", { name: "Choose accounts" })).toBeNull();
+    await userEvent.click(within(card).getByRole("button", { name: "Turn on Connected" }));
+    expect(await screen.findByRole("heading", { level: 1, name: /plan/i })).toBeTruthy();
+  });
 });
 
 // Invariant 97: whoever holds a connection can always drop it. A plan that ended (or a payment
@@ -397,6 +416,26 @@ describe("new accounts at a linked bank (invariant 96)", () => {
     expect(callsTo(api, "/new-accounts/dismiss")).toHaveLength(1);
     expect(callsTo(api, "/add-accounts")).toHaveLength(0);
     expect(billingState.lastUrl).toBeNull();
+  });
+
+  // December 6, 2026: more accounts or cards at a linked bank, any time, not only after Plaid's news.
+  it("Choose accounts opens Plaid's picker on the same bank, after the passkey", async () => {
+    const api = withBank(false);
+    renderApp("/me/linking");
+    const card = await screen.findByRole("group", { name: "First Platypus Bank" });
+    await userEvent.click(within(card).getByRole("button", { name: "Choose accounts" }));
+    expect(await screen.findByText(/Sharing more accounts needs a quick check/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: /^Confirm with/ }));
+    await waitFor(() => expect(billingState.lastUrl).toBe("https://hosted.plaid.com/link/la1"));
+    expect(callsTo(api, "/add-accounts")).toHaveLength(1);
+    expect(callsTo(api, "/start")).toHaveLength(0);
+  });
+
+  it("a bank with news shows Add them, not a second Choose accounts", async () => {
+    withBank(true);
+    renderApp("/me/linking");
+    const card = await screen.findByRole("group", { name: "First Platypus Bank" });
+    expect(within(card).queryByRole("button", { name: "Choose accounts" })).toBeNull();
   });
 
   it("offers nothing when the bank has nothing new", async () => {

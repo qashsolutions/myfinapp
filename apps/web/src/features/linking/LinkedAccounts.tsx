@@ -3,6 +3,7 @@ import "../auth/auth.css";
 import { Button, Card, Sheet, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
@@ -32,6 +33,7 @@ import { AUTO_REFRESH_SETTING, bringHere, describeReport, syncConnection } from 
 export function LinkedAccounts() {
   const { db } = useDb();
   const stepUp = useStepUp();
+  const navigate = useNavigate();
   const { status, error, refresh } = useLinking();
   // Which button is working (fix list item 5, November 29, 2026): only that one says so.
   const [busy, setBusy] = useState<string | null>(null);
@@ -218,7 +220,10 @@ export function LinkedAccounts() {
               const paused = cap === 0;
               const missing = !paused && here.length === 0 && c.status === "ok";
               const state = paused
-                ? { word: "Paused", line: "Your plan doesn't read banks now. Entries stay." }
+                ? {
+                    word: "Paused",
+                    line: `${PLAN_NAMES[plan] ?? "Your plan"} doesn't read banks. Entries stay.`,
+                  }
                 : missing
                   ? { word: "Bring", line: "Not on this device yet." }
                   : connectionState(c);
@@ -244,9 +249,26 @@ export function LinkedAccounts() {
                         {busy === `bring:${c.id}` ? "Bringing…" : "Bring it here"}
                       </Button>
                     ) : null}
+                    {paused ? (
+                      <Button size="sm" onClick={() => navigate("/me/plan")}>
+                        Turn on Connected
+                      </Button>
+                    ) : null}
                     {!paused && !missing && c.status === "ok" ? (
                       <Button size="sm" onClick={() => refreshOne(c.id)} disabled={busy !== null}>
                         {busy === `sync:${c.id}` ? "Refreshing…" : "Refresh now"}
+                      </Button>
+                    ) : null}
+                    {/* More accounts or cards at this bank, any time (December 6, 2026): Plaid's
+                        account picker on the same connection, no second fee. */}
+                    {!paused && c.status === "ok" && !c.new_accounts ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => addAccounts(c.id)}
+                        disabled={busy !== null}
+                      >
+                        {busy === `add:${c.id}` ? "Opening…" : "Choose accounts"}
                       </Button>
                     ) : null}
                     {c.status === "login_required" ? (

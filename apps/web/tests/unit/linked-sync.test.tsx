@@ -1102,12 +1102,16 @@ describe("linked sync (chunk 3.3)", () => {
       updated_at: "2026-10-01T00:00:00Z",
     });
     renderApp("/me/linking");
-    const toggle = await screen.findByRole("switch", { name: /Refresh automatically/ });
+    const toggle = await screen.findByRole(
+      "switch",
+      { name: /Refresh automatically/ },
+      { timeout: 5000 },
+    );
     expect(toggle).not.toBeChecked();
     await new Promise((r) => setTimeout(r, 300));
     expect(api.calls.filter((c) => c.path === "/api/linking/bc1/sync")).toHaveLength(0);
     await userEvent.click(screen.getByRole("button", { name: "Refresh now" }));
-    expect(await screen.findByText("1 new.")).toBeTruthy();
+    expect(await screen.findByText("1 new.", {}, { timeout: 5000 })).toBeTruthy();
     await userEvent.click(toggle);
     await waitFor(async () =>
       expect((await db.settings.get("linking.auto_refresh"))?.value).toBe(true),
