@@ -39,6 +39,9 @@ test("@phone linking: connect through Hosted Link, transactions and card details
   await page.goto("/me/linking");
   await expect(page.getByText("It can never move money.")).toBeVisible();
   await page.getByRole("button", { name: "Connect a bank or card" }).click();
+  // Before you link (December 6, 2026): tick the terms, then continue
+  await page.getByRole("checkbox", { name: /I allow Qash to read the accounts/ }).check();
+  await page.getByRole("button", { name: "Continue to your bank" }).click();
   await page.getByRole("link", { name: "Continue to Qash" }).click();
 
   // The first link opens First look (owner, November 29, 2026): a word, a line, a picture.
@@ -107,6 +110,9 @@ test("@phone a bank's new card is offered, added through Plaid on the same bank,
   await readyAccount(page, "newacct", "Connected");
   await page.goto("/me/linking");
   await page.getByRole("button", { name: "Connect a bank or card" }).click();
+  // Before you link (December 6, 2026): tick the terms, then continue
+  await page.getByRole("checkbox", { name: /I allow Qash to read the accounts/ }).check();
+  await page.getByRole("button", { name: "Continue to your bank" }).click();
   await page.getByRole("link", { name: "Continue to Qash" }).click();
   await page.getByRole("button", { name: "See my Home" }).click(); // the first link's First look
   await page.goto("/me/linking");

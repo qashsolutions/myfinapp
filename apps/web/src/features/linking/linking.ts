@@ -21,6 +21,8 @@ export type LinkingOut = components["schemas"]["LinkingOut"];
 export type FinishOut = components["schemas"]["FinishOut"];
 export type LinkedConnection = components["schemas"]["LinkedConnection"];
 export type LinkedAccount = components["schemas"]["LinkedAccount"];
+export type LinkConsent = components["schemas"]["LinkConsentOut"];
+export type Agreed = components["schemas"]["AgreedOut"];
 
 export function isFailure(v: unknown): v is ApiFailure {
   return typeof v === "object" && v !== null && "status" in v && "code" in v;
@@ -44,9 +46,52 @@ export function useLinking() {
   return { status, error, refresh };
 }
 
-/** Ask the server for a Hosted Link page and go there. Call after `useStepUp().confirm`. */
-export async function startLink(): Promise<ApiFailure | null> {
-  const r = await api.POST("/api/linking/start");
+/** The permission's words (December 6, 2026): before a new link, or to renew one bank. */
+export async function fetchLinkConsent(connectionId?: string): Promise<LinkConsent | ApiFailure> {
+  const r = await api.GET("/api/linking/consent", {
+    params: { query: connectionId ? { connection_id: connectionId } : {} },
+  });
+  return failureOf(r) ?? (r.data as LinkConsent);
+}
+
+/** The words sent back ticked, unchanged: the server builds them again and compares. */
+function ticked(consent: LinkConsent) {
+  return {
+    consent: {
+      version: consent.version,
+      lines: consent.lines,
+      agreement: consent.agreement,
+      accepted: true as const,
+    },
+  };
+}
+
+/** Another year of reading one bank. */
+export async function renewConnection(
+  connectionId: string,
+  consent: LinkConsent,
+): Promise<ApiFailure | null> {
+  const r = await api.POST("/api/linking/{connection_id}/renew", {
+    params: { path: { connection_id: connectionId } },
+    body: ticked(consent),
+  });
+  return failureOf(r);
+}
+
+/** What the person last agreed to for this bank; null for one linked before the words. */
+export async function fetchAgreed(connectionId: string): Promise<Agreed | null | ApiFailure> {
+  const r = await api.GET("/api/linking/{connection_id}/consent", {
+    params: { path: { connection_id: connectionId } },
+  });
+  const failure = failureOf(r);
+  if (failure?.status === 404 && failure.code === "none") return null;
+  return failure ?? (r.data as Agreed);
+}
+
+/** Ask the server for a Hosted Link page and go there, with the permission the person ticked.
+ * Call after `useStepUp().confirm`. */
+export async function startLink(consent: LinkConsent): Promise<ApiFailure | null> {
+  const r = await api.POST("/api/linking/start", { body: ticked(consent) });
   const failure = failureOf(r);
   if (failure) return failure;
   goExternal((r.data as { url: string }).url);
@@ -194,6 +239,9 @@ export const LINK_ERRORS: Record<string, string> = {
   not_found: "We couldn't find that link. Start again from Linked banks & cards.",
   login_required: "Your bank needs you to sign in again. Tap Sign in again next to it.",
   connection_revoked: "Access was withdrawn at the bank. Disconnect it, then link it again.",
+  renew_required: "Your year of permission ended. Tap Keep reading to renew it.",
+  consent_outdated: "The terms changed. Open them again to see what's new.",
+  consent_mismatch: "The terms changed. Open them again to see what's new.",
   recently_recovered: RECOVERY_HOLD_MESSAGE,
   offline: OFFLINE_MESSAGE,
 };

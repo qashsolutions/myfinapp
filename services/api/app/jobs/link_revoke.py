@@ -8,6 +8,10 @@
 2. **Dormant:** a live connection not used for `STACKD_LINK_DORMANT_DAYS` (60, the spec) is
    revoked the same way, audited as BANK_AUTO_REVOKED, and its owner gets an always-on email
    saying what happened and that their accounts and entries stay on the device.
+3. **Renew notice (December 6, 2026):** a bank whose year of permission ends within
+   `linking.renew_notice_days` gets one "Keep reading?" email per term (renew_noticed_at).
+   Past the end the routes refuse reads (renew_required); the bank then goes unused and the
+   dormancy rule above revokes it in time.
 """
 
 from __future__ import annotations
@@ -18,7 +22,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.config import get_settings
-from app.linking import plaid, token_vault
+from app.linking import authorization, plaid, token_vault
 from app.models.linking import BankConnection
 from app.models.user import User
 from app.routers.linking import revoke
@@ -28,7 +32,7 @@ from app.services.security_alerts import SecurityEvent, send_alert
 
 def revoke_due(db: DbSession, *, now: datetime | None = None) -> dict[str, int]:
     now = now or datetime.now(UTC)
-    counts = {"pending_revoked": 0, "dormant_revoked": 0, "failed": 0}
+    counts = {"pending_revoked": 0, "dormant_revoked": 0, "failed": 0, "renew_noticed": 0}
     if not plaid.configured():
         return counts
 
@@ -74,4 +78,29 @@ def revoke_due(db: DbSession, *, now: datetime | None = None) -> dict[str, int]:
         db.commit()
         send_alert(email, SecurityEvent.BANK_AUTO_REVOKED, device_label="", at=now)
         counts["dormant_revoked"] += 1
+
+    notice_from = now - timedelta(days=authorization.days() - authorization.notice_days())
+    due = db.execute(
+        select(BankConnection, User)
+        .join(User, User.id == BankConnection.user_id)
+        .where(
+            BankConnection.status.in_(("ok", "login_required")),
+            BankConnection.authorized_at <= notice_from,
+            BankConnection.renew_noticed_at.is_(None),
+            User.deleted_at.is_(None),
+        )
+    ).all()
+    for row, user in due:
+        row.renew_noticed_at = now
+        db.commit()
+        end = authorization.ends_at(row.authorized_at)
+        send_alert(
+            user.email,
+            SecurityEvent.BANK_RENEW_DUE,
+            device_label="",
+            at=now,
+            bank=row.institution_name,
+            ends=f"{end:%b} {end.day}, {end.year}",
+        )
+        counts["renew_noticed"] += 1
     return counts

@@ -1251,6 +1251,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/linking/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Link Consent
+         * @description The words to read and tick: before a new link, or before renewing one bank's year.
+         */
+        get: operations["link_consent_api_linking_consent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/linking/finish": {
         parameters: {
             query?: never;
@@ -1372,6 +1392,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/linking/{connection_id}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Agreed
+         * @description What the person last agreed to for this bank: 404 `none` for a bank linked before the
+         *     words were shown (December 6, 2026); it gets them when it renews.
+         */
+        get: operations["agreed_api_linking__connection_id__consent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/linking/{connection_id}/new-accounts/dismiss": {
         parameters: {
             query?: never;
@@ -1407,6 +1448,27 @@ export interface paths {
          *     step-up: it restores what the user already allowed and reads nothing new.
          */
         post: operations["relink_api_linking__connection_id__relink_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/linking/{connection_id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew
+         * @description Another year of reading this bank, under the words ticked now (December 6, 2026).
+         *     Nothing reaches the provider; a bank that ended access must be linked afresh.
+         */
+        post: operations["renew_api_linking__connection_id__renew_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2444,6 +2506,20 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** AgreedOut */
+        AgreedOut: {
+            /**
+             * Agreed At
+             * Format: date-time
+             */
+            agreed_at: string;
+            /** Kind */
+            kind: string;
+            /** Lines */
+            lines: string[];
+            /** Version */
+            version: string;
+        };
         /** AskedOut */
         AskedOut: {
             /**
@@ -2794,11 +2870,18 @@ export interface components {
         };
         /** ConnectionOut */
         ConnectionOut: {
+            /** Authorized At */
+            authorized_at?: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Expired
+             * @default false
+             */
+            expired: boolean;
             /**
              * Id
              * Format: uuid
@@ -2813,6 +2896,13 @@ export interface components {
              * @default false
              */
             new_accounts: boolean;
+            /** Renew By */
+            renew_by?: string | null;
+            /**
+             * Renew Due
+             * @default false
+             */
+            renew_due: boolean;
             /**
              * Status
              * @default ok
@@ -3040,6 +3130,22 @@ export interface components {
             /** Endpoint */
             endpoint: string;
         };
+        /** ExportLinkConsent */
+        ExportLinkConsent: {
+            /**
+             * Agreed At
+             * Format: date-time
+             */
+            agreed_at: string;
+            /** Institution Name */
+            institution_name: string | null;
+            /** Kind */
+            kind: string;
+            /** Terms Text */
+            terms_text: string;
+            /** Version */
+            version: string;
+        };
         /** ExportOut */
         ExportOut: {
             /**
@@ -3049,6 +3155,11 @@ export interface components {
             exported_at: string;
             /** Groups */
             groups: components["schemas"]["GroupSummary"][];
+            /**
+             * Link Consents
+             * @default []
+             */
+            link_consents: components["schemas"]["ExportLinkConsent"][];
             plan: components["schemas"]["PlanOut"];
             /**
              * Plan History
@@ -3501,6 +3612,44 @@ export interface components {
              */
             user_id: string;
         };
+        /**
+         * LinkConsentIn
+         * @description The words shown, sent back unchanged with the box ticked; the server builds them again
+         *     and refuses any difference (as purchase consents, October 28, 2026).
+         */
+        LinkConsentIn: {
+            /**
+             * Accepted
+             * @constant
+             */
+            accepted: true;
+            /** Agreement */
+            agreement: string;
+            /** Lines */
+            lines: string[];
+            /** Version */
+            version: string;
+        };
+        /** LinkConsentOut */
+        LinkConsentOut: {
+            /** Agreement */
+            agreement: string;
+            /** Lines */
+            lines: string[];
+            /** Points */
+            points: components["schemas"]["LinkConsentPoint"][];
+            /** Version */
+            version: string;
+        };
+        /** LinkConsentPoint */
+        LinkConsentPoint: {
+            /** Head */
+            head?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Text */
+            text: string;
+        };
         /** LinkedAccount */
         LinkedAccount: {
             /** Account Id */
@@ -3518,11 +3667,18 @@ export interface components {
         LinkedConnection: {
             /** Accounts */
             accounts: components["schemas"]["LinkedAccount"][];
+            /** Authorized At */
+            authorized_at?: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Expired
+             * @default false
+             */
+            expired: boolean;
             /**
              * Id
              * Format: uuid
@@ -3537,6 +3693,13 @@ export interface components {
              * @default false
              */
             new_accounts: boolean;
+            /** Renew By */
+            renew_by?: string | null;
+            /**
+             * Renew Due
+             * @default false
+             */
+            renew_due: boolean;
             /**
              * Status
              * @default ok
@@ -4230,6 +4393,10 @@ export interface components {
             guest: boolean;
             invites_today: components["schemas"]["TodayOut"];
             today: components["schemas"]["TodayOut"];
+        };
+        /** StartIn */
+        StartIn: {
+            consent: components["schemas"]["LinkConsentIn"];
         };
         /** StateIn */
         StateIn: {
@@ -6447,6 +6614,37 @@ export interface operations {
             };
         };
     };
+    link_consent_api_linking_consent_get: {
+        parameters: {
+            query?: {
+                connection_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkConsentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     finish_api_linking_finish_post: {
         parameters: {
             query?: never;
@@ -6487,7 +6685,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -6496,6 +6698,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__routers__linking__StartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6622,6 +6833,37 @@ export interface operations {
             };
         };
     };
+    agreed_api_linking__connection_id__consent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgreedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     dismiss_new_accounts_api_linking__connection_id__new_accounts_dismiss_post: {
         parameters: {
             query?: never;
@@ -6669,6 +6911,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__routers__linking__StartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew_api_linking__connection_id__renew_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
                 };
             };
             /** @description Validation Error */

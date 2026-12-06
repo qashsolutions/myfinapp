@@ -14,10 +14,16 @@ import { useEntitlements } from "../billing/entitlements.ts";
 import { PlanLimit } from "../billing/PlanLimit.tsx";
 import { accountLabel } from "../entries/useEntries.ts";
 import { useStepUp } from "../security/StepUpPrompt.tsx";
+import { AgreedSheet, LinkConsentSheet } from "./LinkConsentSheet.tsx";
 import {
   disconnect,
   dismissNewAccounts,
+  fetchAgreed,
+  fetchLinkConsent,
+  isFailure,
+  type LinkConsent,
   linkErrorText,
+  renewConnection,
   startAddAccounts,
   startLink,
   startRelink,
@@ -39,6 +45,16 @@ export function LinkedAccounts() {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<{ id: string; name: string } | null>(null);
+  // The permission's words before linking or renewing a bank (December 6, 2026).
+  const [terms, setTerms] = useState<{
+    consent: LinkConsent;
+    renew?: { id: string; name: string };
+  } | null>(null);
+  const [agreedFor, setAgreedFor] = useState<{
+    name: string;
+    lines: string[] | null;
+    on: string | null;
+  } | null>(null);
   const accounts = useLiveQuery(() => db.accounts.toArray(), [db]) ?? [];
   const auto = useLiveQuery(
     async () => (await db.settings.get(AUTO_REFRESH_SETTING))?.value !== false,
@@ -57,11 +73,55 @@ export function LinkedAccounts() {
 
   async function connect() {
     setNote(null);
+    setBusy("connect");
+    const consent = await fetchLinkConsent();
+    setBusy(null);
+    if (isFailure(consent)) setNote(linkErrorText(consent.code));
+    else setTerms({ consent });
+  }
+
+  async function keepReading(id: string, name: string) {
+    setNote(null);
+    setBusy(`renew:${id}`);
+    const consent = await fetchLinkConsent(id);
+    setBusy(null);
+    if (isFailure(consent)) setNote(linkErrorText(consent.code));
+    else setTerms({ consent, renew: { id, name } });
+  }
+
+  async function agree(consent: LinkConsent) {
+    const renewing = terms?.renew;
+    if (renewing) {
+      setBusy("terms");
+      const failure = await renewConnection(renewing.id, consent);
+      setBusy(null);
+      setTerms(null);
+      await refresh();
+      setNote(
+        failure ? linkErrorText(failure.code) : `${renewing.name}: reading for another year.`,
+      );
+      return;
+    }
+    setTerms(null);
     if (!(await stepUp.confirm("Linking a bank or card"))) return;
     setBusy("connect");
-    const failure = await startLink();
+    const failure = await startLink(consent);
     setBusy(null);
     if (failure) setNote(linkErrorText(failure.code));
+  }
+
+  async function showAgreed(id: string, name: string) {
+    setNote(null);
+    const out = await fetchAgreed(id);
+    if (isFailure(out)) {
+      setNote(linkErrorText(out.code));
+      return;
+    }
+    setAgreedFor({
+      name,
+      lines: out ? out.lines : null,
+      on: out ? formatDate(out.agreed_at) : null,
+    });
   }
 
   async function refreshOne(id: string) {
@@ -218,20 +278,30 @@ export function LinkedAccounts() {
               const here = accounts.filter((a) => a.linked?.connection_id === c.id);
               // Not read while the plan doesn't link: kept for a return, never refreshed.
               const paused = cap === 0;
-              const missing = !paused && here.length === 0 && c.status === "ok";
+              const missing = !paused && !c.expired && here.length === 0 && c.status === "ok";
               const state = paused
                 ? {
                     word: "Paused",
                     line: `${PLAN_NAMES[plan] ?? "Your plan"} doesn't read banks. Entries stay.`,
                   }
-                : missing
-                  ? { word: "Bring", line: "Not on this device yet." }
-                  : connectionState(c);
+                : c.expired
+                  ? { word: "Renew", line: "Your year ended. Reading stopped. Entries stay." }
+                  : c.renew_due && c.renew_by
+                    ? { word: "Renew", line: `Reading stops ${formatDate(c.renew_by)}.` }
+                    : missing
+                      ? { word: "Bring", line: "Not on this device yet." }
+                      : connectionState(c);
+              const stopped = paused || c.expired;
               return (
                 <Card as="div" key={c.id} role="group" aria-label={c.institution_name}>
                   {state.word ? <Word>{state.word}</Word> : null}
                   <p className="link-bank__name">{c.institution_name}</p>
                   <p className="link-bank__state">{state.line}</p>
+                  {!paused && c.authorized_at && c.renew_by ? (
+                    <p className="link-bank__term">
+                      Linked {formatDate(c.authorized_at)} · Renews {formatDate(c.renew_by)}
+                    </p>
+                  ) : null}
                   {here.length > 0 ? (
                     <ul className="link-bank__accounts" aria-label="Accounts">
                       {here.map((a) => (
@@ -240,6 +310,15 @@ export function LinkedAccounts() {
                     </ul>
                   ) : null}
                   <span className="link-actions">
+                    {!paused && (c.expired || c.renew_due) && c.status !== "revoked" ? (
+                      <Button
+                        size="sm"
+                        onClick={() => keepReading(c.id, c.institution_name)}
+                        disabled={busy !== null}
+                      >
+                        {busy === `renew:${c.id}` ? "Opening…" : "Keep reading"}
+                      </Button>
+                    ) : null}
                     {missing ? (
                       <Button
                         size="sm"
@@ -254,14 +333,14 @@ export function LinkedAccounts() {
                         Turn on Connected
                       </Button>
                     ) : null}
-                    {!paused && !missing && c.status === "ok" ? (
+                    {!stopped && !missing && c.status === "ok" ? (
                       <Button size="sm" onClick={() => refreshOne(c.id)} disabled={busy !== null}>
                         {busy === `sync:${c.id}` ? "Refreshing…" : "Refresh now"}
                       </Button>
                     ) : null}
                     {/* More accounts or cards at this bank, any time (December 6, 2026): Plaid's
                         account picker on the same connection, no second fee. */}
-                    {!paused && c.status === "ok" && !c.new_accounts ? (
+                    {!stopped && c.status === "ok" && !c.new_accounts ? (
                       <Button
                         size="sm"
                         variant="secondary"
@@ -276,6 +355,13 @@ export function LinkedAccounts() {
                         {busy === `relink:${c.id}` ? "Opening…" : "Sign in again"}
                       </Button>
                     ) : null}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => showAgreed(c.id, c.institution_name)}
+                    >
+                      What you agreed to
+                    </Button>
                     <Button
                       size="sm"
                       variant="secondary"
@@ -324,6 +410,9 @@ export function LinkedAccounts() {
                     ? "Linked accounts update when you tap Refresh now."
                     : "Linked accounts update when you open the app. They update again every 15 minutes while open."}
           </p>
+          <p className="auth__fineprint">
+            We ask each year before reading on. Stop any time at my.plaid.com.
+          </p>
         </>
       ) : null}
       {/* Where the tap was (#17, November 29, 2026): under the buttons, never at the top. */}
@@ -332,6 +421,21 @@ export function LinkedAccounts() {
           {note}
         </p>
       ) : null}
+
+      <LinkConsentSheet
+        consent={terms?.consent ?? null}
+        title={terms?.renew ? `Keep reading ${terms.renew.name}?` : "Before you link"}
+        action={terms?.renew ? "Keep reading for a year" : "Continue to your bank"}
+        busy={busy === "terms"}
+        onAgree={(consent) => void agree(consent)}
+        onClose={() => setTerms(null)}
+      />
+      <AgreedSheet
+        name={agreedFor?.name ?? null}
+        lines={agreedFor?.lines ?? null}
+        agreedOn={agreedFor?.on ?? null}
+        onClose={() => setAgreedFor(null)}
+      />
 
       <Sheet
         open={leaving !== null}

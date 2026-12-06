@@ -60,6 +60,9 @@ test("website screens: a made-up person a year after linking", async ({ page, re
   await hostedLink(page);
   await page.goto("/me/linking");
   await page.getByRole("button", { name: "Connect a bank or card" }).click();
+  // Before you link (December 6, 2026): tick the terms, then continue
+  await page.getByRole("checkbox", { name: /I allow Qash to read the accounts/ }).check();
+  await page.getByRole("button", { name: "Continue to your bank" }).click();
   const stepUp = page.getByRole("dialog", { name: "Confirm it's you" });
   const plaid = page.getByRole("link", { name: "Continue to Qash" });
   await expect(stepUp.or(plaid)).toBeVisible({ timeout: 30_000 });

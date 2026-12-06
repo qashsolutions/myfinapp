@@ -24,7 +24,7 @@ from app.services import ops_alerts, stripe_billing
 from tests.auth_flow import outbox
 from tests.billing_helpers import grant_plan
 from tests.conftest import stripe_default_transport
-from tests.plaid_fake import FakePlaid
+from tests.plaid_fake import FakePlaid, link_body
 from tests.test_billing import member
 
 # One bank_connected audit row for :u, as a finished link writes it.
@@ -52,7 +52,9 @@ def fake() -> FakePlaid:
 
 
 def link(client, fake: FakePlaid, bank: str) -> int:
-    r = client.post("/api/linking/start", headers={"Origin": "http://localhost:5173"})
+    r = client.post(
+        "/api/linking/start", json=link_body(), headers={"Origin": "http://localhost:5173"}
+    )
     if r.status_code != 200:
         return r.status_code
     token = r.json()["url"].rsplit("/", 1)[-1]

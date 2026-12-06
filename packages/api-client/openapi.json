@@ -117,6 +117,38 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AgreedOut": {
+        "properties": {
+          "agreed_at": {
+            "format": "date-time",
+            "title": "Agreed At",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "version",
+          "agreed_at",
+          "lines"
+        ],
+        "title": "AgreedOut",
+        "type": "object"
+      },
       "AskedOut": {
         "properties": {
           "asked_at": {
@@ -1080,10 +1112,27 @@
       },
       "ConnectionOut": {
         "properties": {
+          "authorized_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorized At"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "expired": {
+            "default": false,
+            "title": "Expired",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -1109,6 +1158,23 @@
           "new_accounts": {
             "default": false,
             "title": "New Accounts",
+            "type": "boolean"
+          },
+          "renew_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renew By"
+          },
+          "renew_due": {
+            "default": false,
+            "title": "Renew Due",
             "type": "boolean"
           },
           "status": {
@@ -1628,6 +1694,47 @@
         "title": "EndpointIn",
         "type": "object"
       },
+      "ExportLinkConsent": {
+        "properties": {
+          "agreed_at": {
+            "format": "date-time",
+            "title": "Agreed At",
+            "type": "string"
+          },
+          "institution_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution Name"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "terms_text": {
+            "title": "Terms Text",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "institution_name",
+          "version",
+          "terms_text",
+          "agreed_at"
+        ],
+        "title": "ExportLinkConsent",
+        "type": "object"
+      },
       "ExportOut": {
         "properties": {
           "exported_at": {
@@ -1640,6 +1747,14 @@
               "$ref": "#/components/schemas/GroupSummary"
             },
             "title": "Groups",
+            "type": "array"
+          },
+          "link_consents": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExportLinkConsent"
+            },
+            "title": "Link Consents",
             "type": "array"
           },
           "plan": {
@@ -2768,6 +2883,113 @@
         "title": "LeaveOutcomeOut",
         "type": "object"
       },
+      "LinkConsentIn": {
+        "description": "The words shown, sent back unchanged with the box ticked; the server builds them again\nand refuses any difference (as purchase consents, October 28, 2026).",
+        "properties": {
+          "accepted": {
+            "const": true,
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "agreement": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Agreement",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "version": {
+            "maxLength": 16,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "lines",
+          "agreement",
+          "accepted"
+        ],
+        "title": "LinkConsentIn",
+        "type": "object"
+      },
+      "LinkConsentOut": {
+        "properties": {
+          "agreement": {
+            "title": "Agreement",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LinkConsentPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "points",
+          "lines",
+          "agreement"
+        ],
+        "title": "LinkConsentOut",
+        "type": "object"
+      },
+      "LinkConsentPoint": {
+        "properties": {
+          "head": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "LinkConsentPoint",
+        "type": "object"
+      },
       "LinkedAccount": {
         "properties": {
           "account_id": {
@@ -2824,10 +3046,27 @@
             "title": "Accounts",
             "type": "array"
           },
+          "authorized_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorized At"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "expired": {
+            "default": false,
+            "title": "Expired",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -2853,6 +3092,23 @@
           "new_accounts": {
             "default": false,
             "title": "New Accounts",
+            "type": "boolean"
+          },
+          "renew_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renew By"
+          },
+          "renew_due": {
+            "default": false,
+            "title": "Renew Due",
             "type": "boolean"
           },
           "status": {
@@ -4741,6 +4997,18 @@
           "blocked"
         ],
         "title": "SplitsOut",
+        "type": "object"
+      },
+      "StartIn": {
+        "properties": {
+          "consent": {
+            "$ref": "#/components/schemas/LinkConsentIn"
+          }
+        },
+        "required": [
+          "consent"
+        ],
+        "title": "StartIn",
         "type": "object"
       },
       "StateIn": {
@@ -7828,6 +8096,57 @@
         ]
       }
     },
+    "/api/linking/consent": {
+      "get": {
+        "description": "The words to read and tick: before a new link, or before renewing one bank's year.",
+        "operationId": "link_consent_api_linking_consent_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "connection_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Connection Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkConsentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Consent",
+        "tags": [
+          "linking"
+        ]
+      }
+    },
     "/api/linking/finish": {
       "post": {
         "operationId": "finish_api_linking_finish_post",
@@ -7872,6 +8191,16 @@
     "/api/linking/start": {
       "post": {
         "operationId": "start_api_linking_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -7882,6 +8211,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Start",
@@ -8059,6 +8398,50 @@
         ]
       }
     },
+    "/api/linking/{connection_id}/consent": {
+      "get": {
+        "description": "What the person last agreed to for this bank: 404 `none` for a bank linked before the\nwords were shown (December 6, 2026); it gets them when it renews.",
+        "operationId": "agreed_api_linking__connection_id__consent_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgreedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agreed",
+        "tags": [
+          "linking"
+        ]
+      }
+    },
     "/api/linking/{connection_id}/new-accounts/dismiss": {
       "post": {
         "description": "Not now: the offer goes until Plaid says the bank added another account.",
@@ -8135,6 +8518,60 @@
           }
         },
         "summary": "Relink",
+        "tags": [
+          "linking"
+        ]
+      }
+    },
+    "/api/linking/{connection_id}/renew": {
+      "post": {
+        "description": "Another year of reading this bank, under the words ticked now (December 6, 2026).\nNothing reaches the provider; a bank that ended access must be linked afresh.",
+        "operationId": "renew_api_linking__connection_id__renew_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renew",
         "tags": [
           "linking"
         ]

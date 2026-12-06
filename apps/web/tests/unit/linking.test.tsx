@@ -42,7 +42,7 @@ describe("linked banks & cards (chunk 3.2)", () => {
     });
   });
 
-  it("asks for the passkey, then sends the browser to the provider's page", async () => {
+  it("shows the terms first, then the passkey, then the provider's page", async () => {
     const api = installFakeApi({
       session: readySession({ passkey_verified_at: "2026-01-01T00:00:00Z" }),
       billing: connectedBilling(),
@@ -52,11 +52,117 @@ describe("linked banks & cards (chunk 3.2)", () => {
     expect(await screen.findByRole("heading", { name: "Linked banks & cards" })).toBeTruthy();
     expect(screen.getByText(/can never move money/)).toBeTruthy();
     await userEvent.click(await screen.findByRole("button", { name: "Connect a bank or card" }));
+    // Before you link (December 6, 2026): who, from, reads, why, never, lasts, stop, kept
+    const sheet = await screen.findByRole("dialog", { name: "Before you link" });
+    const rows = Array.from(sheet.querySelectorAll(".link-terms dt")).map((d) => d.textContent);
+    expect(rows).toEqual(["Who reads", "From", "Reads", "Why", "Never", "Lasts", "Stop", "Kept"]);
+    expect(sheet).toHaveTextContent("One year from today.");
+    // Never a dead button: unticked, it says what's missing and nothing is asked
+    await userEvent.click(within(sheet).getByRole("button", { name: "Continue to your bank" }));
+    expect(await within(sheet).findByRole("alert")).toHaveTextContent("Tick the box to continue.");
+    expect(api.calls.some((c) => c.path === "/api/linking/start")).toBe(false);
+    await userEvent.click(
+      within(sheet).getByRole("checkbox", {
+        name: "I allow Qash to read the accounts I choose for one year.",
+      }),
+    );
+    await userEvent.click(within(sheet).getByRole("button", { name: "Continue to your bank" }));
     expect(await screen.findByText(/Linking a bank or card needs a quick check/)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: /^Confirm with/ }));
     await waitFor(() => expect(billingState.lastUrl).toBe("https://hosted.plaid.com/link/ls1"));
     const start = api.calls.find((c) => c.path === "/api/linking/start");
-    expect(start?.body ?? {}).toEqual({});
+    const sent = start?.body as { consent?: { accepted: boolean } } | undefined;
+    expect(sent?.consent).toMatchObject({
+      accepted: true,
+      version: "2026-12-06",
+    });
+    expect(api.linking.consents).toHaveLength(1);
+  });
+
+  it("a bank near its year's end offers Keep reading, renews under its own terms", async () => {
+    const api = installFakeApi({ session: readySession(), billing: connectedBilling() });
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2025-12-20T18:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: null,
+      authorized_at: "2025-12-20T18:00:00Z",
+      renew_by: "2026-12-20T18:00:00Z",
+      renew_due: true,
+      expired: false,
+    });
+    renderApp("/me/linking");
+    const card = await screen.findByRole("group", { name: "First Platypus Bank" });
+    expect(card).toHaveTextContent("Renew");
+    expect(card).toHaveTextContent("Reading stops Dec 20, 2026.");
+    expect(card).toHaveTextContent("Linked Dec 20, 2025 · Renews Dec 20, 2026");
+    await userEvent.click(within(card).getByRole("button", { name: "Keep reading" }));
+    const sheet = await screen.findByRole("dialog", { name: "Keep reading First Platypus Bank?" });
+    await userEvent.click(
+      within(sheet).getByRole("checkbox", {
+        name: "I allow Qash to read First Platypus Bank for another year.",
+      }),
+    );
+    await userEvent.click(within(sheet).getByRole("button", { name: "Keep reading for a year" }));
+    expect(await screen.findByText("First Platypus Bank: reading for another year.")).toBeTruthy();
+    expect(api.linking.consents).toEqual([
+      expect.objectContaining({ kind: "renew", connection_id: "bc1" }),
+    ]);
+  });
+
+  it("past the year: reading stopped, no Refresh now, Keep reading brings it back", async () => {
+    const api = installFakeApi({ session: readySession(), billing: connectedBilling() });
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2025-11-01T00:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: null,
+      authorized_at: "2025-11-01T00:00:00Z",
+      renew_by: "2026-11-01T00:00:00Z",
+      renew_due: true,
+      expired: true,
+    });
+    renderApp("/me/linking");
+    const card = await screen.findByRole("group", { name: "First Platypus Bank" });
+    expect(card).toHaveTextContent("Your year ended. Reading stopped. Entries stay.");
+    expect(within(card).queryByRole("button", { name: "Refresh now" })).toBeNull();
+    expect(within(card).queryByRole("button", { name: "Choose accounts" })).toBeNull();
+    expect(within(card).getByRole("button", { name: "Disconnect" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Keep reading" })).toBeTruthy();
+  });
+
+  it("What you agreed to shows the kept lines, or says it was linked before them", async () => {
+    const api = installFakeApi({ session: readySession(), billing: connectedBilling() });
+    for (const id of ["bc1", "bc2"])
+      api.linking.connections.push({
+        id,
+        institution_name: id === "bc1" ? "First Platypus Bank" : "Second Wombat Bank",
+        created_at: "2026-12-04T00:00:00Z",
+        status: "ok",
+        updates_available: false,
+        last_synced_at: null,
+      });
+    api.linking.agreed.bc1 = ["Who reads: Qash Solutions Inc., through Plaid.", "[x] I allow it."];
+    renderApp("/me/linking");
+    const first = await screen.findByRole("group", { name: "First Platypus Bank" });
+    await userEvent.click(within(first).getByRole("button", { name: "What you agreed to" }));
+    const sheet = await screen.findByRole("dialog", {
+      name: "What you agreed to · First Platypus Bank",
+    });
+    expect(sheet).toHaveTextContent("Agreed Dec 4, 2026.");
+    expect(sheet).toHaveTextContent("Who reads: Qash Solutions Inc., through Plaid.");
+    await userEvent.keyboard("{Escape}");
+    const second = screen.getByRole("group", { name: "Second Wombat Bank" });
+    await userEvent.click(within(second).getByRole("button", { name: "What you agreed to" }));
+    expect(
+      await screen.findByText(
+        "Linked before we showed these terms. You'll see them when you renew.",
+      ),
+    ).toBeTruthy();
   });
 
   it("finishes on return: checking and card become device accounts, the rest is skipped", async () => {
@@ -196,6 +302,8 @@ describe("linked banks & cards (chunk 3.2)", () => {
         status: "ok",
         updates_available: false,
         new_accounts: false,
+        renew_due: false,
+        expired: false,
         accounts: PLATYPUS.accounts,
       },
     ]);
@@ -212,6 +320,8 @@ describe("linked banks & cards (chunk 3.2)", () => {
         status: "ok",
         updates_available: false,
         new_accounts: false,
+        renew_due: false,
+        expired: false,
         accounts: PLATYPUS.accounts,
       },
     ]);
@@ -458,6 +568,8 @@ describe("new accounts at a linked bank (invariant 96)", () => {
         status: "ok",
         updates_available: false,
         new_accounts: true,
+        renew_due: false,
+        expired: false,
         accounts: PLATYPUS.accounts,
       },
     ]);

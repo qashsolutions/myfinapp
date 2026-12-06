@@ -606,3 +606,39 @@
 .link-steps__now::before {
   border-color: var(--c-a1) !important;
 }
+
+/* "Before you link" / "Keep reading" (December 6, 2026): who, from, reads, why, never, lasts,
+   stop, kept as label beside value, like the plan change sheet. */
+.link-terms {
+  margin: 12px 0 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.link-terms > div {
+  display: grid;
+  grid-template-columns: minmax(80px, 28%) 1fr;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--c-line);
+}
+.link-terms > div:first-child {
+  border-top: 0;
+}
+.link-terms dt {
+  color: var(--c-sub);
+}
+.link-terms dd {
+  margin: 0;
+}
+.link-agreed {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.link-bank__term {
+  margin: 0;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}

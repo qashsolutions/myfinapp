@@ -31,6 +31,7 @@ class SecurityEvent(StrEnum):
     BANK_DISCONNECTED = "bank_disconnected"  # Phase 3
     BANK_ACCOUNTS_ADDED = "bank_accounts_added"  # invariant 96
     BANK_AUTO_REVOKED = "bank_auto_revoked"  # chunk 3.4
+    BANK_RENEW_DUE = "bank_renew_due"  # a bank's year of permission ends soon (December 6, 2026)
     DEVICE_LINKED = "device_linked"  # "Link with your phone" (October 19, 2026)
     CODES_LOCKED = "codes_locked"  # October 24, 2026
     BACKUP_KEY_CHANGED = "backup_key_changed"  # October 24, 2026
@@ -144,6 +145,12 @@ TEMPLATES: dict[SecurityEvent, tuple[str, str]] = {
         "asked the bank's provider to forget our access. Your accounts and entries stay on your "
         "device, and you can link the bank again any time.",
     ),
+    SecurityEvent.BANK_RENEW_DUE: (
+        "Keep reading your bank in Qash?",
+        "You let Qash read {bank} for a year. That ends on {ends}. To keep it, [open Linked "
+        "banks in Qash]({linking}) and tap Keep reading. If you do nothing, reading stops then. "
+        "Your accounts and entries stay on your device. We won't ask again.",
+    ),
 }
 
 # Someone who didn't do it may not know where Qash is: the words link straight to the screen
@@ -154,13 +161,22 @@ FOOTER = (
 )
 
 
-def send_alert(to: str, event: SecurityEvent, *, device_label: str, at: datetime) -> Message:
+def send_alert(
+    to: str,
+    event: SecurityEvent,
+    *,
+    device_label: str,
+    at: datetime,
+    bank: str = "",
+    ends: str = "",
+) -> Message:
     subject, line = TEMPLATES[event]
     when = at.strftime("%b %-d, %Y %H:%M UTC")
     # An alert about something we did on our own (dormancy) has no "if this was you" footer.
     # Nor does a lockout, where no device got in to sign out.
     no_footer = {
         SecurityEvent.BANK_AUTO_REVOKED,
+        SecurityEvent.BANK_RENEW_DUE,
         SecurityEvent.CODES_LOCKED,
         SecurityEvent.RECOVERY_STARTED,  # says what to do itself
         SecurityEvent.RECOVERY_CANCELLED,
@@ -168,7 +184,13 @@ def send_alert(to: str, event: SecurityEvent, *, device_label: str, at: datetime
     }
     footer = "" if event in no_footer else FOOTER
     body = (line + footer).format(
-        device=device_label, when=when, app=app_link(), security=security_link()
+        device=device_label,
+        when=when,
+        app=app_link(),
+        security=security_link(),
+        linking=f"{app_link().rstrip('/')}/me/linking",
+        bank=bank,
+        ends=ends,
     )
     message = Message(to=to, subject=subject, text=with_urls(body), html_text=body)
     get_sender().send(message)

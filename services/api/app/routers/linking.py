@@ -16,6 +16,10 @@
 - POST /api/linking/{id}/add-accounts: update mode with account selection, after Plaid's
   NEW_ACCOUNTS_AVAILABLE (invariant 96); step-up, since it shares more than before
 - POST /api/linking/{id}/new-accounts/dismiss: Not now on that offer
+- GET /api/linking/consent: the permission's words before linking (or ?connection_id= to renew
+  one bank); POST /start and /{id}/renew take them back ticked (December 6, 2026)
+- POST /api/linking/{id}/renew: another year of reading one bank
+- GET /api/linking/{id}/consent: what the person last agreed to for this bank
 - DELETE /api/linking/{id}: revoke the token at the provider, then delete the connection; if the
   provider is down the connection is hidden at once and the revoke retried (chunk 3.4)
 """
@@ -26,7 +30,7 @@ import hashlib
 import hmac
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
@@ -35,16 +39,17 @@ from sqlalchemy.orm import Session as DbSession
 
 from app.config import get_settings
 from app.db import get_db
-from app.linking import plaid, token_vault
+from app.linking import authorization, plaid, token_vault
 from app.linking.status import set_status
 from app.models.audit_log import AuditLog
-from app.models.linking import BankConnection, LinkSession
+from app.models.linking import BankConnection, LinkConsent, LinkSession
 from app.models.user import User
 from app.rules_server.entitlements import check_limit, entitlements, ever_paid, load_plans
 from app.security.audit import AuditAction, record
 from app.security.authz import get_owned, owned_by
 from app.security.client import client_ip
 from app.security.csrf import same_site_only
+from app.security.hashing import pseudonym
 from app.security.principal import Caller, require_step_up, require_unlocked
 from app.security.rate_limit import rate_limited, session_or_ip
 from app.services import ops_alerts
@@ -62,6 +67,12 @@ class ConnectionOut(BaseModel):
     updates_available: bool = False  # the provider's webhook says there is something to pull
     new_accounts: bool = False  # the bank has accounts the person hasn't shared (invariant 96)
     last_synced_at: datetime | None = None
+    # The person's permission to read it (December 6, 2026): from when, until when, whether
+    # Keep reading is offered now, and whether reads have stopped until they renew.
+    authorized_at: datetime | None = None
+    renew_by: datetime | None = None
+    renew_due: bool = False
+    expired: bool = False
 
 
 class SyncIn(BaseModel):
@@ -115,6 +126,40 @@ class LinkingOut(BaseModel):
     available: bool  # the server is configured for a provider
     max_connections: int | None  # the plan's cap; 0 = not on this plan, null = unlimited
     connections: list[ConnectionOut]
+
+
+class LinkConsentPoint(BaseModel):
+    text: str
+    icon: str | None = None
+    head: str | None = None
+
+
+class LinkConsentOut(BaseModel):
+    version: str
+    points: list[LinkConsentPoint]
+    lines: list[str]
+    agreement: str
+
+
+class LinkConsentIn(BaseModel):
+    """The words shown, sent back unchanged with the box ticked; the server builds them again
+    and refuses any difference (as purchase consents, October 28, 2026)."""
+
+    version: str = Field(max_length=16)
+    lines: list[str] = Field(min_length=1, max_length=12)
+    agreement: str = Field(min_length=1, max_length=300)
+    accepted: Literal[True]
+
+
+class StartIn(BaseModel):
+    consent: LinkConsentIn
+
+
+class AgreedOut(BaseModel):
+    kind: str  # link | renew
+    version: str
+    agreed_at: datetime
+    lines: list[str]
 
 
 class StartOut(BaseModel):
@@ -204,6 +249,72 @@ def _require_linking(db: DbSession, caller: Caller) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="plan_required")
 
 
+def _require_authorized(row: BankConnection) -> None:
+    """Past the permission's end nothing is read until the person renews it (December 6,
+    2026): no call reaches the provider."""
+    if authorization.expired(row.authorized_at, datetime.now(UTC)):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="renew_required")
+
+
+def _consent_out(text: authorization.ConsentText) -> LinkConsentOut:
+    return LinkConsentOut(
+        version=authorization.LINK_CONSENT_VERSION,
+        points=[LinkConsentPoint(text=p.text, icon=p.icon, head=p.head) for p in text.points],
+        lines=text.lines,
+        agreement=text.agreement,
+    )
+
+
+def _check_words(consent: LinkConsentIn, institution: str | None) -> None:
+    canonical = authorization.text(institution)
+    if consent.version != authorization.LINK_CONSENT_VERSION:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="consent_outdated")
+    if consent.lines != canonical.lines or consent.agreement != canonical.agreement:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="consent_mismatch")
+
+
+def _record_link_consent(
+    db: DbSession,
+    caller: Caller,
+    request: Request,
+    consent: LinkConsentIn,
+    *,
+    kind: str,
+    institution: str | None = None,
+) -> LinkConsent:
+    _check_words(consent, institution)
+    canonical = authorization.text(institution)
+    ip = client_ip(request)
+    row = LinkConsent(
+        user_id=caller.user.id,
+        kind=kind,
+        version=authorization.LINK_CONSENT_VERSION,
+        terms_text="\n".join([*canonical.lines, f"[x] {canonical.agreement}"]),
+        agreed_at=datetime.now(UTC),
+        ip_hash=pseudonym(ip) if ip else None,
+        institution_name=institution,
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def _connection_out(r: BankConnection, now: datetime) -> ConnectionOut:
+    return ConnectionOut(
+        id=r.id,
+        institution_name=r.institution_name,
+        created_at=r.created_at,
+        status=r.status,
+        updates_available=r.updates_available_at is not None,
+        new_accounts=_offers_new_accounts(r),
+        last_synced_at=r.last_synced_at,
+        authorized_at=r.authorized_at,
+        renew_by=authorization.ends_at(r.authorized_at),
+        renew_due=authorization.renew_due(r.authorized_at, now),
+        expired=authorization.expired(r.authorized_at, now),
+    )
+
+
 def _bad_gateway(exc: plaid.LinkError) -> HTTPException:
     if exc.code == "linking_unavailable":
         return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="linking_unavailable")
@@ -227,23 +338,71 @@ def linking_status(
     return LinkingOut(
         available=plaid.configured(),
         max_connections=None if cap is None else int(cap),
-        connections=[
-            ConnectionOut(
-                id=r.id,
-                institution_name=r.institution_name,
-                created_at=r.created_at,
-                status=r.status,
-                updates_available=r.updates_available_at is not None,
-                new_accounts=_offers_new_accounts(r),
-                last_synced_at=r.last_synced_at,
-            )
-            for r in rows
-        ],
+        connections=[_connection_out(r, datetime.now(UTC)) for r in rows],
+    )
+
+
+@router.get("/consent")
+def link_consent(
+    caller: Annotated[Caller, Depends(require_unlocked)],
+    db: Annotated[DbSession, Depends(get_db)],
+    connection_id: uuid.UUID | None = None,
+) -> LinkConsentOut:
+    """The words to read and tick: before a new link, or before renewing one bank's year."""
+    if connection_id is None:
+        return _consent_out(authorization.text())
+    return _consent_out(authorization.text(_live(db, connection_id, caller).institution_name))
+
+
+@router.post("/{connection_id}/renew", dependencies=[Depends(rate_limited("link_start"))])
+def renew(
+    connection_id: uuid.UUID,
+    body: StartIn,
+    caller: Annotated[Caller, Depends(require_unlocked)],
+    request: Request,
+    db: Annotated[DbSession, Depends(get_db)],
+) -> ConnectionOut:
+    """Another year of reading this bank, under the words ticked now (December 6, 2026).
+    Nothing reaches the provider; a bank that ended access must be linked afresh."""
+    _require_linking(db, caller)
+    row = _live(db, connection_id, caller)
+    if row.status == "revoked":
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="connection_revoked")
+    consent = _record_link_consent(
+        db, caller, request, body.consent, kind="renew", institution=row.institution_name
+    )
+    row = _still_live(db, connection_id)
+    now = datetime.now(UTC)
+    row.authorized_at = now
+    row.consent_id = consent.id
+    row.renew_noticed_at = None
+    db.commit()
+    return _connection_out(row, now)
+
+
+@router.get("/{connection_id}/consent")
+def agreed(
+    connection_id: uuid.UUID,
+    caller: Annotated[Caller, Depends(require_unlocked)],
+    db: Annotated[DbSession, Depends(get_db)],
+) -> AgreedOut:
+    """What the person last agreed to for this bank: 404 `none` for a bank linked before the
+    words were shown (December 6, 2026); it gets them when it renews."""
+    row = _live(db, connection_id, caller)
+    consent = db.get(LinkConsent, row.consent_id) if row.consent_id else None
+    if consent is None or consent.user_id != caller.user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="none")
+    return AgreedOut(
+        kind=consent.kind,
+        version=consent.version,
+        agreed_at=consent.agreed_at,
+        lines=consent.terms_text.split("\n"),
     )
 
 
 @router.post("/start", dependencies=[Depends(rate_limited("link_start"))])
 def start(
+    body: StartIn,
     caller: Annotated[Caller, Depends(require_step_up)],
     request: Request,
     db: Annotated[DbSession, Depends(get_db)],
@@ -252,6 +411,7 @@ def start(
     if not plaid.configured():
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="linking_unavailable")
     check_limit(db, caller.user.id, "bank_links_max", _count(db, caller))
+    _check_words(body.consent, None)  # before Plaid is asked for anything
     session_id = uuid.uuid4()
     try:
         link = plaid.create_link_token(
@@ -260,12 +420,14 @@ def start(
         )
     except plaid.LinkError as exc:
         raise _bad_gateway(exc) from exc
+    consent = _record_link_consent(db, caller, request, body.consent, kind="link")
     db.add(
         LinkSession(
             id=session_id,
             user_id=caller.user.id,
             link_token_encrypted=token_vault.seal(link["link_token"]),
             expires_at=datetime.now(UTC) + timedelta(hours=6),
+            consent_id=consent.id,
         )
     )
     db.commit()
@@ -316,6 +478,7 @@ def relink(
     step-up: it restores what the user already allowed and reads nothing new."""
     _require_linking(db, caller)
     row = _live(db, connection_id, caller)
+    _require_authorized(row)
     return _update_mode(db, caller, request, row, add_accounts=False)
 
 
@@ -332,6 +495,7 @@ def add_accounts(
     hold_if_recovered(caller.user)
     _require_linking(db, caller)
     row = _live(db, connection_id, caller)
+    _require_authorized(row)
     if row.status == "revoked":  # consent withdrawn at the bank: Disconnect, then link again
         raise HTTPException(status.HTTP_409_CONFLICT, detail="connection_revoked")
     return _update_mode(db, caller, request, row, add_accounts=True)
@@ -493,6 +657,10 @@ def finish(
             db.add(row)
         row.access_token_encrypted = token_vault.seal(access_token)
         row.key_id = token_vault.key_id()
+        # A new link is a new permission: its year starts now, under the words ticked first.
+        row.authorized_at = now
+        row.consent_id = link_session.consent_id
+        row.renew_noticed_at = None
         db.flush()
         try:
             shared = plaid.accounts(access_token)
@@ -566,6 +734,7 @@ def connection_accounts(
     device then reads the transactions with its own first sync."""
     _require_linking(db, caller)
     row = _live(db, connection_id, caller)
+    _require_authorized(row)
     if row.status == "revoked":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="connection_revoked")
     try:
@@ -599,6 +768,7 @@ def sync(
     the transactions is logged or stored; the connection only notes when it was last read."""
     _require_linking(db, caller)
     row = _live(db, connection_id, caller)
+    _require_authorized(row)
     if row.status == "revoked":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="connection_revoked")
     try:
@@ -639,6 +809,7 @@ def cards(
     """Pass-through, like sync: the card facts go to the device and nowhere else."""
     _require_linking(db, caller)
     row = _live(db, connection_id, caller)
+    _require_authorized(row)
     if row.status == "revoked":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="connection_revoked")
     try:

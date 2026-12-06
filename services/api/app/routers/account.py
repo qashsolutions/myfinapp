@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session as DbSession
 from app.config import get_settings
 from app.db import get_db
 from app.models.billing import PurchaseConsent
+from app.models.linking import LinkConsent
 from app.models.user import User
 from app.routers.billing import PlanEventOut, history
 from app.routers.groups import GroupSummary, my_groups
@@ -91,6 +92,14 @@ class ConsentOut(BaseModel):
     kind: str = "purchase"  # purchase, change or cancel
 
 
+class ExportLinkConsent(BaseModel):
+    kind: str  # link or renew
+    institution_name: str | None
+    version: str
+    terms_text: str
+    agreed_at: datetime
+
+
 class ExportOut(BaseModel):
     exported_at: datetime
     profile: ExportProfile
@@ -98,6 +107,8 @@ class ExportOut(BaseModel):
     plan: PlanOut
     purchase_consents: list[ConsentOut] = []
     plan_history: list[PlanEventOut] = []
+    # What the person agreed to before linking or renewing a bank (December 6, 2026).
+    link_consents: list[ExportLinkConsent] = []
 
 
 class DeleteRequest(BaseModel):
@@ -218,6 +229,20 @@ def export_data(
                 select(PurchaseConsent)
                 .where(PurchaseConsent.user_id == user.id)
                 .order_by(PurchaseConsent.agreed_at)
+            )
+        ],
+        link_consents=[
+            ExportLinkConsent(
+                kind=c.kind,
+                institution_name=c.institution_name,
+                version=c.version,
+                terms_text=c.terms_text,
+                agreed_at=c.agreed_at,
+            )
+            for c in db.scalars(
+                select(LinkConsent)
+                .where(LinkConsent.user_id == user.id)
+                .order_by(LinkConsent.agreed_at)
             )
         ],
     )

@@ -100,6 +100,11 @@ export interface FakeConnection {
   last_synced_at: string | null;
   /** Invariant 96: the bank has accounts the person hasn't shared. */
   new_accounts?: boolean;
+  /** December 6, 2026: the year of permission. */
+  authorized_at?: string | null;
+  renew_by?: string | null;
+  renew_due?: boolean;
+  expired?: boolean;
 }
 
 export interface FakeSyncPage {
@@ -131,6 +136,42 @@ export interface FakeLinking {
   cards: Record<string, Array<components["schemas"]["CardDetail"]>>;
   /** December 6, 2026: what /accounts answers per connection (Bring it here). */
   shared: Record<string, FakeLinkedAccount[]>;
+  /** December 6, 2026: the permissions ticked (start and renew), and the kept lines per bank. */
+  consents: Array<{ kind: string; connection_id?: string; lines: string[] }>;
+  agreed: Record<string, string[]>;
+}
+
+/** The server's permission words (services/api/app/linking/authorization.py), for the fake. */
+export function linkConsent(institution?: string | null) {
+  const points = [
+    ["Who reads", "Qash Solutions Inc., through Plaid."],
+    [
+      "From",
+      institution
+        ? `${institution}: the accounts you shared.`
+        : "The bank or card you pick. Only the accounts you choose.",
+    ],
+    [
+      "Reads",
+      "Transactions and balances. For cards: statement balance, due date, minimum, limit and APR.",
+    ],
+    ["Why", "To show your budget, spending, bills and cards in Qash. Nothing else."],
+    [
+      "Never",
+      "Move money, see your bank password or account numbers, sell your data, or show ads.",
+    ],
+    ["Lasts", "One year from today. Before it ends, we ask if you want to keep it."],
+    ["Stop", "Disconnect in Qash any time, or at my.plaid.com. Reading stops at once."],
+    ["Kept", "Your entries stay on your device. Our server keeps no transactions."],
+  ] as const;
+  return {
+    version: "2026-12-06",
+    points: points.map(([head, text]) => ({ head, text, icon: null })),
+    lines: points.map(([head, text]) => `${head}: ${text}`),
+    agreement: institution
+      ? `I allow Qash to read ${institution} for another year.`
+      : "I allow Qash to read the accounts I choose for one year.",
+  };
 }
 
 export function emptyLinking(): FakeLinking {
@@ -146,6 +187,8 @@ export function emptyLinking(): FakeLinking {
     adds: {},
     addAccounts: [],
     shared: {},
+    consents: [],
+    agreed: {},
     addExited: false,
     cards: {},
   };
@@ -1067,11 +1110,45 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         connections: state.linking.connections,
       });
     }
+    if (method === "GET" && path === "/api/linking/consent") {
+      const q = new URL(request.url).searchParams.get("connection_id");
+      const conn = q ? state.linking.connections.find((c) => c.id === q) : null;
+      if (q && !conn) return json({ detail: "not_found" }, 404);
+      return json(linkConsent(conn?.institution_name));
+    }
+    const renewMatch = path.match(/^\/api\/linking\/([^/]+)\/renew$/);
+    if (method === "POST" && renewMatch) {
+      const conn = state.linking.connections.find((c) => c.id === renewMatch[1]);
+      if (!conn) return json({ detail: "not_found" }, 404);
+      const words = linkConsent(conn.institution_name);
+      const sent = (b as { consent?: { lines?: string[] } }).consent;
+      if (JSON.stringify(sent?.lines) !== JSON.stringify(words.lines))
+        return json({ detail: "consent_mismatch" }, 409);
+      state.linking.consents.push({ kind: "renew", connection_id: conn.id, lines: words.lines });
+      Object.assign(conn, { renew_due: false, expired: false });
+      return json(conn);
+    }
+    const agreedMatch = path.match(/^\/api\/linking\/([^/]+)\/consent$/);
+    if (method === "GET" && agreedMatch) {
+      const lines = state.linking.agreed[agreedMatch[1] ?? ""];
+      if (!lines) return json({ detail: "none" }, 404);
+      return json({
+        kind: "link",
+        version: "2026-12-06",
+        agreed_at: "2026-12-04T15:00:00Z",
+        lines,
+      });
+    }
     if (method === "POST" && path === "/api/linking/start") {
       if (state.stepUpStale) return json({ detail: "step_up_required" }, 403);
       if (!state.linking.available) return json({ detail: "linking_unavailable" }, 503);
       if (state.linking.connections.length >= Number(linkCap ?? 0))
         return json({ detail: "plan_limit" }, 403);
+      const ticked = (b as { consent?: { accepted?: boolean; lines?: string[] } }).consent;
+      if (!ticked?.accepted) return json({ detail: "consent_required" }, 422);
+      if (JSON.stringify(ticked.lines) !== JSON.stringify(linkConsent().lines))
+        return json({ detail: "consent_mismatch" }, 409);
+      state.linking.consents.push({ kind: "link", lines: ticked.lines ?? [] });
       state.linking.seq += 1;
       const id = `ls${state.linking.seq}`;
       state.linking.sessions.push(id);

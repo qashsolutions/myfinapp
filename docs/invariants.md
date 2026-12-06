@@ -1186,6 +1186,16 @@ written against both.
     trim opening What if → Spend less filled in; Budget & jars with no budget, the suggested
     budget; Bills & subscriptions, the next subscription question. No new number: each comes
     from `budget.suggest` or the subscription check. `insight-try.test.tsx`
+134. **Reading a bank needs the person's permission, for a year** (December 6, 2026; owner;
+    Section 1033 as written in 2024, enjoined and being rewritten). Before Plaid is asked for
+    anything, the person reads who reads, from where, what, why, for how long and how to stop,
+    and ticks a box; the server builds the same words (`linking/authorization.py`) and refuses
+    others (409 `consent_mismatch` / `consent_outdated`), then keeps them in `link_consents`
+    (shown under What you agreed to, in the export). Each bank is read for
+    `linking.authorization_days` (365) from its link or renewal; past it every read route
+    answers 403 `renew_required` before any call to Plaid, Disconnect stays open, and one email
+    asks `renew_notice_days` (30) before the end, once a term. `test_linking_authorization.py`,
+    `linking.test.tsx`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
