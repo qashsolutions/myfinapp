@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -572,15 +572,17 @@ def change_preview(
     assert sub.external_id is not None
     kind = _kind(caller, sub, body)
     proration_date = int(time.time())
-    due = credit = 0
+    preview = stripe_billing.ChangePreview(0, 0)
     if kind != "same":
         try:
             live = stripe_billing.get_subscription(sub.external_id)
-            due, credit = stripe_billing.preview_change(
+            preview = stripe_billing.preview_change(
                 live, stripe_billing.price_for(body.plan, body.interval), proration_date
             )
         except stripe_billing.BillingError as exc:
             raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=exc.code) from exc
+    due, credit = preview.due_cents, preview.credit_cents
+    tz = consent_text.zone(body.tz)
     disconnects = kind == "down" and _disconnects_banks(db, caller, body.plan)
     ends_cover = _ends_cover_for(db, caller, body.plan)
     return ChangePreviewOut(
@@ -590,7 +592,7 @@ def change_preview(
         price_cents=_price_cents(body.plan, body.interval),
         proration_date=proration_date,
         disconnects_banks=disconnects,
-        consent=_consent_out(_change_text(sub, body, kind, due, credit, disconnects, ends_cover)),
+        consent=_consent_out(_change_text(sub, body, kind, preview, disconnects, ends_cover, tz)),
     )
 
 
@@ -611,20 +613,27 @@ def _change_text(
     sub: Subscription,
     target: ChangeTarget,
     kind: str,
-    due: int,
-    credit: int,
+    preview: stripe_billing.ChangePreview,
     disconnects: bool,
     ends_cover: str | None,
+    tz: tzinfo,
 ) -> consent_text.ConsentText:
+    # The next charge: where the new plan's part ends, else the plan's own renewal date.
+    next_charge = preview.period_end or (sub.renews_at if target.interval == sub.interval else None)
     return consent_text.change(
         load_plans(),
         target.plan,
         target.interval,
         kind=kind,
-        due_now_cents=due,
-        credit_after_cents=credit,
+        due_now_cents=preview.due_cents,
+        credit_after_cents=preview.credit_cents,
         disconnects_banks=disconnects,
         current_plan=sub.plan,
+        current_interval=sub.interval,
+        new_part_cents=preview.new_part_cents,
+        old_part_cents=preview.old_part_cents,
+        next_charge=next_charge,
+        tz=tz,
         ends_cover_for=ends_cover,
     )
 
@@ -654,13 +663,14 @@ def change(
         live = stripe_billing.get_subscription(sub.external_id)
         # The lines are built again from what this switch charges at this proration moment,
         # so the kept text always names the amounts actually billed.
-        due, credit = stripe_billing.preview_change(
+        preview = stripe_billing.preview_change(
             live,
             stripe_billing.price_for(body.plan, body.interval),
             proration if proration is not None else int(time.time()),
         )
     except stripe_billing.BillingError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=exc.code) from exc
+    due, credit = preview.due_cents, preview.credit_cents
     disconnects = kind == "down" and _disconnects_banks(db, caller, body.plan)
     ends_cover = _ends_cover_for(db, caller, body.plan)
     _record_consent(
@@ -670,7 +680,9 @@ def change(
         body.interval,
         body.consent,
         request,
-        canonical=_change_text(sub, body, kind, due, credit, disconnects, ends_cover),
+        canonical=_change_text(
+            sub, body, kind, preview, disconnects, ends_cover, consent_text.zone(body.consent.tz)
+        ),
         kind="change",
     )
     # Read before the switch: whoever this plan covers in the household (invariant 69).

@@ -340,6 +340,34 @@
   color: var(--c-sub);
 }
 
+/* "Change your plan" (December 6, 2026): the email's table, label beside value. */
+.change-rows {
+  margin: 0 0 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.change-rows > div {
+  display: grid;
+  grid-template-columns: minmax(72px, 28%) 1fr;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--c-line);
+}
+.change-rows > div:first-child {
+  border-top: 0;
+}
+.change-rows dt {
+  color: var(--c-sub);
+}
+.change-rows dd {
+  margin: 0;
+  font-weight: 600;
+}
+.change-rows .change-rows__row--today {
+  background: var(--c-bg);
+}
+
 /* Plan history (October 18, 2026): newest first, what happened over when. */
 .plan-history {
   list-style: none;

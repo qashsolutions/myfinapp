@@ -24,7 +24,7 @@ from tests.test_billing_cancel import sub_row
 from tests.test_billing_change import FakeStripe as ChangeStripe
 from tests.test_billing_change import started_days_ago
 
-VERSION = "2026-12-05"
+VERSION = "2026-12-06"
 PAY_WITH = [
     "A card from a US bank (Visa, Mastercard, Amex, Discover) or a US bank account.",
     "Paid through Stripe. We never see your card or bank details.",
@@ -177,21 +177,40 @@ def test_a_switch_keeps_only_the_previews_words() -> None:
     stripe_billing.transport_override = stripe.transport()
     target = {"plan": "connected", "interval": "monthly"}
     preview = client.post("/api/billing/change/preview", json=target).json()
+    renews = sub_row(user_id).renews_at
+    assert renews is not None
+    # The same rows as the switch's email and invoice (December 6, 2026). Stripe gave no lines
+    # here, so Today names the halves without amounts.
     lines = [
-        "$5.12 today: Connected less what's left of Private.",
-        "Connected · monthly starts now. Switching down again opens in 30 days.",
-        "Then $7.00 every month until you cancel.",
-        "Delete your account: we keep this month; any credit comes back, less Stripe's fee.",
+        "Was: Private · monthly",
+        "Now: Connected · monthly, starts now",
+        "Today: $5.12: Connected less what's left of Private.",
+        f"Then: $7.00 a month, next on {day(renews)}",
+        "Renews: Every month until you cancel.",
+        "Later: Switching down again opens in 30 days.",
+        "If you leave: Delete your account: we keep this month; any credit comes back, less "
+        "Stripe's fee.",
     ]
     assert preview["consent"]["lines"] == lines
     assert preview["consent"]["agreement"] == AGREE_MONTHLY
-    assert [p["icon"] for p in preview["consent"]["points"]] == ["price", "term", "renew", "refund"]
+    assert [p["head"] for p in preview["consent"]["points"]] == [
+        "Was",
+        "Now",
+        "Today",
+        "Then",
+        "Renews",
+        "Later",
+        "If you leave",
+    ]
 
     switched = len([p for p in stripe.paths() if p.startswith("/v1/subscriptions/")])
     when = {"proration_date": preview["proration_date"]}
     for c in (
         consent(["Nothing today."], AGREE_MONTHLY),
-        consent(["$0.01 today: Connected less what's left of Private.", *lines[1:]], AGREE_MONTHLY),
+        consent(
+            [*lines[:2], "Today: $0.01: Connected less what's left of Private.", *lines[3:]],
+            AGREE_MONTHLY,
+        ),
     ):
         r = client.post("/api/billing/change", json={**target, **when, "consent": c})
         assert (r.status_code, r.json()["detail"]) == (409, "consent_mismatch")
@@ -279,3 +298,49 @@ def test_cancelling_with_a_linked_bank_says_when_it_disconnects() -> None:
         db.commit()
     lines = client.get("/api/billing/consent/cancel").json()["lines"]
     assert lines[1] == banks, lines
+
+
+def test_the_switch_shows_stripes_two_halves_like_the_invoice() -> None:
+    """December 6, 2026 (owner, after a real switch): the confirmation names what the invoice
+    names: the new plan for the rest of the period, less the old plan's unused time."""
+    client, user_id = member("switchhalves")
+    grant_plan(user_id, "private", interval="monthly")
+    started_days_ago(user_id, 40)
+    stripe = ChangeStripe("price_private_m")
+    stripe.due, stripe.total = 350, 350
+    end = int(datetime(2027, 1, 2, 18, 0, tzinfo=UTC).timestamp())
+    stripe.lines = [
+        {
+            "amount": 612,
+            "parent": {"subscription_item_details": {"proration": True}},
+            "period": {"start": end - 27 * 86400, "end": end},
+        },
+        {
+            "amount": -262,
+            "parent": {"subscription_item_details": {"proration": True}},
+            "period": {"start": end - 27 * 86400, "end": end},
+        },
+    ]
+    stripe_billing.transport_override = stripe.transport()
+    target = {"plan": "connected", "interval": "monthly", "tz": "America/Chicago"}
+    preview = client.post("/api/billing/change/preview", json=target).json()
+    rows = {p["head"]: p["text"] for p in preview["consent"]["points"]}
+    assert rows["Today"] == "$3.50: Connected to Jan 2, 2027 is $6.12, less $2.62 unused Private."
+    assert rows["Then"] == "$7.00 a month, next on Jan 2, 2027"
+    assert preview["due_now_cents"] == 350
+    # The switch takes exactly those words back, and keeps them.
+    r = client.post(
+        "/api/billing/change",
+        json={
+            "plan": "connected",
+            "interval": "monthly",
+            "proration_date": preview["proration_date"],
+            "consent": consent(
+                preview["consent"]["lines"],
+                preview["consent"]["agreement"],
+                tz="America/Chicago",
+            ),
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert "less $2.62 unused Private" in kept(user_id)[0].terms_text

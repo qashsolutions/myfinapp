@@ -85,7 +85,7 @@ describe("Plans & billing", () => {
     const api = installFakeApi({ session: readySession(), billing: freeBilling() });
     const fake = globalThis.fetch;
     const words = {
-      version: "2026-12-05",
+      version: "2026-12-06",
       points: [
         { icon: "price", text: "Words only the server wrote." },
         { icon: null, text: "A second line, also the server's." },
@@ -219,7 +219,7 @@ describe("Plans & billing", () => {
       plan: "private",
       interval: "yearly",
       consent: {
-        version: "2026-12-05",
+        version: "2026-12-06",
         lines: [
           "$20.00 today, then every year.",
           "Renews automatically each year until you cancel.",
@@ -452,9 +452,19 @@ describe("Plans & billing", () => {
     await user.click(within(connected).getByRole("button", { name: "Choose Connected" }));
     // A switch on the same subscription: never a second Checkout.
     const sheet = await screen.findByRole("dialog", { name: "Change your plan" });
-    expect(sheet).toHaveTextContent("$5.12 today: Connected less what's left of Private.");
-    expect(sheet).toHaveTextContent("Switching down again opens in 30 days.");
-    expect(sheet).toHaveTextContent("Then $65.00 every year until you cancel.");
+    // The email's rows, label beside value (December 6, 2026)
+    const rows = Object.fromEntries(
+      Array.from(sheet.querySelectorAll(".change-rows > div")).map((r) => [
+        r.querySelector("dt")?.textContent,
+        r.querySelector("dd")?.textContent,
+      ]),
+    );
+    expect(rows.Was).toBe("Private · yearly");
+    expect(rows.Now).toBe("Connected · yearly, starts now");
+    expect(rows.Today).toBe("$5.12: Connected less what's left of Private.");
+    expect(rows.Then).toBe("$65.00 a year");
+    expect(rows.Renews).toBe("Every year until you cancel.");
+    expect(rows.Later).toBe("Switching down again opens in 30 days.");
     expect(sheet).toHaveTextContent(
       "Delete your account early: the months used, this one included, cost the monthly price ($7.00); the rest of the year comes back, less Stripe's fee.",
     );
@@ -479,7 +489,7 @@ describe("Plans & billing", () => {
     });
     expect(sent.consent).toMatchObject({ accepted: true });
     expect((sent.consent as { lines: string[] }).lines).toContain(
-      "Delete your account early: the months used, this one included, cost the monthly price ($7.00); the rest of the year comes back, less Stripe's fee.",
+      "If you leave: Delete your account early: the months used, this one included, cost the monthly price ($7.00); the rest of the year comes back, less Stripe's fee.",
     );
 
     // Just switched: down is held for 30 days (no hopping); the button says from when and why.
@@ -508,8 +518,8 @@ describe("Plans & billing", () => {
     const privateCard = await screen.findByRole("article", { name: "Private" });
     await user.click(within(privateCard).getByRole("button", { name: "Choose Private" }));
     const sheet = await screen.findByRole("dialog", { name: "Change your plan" });
-    expect(sheet).toHaveTextContent("Nothing today. $71.99 credit pays your next bills.");
-    expect(sheet).toHaveTextContent("Private · yearly starts now.");
+    expect(sheet).toHaveTextContent("Nothing charged. $71.99 credit pays your next bills.");
+    expect(sheet).toHaveTextContent("Private · yearly, starts now");
     expect(sheet).toHaveTextContent(
       "Private doesn't link banks: yours are disconnected now. Accounts and entries stay.",
     );

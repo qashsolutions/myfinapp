@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # The "Before you subscribe" wording. Bump it whenever any line below changes; an app holding
 # an older version gets 409 consent_outdated and loads the terms again.
-CONSENT_VERSION = "2026-12-05"
+CONSENT_VERSION = "2026-12-06"
 
 # During a trial the first charge is on the trial-end day (owner decision, October 28, 2026),
 # through Stripe's trial or, closer than 49 hours, a billing cycle anchored on the trial end.
@@ -227,38 +227,60 @@ def change(
     credit_after_cents: int,
     disconnects_banks: bool,
     current_plan: str,
+    current_interval: str | None = None,
+    new_part_cents: int = 0,
+    old_part_cents: int = 0,
+    next_charge: datetime | None = None,
+    tz: tzinfo = UTC,
     ends_cover_for: str | None = None,
 ) -> ConsentText:
-    """ "Change your plan": what a switch means, in the same short lines (October 17, 2026).
-    `ends_cover_for`: the partner this plan covers, when the new plan doesn't (invariant 69)."""
+    """ "Change your plan" (October 17, 2026), since December 6, 2026 as the same rows as the
+    switch's email and invoice: Was, Now, Today (with Stripe's two halves when it gave them),
+    Then, Renews. `ends_cover_for`: the partner this plan covers, when the new plan doesn't
+    (invariant 69)."""
     per = "year" if interval == "yearly" else "month"
     price = money(_price(plans, plan, interval))
     name = _label(plans, plan)
+    old = _label(plans, current_plan)
     days = int(plans["changes"]["downgrade_after_days"])
+    then = f"{price} a {per}" + (f", next on {day(next_charge, tz)}" if next_charge else "")
+    points = [
+        Point(f"{old} · {current_interval}" if current_interval else old, "term", head="Was"),
+        Point(f"{name} · {interval}, starts now", "term", head="Now"),
+    ]
     if kind == "up":
-        points = [
-            Point(
-                f"{money(due_now_cents)} today: {name} less what's left of "
-                f"{_label(plans, current_plan)}.",
-                "price",
-            ),
-            Point(
-                f"{name} · {interval} starts now. Switching down again opens in {days} days.",
-                "term",
-            ),
+        if new_part_cents > 0 and old_part_cents > 0 and next_charge is not None:
+            today = (
+                f"{money(due_now_cents)}: {name} to {day(next_charge, tz)} is "
+                f"{money(new_part_cents)}, less {money(old_part_cents)} unused {old}."
+            )
+        else:
+            today = f"{money(due_now_cents)}: {name} less what's left of {old}."
+        points += [
+            Point(today, "price", head="Today"),
+            Point(then, "renew", head="Then"),
+            Point(f"Every {per} until you cancel.", "renew", head="Renews"),
+            Point(f"Switching down again opens in {days} days.", "clock", head="Later"),
         ]
     else:
-        points = [
+        points += [
             Point(
-                f"Nothing today. {money(credit_after_cents)} credit pays your next bills."
+                f"Nothing charged. {money(credit_after_cents)} credit pays your next bills."
                 if credit_after_cents > 0
-                else "Nothing is charged today.",
+                else "Nothing charged.",
                 "price",
+                head="Today",
             ),
-            Point(f"{name} · {interval} starts now.", "term"),
+            Point(
+                then + (", less your credit" if credit_after_cents > 0 else ""),
+                "renew",
+                head="Then",
+            ),
+            Point(f"Every {per} until you cancel.", "renew", head="Renews"),
         ]
     if disconnects_banks:
-        points.append(_unlink_point(plans, plan))
+        unlink = _unlink_point(plans, plan)
+        points.append(Point(unlink.text, unlink.icon, head="Banks"))
     if ends_cover_for:
         grace = int(plans["trials"]["grace_days"])
         points.append(
@@ -266,12 +288,11 @@ def change(
                 f"{name} doesn't cover your household: {ends_cover_for} has {grace} days to "
                 "choose a plan, and we'll email them.",
                 "unlink",
+                head="Household",
             )
         )
-    points += [
-        Point(f"Then {price} every {per} until you cancel.", "renew"),
-        _refund_point(plans, plan, interval),
-    ]
+    refund = _refund_point(plans, plan, interval)
+    points.append(Point(refund.text, refund.icon, head="If you leave"))
     return ConsentText(points, agreement(plan, interval))
 
 

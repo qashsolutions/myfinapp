@@ -13,6 +13,7 @@ import re
 import time
 import uuid
 from calendar import monthrange
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlencode
@@ -453,10 +454,31 @@ def first_item(subscription: dict[str, Any]) -> dict[str, Any]:
     return items[0]
 
 
-def preview_change(
-    subscription: dict[str, Any], price: str, proration_date: int
-) -> tuple[int, int]:
-    """(charged today, credit on the account afterwards) for switching to `price` now."""
+@dataclass(frozen=True)
+class ChangePreview:
+    """What a switch does today, from Stripe's own preview invoice (December 6, 2026: the
+    confirmation shows the same breakdown as the invoice)."""
+
+    due_cents: int  # charged today
+    credit_cents: int  # credit left on the account afterwards
+    new_part_cents: int = 0  # the new plan for the rest of the period (proration lines > 0)
+    old_part_cents: int = 0  # the old plan's unused time (proration lines < 0, as a positive)
+    period_end: datetime | None = None  # the end of what the new part pays for: the next charge
+
+
+def _proration(line: dict[str, Any]) -> bool:
+    """Stripe marks a proration on the line, or since 2025 on its parent's item details."""
+    if line.get("proration"):
+        return True
+    parent = line.get("parent") or {}
+    for key in ("subscription_item_details", "invoice_item_details"):
+        if (parent.get(key) or {}).get("proration"):
+            return True
+    return False
+
+
+def preview_change(subscription: dict[str, Any], price: str, proration_date: int) -> ChangePreview:
+    """Charged today, credit afterwards and the two halves of the switch for `price` now."""
     invoice = _post(
         "/invoices/create_preview",
         {
@@ -471,7 +493,26 @@ def preview_change(
     ending = invoice.get("ending_balance")
     if ending is None:
         ending = int(invoice.get("starting_balance") or 0) + int(invoice.get("total") or 0)
-    return max(0, int(invoice.get("amount_due") or 0)), max(0, -int(ending))
+    new_part = old_part = 0
+    period_end: int | None = None
+    for line in (invoice.get("lines") or {}).get("data") or []:
+        if not isinstance(line, dict) or not _proration(line):
+            continue
+        amount = int(line.get("amount") or 0)
+        if amount > 0:
+            new_part += amount
+            end = (line.get("period") or {}).get("end")
+            if isinstance(end, int):
+                period_end = max(period_end or end, end)
+        else:
+            old_part += -amount
+    return ChangePreview(
+        due_cents=max(0, int(invoice.get("amount_due") or 0)),
+        credit_cents=max(0, -int(ending)),
+        new_part_cents=new_part,
+        old_part_cents=old_part,
+        period_end=datetime.fromtimestamp(period_end, UTC) if period_end else None,
+    )
 
 
 def switch_price(

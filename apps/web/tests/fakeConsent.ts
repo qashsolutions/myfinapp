@@ -12,7 +12,7 @@ type ConsentText = components["schemas"]["ConsentTextOut"];
 type Point = ConsentText["points"][number];
 type Interval = "monthly" | "yearly";
 
-export const FAKE_CONSENT_VERSION = "2026-12-05";
+export const FAKE_CONSENT_VERSION = "2026-12-06";
 
 const PRICES = {
   private: { monthly: 300, yearly: 2000 },
@@ -125,43 +125,55 @@ export function changeConsent(
   preview: { kind: string; due_now_cents: number; credit_after_cents: number },
   disconnects: boolean,
   currentLabel: string,
+  currentInterval?: string | null,
 ): ConsentText {
+  // The server's rows since December 6, 2026: Was, Now, Today, Then, Renews (as the email).
   const per = interval === "yearly" ? "year" : "month";
   const name = NAMES[plan];
-  const points: Point[] =
-    preview.kind === "up"
-      ? [
-          {
-            icon: "price",
-            text: `${formatCents(preview.due_now_cents)} today: ${name} less what's left of ${currentLabel}.`,
-          },
-          {
-            icon: "term",
-            text: `${name} · ${interval} starts now. Switching down again opens in 30 days.`,
-          },
-        ]
-      : [
-          {
-            icon: "price",
-            text:
-              preview.credit_after_cents > 0
-                ? `Nothing today. ${formatCents(preview.credit_after_cents)} credit pays your next bills.`
-                : "Nothing is charged today.",
-          },
-          { icon: "term", text: `${name} · ${interval} starts now.` },
-        ];
+  const then = `${formatCents(PRICES[plan][interval])} a ${per}`;
+  const points: Point[] = [
+    {
+      icon: "term",
+      head: "Was",
+      text: currentInterval ? `${currentLabel} · ${currentInterval}` : currentLabel,
+    },
+    { icon: "term", head: "Now", text: `${name} · ${interval}, starts now` },
+  ];
+  if (preview.kind === "up")
+    points.push(
+      {
+        icon: "price",
+        head: "Today",
+        text: `${formatCents(preview.due_now_cents)}: ${name} less what's left of ${currentLabel}.`,
+      },
+      { icon: "renew", head: "Then", text: then },
+      { icon: "renew", head: "Renews", text: `Every ${per} until you cancel.` },
+      { icon: "clock", head: "Later", text: "Switching down again opens in 30 days." },
+    );
+  else
+    points.push(
+      {
+        icon: "price",
+        head: "Today",
+        text:
+          preview.credit_after_cents > 0
+            ? `Nothing charged. ${formatCents(preview.credit_after_cents)} credit pays your next bills.`
+            : "Nothing charged.",
+      },
+      {
+        icon: "renew",
+        head: "Then",
+        text: then + (preview.credit_after_cents > 0 ? ", less your credit" : ""),
+      },
+      { icon: "renew", head: "Renews", text: `Every ${per} until you cancel.` },
+    );
   if (disconnects)
     points.push({
       icon: "unlink",
+      head: "Banks",
       text: `${name} doesn't link banks: yours are disconnected now. Accounts and entries stay.`,
     });
-  points.push(
-    {
-      icon: "renew",
-      text: `Then ${formatCents(PRICES[plan][interval])} every ${per} until you cancel.`,
-    },
-    refund(plan, interval),
-  );
+  points.push({ ...refund(plan, interval), head: "If you leave" });
   return text(points, agreement(plan, interval));
 }
 

@@ -1046,7 +1046,23 @@ export function PlanScreen() {
       <Sheet open={change !== null} onClose={() => setChange(null)} title="Change your plan">
         {change ? (
           <div className="consent">
-            <ConsentPoints consent={change.preview.consent} />
+            {/* The same rows as the switch's email and invoice (owner, December 6, 2026):
+                Was, Now, Today with Stripe's two halves, Then, Renews; the server writes them. */}
+            {change.preview.consent.points.every((p) => p.head) ? (
+              <dl className="change-rows">
+                {change.preview.consent.points.map((point) => (
+                  <div
+                    key={point.head}
+                    className={point.head === "Today" ? "change-rows__row--today" : undefined}
+                  >
+                    <dt>{point.head}</dt>
+                    <dd>{point.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <ConsentPoints consent={change.preview.consent} />
+            )}
             <label className="consent__agree" htmlFor={agreeId}>
               <input
                 id={agreeId}
