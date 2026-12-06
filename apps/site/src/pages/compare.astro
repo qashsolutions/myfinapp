@@ -5,43 +5,122 @@ import Base from "../layouts/Base.astro";
 import { dollars, PLANS } from "../data/plans.ts";
 import { NAME } from "../data/site.ts";
 
-// Qash beside other budget apps (owner, December 4, 2026). Every competitor fact comes from the
-// company's own pricing or help page, checked December 4, 2026 (YNAB ynab.com/pricing, Monarch
-// monarch.com/pricing and its "AI in Monarch" help page, Rocket Money's "How much does Rocket
-// Money cost?" help page). A row is left out where a company's own page doesn't say; re-check
-// before changing a cell, and say "as of" when prices move.
+// Qash beside other budget apps (owner, December 4, 2026; eight apps from December 5, 2026).
+// Every competitor fact comes from the company's own pricing, FAQ or help page, checked December
+// 5, 2026: YNAB ynab.com/pricing; Monarch monarch.com/pricing; Quicken Simplifi
+// quicken.com/products/simplifi and its blog; Rocket Money "How much does Rocket Money cost?"
+// (rocketmoney.com/learn, January 19, 2026); Copilot copilot.money/pricing and /faq; Origin
+// useorigin.com blog "Why Origin is the best personal finance app in 2026"; Empower empower.com
+// (Personal Dashboard). "Not listed" means the company's own page doesn't say, not that it
+// can't. Re-check before changing a cell, and say "as of" when prices move.
 const plan = (key: "private" | "connected") => PLANS.find((p) => p.key === key);
 const priv = plan("private");
 const conn = plan("connected");
 const qashMonthly = `${dollars(priv?.monthlyCents ?? 0)} or ${dollars(conn?.monthlyCents ?? 0)}`;
 const qashYearly = `${dollars(priv?.yearlyCents ?? 0)} or ${dollars(conn?.yearlyCents ?? 0)}`;
+const qashTwo = `${dollars(conn?.yearlyCents ?? 0)} for both`;
 
 type Cell = { t: string; good?: boolean };
-const APPS = [NAME, "YNAB", "Monarch", "Rocket Money"];
+const APPS = [NAME, "YNAB", "Monarch", "Simplifi", "Rocket Money", "Copilot", "Origin", "Empower"];
 const ROWS: Array<{ label: string; cells: Cell[] }> = [
   {
     label: "Monthly price",
-    cells: [{ t: qashMonthly, good: true }, { t: "$14.99" }, { t: "$14.99" }, { t: "Free; Premium, your price; Premium+ $15" }],
+    cells: [
+      { t: qashMonthly, good: true },
+      { t: "$14.99" },
+      { t: "$14.99" },
+      { t: "Yearly only" },
+      { t: "Free; Premium $7–$14; Premium+ $15" },
+      { t: "Not listed" },
+      { t: "$12.99" },
+      { t: "Free dashboard" },
+    ],
   },
   {
     label: "Yearly price",
-    cells: [{ t: qashYearly, good: true }, { t: "$109" }, { t: "$99.99" }, { t: "Not listed" }],
+    cells: [
+      { t: qashYearly, good: true },
+      { t: "$109" },
+      { t: "$99.99" },
+      { t: "$83.88, first-year offers" },
+      { t: "Not listed" },
+      { t: "$109" },
+      { t: "$99, $1 first year" },
+      { t: "Free; advisers paid" },
+    ],
+  },
+  {
+    label: "Two people, a year",
+    cells: [
+      { t: qashTwo, good: true },
+      { t: "$109, up to 6 people" },
+      { t: "$99.99 with a partner" },
+      { t: "$83.88 with a partner" },
+      { t: "Partner on Premium" },
+      { t: "$109, up to 3 people" },
+      { t: "$99 with a partner" },
+      { t: "Not listed" },
+    ],
+  },
+  {
+    label: "Split bills with friends",
+    cells: [
+      { t: "Yes. Friends join free.", good: true },
+      { t: "Not listed" },
+      { t: "Not listed" },
+      { t: "Not listed" },
+      { t: "Not listed" },
+      { t: "Not listed" },
+      { t: "Not listed" },
+      { t: "Not listed" },
+    ],
   },
   {
     label: "Free trial",
-    cells: [{ t: `${priv?.trialDays ?? 3} days, no card` }, { t: "34 days, no card" }, { t: "1 week" }, { t: "7 days of Premium" }],
+    cells: [
+      { t: `${priv?.trialDays ?? 3} days, no card` },
+      { t: "34 days, no card" },
+      { t: "1 week" },
+      { t: "Not listed" },
+      { t: "Not listed" },
+      { t: "1 month" },
+      { t: "$1 first year" },
+      { t: "Free" },
+    ],
   },
   {
     label: "AI assistant",
-    cells: [{ t: "None. Never.", good: true }, { t: "None listed" }, { t: "Yes, optional" }, { t: "Yes, on Premium+" }],
+    cells: [
+      { t: "None. Never.", good: true },
+      { t: "None listed" },
+      { t: "Yes" },
+      { t: "Yes" },
+      { t: "On Premium+" },
+      { t: "Yes" },
+      { t: "Yes" },
+      { t: "Not listed" },
+    ],
   },
 ];
+
+const lead = [
+  {
+    icon: "couple",
+    t: "Two people, one low price",
+    d: `${NAME} Connected covers you and your partner for ${dollars(conn?.yearlyCents ?? 0)} a year. Shared jars, one plan.`,
+  },
+  {
+    icon: "split",
+    t: "Split bills, friends free",
+    d: "Share rent or a trip with anyone. They join free and never pay us.",
+  },
+] as const;
 
 const why = [
   { icon: "device", t: "Kept on your device", d: "Your transactions live on your device. We never keep them." },
   { icon: "noai", t: "No AI", d: "Fixed, tested rules do every sum. Nothing guesses." },
   { icon: "bank", t: "Can't move money", d: "Read-only by design. Not a cent, ever." },
-  { icon: "split", t: "Friends join free", d: "Split bills with friends. They never pay." },
+  { icon: "refund", t: "Refund when you delete", d: "Leave any time. Get the unused part back." },
   { icon: "upload", t: "Works with almost any bank", d: "Link it, or upload its statement: CSV, OFX or PDF." },
   { icon: "nosell", t: "Nothing to upsell", d: "No paid add-ons. No ads, no data sold." },
 ] as const;
@@ -49,19 +128,33 @@ const why = [
 
 <Base
   title="Compare"
-  searchTitle={`${NAME} vs YNAB, Monarch and Rocket Money: a private budget app compared`}
-  description={`How ${NAME} compares with YNAB, Monarch and Rocket Money on price, free trial and AI. ${NAME} is a private budget app: no AI, no ads, and it can't move your money.`}
+  searchTitle={`${NAME} vs YNAB, Monarch, Simplifi, Rocket Money, Copilot, Origin and Empower`}
+  description={`How ${NAME} compares with YNAB, Monarch, Quicken Simplifi, Rocket Money, Copilot, Origin and Empower on price, couples, split bills and AI. Private, no AI, no ads.`}
   schema={{
     "@type": "WebPage",
     name: `${NAME} compared with other budget apps`,
     url: "https://qash.solutions/compare",
   }}
 >
-  <PageHero title="How Qash" accent="compares." lede="Price, trial and AI, side by side." />
+  <PageHero title="How Qash" accent="compares." lede="Eight budget apps, side by side." />
+
+  <ul class="cmp-why cmp-lead">
+    {
+      lead.map((w) => (
+        <li>
+          <span class="cmp-why__icon">
+            <Icon name={w.icon} />
+          </span>
+          <strong>{w.t}</strong>
+          <span>{w.d}</span>
+        </li>
+      ))
+    }
+  </ul>
 
   <div class="cmp-scroll" role="region" aria-label="Budget apps compared" tabindex="0">
     <table class="cmp">
-      <caption class="sr-only">{NAME}, YNAB, Monarch and Rocket Money compared</caption>
+      <caption class="sr-only">{NAME} and seven other budget apps compared</caption>
       <thead>
         <tr>
           <td></td>
@@ -91,8 +184,8 @@ const why = [
       </tbody>
     </table>
   </div>
-  <p class="cmp__swipe" aria-hidden="true">Swipe the table to see all four.</p>
-  <p class="cmp__note">From each company's own pricing and help pages, December 2026. Prices change; check before you buy. Names are trademarks of their owners.</p>
+  <p class="cmp__swipe" aria-hidden="true">Swipe the table to see all eight.</p>
+  <p class="cmp__note">From each company's own pricing and help pages, December 5, 2026. "Not listed" means their page doesn't say. Prices change; check before you buy. Names are trademarks of their owners.</p>
 
   <h2>Why people pick {NAME}</h2>
   <ul class="cmp-why">
