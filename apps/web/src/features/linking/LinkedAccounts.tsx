@@ -1,6 +1,6 @@
 import "../auth/auth.css";
 
-import { Button, Card, Sheet } from "@stackd/ui";
+import { Button, Card, Sheet, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
@@ -22,7 +22,7 @@ import {
   startRelink,
   useLinking,
 } from "./linking.ts";
-import { describeReport, syncAll } from "./sync.ts";
+import { AUTO_REFRESH_SETTING, bringHere, describeReport, syncConnection } from "./sync.ts";
 
 /**
  * Me → Linked banks & cards (Phase 3, chunk 3.2; docs/spec.md "Bank linking", no mockup):
@@ -38,6 +38,11 @@ export function LinkedAccounts() {
   const [note, setNote] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<{ id: string; name: string } | null>(null);
   const accounts = useLiveQuery(() => db.accounts.toArray(), [db]) ?? [];
+  const auto = useLiveQuery(
+    async () => (await db.settings.get(AUTO_REFRESH_SETTING))?.value !== false,
+    [db],
+  );
+  const plan = useEntitlements().entitlements.plan;
 
   const connections = status?.connections ?? [];
   const cap = status?.max_connections;
@@ -57,18 +62,33 @@ export function LinkedAccounts() {
     if (failure) setNote(linkErrorText(failure.code));
   }
 
-  async function syncNow() {
+  async function refreshOne(id: string) {
     setNote(null);
-    setBusy("sync");
-    const { report, failures } = await syncAll(db, connections);
+    setBusy(`sync:${id}`);
+    const report = await syncConnection(db, id);
     setBusy(null);
     await refresh();
-    if (failures.length) {
-      setNote(linkErrorText(failures[0]?.code ?? ""));
+    if ("code" in report) {
+      setNote(linkErrorText(report.code));
       return;
     }
     const changed = describeReport(report);
     setNote(changed ? `${changed}.` : "Up to date.");
+  }
+
+  async function bring(id: string, name: string) {
+    setNote(null);
+    setBusy(`bring:${id}`);
+    const out = await bringHere(db, id);
+    setBusy(null);
+    await refresh();
+    if ("code" in out) {
+      setNote(linkErrorText(out.code));
+      return;
+    }
+    setNote(
+      `${name} is here. ${out.accounts} ${out.accounts === 1 ? "account" : "accounts"} · ${out.added} entries.`,
+    );
   }
 
   async function signInAgain(id: string) {
@@ -149,7 +169,8 @@ export function LinkedAccounts() {
       ) : null}
       {status?.available && cap === 0 ? (
         <PlanLimit>
-          Linking banks and cards comes with Connected. That's up to 3 connections.
+          Your plan: {PLAN_NAMES[plan] ?? plan}. Linking banks and cards needs Connected. That's up
+          to 3 connections.
         </PlanLimit>
       ) : null}
 
@@ -193,7 +214,14 @@ export function LinkedAccounts() {
           <div className="link-banks">
             {connections.map((c) => {
               const here = accounts.filter((a) => a.linked?.connection_id === c.id);
-              const state = connectionState(c);
+              // Not read while the plan doesn't link: kept for a return, never refreshed.
+              const paused = cap === 0;
+              const missing = !paused && here.length === 0 && c.status === "ok";
+              const state = paused
+                ? { word: "Paused", line: "Your plan doesn't read banks now. Entries stay." }
+                : missing
+                  ? { word: "Bring", line: "Not on this device yet." }
+                  : connectionState(c);
               return (
                 <Card as="div" key={c.id} role="group" aria-label={c.institution_name}>
                   {state.word ? <Word>{state.word}</Word> : null}
@@ -207,6 +235,20 @@ export function LinkedAccounts() {
                     </ul>
                   ) : null}
                   <span className="link-actions">
+                    {missing ? (
+                      <Button
+                        size="sm"
+                        onClick={() => bring(c.id, c.institution_name)}
+                        disabled={busy !== null}
+                      >
+                        {busy === `bring:${c.id}` ? "Bringing…" : "Bring it here"}
+                      </Button>
+                    ) : null}
+                    {!paused && !missing && c.status === "ok" ? (
+                      <Button size="sm" onClick={() => refreshOne(c.id)} disabled={busy !== null}>
+                        {busy === `sync:${c.id}` ? "Refreshing…" : "Refresh now"}
+                      </Button>
+                    ) : null}
                     {c.status === "login_required" ? (
                       <Button size="sm" onClick={() => signInAgain(c.id)} disabled={busy !== null}>
                         {busy === `relink:${c.id}` ? "Opening…" : "Sign in again"}
@@ -225,15 +267,19 @@ export function LinkedAccounts() {
             })}
           </div>
           {cap !== 0 ? (
-            <Button
-              block
-              variant="secondary"
+            <Toggle
               className="link-sync"
-              onClick={syncNow}
-              disabled={busy !== null}
-            >
-              {busy === "sync" ? "Checking…" : "Check for new transactions"}
-            </Button>
+              checked={auto !== false}
+              label="Refresh automatically"
+              description="When you open Qash, then every 15 minutes. Off: only Refresh now."
+              onChange={(on) =>
+                void db.settings.put({
+                  key: AUTO_REFRESH_SETTING,
+                  value: on,
+                  updated_at: new Date().toISOString(),
+                })
+              }
+            />
           ) : null}
         </section>
       ) : null}
@@ -252,7 +298,9 @@ export function LinkedAccounts() {
                 ? `Your plan includes ${cap} connection${cap === 1 ? "" : "s"}. Disconnect one to add another.`
                 : connections.some((c) => c.status === "login_required")
                   ? "Updates pause until you sign in again."
-                  : "Linked accounts update when you open the app. They update again every 15 minutes while open."}
+                  : auto === false
+                    ? "Linked accounts update when you tap Refresh now."
+                    : "Linked accounts update when you open the app. They update again every 15 minutes while open."}
           </p>
         </>
       ) : null}
@@ -283,6 +331,13 @@ export function LinkedAccounts() {
   );
 }
 
+const PLAN_NAMES: Record<string, string> = {
+  free: "Free",
+  private: "Private",
+  connected: "Connected",
+  founding: "Founding member",
+};
+
 function connectionState(c: {
   status: string;
   created_at: string;
@@ -295,7 +350,7 @@ function connectionState(c: {
   if (c.last_synced_at)
     return {
       word: null,
-      line: `Updated ${shortDate(c.last_synced_at)}, ${shortTime(c.last_synced_at)}`,
+      line: `Last refreshed ${shortDate(c.last_synced_at)}, ${shortTime(c.last_synced_at)}`,
     };
   return { word: null, line: `Linked ${formatDate(c.created_at)}` };
 }

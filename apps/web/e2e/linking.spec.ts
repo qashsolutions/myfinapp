@@ -71,7 +71,7 @@ test("@phone linking: connect through Hosted Link, transactions and card details
   // The bank asks for a sign-in again; the next check shows Sign in again, which fixes it.
   expect((await request.post(`${API}/__e2e/plaid/login_required`)).ok()).toBe(true);
   await page.goto("/me/linking");
-  await page.getByRole("button", { name: "Check for new transactions" }).click();
+  await page.getByRole("button", { name: "Refresh now" }).click();
   const signInAgain = page.getByRole("button", { name: "Sign in again" });
   await expect(signInAgain).toBeVisible();
   await signInAgain.click();
@@ -79,7 +79,7 @@ test("@phone linking: connect through Hosted Link, transactions and card details
   await expect(page.getByText(`${BANK} is linked.`)).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("button", { name: "Sign in again" })).toBeHidden();
-  await page.getByRole("button", { name: "Check for new transactions" }).click();
+  await page.getByRole("button", { name: "Refresh now" }).click();
   await expect(page.getByRole("status").filter({ hasText: /Up to date|new/ })).toBeVisible();
 
   // Disconnect: the connection goes, the accounts and entries stay.

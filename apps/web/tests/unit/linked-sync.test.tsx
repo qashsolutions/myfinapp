@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type Account, type Entry, openDb, type StackdDb } from "../../src/data/db.ts";
@@ -981,7 +981,7 @@ describe("linked sync (chunk 3.3)", () => {
     ]);
   });
 
-  it("pulls on open by itself, and the button checks again", async () => {
+  it("pulls on open by itself, and Refresh now checks again", async () => {
     const api = installFakeApi({
       session: readySession(),
       billing: { ...privateBilling(), plan: "connected" },
@@ -1001,11 +1001,85 @@ describe("linked sync (chunk 3.3)", () => {
     // Wait for that pull to finish (its last write), or the tap joins it instead of checking again.
     await waitFor(async () => expect(await db.settings.get(LAST_SYNC_KEY)).toBeTruthy());
     await new Promise((r) => setTimeout(r, 0));
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Check for new transactions" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Refresh now" }));
     expect(await screen.findByText("1 new.")).toBeTruthy();
     expect(await db.entries.count()).toBe(2);
+  });
+
+  it("Refresh automatically off: opening the app reads nothing; Refresh now still does", async () => {
+    const api = installFakeApi({
+      session: readySession(),
+      billing: { ...privateBilling(), plan: "connected" },
+    });
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2026-10-01T00:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: null,
+    });
+    api.linking.syncPages.bc1 = [{ added: [txn()] }];
+    await db.settings.put({
+      key: "linking.auto_refresh",
+      value: false,
+      updated_at: "2026-10-01T00:00:00Z",
+    });
+    renderApp("/me/linking");
+    const toggle = await screen.findByRole("switch", { name: /Refresh automatically/ });
+    expect(toggle).not.toBeChecked();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(api.calls.filter((c) => c.path === "/api/linking/bc1/sync")).toHaveLength(0);
+    await userEvent.click(screen.getByRole("button", { name: "Refresh now" }));
+    expect(await screen.findByText("1 new.")).toBeTruthy();
+    await userEvent.click(toggle);
+    await waitFor(async () =>
+      expect((await db.settings.get("linking.auto_refresh"))?.value).toBe(true),
+    );
+  });
+
+  it("Bring it here: a connection made on another device comes with its accounts and history", async () => {
+    await db.accounts.clear();
+    const api = installFakeApi({
+      session: readySession(),
+      billing: { ...privateBilling(), plan: "connected" },
+    });
+    api.linking.connections.push({
+      id: "bc1",
+      institution_name: "First Platypus Bank",
+      created_at: "2026-10-01T00:00:00Z",
+      status: "ok",
+      updates_available: false,
+      last_synced_at: "2026-10-02T00:00:00Z",
+    });
+    api.linking.shared.bc1 = [
+      {
+        account_id: "acc-chk",
+        name: "Everyday Checking",
+        mask: "0000",
+        type: "depository",
+        subtype: "checking",
+      },
+    ];
+    api.linking.syncPages.bc1 = [{ added: [txn({ account_id: "acc-chk" })] }];
+    // A cursor this device never used (from a backup) must not skip the history
+    await db.settings.put({
+      key: "linking.cursor.bc1",
+      value: "cur-old",
+      updated_at: "2026-10-01T00:00:00Z",
+    });
+    renderApp("/me/linking");
+    const card = await screen.findByRole("group", { name: "First Platypus Bank" });
+    expect(card).toHaveTextContent("Not on this device yet.");
+    await userEvent.click(within(card).getByRole("button", { name: "Bring it here" }));
+    expect(
+      await screen.findByText(/First Platypus Bank is here\. 1 account · 1 entries\./),
+    ).toBeTruthy();
+    expect(api.linking.cursors.at(-1)?.cursor ?? null).toBeNull();
+    expect(
+      (await db.accounts.toArray()).filter((a) => a.linked?.connection_id === "bc1"),
+    ).toHaveLength(1);
+    expect(await db.entries.get("lnk-t1")).toBeTruthy();
   });
 
   it("asks the server nothing on a device without a linked account", async () => {

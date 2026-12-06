@@ -11,6 +11,8 @@
   dates, minimum, last payment, limit and APR, passed through and not kept (chunk 3.5)
 - POST /api/linking/{id}/relink: a Hosted Link trip in update mode, when the bank asks the
   user to sign in again (chunk 3.4); finished through /finish like a new link
+- POST /api/linking/{id}/accounts: the shared accounts again, passed through to a device that
+  doesn't have them yet (December 6, 2026); nothing kept.
 - POST /api/linking/{id}/add-accounts: update mode with account selection, after Plaid's
   NEW_ACCOUNTS_AVAILABLE (invariant 96); step-up, since it shares more than before
 - POST /api/linking/{id}/new-accounts/dismiss: Not now on that offer
@@ -550,6 +552,40 @@ def _drop_token(access_token: str, where: str) -> None:
         plaid.remove_item(access_token)
     except plaid.LinkError as exc:
         ops_alerts.report("bank_token_not_revoked", where, exc)
+
+
+@router.post("/{connection_id}/accounts", dependencies=[Depends(rate_limited("link_sync"))])
+def connection_accounts(
+    connection_id: uuid.UUID,
+    caller: Annotated[Caller, Depends(require_unlocked)],
+    db: Annotated[DbSession, Depends(get_db)],
+) -> LinkedConnection:
+    """Bring a connection to this device (owner, December 6, 2026: "whichever device I log in
+    from, it should carry over"): the accounts the person shared, read from the provider and
+    passed straight to the device, as finishing a link does. Nothing about them is kept; the
+    device then reads the transactions with its own first sync."""
+    _require_linking(db, caller)
+    row = _live(db, connection_id, caller)
+    if row.status == "revoked":
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="connection_revoked")
+    try:
+        shared = plaid.accounts(token_vault.open_(row.access_token_encrypted))
+    except plaid.LinkError as exc:
+        if exc.code in ("item_login_required", "pending_expiration"):
+            row = _still_live(db, row.id)
+            set_status(db, row, "login_required")
+            db.commit()
+            raise HTTPException(status.HTTP_409_CONFLICT, detail="login_required") from exc
+        raise _bad_gateway(exc) from exc
+    row = _still_live(db, row.id)
+    row.last_used_at = datetime.now(UTC)
+    db.commit()
+    return LinkedConnection(
+        id=row.id,
+        institution_name=row.institution_name,
+        created_at=row.created_at,
+        accounts=[LinkedAccount(**a) for a in shared],
+    )
 
 
 @router.post("/{connection_id}/sync", dependencies=[Depends(rate_limited("link_sync"))])

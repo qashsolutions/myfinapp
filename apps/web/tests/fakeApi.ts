@@ -129,6 +129,8 @@ export interface FakeLinking {
   addExited: boolean;
   /** Chunk 3.5: what /cards answers per connection (the issuer's statement facts). */
   cards: Record<string, Array<components["schemas"]["CardDetail"]>>;
+  /** December 6, 2026: what /accounts answers per connection (Bring it here). */
+  shared: Record<string, FakeLinkedAccount[]>;
 }
 
 export function emptyLinking(): FakeLinking {
@@ -143,6 +145,7 @@ export function emptyLinking(): FakeLinking {
     relinks: {},
     adds: {},
     addAccounts: [],
+    shared: {},
     addExited: false,
     cards: {},
   };
@@ -1110,6 +1113,12 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
         status: "linked",
         connections: [{ ...conn, accounts: state.linking.addAccounts }],
       });
+    }
+    const sharedMatch = path.match(/^\/api\/linking\/([^/]+)\/accounts$/);
+    if (method === "POST" && sharedMatch) {
+      const conn = state.linking.connections.find((c) => c.id === sharedMatch[1]);
+      if (!conn) return json({ detail: "not_found" }, 404);
+      return json({ ...conn, accounts: state.linking.shared[conn.id] ?? [] });
     }
     const relinkMatch = path.match(/^\/api\/linking\/([^/]+)\/relink$/);
     if (method === "POST" && relinkMatch) {

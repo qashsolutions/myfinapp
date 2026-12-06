@@ -7927,6 +7927,50 @@
         ]
       }
     },
+    "/api/linking/{connection_id}/accounts": {
+      "post": {
+        "description": "Bring a connection to this device (owner, December 6, 2026: \"whichever device I log in\nfrom, it should carry over\"): the accounts the person shared, read from the provider and\npassed straight to the device, as finishing a link does. Nothing about them is kept; the\ndevice then reads the transactions with its own first sync.",
+        "operationId": "connection_accounts_api_linking__connection_id__accounts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedConnection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connection Accounts",
+        "tags": [
+          "linking"
+        ]
+      }
+    },
     "/api/linking/{connection_id}/add-accounts": {
       "post": {
         "description": "Update mode with account selection (invariant 96): the person picks accounts the bank\nadded since they linked it. Step-up and the recovery hold, like a new link, because it\nshares more than before. Same item, so no new connection and no second monthly fee.",
