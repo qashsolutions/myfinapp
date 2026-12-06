@@ -156,6 +156,28 @@ def test_login_required_marks_the_connection_and_a_good_sync_clears_it(fake: Fak
     assert client.get("/api/linking").json()["connections"][0]["status"] == "ok"
 
 
+def test_a_device_without_the_accounts_gets_them_passed_through(fake: FakePlaid) -> None:
+    # December 6, 2026: a connection made on one device reaches another with its accounts, read
+    # from the provider each time and kept nowhere.
+    client, _, conn_id, _ = linked(fake)
+    r = client.post(f"/api/linking/{conn_id}/accounts")
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["id"] == conn_id and out["institution_name"] == "First Platypus Bank"
+    assert [a["mask"] for a in out["accounts"]] == ["0000", "3333"]
+    assert "balances" not in str(out)
+    assert "accounts" not in client.get("/api/linking").json()["connections"][0]
+
+
+def test_bringing_accounts_needs_a_plan_that_links(fake: FakePlaid) -> None:
+    from tests.billing_helpers import grant_plan
+
+    client, user_id, conn_id, _ = linked(fake)
+    grant_plan(user_id, "private")
+    r = client.post(f"/api/linking/{conn_id}/accounts")
+    assert r.status_code == 403 and r.json()["detail"] == "plan_required"
+
+
 def test_someone_elses_connection_is_not_found(fake: FakePlaid) -> None:
     _, _, conn_id, _ = linked(fake, "maya")
     other, _ = member("sam")

@@ -44,7 +44,7 @@ import {
 } from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
-import { unlinkAccounts } from "./linking.ts";
+import { attachAccounts, type LinkedConnection, unlinkAccounts } from "./linking.ts";
 
 export type SyncOut = components["schemas"]["SyncOut"];
 export type SyncTxn = components["schemas"]["SyncTxn"];
@@ -803,10 +803,22 @@ export async function syncAll(
  * The background pull: only when this device has a linked account (so nothing is asked of the
  * server otherwise), and only when the last pull is old or the provider said there is news.
  */
+/**
+ * Refresh automatically (owner, December 6, 2026): on by default, so linked banks update when
+ * the app opens and every 15 minutes while it's open; off, they update only on Refresh now.
+ * Synced like other settings, so the choice follows the person to each device.
+ */
+export const AUTO_REFRESH_SETTING = "linking.auto_refresh";
+
+export async function autoRefreshOn(db: StackdDb): Promise<boolean> {
+  return (await db.settings.get(AUTO_REFRESH_SETTING))?.value !== false;
+}
+
 export async function syncIfDue(
   db: StackdDb,
   now: Date = new Date(),
 ): Promise<SyncAllResult | null> {
+  if (!(await autoRefreshOn(db))) return null;
   const linked = (await db.accounts.toArray()).some((a) => a.linked);
   if (!linked) return null;
   const r = await clientFor(true).GET("/api/linking");
@@ -838,4 +850,30 @@ export function describeReport(r: SyncReport): string {
   if (r.updated) parts.push(`${r.updated} updated`);
   if (r.removed) parts.push(`${r.removed} removed`);
   return parts.join(" · ");
+}
+
+/**
+ * Bring it here (owner, December 6, 2026: "whichever device I log in from, it should carry over
+ * the data"): the connection's shared accounts, read from the provider again and attached on
+ * this device, then a first sync from the start so this device gets the bank's history. The
+ * cursor is set back (not deleted) so a backup's older cursor never wins over it.
+ */
+export async function bringHere(
+  db: StackdDb,
+  connectionId: string,
+): Promise<ApiFailure | { accounts: number; added: number }> {
+  const r = await clientFor(false).POST("/api/linking/{connection_id}/accounts", {
+    params: { path: { connection_id: connectionId } },
+  });
+  const failure = failureOf(r);
+  if (failure) return failure;
+  const { used } = await attachAccounts(db, [r.data as LinkedConnection]);
+  await db.settings.put({
+    key: cursorKey(connectionId),
+    value: null,
+    updated_at: new Date().toISOString(),
+  });
+  const report = await syncConnection(db, connectionId);
+  if ("code" in report) return report;
+  return { accounts: used.length, added: report.added };
 }

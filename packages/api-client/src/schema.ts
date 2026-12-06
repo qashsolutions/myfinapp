@@ -1307,6 +1307,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/linking/{connection_id}/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connection Accounts
+         * @description Bring a connection to this device (owner, December 6, 2026: "whichever device I log in
+         *     from, it should carry over"): the accounts the person shared, read from the provider and
+         *     passed straight to the device, as finishing a link does. Nothing about them is kept; the
+         *     device then reads the transactions with its own first sync.
+         */
+        post: operations["connection_accounts_api_linking__connection_id__accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/linking/{connection_id}/add-accounts": {
         parameters: {
             query?: never;
@@ -6494,6 +6517,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connection_accounts_api_linking__connection_id__accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedConnection"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -241,7 +241,10 @@ describe("linked banks & cards (chunk 3.2)", () => {
   it("shows the plan limit on Free and the off state when the server has no provider", async () => {
     installFakeApi({ session: readySession() }); // private: bank_links_max 0
     renderApp("/me/linking");
-    expect(await screen.findByText(/comes with Connected/)).toBeTruthy();
+    // Says the plan by name (December 6, 2026), then what linking needs
+    expect(
+      await screen.findByText(/Your plan: Private\. Linking banks and cards needs Connected/),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Connect a bank or card" })).toBeNull();
   });
 });
