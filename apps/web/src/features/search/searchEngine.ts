@@ -1,11 +1,13 @@
 import { accessRoutes, mayOpen } from "../../app/AccessGate.tsx";
+import { byLabel, compareText } from "../../lib/order.ts";
 import type { Entitlements } from "../billing/entitlements.ts";
 import { SEARCH_ENTRIES, type SearchEntry } from "./searchIndex.ts";
 
 /**
  * Matching for search, on this device only: nothing typed is sent or stored. Deterministic: the
- * same words, plan and device give the same results in the same order (ties keep the index's
- * order; nothing here follows the phone's language).
+ * same words, plan and device give the same results in the same order (equally good results:
+ * screens, then actions, then settings, each A to Z by name with the app's own `byLabel`;
+ * nothing here follows the phone's language).
  */
 
 /** What a person may see: the access table every screen uses, their plan, and the platform. */
@@ -27,6 +29,9 @@ export interface SearchResult {
 }
 
 export const PLAN_PATH = "/me/plan";
+
+/** Equally good matches: screens, then things to do, then settings; each A to Z. */
+const KIND_ORDER: Record<SearchEntry["kind"], number> = { place: 0, action: 1, setting: 2 };
 
 const norm = (s: string) =>
   s
@@ -141,7 +146,26 @@ export function search(
     else return;
     scored.push([score, i, r]);
   });
-  return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , r]) => r);
+  // A typo match only shows when nothing matches as typed (December 6, 2026: "fees" listed six
+  // "feel" screens above the fee check).
+  const best = Math.min(...scored.map(([score]) => score));
+  return scored
+    .filter(([score]) => score < 3 || best === 3)
+    .sort(
+      (a, b) =>
+        a[0] - b[0] ||
+        KIND_ORDER[a[2].entry.kind] - KIND_ORDER[b[2].entry.kind] ||
+        byLabel(a[2].entry.label, b[2].entry.label) ||
+        a[1] - b[1],
+    )
+    .map(([, , r]) => r);
+}
+
+/** Everything this person can open, A to Z by name (search's browse list). */
+export function everything(ctx: SearchContext): SearchResult[] {
+  return [...reachable(ctx)].sort(
+    (a, b) => byLabel(a.entry.label, b.entry.label) || compareText(a.entry.id, b.entry.id),
+  );
 }
 
 /** When nothing matches: the closest few, allowing one more typo. */

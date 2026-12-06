@@ -19,12 +19,14 @@ import {
 } from "../../src/features/billing/entitlements.ts";
 import {
   editDistance,
+  everything,
   PLAN_PATH,
   reachable,
   type SearchContext,
   search,
 } from "../../src/features/search/searchEngine.ts";
 import { NOT_SEARCHABLE, SEARCH_ENTRIES } from "../../src/features/search/searchIndex.ts";
+import { byLabel } from "../../src/lib/order.ts";
 import { fakeEntitlements, installFakeApi, privateBilling, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
 import { setWideViewport } from "../setup.ts";
@@ -229,6 +231,26 @@ describe("matching", () => {
     expect(r[0]?.entry.label).toBe("Budget");
     const exact = r.findIndex((x) => x.entry.words.includes("budget"));
     expect(exact).toBe(0);
+  });
+
+  it("a typo match shows only when nothing matches as typed (December 6, 2026)", () => {
+    // "fees" is one letter off "feel": six Look & feel screens once came before the fee check.
+    expect(labels("fees")).toEqual(["What fees cost"]);
+    // With no exact match, typos still help.
+    expect(labels("subscriptinos")[0]).toBe("Subscriptions");
+  });
+
+  it("equally good matches list screens first, then A to Z", () => {
+    const r = search("subscr", CONNECTED);
+    expect(r[0]?.entry.label).toBe("Subscriptions");
+    const settings = r.filter((x) => x.entry.kind === "setting").map((x) => x.entry.label);
+    expect(settings).toEqual([...settings].sort(byLabel));
+  });
+
+  it("the browse list is everything that opens, A to Z", () => {
+    const all = everything(CONNECTED).map((r) => r.entry.label);
+    expect(all.length).toBeGreaterThan(40);
+    expect(all).toEqual([...all].sort(byLabel));
   });
 
   it("is the same every time", () => {

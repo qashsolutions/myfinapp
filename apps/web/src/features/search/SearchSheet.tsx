@@ -13,6 +13,7 @@ import { type DataHit, type DataResults, searchData } from "./dataSearch.ts";
 import { clearSearchRecents, rememberSearchPick, searchRecents } from "./recents.ts";
 import {
   closest,
+  everything,
   reachable,
   type SearchContext,
   type SearchResult,
@@ -171,6 +172,9 @@ function SearchSheet() {
           label: "Shortcuts",
           items: byId(SHORTCUT_IDS.filter((s) => !recents.includes(s))).map(place),
         },
+        // Every screen and setting this person can open, A to Z (December 6, 2026), so a new
+        // feature shows here the day it ships.
+        { label: "Everything, A–Z", items: everything(ctx).map(place) },
       ].filter((g) => g.items.length);
   const items = groups.flatMap((g) => g.items);
   const current = Math.min(active, Math.max(items.length - 1, 0));
