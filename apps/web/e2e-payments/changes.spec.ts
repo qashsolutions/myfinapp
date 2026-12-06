@@ -81,6 +81,26 @@ test("D20 upgrade Private → Connected: the difference is charged now, the plan
   const { preview, result } = await change(page, "connected", "monthly");
   expect(preview.body.kind).toBe("up");
   expect(preview.body.due_now_cents).toBeGreaterThan(0);
+  // December 6, 2026: the sheet shows the email's rows, and Today names Stripe's own two halves
+  // from its real preview lines (the new plan for the rest of the period, less unused Private),
+  // which add up to what is charged.
+  const rows = Object.fromEntries(
+    (preview.body.consent.points as Array<{ head: string; text: string }>).map((p) => [
+      p.head,
+      p.text,
+    ]),
+  );
+  expect(rows.Was).toBe("Private · monthly");
+  expect(rows.Now).toBe("Connected · monthly, starts now");
+  const today = rows.Today.match(
+    /^\$([\d,]+\.\d\d): Connected to [A-Z][a-z]{2} \d{1,2}, \d{4} is \$([\d,]+\.\d\d), less \$([\d,]+\.\d\d) unused Private\.$/,
+  );
+  expect(today, rows.Today).not.toBeNull();
+  const cents = (v: string) => Math.round(Number(v.replace(/,/g, "")) * 100);
+  const [due, part, unused] = [today?.[1], today?.[2], today?.[3]].map((v) => cents(v ?? "0"));
+  expect(due).toBe(preview.body.due_now_cents);
+  expect(part - unused).toBe(due);
+  expect(rows.Then).toMatch(/^\$7\.00 a month, next on [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
   expect(result?.status).toBe(200);
   await waitForPlan(page, (b) => b.plan === "connected", "Connected");
   const charges = await stripe("GET", "/charges", { customer });
