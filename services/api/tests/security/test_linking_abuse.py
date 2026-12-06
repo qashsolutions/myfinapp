@@ -10,6 +10,7 @@ import json
 import logging
 import time
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from cryptography.hazmat.primitives import hashes
@@ -19,7 +20,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from sqlalchemy import select, text
 
 from app.db import get_session_factory
-from app.linking import plaid
+from app.linking import plaid, webhook_verify
 from app.models.linking import BankConnection
 from app.models.session import Session as UserSession
 from tests.auth_flow import new_client, outbox, sign_up
@@ -34,8 +35,10 @@ ORIGIN = {"Origin": "http://localhost:5173"}
 def _infra(migrated, bucket):
     outbox().clear()
     plaid.transport_override = None
+    webhook_verify.reset()
     yield
     plaid.transport_override = None
+    webhook_verify.reset()
 
 
 @pytest.fixture
@@ -303,3 +306,133 @@ def test_another_persons_session_and_connection_are_invisible(fake: FakePlaid) -
     assert all(c["id"] != conn_id for c in bob.get("/api/linking").json()["connections"])
     assert fake.requests[calls:] == []
     assert alice.get("/api/linking").json()["connections"][0]["id"] == conn_id
+
+
+# The permission's renew route (December 6, 2026): under attack like every other.
+def _backdate(conn_id: str, days: int) -> None:
+    with get_session_factory()() as db, db.begin():
+        db.execute(
+            text(
+                "UPDATE bank_connections SET authorized_at = now() - (:d || ' days')::interval "
+                "WHERE id = :id"
+            ),
+            {"d": str(days), "id": uuid.UUID(conn_id)},
+        )
+
+
+def test_renewing_is_refused_for_every_wrong_reason_and_never_calls_plaid(fake: FakePlaid) -> None:
+    client, user_id, conn_id, _ = linked(fake)
+    bank = "First Platypus Bank"
+    calls = len(fake.requests)
+    good = link_body(bank)
+    wrong = [
+        ({}, 422),  # nothing ticked
+        ({"consent": {**good["consent"], "accepted": False}}, 422),
+        (link_body(), 409),  # the new-link words, not this bank's
+        (link_body("Another Bank"), 409),  # another bank's words
+        ({"consent": {**good["consent"], "version": "1999-01-01"}}, 409),
+        ({"consent": {**good["consent"], "lines": ["x" * 5000]}}, 409),
+        ({"consent": {**good["consent"], "lines": ["a"] * 13}}, 422),  # over the cap
+    ]
+    for body, code in wrong:
+        r = client.post(f"/api/linking/{conn_id}/renew", json=body)
+        assert r.status_code == code, (body, r.status_code, r.text)
+    # Refused attempts count against the hourly limit too (rate_limit: a failed request still
+    # counts), so past it these are 429: still a refusal, still nothing sent.
+    for bad in ("not-a-uuid", "1' OR '1'='1", "%00", str(uuid.uuid4())):
+        assert client.post(f"/api/linking/{bad}/renew", json=good).status_code in (404, 422, 429)
+    assert fake.requests[calls:] == []
+    with get_session_factory()() as db:
+        n = db.scalar(
+            text("SELECT count(*) FROM link_consents WHERE user_id = :u AND kind = 'renew'"),
+            {"u": uuid.UUID(user_id)},
+        )
+    assert n == 0  # nothing refused was kept
+
+
+def test_renewing_a_locked_disconnected_or_withdrawn_bank_is_refused(fake: FakePlaid) -> None:
+    client, user_id, conn_id, _ = linked(fake)
+    body = link_body("First Platypus Bank")
+    # Withdrawn at the bank: link it afresh, never renew
+    with get_session_factory()() as db, db.begin():
+        db.execute(
+            text("UPDATE bank_connections SET status = 'revoked' WHERE id = :id"),
+            {"id": uuid.UUID(conn_id)},
+        )
+    r = client.post(f"/api/linking/{conn_id}/renew", json=body)
+    assert (r.status_code, r.json()["detail"]) == (409, "connection_revoked")
+    # Being disconnected (Plaid was down): gone as far as the person is concerned
+    with get_session_factory()() as db, db.begin():
+        db.execute(
+            text("UPDATE bank_connections SET status = 'revoke_pending' WHERE id = :id"),
+            {"id": uuid.UUID(conn_id)},
+        )
+    assert client.post(f"/api/linking/{conn_id}/renew", json=body).status_code == 404
+    # Disconnected and deleted, then renewed by a stale screen
+    client2, _, conn2, _ = linked(fake, "late")
+    assert client2.delete(f"/api/linking/{conn2}").status_code in (200, 204)
+    assert client2.post(f"/api/linking/{conn2}/renew", json=body).status_code == 404
+    # Locked: 403 locked, like every other route
+    age(user_id, 60, activity=True)
+    r = client.post(f"/api/linking/{conn_id}/renew", json=body)
+    assert (r.status_code, r.json()["detail"]) == (403, "locked")
+
+
+def test_renewing_after_a_disconnect_never_brings_the_bank_back(fake: FakePlaid) -> None:
+    """A renew whose permission is recorded while a Disconnect lands: the row is read again,
+    locked, after the record (`_still_live`), so a bank being removed stays removed."""
+    client, _, conn_id, _ = linked(fake)
+    _backdate(conn_id, 400)
+    from app.routers import linking as router
+
+    real = router._still_live
+
+    def disconnect_meanwhile(db, connection_id):
+        with get_session_factory()() as other, other.begin():
+            other.execute(
+                text("UPDATE bank_connections SET status = 'revoke_pending' WHERE id = :id"),
+                {"id": connection_id},
+            )
+        return real(db, connection_id)
+
+    router._still_live = disconnect_meanwhile
+    try:
+        r = client.post(f"/api/linking/{conn_id}/renew", json=link_body("First Platypus Bank"))
+    finally:
+        router._still_live = real
+    assert r.status_code == 404
+    with get_session_factory()() as db:
+        row = db.get(BankConnection, uuid.UUID(conn_id))
+        assert row is not None and row.status == "revoke_pending"
+        assert row.authorized_at < datetime.now(UTC) - timedelta(days=399)  # not renewed
+
+
+def test_flooding_renew_is_rate_limited(fake: FakePlaid) -> None:
+    client, _, conn_id, _ = linked(fake)
+    body = link_body("First Platypus Bank")
+    codes = [client.post(f"/api/linking/{conn_id}/renew", json=body).status_code for _ in range(12)]
+    # link_start's 10 an hour, shared with starting a link (one was used to link)
+    assert codes.count(200) == 9 and codes[-1] == 429
+
+
+def test_an_expired_bank_reads_nothing_even_through_a_webhook(fake: FakePlaid) -> None:
+    client, _, conn_id, _ = linked(fake)
+    _backdate(conn_id, 366)
+    with get_session_factory()() as db:
+        item = db.scalar(
+            select(BankConnection.item_id).where(BankConnection.id == uuid.UUID(conn_id))
+        )
+    body = json.dumps(
+        {"webhook_type": "TRANSACTIONS", "webhook_code": "SYNC_UPDATES_AVAILABLE", "item_id": item}
+    ).encode()
+    hook = new_client()
+    r = hook.post(
+        "/api/webhooks/plaid",
+        content=body,
+        headers={"Plaid-Verification": _signed(fake, body, iat=time.time())},
+    )
+    assert r.status_code == 200  # a flag only
+    calls = len(fake.requests)
+    r = client.post(f"/api/linking/{conn_id}/sync", json={})
+    assert (r.status_code, r.json()["detail"]) == (403, "renew_required")
+    assert fake.requests[calls:] == []
