@@ -67,6 +67,6 @@ milestones:
   on_time_payments: [12, 24, 48]         # card payments on time in a row
   jars_cents: [500000, 1000000, 2500000] # everything in jars together
 # Age of money (owner, December 5, 2026, after YNAB): the window of latest spends averaged, as
-# YNAB counts it. Proposed; awaiting the owner's sign-off.
+# YNAB counts it. Signed off by the owner, December 5, 2026.
 age_of_money:
   window: 10
