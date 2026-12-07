@@ -94,5 +94,12 @@
     ],
     "watch_max": 3,
     "well_max": 2
+  },
+  "paycheck": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 8
   }
 }

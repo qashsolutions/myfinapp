@@ -49,6 +49,7 @@ def compile_config() -> dict:
             "watch_max": int(data["your_money"]["watch_max"]),
             "well_max": int(data["your_money"]["well_max"]),
         },
+        "paycheck": {str(k): int(v) for k, v in data["paycheck"].items()},
     }
 
 

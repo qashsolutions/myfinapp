@@ -1,0 +1,45 @@
+/* Paycheck (December 7, 2026): what landed, when the next one comes, and every paycheck. */
+.pc {
+  display: grid;
+  gap: 16px;
+}
+.pc-line {
+  margin: 0;
+  color: var(--c-sub);
+}
+.pc-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 48px;
+  margin: 12px 0 4px;
+}
+.pc-bars--tall {
+  height: 96px;
+}
+.pc-bar {
+  flex: 1;
+  min-height: 4px;
+  border-radius: 4px;
+  background: var(--c-line);
+}
+.pc-bar--last {
+  background: var(--c-success);
+}
+.pc-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+}
+.pc-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+  font-variant-numeric: tabular-nums;
+}
+.pc-list li:first-child {
+  border-top: 0;
+}

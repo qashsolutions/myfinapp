@@ -2272,3 +2272,42 @@ export async function milestonesOf(input: {
     reached: input.reached,
   });
 }
+
+/** One employer's paychecks from the bank's own deposits (`paycheck.summary`, December 7, 2026). */
+export interface PaycheckRow {
+  date: string;
+  amount_cents: number;
+}
+
+export interface PaycheckSummary {
+  count: number;
+  latest: PaycheckRow | null;
+  usual_cents: number | null;
+  change_cents: number | null;
+  changed: "up" | "down" | null;
+  missed: boolean;
+  days_late: number | null;
+  recent: PaycheckRow[];
+}
+
+export interface PaycheckConfig {
+  change_cents: number;
+  change_bps: number;
+  late_days: number;
+  usual_count: number;
+  recent_count: number;
+}
+
+export async function paycheckSummary(
+  asOf: string,
+  paychecks: PaycheckRow[],
+  nextDate: string | null,
+  config: PaycheckConfig,
+): Promise<PaycheckSummary> {
+  return engine.call<PaycheckSummary>("paycheck.summary", {
+    as_of: asOf,
+    paychecks,
+    next_date: nextDate,
+    config,
+  });
+}

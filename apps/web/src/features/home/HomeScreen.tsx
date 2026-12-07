@@ -28,6 +28,7 @@ import { keptOf, spentOf } from "../money/kept.ts";
 import { SavedLine } from "../money/SavedLine.tsx";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
+import { PaycheckHomeCard } from "../paycheck/PaycheckHomeCard.tsx";
 import { StorageCard } from "../pwa/StorageCard.tsx";
 import { RefundsCard } from "../refunds/RefundsCard.tsx";
 import { RestoreOffer } from "../security/RestoreOffer.tsx";
@@ -132,6 +133,7 @@ export function HomeScreen() {
   // Each card by id; Home draws them in the person's order (owner decision, October 19, 2026).
   const cards: Record<Exclude<HomeCardId, "recent">, ReactNode> = {
     worth: <WorthHomeCard />,
+    paycheck: <PaycheckHomeCard />,
     rainy: <RainyDayCard />,
     glance: <GlanceCard forecast={home.forecast} />,
     kept: (

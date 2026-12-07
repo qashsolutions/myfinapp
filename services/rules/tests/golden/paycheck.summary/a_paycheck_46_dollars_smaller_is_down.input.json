@@ -1,0 +1,25 @@
+{
+  "as_of": "2027-01-02",
+  "paychecks": [
+    {
+      "date": "2026-12-05",
+      "amount_cents": 214000
+    },
+    {
+      "date": "2026-12-19",
+      "amount_cents": 214000
+    },
+    {
+      "date": "2027-01-02",
+      "amount_cents": 209400
+    }
+  ],
+  "next_date": "2027-01-16",
+  "config": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 8
+  }
+}

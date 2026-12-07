@@ -1,0 +1,71 @@
+import "./paycheck.css";
+import { Button, Card } from "@stackd/ui";
+import { useNavigate } from "react-router";
+import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
+import { Word } from "../../app/layout/Word.tsx";
+import { formatCents, formatDate, todayIso } from "../../lib/format.ts";
+import { PaycheckBars } from "./PaycheckBars.tsx";
+import { keyed, nextLine, paycheckAmount, paycheckLine } from "./paycheckLines.ts";
+import { paycheckWord, usePaycheck } from "./usePaycheck.ts";
+
+/**
+ * Paycheck (owner, December 7, 2026; spec "Paycheck"): what landed, the next payday, and every
+ * paycheck found in the bank, newest first. Read from the entries on this device only.
+ */
+export function PaycheckScreen() {
+  const p = usePaycheck(todayIso());
+  const navigate = useNavigate();
+  return (
+    <>
+      <ScreenHeader title="Paycheck" actions={null} />
+      <div className="pc">
+        {p === undefined ? null : p === null ? (
+          <Card as="div" role="group" aria-label="Your paycheck">
+            <Word>Start</Word>
+            <p className="sk-card__hero sk-card__hero--empty">No paycheck yet</p>
+            <p>Link your bank or add your pay.</p>
+            <Button onClick={() => navigate("/budget")}>Add your pay</Button>
+          </Card>
+        ) : (
+          <>
+            <Card as="div" role="group" aria-label="Your paycheck">
+              <Word>{paycheckWord(p)}</Word>
+              {paycheckAmount(p) !== null ? (
+                <p className="sk-card__hero">
+                  {formatCents(paycheckAmount(p) ?? 0)}{" "}
+                  <span className="sk-card__hero-unit">
+                    {p.source === "bank" ? "last paycheck" : "each paycheck"}
+                  </span>
+                </p>
+              ) : null}
+              <p>{paycheckLine(p)}</p>
+              {nextLine(p) ? <p className="pc-line">{nextLine(p)}</p> : null}
+              {p.source === "budget" ? (
+                <p className="pc-line">From your Budget. Link a bank to see each one.</p>
+              ) : null}
+            </Card>
+            {p.summary && p.summary.recent.length > 0 ? (
+              <Card as="div" role="group" aria-label="Every paycheck">
+                <p className="sk-card__eyebrow">Every paycheck</p>
+                <PaycheckBars rows={p.summary.recent} tall />
+                {p.summary.usual_cents !== null ? (
+                  <p className="pc-line">Usual: {formatCents(p.summary.usual_cents)}</p>
+                ) : null}
+                <ul className="pc-list">
+                  {keyed(p.summary.recent)
+                    .reverse()
+                    .map(({ row: r, key }) => (
+                      <li key={key}>
+                        <span>{formatDate(r.date)}</span>
+                        <strong>{formatCents(r.amount_cents)}</strong>
+                      </li>
+                    ))}
+                </ul>
+              </Card>
+            ) : null}
+          </>
+        )}
+      </div>
+    </>
+  );
+}

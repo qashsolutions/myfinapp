@@ -1,0 +1,45 @@
+{
+  "as_of": "2026-04-10",
+  "paychecks": [
+    {
+      "date": "2026-01-02",
+      "amount_cents": 900000
+    },
+    {
+      "date": "2026-01-16",
+      "amount_cents": 900000
+    },
+    {
+      "date": "2026-01-30",
+      "amount_cents": 900000
+    },
+    {
+      "date": "2026-02-13",
+      "amount_cents": 900000
+    },
+    {
+      "date": "2026-02-27",
+      "amount_cents": 100000
+    },
+    {
+      "date": "2026-03-13",
+      "amount_cents": 100000
+    },
+    {
+      "date": "2026-03-27",
+      "amount_cents": 100000
+    },
+    {
+      "date": "2026-04-10",
+      "amount_cents": 500000
+    }
+  ],
+  "next_date": null,
+  "config": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 3
+  }
+}
