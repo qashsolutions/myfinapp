@@ -567,6 +567,7 @@ export const NOT_SEARCHABLE: Readonly<Record<string, string>> = {
   "/tags/:tag": "one tag: found by searching the person's own data",
   "/entries/:id": "one entry: found by searching the person's own data",
   "/entries/:id/items": "one entry's items: opened from that entry",
+  "/entries/:id/split-rule": "one merchant's split rule: opened from one of its entries",
   "/entries": "old link; Your entries is the way",
   "/learn": "old link; Insights is the way",
   "/learn/:slug": "old link; Insights is the way",

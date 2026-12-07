@@ -165,7 +165,7 @@ export const ENTRIES: SettingEntry[] = [
     group: "data",
     path: "/me/categories",
     words:
-      "categories category rename add new own custom needs wants save hide remove rules names merchant",
+      "categories category rename add new own custom needs wants save hide remove rules names merchant split rules always split",
   },
   {
     label: "Adjust bills",

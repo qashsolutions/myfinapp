@@ -30,6 +30,7 @@ import { MoneySummary } from "./MoneySummary.tsx";
 import { MonthPicker } from "./MonthPicker.tsx";
 import { NextMoney } from "./NextMoney.tsx";
 import { RangeMoney } from "./RangeMoney.tsx";
+import { applyFilter, type Filter, NO_FILTER, TransactionFilters } from "./TransactionFilters.tsx";
 import { TransactionList } from "./TransactionList.tsx";
 import { TransactionSummary } from "./TransactionSummary.tsx";
 import { useMonthTotals } from "./useMonthTotals.ts";
@@ -77,6 +78,8 @@ export function MoneyScreen() {
   // "Don't count" entries stay listed (faded); this shows just them, to find and undo one.
   const notCounted = (view.entries ?? []).filter((e) => e.not_counted);
   const [onlyNotCounted, setOnlyNotCounted] = useState(false);
+  // Filters and saved views on Transactions (December 7, 2026).
+  const [filter, setFilter] = useState<Filter>(NO_FILTER);
   const unsorted = (view.entries ?? []).filter(needsSorting).length;
   const lookups = useLookups();
   // Time ranges (October 20, 2026): 1M is the month view below; longer ranges add up months.
@@ -222,17 +225,20 @@ export function MoneyScreen() {
                     Not counted ({notCounted.length})
                   </button>
                 ) : null}
+                <TransactionFilters filter={filter} onChange={setFilter} lookups={lookups} />
                 <TransactionSummary
-                  entries={
-                    onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? [])
-                  }
+                  entries={applyFilter(
+                    onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? []),
+                    filter,
+                  )}
                   lookups={lookups}
                   label={view.bounds?.start.slice(0, 7) ?? "month"}
                 />
                 <TransactionList
-                  entries={
-                    onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? [])
-                  }
+                  entries={applyFilter(
+                    onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? []),
+                    filter,
+                  )}
                   lookups={lookups}
                 />
               </>
