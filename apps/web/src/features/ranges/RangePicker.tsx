@@ -64,8 +64,15 @@ export function RangeStepper({
       >
         ‹ Earlier
       </button>
-      <span className="range-stepper__label" aria-live="polite">
-        {bounds.label}
+      <span className="range-stepper__mid">
+        <span className="range-stepper__label" aria-live="polite">
+          {bounds.label}
+        </span>
+        {bounds.back > 0 ? (
+          <button type="button" className="range-stepper__today" onClick={() => onBack(0)}>
+            Today
+          </button>
+        ) : null}
       </span>
       <button
         type="button"

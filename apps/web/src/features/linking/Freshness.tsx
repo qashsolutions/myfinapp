@@ -1,6 +1,7 @@
 import { Button } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { api, failureOf } from "../../data/api.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed } from "../../data/db.ts";
@@ -33,6 +34,15 @@ export function Freshness() {
   }, []);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // Search's "Refresh linked banks" lands here asking for a pull, once (December 7, 2026).
+  const asked = !!(useLocation().state as { refresh?: boolean } | null)?.refresh;
+  const pulled = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refresh reads the same db; once per visit
+  useEffect(() => {
+    if (!asked || !data || pulled.current) return;
+    pulled.current = true;
+    void refresh();
+  }, [asked, data]);
   if (!data) return null;
 
   async function refresh() {
@@ -56,7 +66,7 @@ export function Freshness() {
   }
 
   return (
-    <div className="freshness" role="status">
+    <div className="freshness" role="status" id="freshness">
       <span>
         Updated from {data.banks.join(" and ")} · {data.last ? formatSince(data.last) : "not yet"}
         {note ? ` · ${note}` : ""}

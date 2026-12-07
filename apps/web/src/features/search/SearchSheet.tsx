@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { accessRoutes, mayOpen } from "../../app/AccessGate.tsx";
 import { useOptionalDb } from "../../data/DbProvider.tsx";
 import { formatCents, formatDay } from "../../lib/format.ts";
+import { amountsHidden, setAmountsHidden } from "../../lib/hideAmounts.ts";
 import { isNativePlatform, isStandalone } from "../../lib/platform.ts";
 import { useSession } from "../auth/useSession.tsx";
 import { useEntitlements } from "../billing/entitlements.ts";
@@ -43,7 +44,16 @@ export function useOpenResult() {
   const userId = useSession().info?.user?.id;
   return (r: SearchResult) => {
     rememberSearchPick(userId, r.entry.id);
-    navigate(r.path, { state: { highlight: r.locked ? null : (r.entry.target ?? null) } });
+    if (!r.locked && r.entry.run === "toggle_amounts") {
+      setAmountsHidden(!amountsHidden());
+      return;
+    }
+    navigate(r.path, {
+      state: {
+        highlight: r.locked ? null : (r.entry.target ?? null),
+        refresh: !r.locked && r.entry.run === "refresh_banks",
+      },
+    });
   };
 }
 

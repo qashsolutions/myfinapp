@@ -6,12 +6,13 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useLocation, useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import { formatCents, formatDay } from "../../lib/format.ts";
+import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { EntryRow } from "../entries/EntryList.tsx";
 import { useTotals } from "../entries/TagScreens.tsx";
 import { useLookups } from "../entries/useEntries.ts";
 import { CategoryBars } from "../home/HomeVisuals.tsx";
+import { UsualCard, useUsual } from "../money/UsualBars.tsx";
 import { entryMatches, type MatchSpec } from "./dataSearch.ts";
 import { openSearch } from "./searchOpen.ts";
 
@@ -37,6 +38,9 @@ export function MatchingEntries() {
     [db, match],
   );
   const totals = useTotals(entries);
+  // A merchant's or a category's months with the usual; a typed search is a mix, so not there.
+  const monthly = match?.merchant !== undefined || match?.category !== undefined;
+  const usual = useUsual(monthly ? entries : undefined, todayIso());
   const title = state?.title ?? "Search";
 
   if (!match)
@@ -69,6 +73,7 @@ export function MatchingEntries() {
           <CategoryBars byCategory={totals.by_category} categories={lookups?.categories} />
         </Card>
       ) : null}
+      {monthly && usual ? <UsualCard view={usual} /> : null}
       {entries && entries.length === 0 ? (
         <Card>
           <p>No entries match now.</p>

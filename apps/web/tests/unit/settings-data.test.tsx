@@ -247,6 +247,9 @@ describe("Settings + data rights", () => {
       "pending",
       "fingerprint",
       "provider_txn_id",
+      "bank_text",
+      "renamed",
+      "split_bill",
     ])
       expect(cols).toContain(c);
     const cell = (line: string | undefined, c: string) => line?.split(",")[cols.indexOf(c)];

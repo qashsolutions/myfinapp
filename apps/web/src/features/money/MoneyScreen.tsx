@@ -180,7 +180,7 @@ export function MoneyScreen() {
                 {asOf === todayIso() ? (
                   <MoreThanUsual asOf={asOf} categories={lookups.categories} />
                 ) : null}
-                <CategoryBreakdown totals={view.totals} categories={lookups.categories} />
+                <CategoryBreakdown totals={view.totals} categories={lookups.categories} linked />
                 <ByAccount totals={view.totals} accounts={lookups.accounts} />
                 {unsorted > 0 ? (
                   <List card>
@@ -273,6 +273,7 @@ export function MoneyScreen() {
           <MonthPicker
             start={view.bounds?.start ?? null}
             onShift={shift}
+            onToday={() => setAsOf(todayIso())}
             atLatest={!!view.bounds && view.bounds.end >= today}
           />
           <Freshness />

@@ -145,6 +145,24 @@
 .entries-month__label {
   font: 700 var(--fs-title) var(--font-display);
 }
+.entries-month__mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+/* Today (December 7, 2026): back to this month in one tap. */
+.entries-month__today {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-card);
+  color: var(--c-link);
+  font: 600 var(--fs-small) var(--font-body);
+  cursor: pointer;
+}
 .entries-month__btn {
   display: inline-flex;
   align-items: center;

@@ -4,6 +4,7 @@ import "./settings.css";
 
 import { List, Toggle } from "@stackd/ui";
 import { type ModeSetting, useTheme } from "../../app/ThemeProvider.tsx";
+import { setAmountsHidden, useAmountsHidden } from "../../lib/hideAmounts.ts";
 import { setMomentPref, useMomentPref } from "../../moments/prefs.ts";
 import { playSound } from "../../moments/sound.ts";
 
@@ -23,6 +24,7 @@ export function DisplaySettings() {
   const { mode, simpleLayout, setMode, setSimpleLayout } = useTheme();
   const sounds = useMomentPref("sounds");
   const celebrations = useMomentPref("celebrations");
+  const hideAmounts = useAmountsHidden();
   return (
     <section aria-labelledby="display-h">
       <h2 className="section-title" id="display-h">
@@ -89,6 +91,14 @@ export function DisplaySettings() {
             description="Confetti for deposits and goals. Off when your device asks for less motion"
             checked={celebrations}
             onChange={(on) => setMomentPref("celebrations", on)}
+          />
+        </li>
+        <li className="sk-list__item" id="set-hide-amounts">
+          <Toggle
+            label="Hide amounts"
+            description="Show the app without your numbers. Names still show."
+            checked={hideAmounts}
+            onChange={setAmountsHidden}
           />
         </li>
       </List>

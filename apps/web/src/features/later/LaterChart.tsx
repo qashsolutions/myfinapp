@@ -1,5 +1,6 @@
 import type { LaterProjection } from "../../engine/bridge.ts";
 import { formatCents } from "../../lib/format.ts";
+import { amountsHidden, HIDDEN } from "../../lib/hideAmounts.ts";
 import { useBoxWidth } from "../../lib/useBoxWidth.ts";
 
 const DESIGN_W = 354;
@@ -10,6 +11,7 @@ const BOTTOM = 22;
 
 /** Short money for the axis: $850, $12k, $1.2m. */
 export function shortMoney(cents: number): string {
+  if (amountsHidden()) return HIDDEN;
   const d = cents / 100;
   if (d >= 1_000_000) return `$${(d / 1_000_000).toFixed(d >= 10_000_000 ? 0 : 1)}m`;
   if (d >= 1_000) return `$${Math.round(d / 1_000)}k`;

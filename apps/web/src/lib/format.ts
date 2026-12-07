@@ -1,10 +1,12 @@
 /** Display formatting for money and dates. Rules never format; this is the only place that does. */
 
+import { amountsHidden, HIDDEN } from "./hideAmounts.ts";
+
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 /** 4217 → "$42.17". With `direction`, "+$42.17" or "−$42.17" (a real minus sign). */
 export function formatCents(cents: number, direction?: "in" | "out"): string {
-  const abs = usd.format(Math.abs(cents) / 100);
+  const abs = amountsHidden() ? HIDDEN : usd.format(Math.abs(cents) / 100);
   if (direction === "in") return `+${abs}`;
   if (direction === "out") return `−${abs}`;
   return cents < 0 ? `−${abs}` : abs;
@@ -113,5 +115,6 @@ export function formatSince(at: string, now: Date = new Date()): string {
 
 /** Whole dollars, rounded down, for headline savings ("Save $233"); never for amounts owed. */
 export function formatWholeDollars(cents: number): string {
+  if (amountsHidden()) return HIDDEN;
   return usd.format(Math.floor(Math.abs(cents) / 100)).replace(/\.00$/, "");
 }
