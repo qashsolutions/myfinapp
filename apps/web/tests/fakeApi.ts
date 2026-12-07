@@ -1497,7 +1497,7 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
       if (!h) return json({ detail: "not_found" }, 404);
       return json(h.blobs);
     }
-    const blobPath = path.match(/^\/api\/household\/blobs\/(jars|summary)$/);
+    const blobPath = path.match(/^\/api\/household\/blobs\/(jars|summary|paycheck)$/);
     if (method === "PUT" && blobPath) {
       const h = myHousehold();
       if (!h) return json({ detail: "not_found" }, 404);

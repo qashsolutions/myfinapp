@@ -24,6 +24,7 @@ import {
   createInvite,
   isFailure,
   leaveHousehold,
+  setSharePaycheck,
   setShareSummary,
   useHouseholdCloseSync,
   useHouseholdLocal,
@@ -363,6 +364,14 @@ export function HouseholdScreen() {
                 {formatMonth(today)} together appears once {partnerName(partner)} shares too.
               </p>
             ) : null}
+          </Card>
+          <Card as="section" aria-label="Paychecks together">
+            <Toggle
+              checked={local?.sharePaycheck ?? false}
+              onChange={(on) => void setSharePaycheck(db, userId, on)}
+              label="Share my paycheck"
+              description={`${partnerName(partner, true)} sees your paychecks and paydays. Never a pay stub. Both must share to see them.`}
+            />
           </Card>
           <section aria-labelledby="shared-h">
             <h2 className="section-title" id="shared-h">

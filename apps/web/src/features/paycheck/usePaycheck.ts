@@ -2,7 +2,7 @@ import insightsConfig from "@stackd/rules/insights";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
-import { ignoreClosed, type PaySettings } from "../../data/db.ts";
+import { type Entry, ignoreClosed, type PaySettings, type StackdDb } from "../../data/db.ts";
 import {
   detectRecurring,
   nextPaydays,
@@ -87,59 +87,90 @@ export function usePaychecks(asOf: string): Paycheck[] | undefined {
   useEffect(() => {
     if (!entries || pay === undefined || ok === undefined || !stubbed) return;
     let alive = true;
-    void (async () => {
-      const detected = await detectRecurring(bankRows(entries).map(toRecurringEntry), asOf);
-      const runs = detected
-        .filter((s) => s.kind === "income" && PAY_INTERVALS.has(s.interval))
-        .sort((a, b) => b.expected_cents - a.expected_cents);
-      const result: Paycheck[] = [];
-      const byId = new Map(entries.map((e) => [e.id, e]));
-      for (const run of runs) {
-        const rows = run.entry_ids.flatMap((id) => {
-          const e = byId.get(id);
-          return e ? [{ date: e.date, amount_cents: e.amount_cents }] : [];
-        });
-        const latest = byId.get(run.entry_ids[run.entry_ids.length - 1] ?? "");
-        result.push({
-          source: "bank",
-          employer_key: run.payee,
-          interval: run.interval as PayInterval,
-          days: run.interval === "semimonthly" ? run.days : run.day ? [run.day] : null,
-          latest_entry_id: latest?.id ?? null,
-          acknowledged: !!latest && (ok === latest.id || stubbed.has(latest.id)),
-          employer: tidyName(latest?.merchant || run.payee),
-          how: paidHow(run),
-          summary: await paycheckSummary(asOf, rows, run.next_date, PAYCHECK_CONFIG),
-          paychecks: rows,
-          pay_cents: null,
-          next_payday: await rollForward(run, asOf),
-        });
-      }
-      if (result.length === 0 && pay) {
-        const schedule = payScheduleOf(pay);
-        const [next] = schedule ? await nextPaydays(asOf, schedule, 1) : [];
-        result.push({
-          source: "budget",
-          employer_key: "budget",
-          interval: pay.frequency,
-          days: pay.days ?? null,
-          latest_entry_id: null,
-          acknowledged: false,
-          employer: null,
-          how: HOW[pay.frequency] ?? "paid regularly",
-          summary: null,
-          paychecks: [],
-          pay_cents: pay.amount_cents,
-          next_payday: next ?? null,
-        });
-      }
-      if (alive) setFound(result);
-    })().catch(ignoreClosed);
+    void findPaychecks({ entries, pay, ok, stubbed }, asOf)
+      .then((result) => {
+        if (alive) setFound(result);
+      })
+      .catch(ignoreClosed);
     return () => {
       alive = false;
     };
   }, [entries, pay, ok, stubbed, asOf]);
   return found;
+}
+
+export interface PaycheckFacts {
+  entries: Entry[];
+  pay: PaySettings | null;
+  ok: string | null;
+  stubbed: Set<string | null>;
+}
+
+/** What the paychecks are read from, straight from the database (household sharing reads it). */
+export async function paycheckFacts(db: StackdDb): Promise<PaycheckFacts> {
+  const [entries, pay, ok, stubs] = await Promise.all([
+    db.entries.toArray(),
+    db.settings.get("pay"),
+    db.settings.get(PAYCHECK_OK_KEY),
+    db.pay_stubs.toArray(),
+  ]);
+  return {
+    entries,
+    pay: (pay?.value as PaySettings | undefined) ?? null,
+    ok: (ok?.value as string | undefined) ?? null,
+    stubbed: new Set(stubs.map((s) => s.entry_id)),
+  };
+}
+
+/** The one reading behind `usePaychecks` and Share my paycheck. */
+export async function findPaychecks(facts: PaycheckFacts, asOf: string): Promise<Paycheck[]> {
+  const { entries, pay, ok, stubbed } = facts;
+  const detected = await detectRecurring(bankRows(entries).map(toRecurringEntry), asOf);
+  const runs = detected
+    .filter((s) => s.kind === "income" && PAY_INTERVALS.has(s.interval))
+    .sort((a, b) => b.expected_cents - a.expected_cents);
+  const result: Paycheck[] = [];
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  for (const run of runs) {
+    const rows = run.entry_ids.flatMap((id) => {
+      const e = byId.get(id);
+      return e ? [{ date: e.date, amount_cents: e.amount_cents }] : [];
+    });
+    const latest = byId.get(run.entry_ids[run.entry_ids.length - 1] ?? "");
+    result.push({
+      source: "bank",
+      employer_key: run.payee,
+      interval: run.interval as PayInterval,
+      days: run.interval === "semimonthly" ? run.days : run.day ? [run.day] : null,
+      latest_entry_id: latest?.id ?? null,
+      acknowledged: !!latest && (ok === latest.id || stubbed.has(latest.id)),
+      employer: tidyName(latest?.merchant || run.payee),
+      how: paidHow(run),
+      summary: await paycheckSummary(asOf, rows, run.next_date, PAYCHECK_CONFIG),
+      paychecks: rows,
+      pay_cents: null,
+      next_payday: await rollForward(run, asOf),
+    });
+  }
+  if (result.length === 0 && pay) {
+    const schedule = payScheduleOf(pay);
+    const [next] = schedule ? await nextPaydays(asOf, schedule, 1) : [];
+    result.push({
+      source: "budget",
+      employer_key: "budget",
+      interval: pay.frequency,
+      days: pay.days ?? null,
+      latest_entry_id: null,
+      acknowledged: false,
+      employer: null,
+      how: HOW[pay.frequency] ?? "paid regularly",
+      summary: null,
+      paychecks: [],
+      pay_cents: pay.amount_cents,
+      next_payday: next ?? null,
+    });
+  }
+  return result;
 }
 
 const HOW: Record<string, string> = {

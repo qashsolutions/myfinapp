@@ -10,6 +10,25 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const NAMES: Record<string, string> = { take_home: "Take-home", ...GROUP_NAMES };
 
 /**
+ * Yearly limits are the IRS's to state (owner, December 7, 2026): a link, never a number or a
+ * calculation of ours. Retirement: the 401(k) contribution limits; taxes: Social Security and
+ * Medicare withholding, which names the wage base.
+ */
+export const IRS_RETIREMENT_LIMITS =
+  "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits";
+export const IRS_SOCIAL_SECURITY = "https://www.irs.gov/taxtopics/tc751";
+
+function IrsLink({ href, label }: { href: string; label: string }) {
+  return (
+    <p className="pc-line">
+      <a className="auth__link" href={href} target="_blank" rel="noopener noreferrer">
+        {label}
+      </a>
+    </p>
+  );
+}
+
+/**
  * The year so far (Paycheck P.4): from a PDF stub's year-to-date columns (earned, and each
  * group), else the paychecks this year from the bank.
  */
@@ -36,6 +55,7 @@ export function YearCard({ year }: { year: PaycheckYear }) {
             ))}
           </ul>
           <p className="pc-line">From your {formatDay(s.pay_date)} stub.</p>
+          <IrsLink href={IRS_SOCIAL_SECURITY} label="Social Security limits on IRS.gov" />
         </>
       ) : (
         <>
@@ -56,7 +76,13 @@ export function YearCard({ year }: { year: PaycheckYear }) {
 /** At most three facts worth knowing, each with one thing to do. Facts, never advice. */
 export function WorthKnowing({ year }: { year: PaycheckYear }) {
   const navigate = useNavigate();
-  const items: Array<{ word: string; line: string; action: string; to: string }> = [];
+  const items: Array<{
+    word: string;
+    line: string;
+    action: string;
+    to: string;
+    irs?: { href: string; label: string };
+  }> = [];
   if (year.extra) {
     const month = MONTHS[Number(year.extra.month.slice(5, 7)) - 1];
     items.push({
@@ -80,6 +106,7 @@ export function WorthKnowing({ year }: { year: PaycheckYear }) {
       line: `${formatCentsTidy(saved.cents)} to retirement this year.`,
       action: "See net worth",
       to: "/net-worth",
+      irs: { href: IRS_RETIREMENT_LIMITS, label: "This year's limits on IRS.gov" },
     });
   if (items.length === 0) return null;
   return (
@@ -90,6 +117,7 @@ export function WorthKnowing({ year }: { year: PaycheckYear }) {
           <li key={it.word}>
             <Word>{it.word}</Word>
             <p>{it.line}</p>
+            {it.irs ? <IrsLink href={it.irs.href} label={it.irs.label} /> : null}
             <Button variant="secondary" onClick={() => navigate(it.to)}>
               {it.action}
             </Button>

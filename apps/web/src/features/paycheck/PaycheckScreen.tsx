@@ -10,6 +10,7 @@ import { grossFrom } from "./grossOf.ts";
 import { PaycheckBars } from "./PaycheckBars.tsx";
 import { keyed, nextLine, paycheckAmount, paycheckLine } from "./paycheckLines.ts";
 import { AskCard, BreakdownCard, MovedCard, StartStubCard } from "./StubCards.tsx";
+import { TogetherCards, usePartnerPaycheck } from "./Together.tsx";
 import { paycheckWord, usePaychecks } from "./usePaycheck.ts";
 import { useStubView } from "./useStubView.ts";
 import { useYear } from "./useYear.ts";
@@ -23,16 +24,32 @@ export function PaycheckScreen() {
   const today = todayIso();
   const all = usePaychecks(today);
   const [picked, setPicked] = useState<string | null>(null);
+  const partner = usePartnerPaycheck();
+  const [view, setView] = useState<"me" | "together">("me");
+  const together = !!partner && view === "together";
   const p =
     all === undefined ? undefined : (all.find((x) => x.employer_key === picked) ?? all[0] ?? null);
-  const view = useStubView(p);
-  const year = useYear(p, view ? view.latest : undefined, today);
+  const stubs = useStubView(p);
+  const year = useYear(p, stubs ? stubs.latest : undefined, today);
   const navigate = useNavigate();
   return (
     <>
       <ScreenHeader title="Paycheck" actions={null} />
       <div className="pc">
-        {p === undefined ? null : p === null ? (
+        {partner ? (
+          <ChoiceChips
+            name="paycheck-view"
+            options={[
+              ["me", "Me"],
+              ["together", "Together"],
+            ]}
+            value={view}
+            onPick={(v) => setView(v === "together" ? "together" : "me")}
+          />
+        ) : null}
+        {together && partner ? (
+          <TogetherCards mine={all ?? []} partner={partner} />
+        ) : p === undefined ? null : p === null ? (
           <Card as="div" role="group" aria-label="Your paycheck">
             <Word>Start</Word>
             <p className="sk-card__hero sk-card__hero--empty">No paycheck yet</p>
@@ -65,22 +82,22 @@ export function PaycheckScreen() {
                 <p className="pc-line">From your Budget. Link a bank to see each one.</p>
               ) : null}
             </Card>
-            {view?.ask ? <AskCard p={p} /> : null}
-            {view ? (
-              view.latest ? (
-                <BreakdownCard p={p} view={view} />
+            {stubs?.ask ? <AskCard p={p} /> : null}
+            {stubs ? (
+              stubs.latest ? (
+                <BreakdownCard p={p} view={stubs} />
               ) : (
                 <StartStubCard employer={p.employer_key} />
               )
             ) : null}
-            {view ? <MovedCard view={view} /> : null}
+            {stubs ? <MovedCard view={stubs} /> : null}
             {p.summary && p.summary.recent.length > 0 ? (
               <Card as="div" role="group" aria-label="Every paycheck">
                 <p className="sk-card__eyebrow">Every paycheck</p>
                 <PaycheckBars
                   rows={p.summary.recent}
                   tall
-                  grossOf={view ? grossFrom(view.stubs) : undefined}
+                  grossOf={stubs ? grossFrom(stubs.stubs) : undefined}
                 />
                 {p.summary.usual_cents !== null ? (
                   <p className="pc-line">Usual: {formatCents(p.summary.usual_cents)}</p>

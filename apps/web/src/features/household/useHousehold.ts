@@ -17,6 +17,7 @@ import {
   PARTNER_SUMMARY,
   publishHousehold,
   rememberHousehold,
+  SHARE_PAYCHECK,
   SHARE_SUMMARY,
   type SummaryBlob,
   splitLocally,
@@ -53,21 +54,24 @@ export function useHouseholdLocal():
       householdId: string | null;
       hasKey: boolean;
       shareSummary: boolean;
+      sharePaycheck: boolean;
       partnerSummary: SummaryBlob | null;
     }
   | undefined {
   const { db } = useDb();
   return useLiveQuery(async () => {
-    const [id, key, share, partner] = await Promise.all([
+    const [id, key, share, partner, sharePay] = await Promise.all([
       db.settings.get(HOUSEHOLD_ID),
       db.settings.get(HOUSEHOLD_KEY),
       db.settings.get(SHARE_SUMMARY),
       db.settings.get(PARTNER_SUMMARY),
+      db.settings.get(SHARE_PAYCHECK),
     ]);
     return {
       householdId: (id?.value as string | undefined) ?? null,
       hasKey: !!key,
       shareSummary: !!share?.value,
+      sharePaycheck: !!sharePay?.value,
       partnerSummary: (partner?.value as SummaryBlob | undefined) ?? null,
     };
   }, [db]);
@@ -116,6 +120,16 @@ export async function setShareSummary(
 ): Promise<void> {
   await db.settings.put({ key: SHARE_SUMMARY, value: on, updated_at: new Date().toISOString() });
   if (on) await publishHousehold(db, userId, todayIso());
+}
+
+/** Share my paycheck: on sends my paychecks; off sends an empty one so the partner's copy goes. */
+export async function setSharePaycheck(
+  db: Parameters<typeof splitLocally>[0],
+  userId: string,
+  on: boolean,
+): Promise<void> {
+  await db.settings.put({ key: SHARE_PAYCHECK, value: on, updated_at: new Date().toISOString() });
+  await publishHousehold(db, userId, todayIso());
 }
 
 export function isFailure(value: unknown): value is ApiFailure {

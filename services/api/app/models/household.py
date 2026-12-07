@@ -22,7 +22,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, StackdRow
 
-BLOB_KINDS = ("jars", "summary")
+BLOB_KINDS = ("jars", "summary", "paycheck")
 MAX_MEMBERS = 2
 
 
@@ -72,7 +72,7 @@ class HouseholdBlob(Base, StackdRow):
     __tablename__ = "household_blobs"
     __table_args__ = (
         UniqueConstraint("household_id", "author_id", "kind"),
-        CheckConstraint("kind IN ('jars', 'summary')", name="kind"),
+        CheckConstraint("kind IN ('jars', 'summary', 'paycheck')", name="kind"),
     )
 
     household_id: Mapped[uuid.UUID] = mapped_column(
