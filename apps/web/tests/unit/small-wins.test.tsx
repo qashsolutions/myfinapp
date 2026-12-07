@@ -122,7 +122,8 @@ describe("After Monarch's November update", () => {
 
   it("a merchant's months with the usual: whole months only, never this month", async () => {
     const month = await monthBounds(todayIso());
-    const m = async (k: number, day = "10") => `${(await addMonths(month.start, k)).slice(0, 8)}${day}`;
+    const m = async (k: number, day = "10") =>
+      `${(await addMonths(month.start, k)).slice(0, 8)}${day}`;
     // Data starts mid-month four months back: that month is partial and doesn't count.
     await db.entries.bulkAdd([
       out(await m(-4, "20"), 9000, "CORNER CAFE"),
