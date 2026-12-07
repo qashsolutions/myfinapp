@@ -79,5 +79,20 @@
   },
   "age_of_money": {
     "window": 10
+  },
+  "your_money": {
+    "watch_order": [
+      "shortfall",
+      "card_growing",
+      "budget_over",
+      "above_usual",
+      "low_cushion",
+      "high_apr",
+      "subscription",
+      "jar_behind",
+      "unsorted"
+    ],
+    "watch_max": 3,
+    "well_max": 2
   }
 }

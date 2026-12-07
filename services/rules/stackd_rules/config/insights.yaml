@@ -70,3 +70,20 @@ milestones:
 # YNAB counts it. Signed off by the owner, December 5, 2026.
 age_of_money:
   window: 10
+# Your money (owner, December 6, 2026: "what comes in, what goes out, what is the net and most
+# importantly a proactive guidance on where are the red flags"). Watch out lists at most
+# `watch_max` of these, in this order, each only when its own rule already says so (no new
+# thresholds: each reads the rule and threshold its screen uses); Going well at most `well_max`.
+your_money:
+  watch_order:
+    - shortfall        # the forecast dips below the cushion before payday
+    - card_growing     # a card's money out beat its money in, two whole months running
+    - budget_over      # a budget line past its plan this month
+    - above_usual      # a category running above the same days of recent months
+    - low_cushion      # the emergency fund covers fewer months than runway_min_tenths
+    - high_apr         # a debt at or above high_apr_bps
+    - subscription     # a subscription question waiting (price rise, trial, renewal, two alike)
+    - jar_behind       # the top jar behind its own pace
+    - unsorted         # unsorted spending large enough to throw the numbers off
+  watch_max: 3
+  well_max: 2

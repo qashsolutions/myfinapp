@@ -13,6 +13,7 @@ import type { StackdDb } from "../../data/db.ts";
  * stays hidden until there's something to show. Streaks sits second, right after the money
  * (owner decision, November 19, 2026). */
 export const HOME_CARDS = [
+  ["worth", "Your money", "What you're worth, and what needs a look"],
   ["kept", "This month", "Kept, with money in and out"],
   ["glance", "At a glance", "Overspending risk, till payday, debt-free"],
   ["streak", "Streaks", "Your longest streak and the rest"],

@@ -34,6 +34,7 @@ import { RestoreOffer } from "../security/RestoreOffer.tsx";
 import { StreakHomeCard } from "../streaks/StreakHomeCard.tsx";
 import { SubCheckHomeCard } from "../subscriptions/SubscriptionCheckCard.tsx";
 import { WatchHomeCard } from "../watch/WatchCards.tsx";
+import { WorthHomeCard } from "../yourmoney/WorthHomeCard.tsx";
 import { CustomizeHome } from "./CustomizeHome.tsx";
 import { DebtFreeCard } from "./DebtFreeCard.tsx";
 import { FoundCard } from "./FoundCard.tsx";
@@ -130,6 +131,7 @@ export function HomeScreen() {
 
   // Each card by id; Home draws them in the person's order (owner decision, October 19, 2026).
   const cards: Record<Exclude<HomeCardId, "recent">, ReactNode> = {
+    worth: <WorthHomeCard />,
     rainy: <RainyDayCard />,
     glance: <GlanceCard forecast={home.forecast} />,
     kept: (
@@ -390,7 +392,10 @@ export function HomeScreen() {
   // right under the first card wherever it was arranged; hiding it still hides it.
   else if (shown.includes("move")) {
     shown.splice(shown.indexOf("move"), 1);
-    shown.splice(Math.min(1, shown.length), 0, "move");
+    // Your money leads (December 6, 2026): the move still comes right after the money itself,
+    // so under This month when both lead.
+    const under = shown[0] === "worth" && shown[1] === "kept" ? 2 : 1;
+    shown.splice(Math.min(under, shown.length), 0, "move");
   }
   // On a computer the side pane carries Next 30 days and the Budget tile above Recent entries,
   // so the two panes balance (round 8, November 30, 2026). The same cards, the person's own

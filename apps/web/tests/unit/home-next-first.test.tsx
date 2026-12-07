@@ -49,7 +49,9 @@ describe("Home leads with what to do", () => {
     const at = cards.findIndex((el) => el.contains(card));
     expect(at).toBeGreaterThanOrEqual(0);
     expect(cards.slice(0, at).some((el) => /This month/.test(el.textContent ?? ""))).toBe(true);
-    expect(cards.slice(0, at).filter((el) => (el.textContent ?? "").trim()).length).toBe(1);
+    // Your money leads Home (December 6, 2026), then This month, then what to do.
+    expect(cards.slice(0, at).filter((el) => (el.textContent ?? "").trim()).length).toBe(2);
+    expect(cards.slice(0, at).some((el) => /Your money/.test(el.textContent ?? ""))).toBe(true);
     await user.click(within(card).getByRole("button", { name: "Check them" }));
     expect(await screen.findByRole("heading", { name: "Money in & out" })).toBeInTheDocument();
   });
