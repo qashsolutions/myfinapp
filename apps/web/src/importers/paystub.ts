@@ -33,6 +33,9 @@ const AMOUNT = /\(?-?\$?\d{1,3}(?:,\d{3})+\.\d{2}\)?|\(?-?\$?\d+\.\d{2}\)?/g;
 const NET = /\bnet\s*(pay|check|amount)\b|\btake[\s-]?home\b/i;
 const GROSS = /\bgross\b|\btotal\s+earnings\b/i;
 const TOTAL = /\btotal\b/i;
+/** A Social Security number's shape, or a run of 5+ digits (an id, an account): never kept. */
+const SSN = /\b\d{3}-\d{2}-\d{4}\b/;
+const PERSONAL = /\b\d{3}-\d{2}-\d{4}\b|\d{5,}/;
 const SKIP =
   /\baccount\b|\bacct\b|\brouting\b|\bssn\b|\bnumber\b|\bemployee\s+id\b|\brate\b|\bhours?\b/i;
 
@@ -105,6 +108,7 @@ export async function parsePayStub(lines: string[]): Promise<ParsedStub | null> 
     }
     const first = amounts[0];
     if (!first || first.index === undefined) continue;
+    if (PERSONAL.test(line.slice(0, first.index)) || SSN.test(line)) continue;
     const label = labelOf(line, first.index);
     const current = await centsOf(first[0]);
     const ytd = amounts[1] ? await centsOf(amounts[1][0]) : null;

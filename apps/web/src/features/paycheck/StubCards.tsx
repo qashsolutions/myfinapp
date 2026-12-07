@@ -1,4 +1,5 @@
-import { Button, Card } from "@stackd/ui";
+import { Button, Card, Sheet } from "@stackd/ui";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
@@ -7,7 +8,7 @@ import { formatCents, formatCentsTidy, formatDay } from "../../lib/format.ts";
 import { PdfPick } from "./PdfPick.tsx";
 import { GROUP_NAMES } from "./StubForm.tsx";
 import type { Paycheck } from "./usePaycheck.ts";
-import { payIsFine, type StubView, stubAsPay } from "./useStubView.ts";
+import { payIsFine, removeStub, type StubView, stubAsPay } from "./useStubView.ts";
 
 const NAMES: Record<StubResult["groups"][number]["group"], string> = {
   take_home: "Take-home",
@@ -62,6 +63,7 @@ export function StartStubCard({ employer }: { employer: string }) {
 export function BreakdownCard({ p, view }: { p: Paycheck; view: StubView }) {
   const { db } = useDb();
   const navigate = useNavigate();
+  const [removing, setRemoving] = useState(false);
   const b = view.breakdown;
   const stub = view.latest;
   if (!b || !stub) return null;
@@ -110,6 +112,27 @@ export function BreakdownCard({ p, view }: { p: Paycheck; view: StubView }) {
       >
         Add a newer stub
       </button>
+      <button type="button" className="auth__link" onClick={() => setRemoving(true)}>
+        Remove this stub
+      </button>
+      <Sheet open={removing} onClose={() => setRemoving(false)} title="Remove this stub?">
+        <p>Its numbers leave this device and your backup.</p>
+        <p>Your paychecks from the bank stay.</p>
+        {/* Keep it comes first, so the sheet opens on the safe choice */}
+        <Button variant="secondary" block onClick={() => setRemoving(false)}>
+          Keep it
+        </Button>
+        <Button
+          variant="danger"
+          block
+          onClick={() => {
+            setRemoving(false);
+            void removeStub(db, stub.id);
+          }}
+        >
+          Remove stub
+        </Button>
+      </Sheet>
     </Card>
   );
 }

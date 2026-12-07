@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
+import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, type PaySettings, type PayStub, type StackdDb } from "../../data/db.ts";
 import {
@@ -95,6 +96,14 @@ export function useStubView(p: Paycheck | null | undefined): StubView | undefine
     };
   }, [p, stubs, pay]);
   return view;
+}
+
+/** Remove one stub (the person's own data): gone here, and the backup won't bring it back. */
+export async function removeStub(db: StackdDb, id: string): Promise<void> {
+  await db.transaction("rw", db.pay_stubs, db.tombstones, async () => {
+    await db.pay_stubs.delete(id);
+    await recordDeletion(db, "pay_stubs", [id]);
+  });
 }
 
 /** "It's fine": this changed paycheck is no longer flagged. */

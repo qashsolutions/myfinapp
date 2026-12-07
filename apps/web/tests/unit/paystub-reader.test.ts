@@ -65,4 +65,37 @@ describe("pay stub reader", () => {
   it("a page with no pay on it is not a stub", async () => {
     expect(await parsePayStub(["Hello", "Nothing here 12/05/2026"])).toBeNull();
   });
+
+  it("a line carrying an SSN, an id or an account number is never kept, even under Deductions", async () => {
+    const stub = await parsePayStub([
+      "Gross Pay 3,000.00",
+      "Deductions",
+      "Employee 123-45-6789 1,000.00",
+      "Ref 123456789 50.00",
+      "Garnishment 0042 25.00",
+      "Dental 24.00",
+      "Net Pay 1,901.00",
+    ]);
+    const labels = (stub?.lines ?? []).map((l) => l.label);
+    expect(labels).toEqual(["Garnishment", "Dental"]);
+    expect(JSON.stringify(stub)).not.toMatch(/123-45|6789|123456789/);
+  });
+
+  it("hostile text stays text: markup in a line name is kept as plain words, capped at 40", async () => {
+    const stub = await parsePayStub([
+      "Gross Pay 1,000.00",
+      "Deductions",
+      '<img src=x onerror="alert(1)"> Union dues and a very long name that goes on 10.00',
+      "Net Pay 990.00",
+    ]);
+    expect(stub?.lines[0]?.label.length).toBeLessThanOrEqual(40);
+    expect(stub?.lines[0]?.group).toBe("other");
+  });
+
+  it("five thousand lines of noise read in time and give no stub", async () => {
+    const noise = Array.from({ length: 5000 }, (_, i) => `Line ${i} of nothing much here`);
+    const start = Date.now();
+    expect(await parsePayStub(noise)).toBeNull();
+    expect(Date.now() - start).toBeLessThan(2000);
+  });
 });

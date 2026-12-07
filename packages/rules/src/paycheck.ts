@@ -38,7 +38,8 @@ function median(values: number[]): number {
   const ordered = [...values].sort((a, b) => a - b);
   const mid = Math.floor(ordered.length / 2);
   if (ordered.length % 2) return ordered[mid] as number;
-  return roundDiv((ordered[mid - 1] as number) + (ordered[mid] as number), 2);
+  // Exact, as Python's integers: two amounts near 2^53 add past what a float holds.
+  return roundDiv(BigInt(ordered[mid - 1] as number) + BigInt(ordered[mid] as number), 2);
 }
 
 export interface PaycheckSummary {
@@ -152,10 +153,11 @@ export function stub(grossCents: unknown, lines: unknown): Stub {
   const gross = assertInt(grossCents, "invalid_amount");
   if (gross <= 0) throw new RuleError("invalid_amount");
   const rows = readLines(lines);
-  const deducted = rows.reduce((sum, r) => sum + r.cents, 0);
-  assertInt(deducted, "invalid_amount");
+  // Exact, as Python's integers: lines past 2^53 are more than any gross, never too_large.
+  const deductedExact = rows.reduce((sum, r) => sum + BigInt(r.cents), 0n);
+  if (deductedExact > BigInt(gross)) throw new RuleError("deductions_exceed_gross");
+  const deducted = Number(deductedExact);
   const net = gross - deducted;
-  if (net < 0) throw new RuleError("deductions_exceed_gross");
   const groups: StubGroupTotal[] = [{ group: "take_home", cents: net, bps: ratioBps(net, gross) }];
   for (const g of GROUPS) {
     const total = rows.filter((r) => r.group === g).reduce((sum, r) => sum + r.cents, 0);
@@ -194,31 +196,37 @@ export function compare(
   const afterGross = assertInt(afterGrossCents, "invalid_amount");
   if (beforeGross <= 0 || afterGross <= 0) throw new RuleError("invalid_amount");
 
+  // Exact sums, as Python's integers; a figure past 2^53 is too_large, as Python's output check.
   const totals = (rows: Line[]) => {
-    const out = new Map<string, Line>();
+    const out = new Map<string, { label: string; group: StubGroup; cents: bigint }>();
     for (const r of rows) {
       const k = key(r.label);
       const had = out.get(k);
-      if (had) had.cents += r.cents;
-      else out.set(k, { ...r });
+      if (had) had.cents += BigInt(r.cents);
+      else out.set(k, { label: r.label, group: r.group, cents: BigInt(r.cents) });
     }
     return out;
+  };
+  const safe = (n: bigint) => {
+    if (n > BigInt(Number.MAX_SAFE_INTEGER) || n < -BigInt(Number.MAX_SAFE_INTEGER))
+      throw new RuleError("too_large");
+    return Number(n);
   };
   const b = totals(readLines(beforeLines));
   const a = totals(readLines(afterLines));
   const keys = [...new Set([...b.keys(), ...a.keys()])].sort(compareText);
   const moved: MovedLine[] = [];
   for (const k of keys) {
-    const was = b.get(k)?.cents ?? 0;
-    const now = a.get(k)?.cents ?? 0;
+    const was = b.get(k)?.cents ?? 0n;
+    const now = a.get(k)?.cents ?? 0n;
     if (was !== now) {
-      const src = (a.get(k) ?? b.get(k)) as Line;
+      const src = (a.get(k) ?? b.get(k)) as { label: string; group: StubGroup };
       moved.push({
         label: src.label,
         group: src.group,
-        before_cents: was,
-        after_cents: now,
-        change_cents: now - was,
+        before_cents: safe(was),
+        after_cents: safe(now),
+        change_cents: safe(now - was),
       });
     }
   }
