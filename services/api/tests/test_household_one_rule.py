@@ -108,7 +108,7 @@ def test_a_covered_person_paying_private_gets_the_households_limits() -> None:
     grant_plan(str(ben_id), "private")
     got = ben.get("/api/billing/entitlements").json()
     assert got["access"]["shared"] == "covered" and got["access"]["plan"] == "connected"
-    assert got["plan"] == "connected" and got["bank_links_max"] == 3 and got["household"] is True
+    assert got["plan"] == "connected" and got["bank_links_max"] == 5 and got["household"] is True
 
 
 def test_an_owner_paying_private_beside_a_partner_paying_connected_shares_jars() -> None:

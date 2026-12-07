@@ -267,11 +267,13 @@ export function NetWorthScreen() {
           : "Account"
         : r.source === "debt"
           ? "From Debt payoff"
-          : r.fromDocument && r.asOf
-            ? `As of ${formatDate(r.asOf)} · from a document`
-            : r.updatedAt
-              ? `Updated ${formatDay(dayOf(r.updatedAt))}`
-              : "";
+          : r.fromBank && r.updatedAt
+            ? `Updated ${formatDay(dayOf(r.updatedAt))} · from your bank`
+            : r.fromDocument && r.asOf
+              ? `As of ${formatDate(r.asOf)} · from a document`
+              : r.updatedAt
+                ? `Updated ${formatDay(dayOf(r.updatedAt))}`
+                : "";
     if (r.source === "manual")
       return (
         <ListRow

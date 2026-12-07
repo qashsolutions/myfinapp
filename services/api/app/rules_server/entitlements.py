@@ -57,7 +57,12 @@ def limits_for(plan: str) -> dict[str, Any]:
     key = data["founding"]["grants"] if plan == "founding" else plan
     if key not in data["plans"]:
         raise ValueError(f"unknown plan {plan}")
-    return {k: data["plans"][key][k] for k in LIMIT_KEYS}
+    limits = {k: data["plans"][key][k] for k in LIMIT_KEYS}
+    if plan == "founding":  # its own where plans.yaml sets one (3 bank links, December 6, 2026)
+        limits.update(
+            {k: v for k, v in (data["founding"].get("limits") or {}).items() if k in limits}
+        )
+    return limits
 
 
 def active_subscription(

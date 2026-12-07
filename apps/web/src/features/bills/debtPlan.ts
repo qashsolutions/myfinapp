@@ -67,6 +67,8 @@ export interface PlanDebts {
   cards: CardInPlan[];
   /** Hand-added debts not paired with a linked card. */
   unpaired: Debt[];
+  /** Linked loans whose issuer gave no rate: out of the plan until the person adds it. */
+  waiting: Debt[];
 }
 
 export function cardDebtId(accountId: string): string {
@@ -147,10 +149,16 @@ export async function readPlanDebts(db: StackdDb): Promise<PlanDebts> {
     }));
   // A debt paired with a card still linked is that card: counted once, above.
   const standing = hand.filter((d) => !(d.account_id && linkedIds.has(d.account_id)));
+  // A linked loan with no rate from its issuer waits for the person's (never a guessed 0%).
+  const waiting = standing.filter((d) => d.rate_missing);
   return {
-    debts: [...standing.map((d) => ({ ...d, card_account_id: null })), ...cardDebts],
+    debts: [
+      ...standing.filter((d) => !d.rate_missing).map((d) => ({ ...d, card_account_id: null })),
+      ...cardDebts,
+    ],
     cards,
     unpaired: standing,
+    waiting,
   };
 }
 
@@ -224,6 +232,7 @@ export interface DebtSettings {
   debts: PlanDebt[];
   cards: CardInPlan[];
   unpaired: Debt[];
+  waiting: Debt[];
   extra: number;
   order: PayoffOrder;
 }

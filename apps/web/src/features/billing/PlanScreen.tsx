@@ -541,7 +541,7 @@ export function PlanScreen() {
       name: "Connected",
       value: "Banks and cards update themselves.",
       features: [
-        "Link 3 banks or cards, read-only",
+        "Link 5 banks or cards, read-only",
         "10 jars & goals",
         "Couples: one price covers you both",
         "Everything in Private",
@@ -965,7 +965,7 @@ export function PlanScreen() {
                     {formatCents(Number(billing.founding.one_time_cents ?? 0))}
                     <span className="plan-card__per">
                       {" "}
-                      once · {String(billing.founding.term_years ?? 4)} years of Connected
+                      once · {String(billing.founding.term_years ?? 4)} years of Connected · 3 banks
                     </span>
                   </p>
                   <p className="plan-card__value">

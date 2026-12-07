@@ -74,7 +74,7 @@ describe("linked banks & cards (chunk 3.2)", () => {
     const sent = start?.body as { consent?: { accepted: boolean } } | undefined;
     expect(sent?.consent).toMatchObject({
       accepted: true,
-      version: "2026-12-06",
+      version: "2026-12-06.2",
     });
     expect(api.linking.consents).toHaveLength(1);
   });

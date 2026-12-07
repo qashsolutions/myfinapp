@@ -21,7 +21,20 @@ log = logging.getLogger("stackd.plaid")
 
 HOSTS = {"sandbox": "https://sandbox.plaid.com", "production": "https://production.plaid.com"}
 PRODUCTS = ["transactions"]
-OPTIONAL_PRODUCTS = ["liabilities"]  # cards: statement balance, due date, minimum, limit, APR
+OPTIONAL_PRODUCTS = ["liabilities"]  # cards and loans: balance, due date, payment, rate
+
+
+def investments_on() -> bool:
+    """Investments (December 6, 2026) is asked for only once Plaid has approved it."""
+    from app.rules_server.entitlements import load_plans
+
+    return bool(load_plans().get("linking", {}).get("investments"))
+
+
+def optional_products() -> list[str]:
+    return [*OPTIONAL_PRODUCTS, *(["investments"] if investments_on() else [])]
+
+
 DAYS_REQUESTED = 365  # a year of history for recurring detection and seasonal
 LINK_LIFETIME_SECONDS = 1800
 SYNC_PAGE_SIZE = 500  # Plaid's maximum per /transactions/sync call
@@ -124,7 +137,7 @@ def create_link_token(
             body["update"] = {"account_selection_enabled": True}
     else:
         body["products"] = PRODUCTS
-        body["optional_products"] = OPTIONAL_PRODUCTS
+        body["optional_products"] = optional_products()
         body["transactions"] = {"days_requested": DAYS_REQUESTED}
     if settings.plaid_webhook_url:
         body["webhook"] = settings.plaid_webhook_url
@@ -328,21 +341,79 @@ NO_CARD_DATA = {"products_not_supported", "no_liability_accounts", "additional_c
 
 
 def card_details(access_token: str) -> list[dict[str, Any]]:
-    """The Liabilities product, reduced to what a card screen shows (chunk 3.5). Pass-through:
-    the caller returns it to the device and keeps nothing."""
+    """The cards half of `liabilities` (chunk 3.5)."""
+    return liabilities(access_token)[0]
+
+
+# Plaid's loan subtypes we name; any other loan is "other" (December 6, 2026).
+LOAN_KINDS = {
+    "mortgage": "mortgage",
+    "home equity": "home_equity",
+    "student": "student",
+    "auto": "auto",
+}
+
+
+def _loan(
+    account: dict[str, Any],
+    mortgages: dict[str, dict[str, Any]],
+    students: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    """One loan account: its balance from the account, and from the issuer's liability details
+    (mortgages and student loans) the rate, the payment, the next due date and the payoff date.
+    An auto or other loan has no details at Plaid: only its balance, and no rate is guessed."""
+    account_id = str(account.get("account_id") or "")
+    if not account_id or account.get("type") != "loan":
+        return None
+    kind = LOAN_KINDS.get(str(account.get("subtype") or "").lower(), "other")
+    m, st = mortgages.get(account_id), students.get(account_id)
+    rate = None
+    payment = due = payoff = None
+    if m is not None:
+        rate = _bps((m.get("interest_rate") or {}).get("percentage"))
+        payment = _cents(m.get("next_monthly_payment"))
+        due = _day(m.get("next_payment_due_date"))
+        payoff = _day(m.get("maturity_date"))
+        kind = "mortgage" if kind == "other" else kind
+    elif st is not None:
+        rate = _bps(st.get("interest_rate_percentage"))
+        payment = _cents(st.get("minimum_payment_amount"))
+        due = _day(st.get("next_payment_due_date"))
+        payoff = _day(st.get("expected_payoff_date"))
+        kind = "student"
+    return {
+        "account_id": account_id,
+        "name": str(account.get("official_name") or account.get("name") or "Loan")[:60],
+        "mask": (str(account["mask"])[-4:] if account.get("mask") else None),
+        "kind": kind,
+        "balance_cents": _cents((account.get("balances") or {}).get("current")),
+        "apr_bps": rate,
+        "payment_cents": payment,
+        "due_date": due,
+        "payoff_date": payoff,
+    }
+
+
+def liabilities(access_token: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The Liabilities product in one call: (cards, loans). Cards as a card screen shows them
+    (chunk 3.5); loans (mortgages, student, auto and other) as a debt does (December 6, 2026).
+    Pass-through: the caller returns them to the device and keeps nothing."""
     try:
         data = _post("/liabilities/get", {"access_token": access_token})
     except LinkError as exc:
         if exc.code in NO_CARD_DATA:
-            return []
+            return [], []
         raise
+    accounts = [a for a in data.get("accounts") or [] if a.get("account_id")]
     limits = {
-        str(a.get("account_id")): _cents((a.get("balances") or {}).get("limit"))
-        for a in data.get("accounts") or []
-        if a.get("account_id")
+        str(a["account_id"]): _cents((a.get("balances") or {}).get("limit")) for a in accounts
     }
-    credit = (data.get("liabilities") or {}).get("credit") or []
-    return [x for x in (_card(c, limits) for c in credit) if x]
+    found = data.get("liabilities") or {}
+    cards = [x for x in (_card(c, limits) for c in found.get("credit") or []) if x]
+    by_id = lambda rows: {str(r.get("account_id")): r for r in rows or [] if r.get("account_id")}  # noqa: E731
+    mortgages, students = by_id(found.get("mortgage")), by_id(found.get("student"))
+    loans = [x for x in (_loan(a, mortgages, students) for a in accounts) if x]
+    return cards, loans
 
 
 def webhook_key(key_id: str) -> dict[str, Any]:
@@ -352,3 +423,60 @@ def webhook_key(key_id: str) -> dict[str, Any]:
     if key.get("kty") != "EC" or key.get("crv") != "P-256" or not key.get("x") or not key.get("y"):
         raise LinkError("provider_error")
     return key
+
+
+# Plaid's investment subtypes kept for retirement; the rest are investments (December 6, 2026).
+RETIREMENT = {
+    "401a",
+    "401k",
+    "403b",
+    "457b",
+    "ira",
+    "roth",
+    "roth 401k",
+    "sep ira",
+    "simple ira",
+    "keogh",
+    "pension",
+    "retirement",
+    "sarsep",
+    "thrift savings plan",
+    "profit sharing plan",
+    "non-taxable brokerage account",
+}
+NO_INVESTMENT_DATA = {
+    "products_not_supported",
+    "no_investment_accounts",
+    "additional_consent_required",
+    "product_not_enabled",
+    "invalid_product",
+}
+
+
+def investments(access_token: str) -> list[dict[str, Any]]:
+    """Each investment account's name, last four, kind (retirement or investments) and current
+    value, for Net worth (December 6, 2026). Holdings are not passed on: a balance is what the
+    app shows. Pass-through: the caller keeps nothing. Empty while Investments is off."""
+    if not investments_on():
+        return []
+    try:
+        data = _post("/investments/holdings/get", {"access_token": access_token})
+    except LinkError as exc:
+        if exc.code in NO_INVESTMENT_DATA:
+            return []
+        raise
+    out = []
+    for a in data.get("accounts") or []:
+        if a.get("type") != "investment" or not a.get("account_id"):
+            continue
+        subtype = str(a.get("subtype") or "").lower()
+        out.append(
+            {
+                "account_id": str(a["account_id"]),
+                "name": str(a.get("official_name") or a.get("name") or "Investments")[:60],
+                "mask": (str(a["mask"])[-4:] if a.get("mask") else None),
+                "kind": "retirement" if subtype in RETIREMENT else "investments",
+                "balance_cents": _cents((a.get("balances") or {}).get("current")),
+            }
+        )
+    return out

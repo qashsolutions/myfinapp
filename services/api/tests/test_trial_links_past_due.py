@@ -84,7 +84,7 @@ def run_job(user_id: str, now: datetime) -> dict[str, int]:
 # --- Invariant 99: a trial links one bank, and a never-paid trial's bank goes at its end ------
 
 
-def test_a_trial_links_one_bank_and_paid_connected_links_three(fake: FakePlaid) -> None:
+def test_a_trial_links_one_bank_and_paid_connected_links_five(fake: FakePlaid) -> None:
     client, user_id = trial(fake, "onebank")
     assert client.get("/api/billing/entitlements").json()["bank_links_max"] == 1
     assert client.get("/api/linking").json()["max_connections"] == 1
@@ -92,7 +92,7 @@ def test_a_trial_links_one_bank_and_paid_connected_links_three(fake: FakePlaid) 
     assert link(client, fake, "Tattersall Federal Credit Union") == 403  # plan_limit
     assert fake.bodies("/item/public_token/exchange").__len__() == 1  # never billed a second
     grant_plan(user_id, "connected", interval="monthly")
-    assert client.get("/api/billing/entitlements").json()["bank_links_max"] == 3
+    assert client.get("/api/billing/entitlements").json()["bank_links_max"] == 5
     assert link(client, fake, "Tattersall Federal Credit Union") == 200
 
 

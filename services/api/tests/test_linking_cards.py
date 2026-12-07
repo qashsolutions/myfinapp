@@ -44,7 +44,9 @@ def test_card_facts_pass_through(fake: FakePlaid) -> None:
                 "apr_bps": 2499,  # the purchase APR, not the cash APR
                 "is_overdue": False,
             }
-        ]
+        ],
+        "loans": [],
+        "investments": [],
     }
     assert fake.bodies("/liabilities/get") == [{"access_token": access}]
     # Nothing about the card is stored: no table has a column for it.
@@ -59,7 +61,11 @@ def test_card_facts_pass_through(fake: FakePlaid) -> None:
 def test_an_item_without_card_data_answers_empty(fake: FakePlaid) -> None:
     client, _, conn_id, _ = linked(fake)
     fake.liabilities_error = "NO_LIABILITY_ACCOUNTS"
-    assert client.post(f"/api/linking/{conn_id}/cards").json() == {"cards": []}
+    assert client.post(f"/api/linking/{conn_id}/cards").json() == {
+        "cards": [],
+        "loans": [],
+        "investments": [],
+    }
 
 
 def test_a_sign_in_problem_is_flagged(fake: FakePlaid) -> None:
