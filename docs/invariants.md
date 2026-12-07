@@ -1196,6 +1196,14 @@ written against both.
     answers 403 `renew_required` before any call to Plaid, Disconnect stays open, and one email
     asks `renew_notice_days` (30) before the end, once a term. `test_linking_authorization.py`,
     `linking.test.tsx`
+135. **What a bank sends is data, never trusted** (December 6, 2026; found by
+    `tests/security/test_linking_hostile_plaid.py`: a Plaid answer whose list held something
+    other than an object crashed loans, investments and card details with a 500). Every reader
+    in `app/linking/plaid.py` goes through `_obj` / `_objs` (objects only), `_cents` (numbers
+    only, within 2^53 − 1), `_bps` (0 to 400%, else unknown) and `_day` (a real calendar date,
+    else unknown); an answer that isn't an object is 502 `provider_error`. A rate or date the
+    bank didn't send properly is asked of the person, never guessed. Transactions, balances,
+    the shared accounts and Link's results read the same way.
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

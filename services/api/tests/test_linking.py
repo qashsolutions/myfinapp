@@ -59,7 +59,7 @@ def start(client, fake: FakePlaid, *institutions: str) -> str:
 def test_link_requests_read_only_products_and_seals_the_token(fake: FakePlaid) -> None:
     client, user_id = member("maya")
     status = client.get("/api/linking").json()
-    assert status == {"available": True, "max_connections": 3, "connections": []}
+    assert status == {"available": True, "max_connections": 5, "connections": []}
 
     session_id = start(client, fake, "First Platypus Bank")
     create = fake.bodies("/link/token/create")[-1]
@@ -120,11 +120,12 @@ def test_plan_caps_connections(fake: FakePlaid) -> None:
     assert client_post_start(free).json()["detail"] == "plan_limit"
 
     client, _ = member("maya")
-    session_id = start(client, fake, "Bank A", "Bank B", "Bank C", "Bank D")
+    # Connected links 5 (owner, December 6, 2026; was 3)
+    session_id = start(client, fake, "Bank A", "Bank B", "Bank C", "Bank D", "Bank E", "Bank F")
     out = client.post("/api/linking/finish", json={"session_id": session_id}).json()
-    assert len(out["connections"]) == 3
-    # The fourth is never exchanged: no access token, so no item Plaid bills for.
-    assert len(fake.bodies("/item/public_token/exchange")) == 3
+    assert len(out["connections"]) == 5
+    # The sixth is never exchanged: no access token, so no item Plaid bills for.
+    assert len(fake.bodies("/item/public_token/exchange")) == 5
     assert fake.removed == []
     assert client_post_start(client).json()["detail"] == "plan_limit"
 
@@ -171,10 +172,10 @@ def test_two_finishes_of_one_session_link_once(fake: FakePlaid) -> None:
 def test_two_sessions_with_one_place_left_make_one_link(fake: FakePlaid) -> None:
     """Invariant: the plan's bank_links_max holds under concurrency (October 28, 2026)."""
     client, user_id = member("lastplace")
-    first = start(client, fake, "Bank A", "Bank B")
+    first = start(client, fake, "Bank A", "Bank B", "Bank E", "Bank F")
     assert (
         len(client.post("/api/linking/finish", json={"session_id": first}).json()["connections"])
-        == 2
+        == 4
     )
     second = start(client, fake, "Bank C")
 
@@ -193,7 +194,7 @@ def test_two_sessions_with_one_place_left_make_one_link(fake: FakePlaid) -> None
 
     r = _finish_while_another_holds_the_person(client, user_id, second, third_link)
     assert (r.status_code, r.json()["detail"]) == (403, "plan_limit")
-    assert len(client.get("/api/linking").json()["connections"]) == 3
+    assert len(client.get("/api/linking").json()["connections"]) == 5
 
 
 def test_a_bank_already_connected_is_never_exchanged_again(fake: FakePlaid) -> None:

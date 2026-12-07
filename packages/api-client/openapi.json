@@ -861,12 +861,29 @@
         "type": "object"
       },
       "CardsOut": {
+        "description": "Everything about the debts and holdings a connection shares, in one call after a sync:\ncards (chunk 3.5), loans and investments (December 6, 2026).",
         "properties": {
           "cards": {
             "items": {
               "$ref": "#/components/schemas/CardDetail"
             },
             "title": "Cards",
+            "type": "array"
+          },
+          "investments": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/InvestmentDetail"
+            },
+            "title": "Investments",
+            "type": "array"
+          },
+          "loans": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LoanDetail"
+            },
+            "title": "Loans",
             "type": "array"
           }
         },
@@ -2500,6 +2517,54 @@
         "title": "HouseholdStatus",
         "type": "object"
       },
+      "InvestmentDetail": {
+        "description": "A linked investment or retirement account's value, for Net worth (December 6, 2026).",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "balance_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Cents"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "mask": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mask"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "mask",
+          "kind",
+          "balance_cents"
+        ],
+        "title": "InvestmentDetail",
+        "type": "object"
+      },
       "InviteCardOut": {
         "properties": {
           "expires_at": {
@@ -3162,6 +3227,102 @@
           "connections"
         ],
         "title": "LinkingOut",
+        "type": "object"
+      },
+      "LoanDetail": {
+        "description": "A linked loan (December 6, 2026): what a debt needs. Rate, payment and dates only where\nthe issuer gives them (mortgages and student loans); never guessed.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "apr_bps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apr Bps"
+          },
+          "balance_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Cents"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "mask": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mask"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payment_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Cents"
+          },
+          "payoff_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payoff Date"
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "mask",
+          "kind",
+          "balance_cents",
+          "apr_bps",
+          "payment_cents",
+          "due_date",
+          "payoff_date"
+        ],
+        "title": "LoanDetail",
         "type": "object"
       },
       "LockIn": {

@@ -71,7 +71,7 @@ def reads(conn_id: str):
 def test_the_words_come_first_and_nothing_reaches_plaid_without_them(fake: FakePlaid) -> None:
     client, uid = member("words")
     words = client.get("/api/linking/consent").json()
-    assert words["version"] == authorization.LINK_CONSENT_VERSION
+    assert words["version"] == authorization.version()
     heads = [p["head"] for p in words["points"]]
     assert heads == ["Who reads", "From", "Reads", "Why", "Never", "Lasts", "Stop", "Kept"]
     assert words["agreement"] == "I allow Qash to read the accounts I choose for one year."

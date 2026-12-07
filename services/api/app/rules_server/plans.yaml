@@ -43,7 +43,7 @@ plans:
     statement_accounts_max: null
     groups_create: true
     groups_join_max: null
-    bank_links_max: 3  # read-only banks or cards through Plaid, Connected only
+    bank_links_max: 5  # read-only banks or cards through Plaid, Connected only (owner, December 6, 2026; was 3)
     backup: true
     household: true
     split_bills_per_day: 12
@@ -58,7 +58,7 @@ plans:
 # an email goes `reminder_days_before` the end. With no subscription when a trial or a paid
 # period ends, the app locks to subscribe-or-export for `grace_days`, then the account is
 # deleted. `free` below is only what an account without a plan may do during that time.
-# A Connected trial links `bank_links_max` banks instead of the plan's 3 (owner decision,
+# A Connected trial links `bank_links_max` banks instead of the plan's 5 (owner decision,
 # November 28, 2026; invariant 99): Plaid bills every linked bank by the month, so a throwaway
 # inbox costs at most one. A trial that ends with nothing ever paid has its banks revoked then.
 trials:
@@ -93,6 +93,14 @@ linking_alerts:
 linking:
   authorization_days: 365
   renew_notice_days: 30
+  # Investments (balances of brokerage and retirement accounts, read-only; owner, December 6,
+  # 2026; Plaid's Investments Holdings, $0.18 per connection a month). Off until Plaid approves
+  # the product: asked for in Link and read only when true.
+  investments: false
+  # Plaid's connection cap on our plan (200 per product, Dashboard December 6, 2026): the admins
+  # get one email a day once live connections reach each of these, so the cap is never a surprise.
+  plaid_item_cap: 200
+  plaid_item_warn: [150, 180]
 
 # Changing plans (owner decision, October 17, 2026): every switch happens at once. Up is charged
 # the difference for the time left; down leaves the unused part as credit for the next bills.
@@ -120,6 +128,9 @@ founding:
   # (owner decision, October 28, 2026). Largest first.
   reminder_days_before: [30, 7, 1]
   grants: connected
+  # Founding keeps 3 bank links when Connected moved to 5 (owner, December 6, 2026): its four
+  # years are paid once, so Plaid's monthly fee per link can't grow with it.
+  limits: { bank_links_max: 3 }
   auto_renew: false
   cap: 250  # owner decision, October 22, 2026 (was 200): the first 250 only; the site shows how many are left
 

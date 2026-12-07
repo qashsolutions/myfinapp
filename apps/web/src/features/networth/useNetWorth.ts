@@ -81,6 +81,8 @@ export interface WorthRow {
   /** A value from a document: the date it says, else null. */
   asOf: string | null;
   fromDocument: boolean;
+  /** Read from a linked bank (an investment or retirement account; December 6, 2026). */
+  fromBank?: boolean;
   /** The person's own word for an "Other" kind, else null. */
   ownKind: string | null;
 }
@@ -95,6 +97,15 @@ export interface NetWorthView {
 }
 
 /** A debt from Debt payoff has a name only; its kind of loan is read from words in it (display only). */
+/** A linked loan's kind as a Net worth group (December 6, 2026). */
+const LOAN_GROUP: Record<NonNullable<Debt["loan_kind"]>, string> = {
+  mortgage: "mortgage",
+  home_equity: "mortgage",
+  student: "student_loan",
+  auto: "auto_loan",
+  other: "personal_loan",
+};
+
 export function debtGroupFor(label: string): string {
   const l = label.toLowerCase();
   if (/mortgage|home loan|heloc/.test(l)) return "mortgage";
@@ -200,7 +211,7 @@ export function useNetWorth(asOf: string): NetWorthView {
         refId: d.id,
         itemId: picked?.id ?? null,
         kind: "debt",
-        group: picked?.group ?? debtGroupFor(d.label),
+        group: picked?.group ?? (d.loan_kind ? LOAN_GROUP[d.loan_kind] : debtGroupFor(d.label)),
         label: d.label,
         valueCents: d.balance_cents,
         included: picked?.included ?? true,
@@ -224,6 +235,7 @@ export function useNetWorth(asOf: string): NetWorthView {
         updatedAt: i.updated_at,
         asOf: i.as_of ?? null,
         fromDocument: i.origin === "document",
+        fromBank: i.origin === "linked",
         ownKind: i.own_kind ?? null,
       });
     return out;

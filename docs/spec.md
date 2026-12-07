@@ -589,7 +589,7 @@ Three plans. **Prices are decided; the feature split is a proposal to confirm be
 |---|---|---|---|
 | Price | $0 | $20/yr (about $1.67/mo), or $3/mo monthly | $65/yr (about $5.42/mo), or $7/mo monthly |
 | For | Trying it out | Privacy first: statements you upload are read on your device; never links | Automatic: link banks and cards read-only and every number stays current on its own; couples |
-| How money data gets in | Manual entry, receipt photos, statements for 1 account | Manual entry, receipt photos, unlimited statements | Everything in Private, plus read-only linking through Plaid: up to 3 connections, banks or card issuers, each counting once (owner sign-off, October 27, 2026) |
+| How money data gets in | Manual entry, receipt photos, statements for 1 account | Manual entry, receipt photos, unlimited statements | Everything in Private, plus read-only linking through Plaid: up to 5 connections (3 for Founding), banks or card issuers, each counting once (owner sign-off, October 27, 2026; 5 since December 6, 2026); mortgages and loans, and investment and retirement balances, come from the same connections |
 | Where money data lives | Your device | Your device; the backup is encrypted before it leaves | Your device. Linked transactions pass through our server and are not kept there; we hold only an encrypted access token per connection |
 | Data freshness | When you upload | When you upload | Automatic, 1–4 times a day |
 | Analysis, charts, insights, forecast, nudges and push alerts | Yes | Yes | Yes, on linked data as well, current to the last sync |
@@ -627,7 +627,7 @@ Rules:
 While Qash is tested, the admin invites known people to use it free and send feedback.
 
 - **Who and how many:** at most 20 passes not removed (plans.yaml `tester_passes.max`). The admin adds an email under Me → Plan → Tester tools; Qash emails that address the install link.
-- **What a pass gives:** Connected for 31 days (`tester_passes.days`; December and January both have 31) from when its person starts it, with Connected's 3 bank links, no card asked.
+- **What a pass gives:** Connected for 31 days (`tester_passes.days`; December and January both have 31) from when its person starts it, with Connected's bank links (5 since December 6, 2026), no card asked.
 - **Paying:** while sales are for admins only (`STACKD_BILLING_OPEN` admins), a pass holder may buy too: during the pass, first charged when it ends (day 32), or after it.
 - **Starting it:** signed in with the invited inbox (a +tag or Gmail dots count as the same), the person reads the tester agreement and ticks "I understand this is an early test." The server builds the words and keeps what was ticked. Someone who already used a 3-day trial may still start a pass; someone on a paid plan has nothing to start.
 - **Ending:** the pass's end runs as a trial's end: the day-before email (a tester's says tester pass, thanks them and points at Send feedback; owner sign-off, December 2, 2026), then 7 days to buy or download, then the account closes and its data stays on the device. Removing a pass ends it now. Deleting the account drops the email and frees the place.
@@ -641,7 +641,7 @@ Me → Help & legal → Send feedback: a box for the person's own words (up to 1
 
 - **$150 one-time for 4 years of Connected** — $37.50 a year, about 42% below Connected yearly ($65; 61% below the earlier $95.88). The first 250 only (200 until October 22, 2026). Places taken are counted one way everywhere (`entitlements.founding_taken`: every Founding purchase except a failed bank payment, `expired`; a place refunded because its bank payment cleared after the account was deleted stays taken, owner decision October 28, 2026), by the pricing page, the Plan screen, checkout and the webhook that grants it; the webhook counts and takes the place under one lock for the whole offer, so two buyers paying for the last place at once never both get it (October 25, 2026).
 - Sold only on the website and PWA through Stripe; Apple and Google subscriptions don't support a 4-year term, so the native apps honour it but don't sell it.
-- Includes every Connected feature from day 1: read-only bank and card linking (up to 3 connections), couples / household.
+- Includes every Connected feature from day 1: read-only bank and card linking (up to 3 connections: Founding keeps 3 when Connected moved to 5, owner, December 6, 2026), couples / household.
 - Doesn't auto-renew. 30 days before the end, the member chooses a plan; nothing is deleted.
 - Limited to the first [N] members or until [date]. Refund policy: owner decision before the offer opens.
 - Margin check before launch: $150 − Stripe fees ≈ $144, or $36 a year. If the bank-link provider charges per connected bank per month, 3 banks over 4 years could cost more than that — get the quote and keep the 3-bank cap.

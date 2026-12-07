@@ -498,7 +498,9 @@ export interface NetWorthItem {
    * index, so no new Dexie version; synced and exported with the row.
    */
   as_of?: string | null;
-  origin?: "document" | null;
+  origin?: "document" | "linked" | null;
+  /** December 6, 2026: an investment or retirement account read from a linked bank. */
+  linked?: { connection_id: string; account_id: string } | null;
   /** The person's own word for an "Other" kind ("Pension"); unindexed, synced and exported. */
   own_kind?: string | null;
   created_at: string;
@@ -555,6 +557,15 @@ export interface Debt {
   /** November 30, 2026: each balance the person gave, oldest first, for "down $X since …" and
    * the monthly check-in. Not indexed, so no new Dexie version. */
   balances?: Array<{ date: string; cents: number }>;
+  /** December 6, 2026: a loan read from a linked bank (mortgage, student, auto, other): which
+   * connection and account it came from, its kind, the issuer's next due and payoff dates, and
+   * whether the issuer gave no rate (then the person adds it once; never guessed). Not
+   * indexed, so no new Dexie version. */
+  linked?: { connection_id: string; account_id: string } | null;
+  loan_kind?: "mortgage" | "home_equity" | "student" | "auto" | "other";
+  rate_missing?: boolean;
+  due_date?: string | null;
+  payoff_date?: string | null;
   created_at: string;
   updated_at: string;
 }

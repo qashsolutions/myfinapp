@@ -50,7 +50,8 @@ export function DebtSheet({
     setConfirmedBps(debt?.kind && debt.kind !== "card" ? debt.apr_bps : null);
     setAsking(null);
     setBalance(debt ? (debt.balance_cents / 100).toFixed(2) : "");
-    setApr(debt ? (debt.apr_bps / 100).toFixed(2) : "");
+    // A linked loan whose bank sent no rate starts blank: the person's own, never 0% (December 6, 2026).
+    setApr(debt && !debt.rate_missing ? (debt.apr_bps / 100).toFixed(2) : "");
     setMinimum(
       debt
         ? (debt.min_payment_cents / 100).toFixed(2)
@@ -107,6 +108,7 @@ export function DebtSheet({
         apr_bps: aprBps,
         min_payment_cents: minCents,
         kind,
+        rate_missing: false,
         updated_at: stamp,
       });
       onSaved?.(debt.id);

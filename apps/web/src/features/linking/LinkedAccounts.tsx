@@ -231,8 +231,7 @@ export function LinkedAccounts() {
       ) : null}
       {status?.available && cap === 0 ? (
         <PlanLimit>
-          Your plan: {PLAN_NAMES[plan] ?? plan}. Linking banks and cards needs Connected. That's up
-          to 3 connections.
+          Your plan: {PLAN_NAMES[plan] ?? plan}. Linking banks and cards needs Connected.
         </PlanLimit>
       ) : null}
 

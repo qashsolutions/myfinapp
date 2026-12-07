@@ -139,6 +139,9 @@ export interface FakeLinking {
   /** December 6, 2026: the permissions ticked (start and renew), and the kept lines per bank. */
   consents: Array<{ kind: string; connection_id?: string; lines: string[] }>;
   agreed: Record<string, string[]>;
+  /** December 6, 2026: what /cards answers per connection for loans and investments. */
+  loans: Record<string, Array<components["schemas"]["LoanDetail"]>>;
+  investments: Record<string, Array<components["schemas"]["InvestmentDetail"]>>;
 }
 
 /** The server's permission words (services/api/app/linking/authorization.py), for the fake. */
@@ -153,7 +156,7 @@ export function linkConsent(institution?: string | null) {
     ],
     [
       "Reads",
-      "Transactions and balances. For cards: statement balance, due date, minimum, limit and APR.",
+      "Transactions and balances. For cards and loans: balance, due date, payment and rate; card limits too.",
     ],
     ["Why", "To show your budget, spending, bills and cards in Qash. Nothing else."],
     [
@@ -165,7 +168,7 @@ export function linkConsent(institution?: string | null) {
     ["Kept", "Your entries stay on your device. Our server keeps no transactions."],
   ] as const;
   return {
-    version: "2026-12-06",
+    version: "2026-12-06.2",
     points: points.map(([head, text]) => ({ head, text, icon: null })),
     lines: points.map(([head, text]) => `${head}: ${text}`),
     agreement: institution
@@ -189,6 +192,8 @@ export function emptyLinking(): FakeLinking {
     shared: {},
     consents: [],
     agreed: {},
+    loans: {},
+    investments: {},
     addExited: false,
     cards: {},
   };
@@ -1263,7 +1268,11 @@ export function installFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
     if (method === "POST" && cardsMatch) {
       const conn = state.linking.connections.find((c) => c.id === cardsMatch[1]);
       if (!conn) return json({ detail: "not_found" }, 404);
-      return json({ cards: state.linking.cards[conn.id] ?? [] });
+      return json({
+        cards: state.linking.cards[conn.id] ?? [],
+        loans: state.linking.loans[conn.id] ?? [],
+        investments: state.linking.investments[conn.id] ?? [],
+      });
     }
     const syncMatch = path.match(/^\/api\/linking\/([^/]+)\/sync$/);
     if (method === "POST" && syncMatch) {

@@ -56,7 +56,7 @@ export const PLANS: Plan[] = [
     yearlyCents: 6500,
     value: "Banks and cards update themselves.",
     features: [
-      { icon: "link", t: "Link 3 banks or cards, read-only" },
+      { icon: "link", t: "Link 5 banks or cards, read-only" },
       { icon: "jar", t: "10 jars & goals" },
       { icon: "heart", t: "Couples: one price covers you both" },
       { icon: "split", t: "Split bills with up to 12 people" },
