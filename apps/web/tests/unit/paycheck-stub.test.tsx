@@ -90,14 +90,15 @@ describe("Paycheck: the pay stub", () => {
 
     await user.type(await screen.findByLabelText("Earned, before anything comes out"), "3000");
     const out = screen.getByRole("group", { name: "What comes out" });
-    for (const [label, amount] of [
+    const typed: Array<[string, string]> = [
       ["Federal tax", "222.50"],
       ["State tax", "108"],
       ["Social Security", "186"],
       ["Medicare", "43.50"],
       ["401(k)", "180"],
       ["Health", "96"],
-    ])
+    ];
+    for (const [label, amount] of typed)
       await user.type(
         within(out).getByLabelText(new RegExp(`^${label.replace(/[()]/g, "\\$&")}`)),
         amount,
