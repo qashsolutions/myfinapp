@@ -41,6 +41,10 @@ export function useSpendingPace(today: string): SpendingPace | null | undefined 
       !month.totals ||
       !month.bounds ||
       budget.budget === undefined ||
+      // A budget whose summary is still being worked out is not "no budget": wait for it, or
+      // the tile falls back to the usual month and can vanish (December 6, 2026; found when a
+      // new Home card changed the render timing).
+      (budget.budget !== null && !budget.summary) ||
       !lookups ||
       coverage === undefined
     )

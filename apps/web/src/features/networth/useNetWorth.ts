@@ -4,7 +4,9 @@ import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import {
   type Account,
+  type BalanceAnchor,
   type Debt,
+  type Entry,
   ignoreClosed,
   type NetWorthItem,
   type NetWorthSnapshot,
@@ -444,6 +446,55 @@ export interface NetWorthRangeView {
   addedLater: boolean;
 }
 
+/** What net worth's history is read from. */
+export interface WorthData {
+  anchors: BalanceAnchor[];
+  entries: Entry[];
+  debts: Debt[];
+  items: NetWorthItem[];
+}
+
+/**
+ * Net worth on each of `dates` (networth.history): the included accounts rebuilt from their
+ * balance points and entries, debts and hand-added things from the day they were added. One
+ * place, for the range view and Your money (December 6, 2026).
+ */
+export async function historyOf(
+  rows: WorthRow[],
+  dates: string[],
+  today: string,
+  { anchors, entries, debts, items }: WorthData,
+) {
+  const included = rows.filter((r) => r.included);
+  const accounts = included
+    .filter((r) => r.source === "account" && r.refId)
+    .map((r) => ({
+      id: r.refId as string,
+      anchors: anchors
+        .filter((a) => a.account_id === r.refId)
+        .map((a) => ({ as_of: a.as_of, balance_cents: a.balance_cents })),
+      entries: entries
+        .filter((e) => e.account_id === r.refId) // split parts included, as above
+        .map((e) => ({ date: e.date, amount_cents: e.amount_cents, direction: e.direction })),
+    }));
+  const fixed = included
+    .filter((r) => r.source !== "account" && r.valueCents !== null)
+    .map((r) => {
+      const made =
+        r.source === "debt"
+          ? debts.find((d) => d.id === r.refId)?.created_at
+          : items.find((i) => i.id === r.itemId)?.created_at;
+      return {
+        id: r.key,
+        kind: r.kind,
+        value_cents: r.valueCents ?? 0,
+        since: (made ?? today).slice(0, 10),
+      };
+    });
+  const result = await netWorthHistory(dates, accounts, fixed);
+  return { result, fixed };
+}
+
 /**
  * Net worth over a time range (docs/spec.md "Time ranges"): the included accounts rebuilt from
  * their balance points and entries, debts and hand-added things from the day they were added.
@@ -477,33 +528,12 @@ export function useNetWorthRange(
     void (async () => {
       const bounds = await rangeBounds(range, today, first, back);
       const dates = await netWorthDates(bounds);
-      const included = rows.filter((r) => r.included);
-      const accounts = included
-        .filter((r) => r.source === "account" && r.refId)
-        .map((r) => ({
-          id: r.refId as string,
-          anchors: anchors
-            .filter((a) => a.account_id === r.refId)
-            .map((a) => ({ as_of: a.as_of, balance_cents: a.balance_cents })),
-          entries: entries
-            .filter((e) => e.account_id === r.refId) // split parts included, as above
-            .map((e) => ({ date: e.date, amount_cents: e.amount_cents, direction: e.direction })),
-        }));
-      const fixed = included
-        .filter((r) => r.source !== "account" && r.valueCents !== null)
-        .map((r) => {
-          const made =
-            r.source === "debt"
-              ? debts.find((d) => d.id === r.refId)?.created_at
-              : items.find((i) => i.id === r.itemId)?.created_at;
-          return {
-            id: r.key,
-            kind: r.kind,
-            value_cents: r.valueCents ?? 0,
-            since: (made ?? today).slice(0, 10),
-          };
-        });
-      const result = await netWorthHistory(dates, accounts, fixed);
+      const { result, fixed } = await historyOf(rows, dates, today, {
+        anchors,
+        entries,
+        debts,
+        items,
+      });
       const known = result.points.filter((p) => p.net_cents !== null);
       const firstNet = known[0]?.net_cents ?? null;
       const lastNet = known[known.length - 1]?.net_cents ?? null;

@@ -1,0 +1,95 @@
+/* Your money (December 6, 2026): worth first, then the month, the flags and every month. */
+.ym {
+  display: grid;
+  gap: 16px;
+}
+.ym-change,
+.ym-split,
+.ym-since {
+  margin: 0;
+  color: var(--c-sub);
+}
+.ym-line {
+  margin: 8px 0;
+}
+.ym-groups,
+.ym-flags,
+.ym-goods {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ym-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ym-group--debt strong {
+  color: var(--c-danger);
+}
+.ym-flags li {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-line);
+}
+.ym-flags li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.ym-flag__title {
+  margin: 0;
+  font-weight: 700;
+}
+.ym-flag__line {
+  margin: 0;
+  color: var(--c-sub);
+}
+.ym-flags .sk-btn {
+  justify-self: start;
+}
+.ym-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.ym-totals dt {
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.ym-totals dd {
+  margin: 0;
+  font-weight: 700;
+}
+.ym-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.ym-table th,
+.ym-table td {
+  text-align: right;
+  padding: 6px 4px;
+  border-top: 1px solid var(--c-line);
+}
+.ym-table th:first-child {
+  text-align: left;
+}
+.ym-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--c-link);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.ym-kept {
+  color: var(--c-success);
+}
+.ym-over {
+  color: var(--c-danger);
+}

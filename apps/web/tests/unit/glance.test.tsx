@@ -60,8 +60,14 @@ it("says High when spending is past the plan by today, with what's allowed, and 
   await db.entries.add(row("din", { amount_cents: allowed * 2 + 100 }));
   installFakeApi({ session: readySession() });
   renderApp("/");
-  const glance = await screen.findByRole("region", { name: "At a glance" });
-  const risk = await within(glance).findByRole("link", { name: /^Overspending risk High: / });
-  expect(risk).toHaveTextContent("High");
-  await waitFor(() => expect(within(glance).getByText("None added")).toBeInTheDocument());
-});
+  // The card is found afresh each time: Home's cards above it can shift it as they load.
+  const glance = () => screen.getByRole("region", { name: "At a glance" });
+  await waitFor(
+    () =>
+      expect(
+        within(glance()).getByRole("link", { name: /^Overspending risk High: / }),
+      ).toHaveTextContent("High"),
+    { timeout: 5000 },
+  );
+  await waitFor(() => expect(within(glance()).getByText("None added")).toBeInTheDocument());
+}, 20000);

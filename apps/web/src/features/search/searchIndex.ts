@@ -320,6 +320,16 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "your-money",
+    label: "Your money",
+    section: "Insights",
+    line: "Worth, money in and out, what to watch",
+    path: "/your-money",
+    words:
+      "your money summary overview worth net worth in out kept red flags watch out going well month by month since total consolidated income expenses",
+    kind: "place",
+  },
+  {
     id: "net-worth",
     label: "Net worth",
     section: "Insights",

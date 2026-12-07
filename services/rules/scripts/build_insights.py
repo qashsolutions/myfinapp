@@ -44,6 +44,11 @@ def compile_config() -> dict:
             "jars_cents": [int(v) for v in data["milestones"]["jars_cents"]],
         },
         "age_of_money": {"window": int(data["age_of_money"]["window"])},
+        "your_money": {
+            "watch_order": [str(k) for k in data["your_money"]["watch_order"]],
+            "watch_max": int(data["your_money"]["watch_max"]),
+            "well_max": int(data["your_money"]["well_max"]),
+        },
     }
 
 
