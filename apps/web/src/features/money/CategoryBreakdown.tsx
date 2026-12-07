@@ -1,4 +1,5 @@
 import { Card } from "@stackd/ui";
+import { Link } from "react-router";
 import type { Category } from "../../data/db.ts";
 import type { MonthTotals } from "../../engine/bridge.ts";
 import { formatCents } from "../../lib/format.ts";
@@ -18,7 +19,10 @@ export function CategoryBreakdown({
   categories,
   averages,
   empty = "Nothing out this month yet.",
+  linked = false,
 }: {
+  /** Each category's name opens its entries and its months with the usual (December 7, 2026). */
+  linked?: boolean;
   totals: Pick<MonthTotals, "by_category">;
   categories: Map<string, Category>;
   /** Over a time range: each category's average a month, shown under its total. */
@@ -69,7 +73,20 @@ export function CategoryBreakdown({
             <span className="cat-row__icon">
               <CategoryIcon id={r.category_id} />
             </span>
-            <span className="cat-row__name">{name(r.category_id)}</span>
+            {linked && r.category_id ? (
+              <Link
+                className="cat-row__name cat-row__link"
+                to="/search/entries"
+                state={{
+                  match: { words: [], cents: null, category: r.category_id },
+                  title: name(r.category_id),
+                }}
+              >
+                {name(r.category_id)}
+              </Link>
+            ) : (
+              <span className="cat-row__name">{name(r.category_id)}</span>
+            )}
             <span className="cat-row__amount">
               {formatCents(r.out_cents)}
               {averages?.has(r.category_id) ? (

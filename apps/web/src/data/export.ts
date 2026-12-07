@@ -218,6 +218,10 @@ export async function collectExport(
             "pending",
             "fingerprint",
             "provider_txn_id",
+            // December 7, 2026: the bank's own words (already masked) and whether it was renamed
+            "bank_text",
+            "renamed",
+            "split_bill",
           ],
           ...entries.map((e) => [
             e.id,
@@ -239,6 +243,9 @@ export async function collectExport(
             !!e.pending,
             e.fingerprint ?? "",
             e.provider_txn_id ?? "",
+            e.raw_description ?? "",
+            !!e.renamed,
+            e.split_bill ?? "",
           ]),
         ]),
       ),

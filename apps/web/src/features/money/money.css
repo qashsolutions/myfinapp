@@ -184,3 +184,10 @@
   text-align: right;
   font-variant-numeric: var(--numeric-data);
 }
+
+/* A category's name opens its entries and months (December 7, 2026). */
+.cat-row__link {
+  color: var(--c-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

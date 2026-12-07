@@ -155,7 +155,11 @@ export function BudgetScreen() {
           />
         )}
         {!view.budget && !isCurrentMonth ? (
-          <MonthPicker start={view.bounds.start} onShift={shift} />
+          <MonthPicker
+            start={view.bounds.start}
+            onShift={shift}
+            onToday={() => setAsOf(todayIso())}
+          />
         ) : null}
         {isCurrentMonth && !editing ? <WatchBudgetCard today={todayIso()} /> : null}
       </>
@@ -172,7 +176,7 @@ export function BudgetScreen() {
         eyebrow={`${formatCents(budget.take_home_cents)} take-home · ${styleName}`}
         actions={inOut}
       />
-      <MonthPicker start={view.bounds.start} onShift={shift} />
+      <MonthPicker start={view.bounds.start} onShift={shift} onToday={() => setAsOf(todayIso())} />
       {summary && lookups ? (
         budget.method === "50_30_20" ? (
           // Two columns on a computer, one on a phone (round 8, November 30, 2026).

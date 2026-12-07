@@ -308,6 +308,13 @@ export const ENTRIES: SettingEntry[] = [
     words: "celebrations confetti animation motion",
   },
   {
+    label: "Hide amounts",
+    group: "look",
+    path: "/me/look",
+    target: "set-hide-amounts",
+    words: "hide amounts numbers balances privacy demo mode share screen show someone blur",
+  },
+  {
     label: "Link a device",
     group: "security",
     path: "/me",

@@ -16,6 +16,7 @@ import { BackupSync } from "../../features/security/BackupSync.tsx";
 import { PasskeyHereOffer } from "../../features/security/PasskeyHereOffer.tsx";
 import { BringBackOffer } from "../../features/settings/KeptOnPhone.tsx";
 import { LookSync } from "../../features/settings/LookSync.tsx";
+import { useAmountsHidden } from "../../lib/hideAmounts.ts";
 import { noteScreen } from "../../lib/lastScreen.ts";
 import { useMediaQuery, WIDE_QUERY } from "../../lib/useMediaQuery.ts";
 import { MomentsHost } from "../../moments/MomentsHost.tsx";
@@ -32,6 +33,8 @@ import { TabBar } from "./TabBar.tsx";
 export function AppShell() {
   const wide = useMediaQuery(WIDE_QUERY);
   const { pathname } = useLocation();
+  // Hide amounts redraws the screen so every number reads again (December 7, 2026).
+  const hidden = useAmountsHidden();
   const main = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
   useHighlightTarget();
@@ -55,7 +58,7 @@ export function AppShell() {
       {wide ? <SideRail /> : null}
       <main id="main" className="shell__main" tabIndex={-1} ref={main}>
         <OfflineBanner />
-        <CrashScreen key={pathname}>
+        <CrashScreen key={`${pathname}${hidden ? ":hidden" : ""}`}>
           <Outlet />
         </CrashScreen>
       </main>

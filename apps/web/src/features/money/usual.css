@@ -1,0 +1,52 @@
+/* A merchant's or category's months with the usual (December 7, 2026). */
+.usual-bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 96px;
+  margin: 12px 0 4px;
+}
+.usual-bars__col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.usual-bars__bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--c-line);
+}
+.usual-bars__bar--now {
+  background: var(--c-a1);
+}
+.usual-bars__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--c-ink);
+  pointer-events: none;
+}
+.usual-bars__axis {
+  display: flex;
+  gap: 4px;
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+}
+.usual-bars__axis span {
+  flex: 1;
+  text-align: center;
+}
+.usual-bars__key {
+  margin: 8px 0 0;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.usual-bars__dash {
+  display: inline-block;
+  width: 18px;
+  vertical-align: middle;
+  border-top: 2px dashed var(--c-ink);
+}

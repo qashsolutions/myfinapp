@@ -26,6 +26,11 @@ export interface SearchEntry {
   needs?: "bank_links" | "backup" | "household" | "groups_create";
   /** Only in a browser tab (installing is done once installed). */
   browserOnly?: boolean;
+  /**
+   * Done right from search (December 7, 2026): `toggle_amounts` flips Hide amounts and stays put;
+   * `refresh_banks` opens the path and pulls from the linked banks there.
+   */
+  run?: "toggle_amounts" | "refresh_banks";
 }
 
 const PLACES: SearchEntry[] = [
@@ -448,6 +453,28 @@ const PLACES: SearchEntry[] = [
     path: "/splits/add",
     words: "split add bill paid dinner share expense",
     kind: "action",
+  },
+  {
+    id: "toggle-amounts",
+    label: "Hide or show amounts",
+    section: "Do it now",
+    line: "Every number reads $••• until you switch it back",
+    path: "/me/look",
+    target: "set-hide-amounts",
+    words: "hide show amounts numbers balances privacy demo mode share screen show someone blur",
+    kind: "action",
+    run: "toggle_amounts",
+  },
+  {
+    id: "refresh-banks",
+    label: "Refresh linked banks",
+    section: "Do it now",
+    line: "Pull the newest from your banks and cards",
+    path: "/money",
+    words: "refresh sync update pull banks cards accounts linked plaid now latest",
+    kind: "action",
+    needs: "bank_links",
+    run: "refresh_banks",
   },
   {
     id: "link-device",

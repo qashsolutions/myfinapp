@@ -115,6 +115,7 @@ export function RangeMoney({
       </Card>
       <h2 className="range-h">Where it went</h2>
       <CategoryBreakdown
+        linked
         totals={series}
         categories={categories}
         averages={averages}
