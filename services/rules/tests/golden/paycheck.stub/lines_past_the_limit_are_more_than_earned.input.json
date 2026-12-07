@@ -1,0 +1,15 @@
+{
+  "gross_cents": 9007199254740991,
+  "lines": [
+    {
+      "label": "A",
+      "group": "taxes",
+      "cents": 9007199254740991
+    },
+    {
+      "label": "B",
+      "group": "taxes",
+      "cents": 9007199254740991
+    }
+  ]
+}

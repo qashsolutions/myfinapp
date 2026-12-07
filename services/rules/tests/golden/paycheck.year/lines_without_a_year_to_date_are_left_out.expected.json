@@ -1,0 +1,24 @@
+{
+  "year": 2026,
+  "count": 0,
+  "take_home_cents": 0,
+  "from_stub": {
+    "pay_date": "2026-06-01",
+    "gross_cents": 100000,
+    "net_cents": 80000,
+    "groups": [
+      {
+        "group": "take_home",
+        "cents": 80000,
+        "bps": 8000
+      },
+      {
+        "group": "taxes",
+        "cents": 15000,
+        "bps": 1500
+      }
+    ]
+  },
+  "extra": null,
+  "raise": null
+}

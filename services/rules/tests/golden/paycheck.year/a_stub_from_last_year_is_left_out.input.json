@@ -1,0 +1,57 @@
+{
+  "as_of": "2027-01-05",
+  "paychecks": [
+    {
+      "date": "2026-12-18",
+      "amount_cents": 214000
+    },
+    {
+      "date": "2027-01-01",
+      "amount_cents": 214000
+    }
+  ],
+  "stub": {
+    "pay_date": "2026-12-18",
+    "ytd_gross_cents": 6900000,
+    "ytd_net_cents": 4922000,
+    "lines": [
+      {
+        "group": "taxes",
+        "ytd_cents": 511750
+      },
+      {
+        "group": "taxes",
+        "ytd_cents": 248400
+      },
+      {
+        "group": "taxes",
+        "ytd_cents": 427800
+      },
+      {
+        "group": "taxes",
+        "ytd_cents": 100050
+      },
+      {
+        "group": "retirement",
+        "ytd_cents": 414000
+      },
+      {
+        "group": "health",
+        "ytd_cents": 220800
+      },
+      {
+        "group": "health",
+        "ytd_cents": 55200
+      }
+    ]
+  },
+  "interval": "semimonthly",
+  "next_payday": "2027-01-15",
+  "config": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 8
+  }
+}

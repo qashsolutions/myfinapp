@@ -5,7 +5,9 @@ import { Word } from "../../app/layout/Word.tsx";
 import { formatCents, todayIso } from "../../lib/format.ts";
 import { PaycheckBars } from "./PaycheckBars.tsx";
 import { nextLine, paycheckAmount, paycheckLine } from "./paycheckLines.ts";
+import { AskCard } from "./StubCards.tsx";
 import { paycheckWord, usePaycheck } from "./usePaycheck.ts";
+import { useStubView } from "./useStubView.ts";
 
 /**
  * Home's Paycheck card (owner, December 7, 2026): found in the bank with no setup. The word,
@@ -14,14 +16,17 @@ import { paycheckWord, usePaycheck } from "./usePaycheck.ts";
  */
 export function PaycheckHomeCard() {
   const p = usePaycheck(todayIso());
+  const view = useStubView(p);
   if (!p) return null;
+  // A changed paycheck asks right here (the design): add the new stub, or it's fine.
+  if (view?.ask) return <AskCard p={p} home />;
   const amount = paycheckAmount(p);
   const next = nextLine(p);
   return (
     <Link to="/paycheck" className="card-link" aria-label="Paycheck, open it">
       <Card as="section" aria-labelledby="home-paycheck">
         <p className="sk-card__eyebrow" id="home-paycheck">
-          Paycheck
+          Paycheck{p.source === "bank" ? " · found in your bank" : ""}
         </p>
         <Word>{paycheckWord(p)}</Word>
         {amount !== null ? (
@@ -33,7 +38,12 @@ export function PaycheckHomeCard() {
           </p>
         ) : null}
         <p>{paycheckLine(p)}</p>
-        {p.summary ? <PaycheckBars rows={p.summary.recent} /> : null}
+        {p.summary && p.summary.recent.length > 1 ? (
+          <>
+            <PaycheckBars rows={p.summary.recent} />
+            <p className="pc-caption">Last {p.summary.recent.length} paychecks</p>
+          </>
+        ) : null}
         {next ? <p className="pc-line">{next}</p> : null}
       </Card>
     </Link>

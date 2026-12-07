@@ -1,0 +1,37 @@
+{
+  "year": 2026,
+  "count": 3,
+  "take_home_cents": 642000,
+  "from_stub": {
+    "pay_date": "2026-12-05",
+    "gross_cents": 6900000,
+    "net_cents": 4922000,
+    "groups": [
+      {
+        "group": "take_home",
+        "cents": 4922000,
+        "bps": 7133
+      },
+      {
+        "group": "taxes",
+        "cents": 1288000,
+        "bps": 1867
+      },
+      {
+        "group": "retirement",
+        "cents": 414000,
+        "bps": 600
+      },
+      {
+        "group": "health",
+        "cents": 276000,
+        "bps": 400
+      }
+    ]
+  },
+  "extra": {
+    "month": "2027-01",
+    "paydays": 3
+  },
+  "raise": null
+}

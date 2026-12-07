@@ -1,7 +1,7 @@
 import { addDays, iso, parseDate } from "@stackd/rules/dates";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type Entry,
   openDb,
@@ -12,6 +12,13 @@ import {
 import { todayIso } from "../../src/lib/format.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
+
+// jsdom has no pdf.js: the reader itself is tested on real PDFs in paystub-reader.test.ts.
+const readPdf = vi.hoisted(() => vi.fn());
+vi.mock("../../src/importers/paystub.ts", async (actual) => ({
+  ...(await actual<typeof import("../../src/importers/paystub.ts")>()),
+  readPayStubPdf: readPdf,
+}));
 
 /**
  * Paycheck P.2 (owner, December 7, 2026): type the stub once, take-home checked against the
@@ -113,8 +120,10 @@ describe("Paycheck: the pay stub", () => {
 
     const where = await screen.findByRole("group", { name: "Where it went" });
     expect(where).toHaveTextContent("71% reached you");
-    expect(where).toHaveTextContent("$3,000 earned → $2,140 take-home.");
-    expect(where).toHaveTextContent("Taxes$560.00");
+    expect(where).toHaveTextContent("$3,000 earned → $2,140 in your bank.");
+    expect(where).toHaveTextContent(
+      "TaxesFederal tax $222.50 · State tax $108 · Social Security $186 · Medicare $43.50$560.00",
+    );
     expect(where).toHaveTextContent(/Same as your .* stub\./);
     const [saved] = await db.pay_stubs.toArray();
     expect(saved?.net_cents).toBe(214000);
@@ -163,7 +172,7 @@ describe("Paycheck: the pay stub", () => {
 
     const moved = await screen.findByRole("group", { name: "What changed" });
     expect(moved).toHaveTextContent("Health up $46");
-    expect(moved).toHaveTextContent("That's $1,196 a year.");
+    expect(moved).toHaveTextContent("That's $1,196 a year. Everything else is the same.");
     expect(screen.queryByRole("group", { name: "Your paycheck changed" })).toBeNull();
   });
 
@@ -180,5 +189,73 @@ describe("Paycheck: the pay stub", () => {
         frequency: "biweekly",
       }),
     );
+  });
+
+  it("a stub PDF fills the form to check; saved as read, with the year to date", async () => {
+    await db.entries.bulkAdd([58, 44, 30, 16, 2].map((d) => pay(d, 214000)));
+    readPdf.mockResolvedValue({
+      pay_date: ago(2),
+      gross_cents: 300000,
+      net_cents: 214000,
+      ytd_gross_cents: 6900000,
+      ytd_net_cents: 4922000,
+      lines: DESIGN.map((l) => ({ ...l, ytd_cents: l.cents * 23 })),
+    });
+    const user = userEvent.setup();
+    renderApp("/paycheck");
+    const start = await screen.findByRole("group", { name: "Where the rest went" });
+    const file = new File([new Uint8Array([37, 80, 68, 70])], "stub.pdf", {
+      type: "application/pdf",
+    });
+    await user.upload(within(start).getByLabelText(/Add your pay stub/), file);
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Read from your stub.");
+    expect(screen.getByLabelText(/^Dental/)).toHaveValue("24.00");
+    const home = screen.getByRole("group", { name: "Take-home" });
+    await waitFor(() => expect(home).toHaveTextContent(/✓ Matches/));
+    await user.click(screen.getByRole("button", { name: "Save my paycheck" }));
+    await screen.findByRole("group", { name: "Where it went" });
+    const [saved] = await db.pay_stubs.toArray();
+    expect(saved).toMatchObject({ source: "pdf", ytd_gross_cents: 6900000, pay_date: ago(2) });
+    expect(saved?.lines[0]).toMatchObject({ label: "Federal tax", ytd_cents: 22250 * 23 });
+  });
+
+  it("a PDF that isn't a stub says so and leaves typing open", async () => {
+    await db.entries.bulkAdd([58, 44, 30, 16, 2].map((d) => pay(d, 214000)));
+    readPdf.mockResolvedValue(null);
+    const user = userEvent.setup();
+    renderApp("/paycheck/stub");
+    const file = new File([new Uint8Array([37, 80, 68, 70])], "x.pdf", { type: "application/pdf" });
+    await user.upload(await screen.findByLabelText(/Read it from a PDF/), file);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read this stub.");
+    expect(screen.getByLabelText("Earned, before anything comes out")).toHaveValue("");
+  });
+
+  it("a reader that fails to load is tried once more; a file pdf.js refuses is said plainly", async () => {
+    await db.entries.bulkAdd([58, 44, 30, 16, 2].map((d) => pay(d, 214000)));
+    readPdf
+      .mockReset()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch dynamically imported module"))
+      .mockResolvedValueOnce({
+        pay_date: ago(2),
+        gross_cents: 300000,
+        net_cents: 214000,
+        ytd_gross_cents: null,
+        ytd_net_cents: null,
+        lines: DESIGN.map((l) => ({ ...l, ytd_cents: null })),
+      });
+    const user = userEvent.setup();
+    renderApp("/paycheck/stub");
+    const pdf = () =>
+      new File([new Uint8Array([37, 80, 68, 70])], "s.pdf", { type: "application/pdf" });
+    await user.upload(await screen.findByLabelText(/Read it from a PDF/), pdf());
+    expect(await screen.findByRole("status")).toHaveTextContent("Read from your stub.");
+    expect(readPdf).toHaveBeenCalledTimes(2);
+
+    readPdf.mockReset().mockRejectedValue(new Error("Invalid PDF structure"));
+    renderApp("/paycheck/stub");
+    await user.upload(await screen.findByLabelText(/Read it from a PDF/), pdf());
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't open this file.");
+    expect(readPdf).toHaveBeenCalledTimes(1);
   });
 });

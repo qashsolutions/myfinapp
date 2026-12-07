@@ -1,0 +1,29 @@
+{
+  "before_gross_cents": 1000,
+  "before_lines": [
+    {
+      "label": "Tax",
+      "group": "taxes",
+      "cents": 9007199254740991
+    },
+    {
+      "label": "Tax",
+      "group": "taxes",
+      "cents": 9007199254740991
+    }
+  ],
+  "after_gross_cents": 1000,
+  "after_lines": [
+    {
+      "label": "Tax",
+      "group": "taxes",
+      "cents": 9007199254740991
+    },
+    {
+      "label": "Tax",
+      "group": "taxes",
+      "cents": 9007199254740990
+    }
+  ],
+  "interval": "monthly"
+}

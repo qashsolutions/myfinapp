@@ -1,22 +1,32 @@
 import "./paycheck.css";
 import { Button, Card } from "@stackd/ui";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import { formatCents, formatDate, todayIso } from "../../lib/format.ts";
+import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
+import { grossFrom } from "./grossOf.ts";
 import { PaycheckBars } from "./PaycheckBars.tsx";
 import { keyed, nextLine, paycheckAmount, paycheckLine } from "./paycheckLines.ts";
 import { AskCard, BreakdownCard, MovedCard, StartStubCard } from "./StubCards.tsx";
-import { paycheckWord, usePaycheck } from "./usePaycheck.ts";
+import { paycheckWord, usePaychecks } from "./usePaycheck.ts";
 import { useStubView } from "./useStubView.ts";
+import { useYear } from "./useYear.ts";
+import { WorthKnowing, YearCard } from "./YearCards.tsx";
 
 /**
  * Paycheck (owner, December 7, 2026; spec "Paycheck"): what landed, the next payday, and every
  * paycheck found in the bank, newest first. Read from the entries on this device only.
  */
 export function PaycheckScreen() {
-  const p = usePaycheck(todayIso());
+  const today = todayIso();
+  const all = usePaychecks(today);
+  const [picked, setPicked] = useState<string | null>(null);
+  const p =
+    all === undefined ? undefined : (all.find((x) => x.employer_key === picked) ?? all[0] ?? null);
   const view = useStubView(p);
+  const year = useYear(p, view ? view.latest : undefined, today);
   const navigate = useNavigate();
   return (
     <>
@@ -31,6 +41,14 @@ export function PaycheckScreen() {
           </Card>
         ) : (
           <>
+            {all && all.length > 1 ? (
+              <ChoiceChips
+                name="paycheck-employer"
+                options={all.map((x) => [x.employer_key, x.employer ?? "Your pay"])}
+                value={p.employer_key}
+                onPick={setPicked}
+              />
+            ) : null}
             <Card as="div" role="group" aria-label="Your paycheck">
               <Word>{paycheckWord(p)}</Word>
               {paycheckAmount(p) !== null ? (
@@ -48,12 +66,22 @@ export function PaycheckScreen() {
               ) : null}
             </Card>
             {view?.ask ? <AskCard p={p} /> : null}
-            {view ? view.latest ? <BreakdownCard p={p} view={view} /> : <StartStubCard /> : null}
+            {view ? (
+              view.latest ? (
+                <BreakdownCard p={p} view={view} />
+              ) : (
+                <StartStubCard employer={p.employer_key} />
+              )
+            ) : null}
             {view ? <MovedCard view={view} /> : null}
             {p.summary && p.summary.recent.length > 0 ? (
               <Card as="div" role="group" aria-label="Every paycheck">
                 <p className="sk-card__eyebrow">Every paycheck</p>
-                <PaycheckBars rows={p.summary.recent} tall />
+                <PaycheckBars
+                  rows={p.summary.recent}
+                  tall
+                  grossOf={view ? grossFrom(view.stubs) : undefined}
+                />
                 {p.summary.usual_cents !== null ? (
                   <p className="pc-line">Usual: {formatCents(p.summary.usual_cents)}</p>
                 ) : null}
@@ -69,6 +97,8 @@ export function PaycheckScreen() {
                 </ul>
               </Card>
             ) : null}
+            {year ? <YearCard year={year} /> : null}
+            {year ? <WorthKnowing year={year} /> : null}
           </>
         )}
       </div>

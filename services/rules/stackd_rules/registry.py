@@ -357,6 +357,17 @@ def _paycheck_compare(
     )
 
 
+def _paycheck_year(
+    as_of: str,
+    paychecks: list,
+    stub: dict | None,
+    interval: str,
+    next_payday: str | None,
+    config: dict,
+) -> dict:
+    return paycheck.year(as_of, paychecks, stub, interval, next_payday, config)
+
+
 def _credit_carried(as_of: str, statement_date: str | None, owed_cents: int, entries: list) -> dict:
     return credit.carried(as_of, statement_date, owed_cents, entries)
 
@@ -692,6 +703,7 @@ _BARE: dict[str, Rule] = {
     "paycheck.summary": _paycheck_summary,
     "paycheck.stub": _paycheck_stub,
     "paycheck.compare": _paycheck_compare,
+    "paycheck.year": _paycheck_year,
     "credit.month_interest": _credit_month_interest,
     "credit.pay_in_full": _credit_pay_in_full,
     "credit.card_trend": _credit_card_trend,

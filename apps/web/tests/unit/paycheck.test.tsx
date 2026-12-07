@@ -58,6 +58,8 @@ describe("Paycheck", () => {
     expect(home).toHaveTextContent("$2,140.00");
     expect(home).toHaveTextContent("Acme Corp Payroll · paid every 2 weeks");
     expect(home).toHaveTextContent(/Next payday/);
+    expect(home).toHaveTextContent("Paycheck · found in your bank");
+    expect(home).toHaveTextContent("Last 5 paychecks");
 
     renderApp("/paycheck");
     const every = await screen.findByRole("group", { name: "Every paycheck" });
@@ -65,12 +67,16 @@ describe("Paycheck", () => {
     expect(every).toHaveTextContent("Usual: $2,140.00");
   });
 
-  it("a smaller paycheck says Changed and by how much", async () => {
+  it("a smaller paycheck asks right on Home: Changed, by how much, the two paychecks", async () => {
     await db.entries.bulkAdd([...[58, 44, 30, 16].map((d) => pay(d, 214000)), pay(2, 209400)]);
     renderApp("/");
-    const home = await card();
-    expect(await within(home).findByText("Changed")).toBeTruthy();
-    expect(home).toHaveTextContent("Down $46 from your usual $2,140.");
+    const ask = await screen.findByRole("group", { name: "Your paycheck changed" });
+    expect(within(ask).getByText("Changed")).toBeTruthy();
+    expect(ask).toHaveTextContent("−$46");
+    expect(ask).toHaveTextContent("This paycheck was $2,094, not $2,140.");
+    expect(within(ask).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(ask).getByRole("button", { name: "Add new stub" })).toBeTruthy();
+    expect(within(ask).getByRole("button", { name: "It's fine" })).toBeTruthy();
   });
 
   it("a payday more than 3 days past with nothing in says Missed", async () => {

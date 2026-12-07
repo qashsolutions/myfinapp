@@ -1204,6 +1204,21 @@ written against both.
     else unknown); an answer that isn't an object is 502 `provider_error`. A rate or date the
     bank didn't send properly is asked of the person, never guessed. Transactions, balances,
     the shared accounts and Link's results read the same way.
+136. **A pay stub gives numbers and line names, nothing about the person** (December 7, 2026;
+    found by `paystub-reader.test.ts`: "Employee 123-45-6789 1,000.00" under Deductions kept
+    "Employee 123-45-" as a line name). `importers/paystub.ts` keeps only the pay date, gross,
+    net and each line's name and amounts; a line with a Social Security number's shape anywhere,
+    or 5 or more digits before its amount, or naming an account, number, id, rate or hours, is
+    skipped whole; the file is never kept or sent, and nothing of a stub is in any request.
+    `paystub-reader.test.ts` · `e2e/paycheck.spec.ts`
+137. **Both engines agree at the limits, sums included** (December 7, 2026; found by the
+    paycheck goldens at 2^53: the TS port added amounts as floats, so two paychecks near the
+    limit were too_large on the device and fine in Python). Any sum or product of cents in the
+    port that Python computes exactly is BigInt (`roundDiv` of a BigInt, `mul`), and a figure
+    past 2^53 − 1 is too_large in both through the output check.
+    `paycheck.summary/the_two_largest_paychecks_average_exactly` ·
+    `paycheck.stub/lines_past_the_limit_are_more_than_earned` ·
+    `paycheck.compare/repeated_lines_past_the_limit_are_too_large`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

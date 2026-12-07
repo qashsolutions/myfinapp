@@ -1,0 +1,11 @@
+{
+  "year": 2026,
+  "count": 5,
+  "take_home_cents": 1036500,
+  "from_stub": null,
+  "extra": null,
+  "raise": {
+    "since": "2026-03-15",
+    "change_cents": 12000
+  }
+}
