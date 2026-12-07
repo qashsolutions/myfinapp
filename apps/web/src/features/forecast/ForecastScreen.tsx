@@ -16,10 +16,11 @@ import { SafeToSpendLine } from "../insights/SafeToSpendLine.tsx";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
 import { balanceSourceText } from "../linking/anchorText.ts";
 import { ForecastChart } from "./ForecastChart.tsx";
+import { intervalText } from "./intervals.ts";
 import { PayFirst } from "./PayFirst.tsx";
 import { PlannedCard } from "./PlannedCard.tsx";
 import { type ForecastView, setBalance, setBuffer, useForecast } from "./useForecast.ts";
-import { INTERVAL_LABELS, useRecurringSuggestions } from "./useRecurring.ts";
+import { useRecurringSuggestions } from "./useRecurring.ts";
 import { WhatIf, type WhatIfInput } from "./WhatIf.tsx";
 
 /** The screen's cards in their default order; each person arranges their own (October 25, 2026). */
@@ -88,9 +89,7 @@ function byMonth(items: UpcomingItem[]): Array<[string, UpcomingItem[]]> {
 
 function kindLine(item: UpcomingItem, view: ForecastView): string {
   const s = view.series.get(item.series_id);
-  const interval = s
-    ? (INTERVAL_LABELS[s.interval as keyof typeof INTERVAL_LABELS] ?? s.interval)
-    : "";
+  const interval = s ? intervalText(s.interval) : "";
   const what = item.kind === "income" ? "Income" : "Bill";
   if (s?.source === "planned") return "Planned · set aside ahead";
   if (s?.source === "pay") return `${what} · ${interval.toLowerCase()} · from your pay settings`;

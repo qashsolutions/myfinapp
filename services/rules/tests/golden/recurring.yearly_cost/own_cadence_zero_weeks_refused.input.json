@@ -1,0 +1,10 @@
+{
+  "series": [
+    {
+      "id": "x",
+      "label": "x",
+      "interval": "weeks:0",
+      "expected_cents": 100
+    }
+  ]
+}

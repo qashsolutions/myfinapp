@@ -13,6 +13,7 @@ import {
   markAsRegular,
   type Suggestion,
   suggestionInterval,
+  suggestionKey,
 } from "../forecast/useRecurring.ts";
 
 /**
@@ -27,7 +28,7 @@ import {
 export function FoundBills({ suggestions }: { suggestions: Suggestion[] }) {
   const { db } = useDb();
   const bills = suggestions.filter((s) => s.kind === "bill");
-  const keyOf = (s: Suggestion) => `${s.payee}:${s.kind}`;
+  const keyOf = (s: Suggestion) => suggestionKey(s);
   const [monthly, setMonthly] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
@@ -61,7 +62,14 @@ export function FoundBills({ suggestions }: { suggestions: Suggestion[] }) {
             interval: "monthly",
             expected_cents: s.expected_cents,
           }))
-        : [{ id: s.payee, label: s.label, interval: s.interval, expected_cents: s.expected_cents }],
+        : [
+            {
+              id: suggestionKey(s),
+              label: s.label,
+              interval: s.interval,
+              expected_cents: s.expected_cents,
+            },
+          ],
     );
     if (series.length === 0) {
       setMonthly(null);

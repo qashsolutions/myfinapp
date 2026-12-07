@@ -113,7 +113,7 @@ def _series(raw: object) -> dict:
         raise RuleError("invalid_series")
     if raw.get("kind") not in ("bill", "income"):
         raise RuleError("invalid_series")
-    if raw.get("interval") not in recurring.INTERVALS:
+    if not recurring.is_interval(raw.get("interval")):
         raise RuleError("invalid_interval")
     cents = _int(raw.get("expected_cents"))
     if cents < 0:
@@ -123,7 +123,7 @@ def _series(raw: object) -> dict:
     keep = raw.get("day")
     if keep is not None:
         keep = _int(keep, "invalid_series")
-        if not 1 <= keep <= 31 or raw["interval"] in ("weekly", "biweekly"):
+        if not 1 <= keep <= 31 or not recurring.month_based(raw["interval"]):
             raise RuleError("invalid_series")
     return {
         "id": series_id,

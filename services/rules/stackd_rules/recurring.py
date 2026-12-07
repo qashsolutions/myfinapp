@@ -34,6 +34,43 @@ GAPS = {
 MIN_RUN = {"weekly": 3, "biweekly": 3, "monthly": 3, "quarterly": 2, "yearly": 2}
 DIRECTIONS = ("in", "out")
 
+# The person's own cadence (December 7, 2026, after Monarch's new Recurring): "weeks:N" every N
+# weeks (1-52) or "months:N" every N months (1-24). Set by the person, never detected.
+CUSTOM_UNITS = {"weeks": 52, "months": 24}
+
+
+def custom_interval(interval: object) -> tuple[str, int] | None:
+    """("weeks", 7) for "weeks:7"; None for anything that is not a valid own cadence."""
+    if not isinstance(interval, str) or interval.count(":") != 1:
+        return None
+    unit, n = interval.split(":")
+    if unit not in CUSTOM_UNITS or not n or len(n) > 2 or any(c not in "0123456789" for c in n):
+        return None
+    if n[0] == "0" or not 1 <= int(n) <= CUSTOM_UNITS[unit]:
+        return None
+    return unit, int(n)
+
+
+def is_interval(interval: object) -> bool:
+    return interval in INTERVALS or custom_interval(interval) is not None
+
+
+def far_apart(interval: str) -> bool:
+    """Quarterly and yearly, and the person's own every 3 months or more (as far apart as
+    quarterly): lumpy bills and renewals to warn about."""
+    if interval in ("quarterly", "yearly"):
+        return True
+    own = custom_interval(interval)
+    return own is not None and own[0] == "months" and own[1] >= 3
+
+
+def month_based(interval: str) -> bool:
+    """A cadence that keeps a day of the month."""
+    if interval in ("monthly", "quarterly", "yearly"):
+        return True
+    own = custom_interval(interval)
+    return own is not None and own[0] == "months"
+
 
 def _entry(raw: object) -> dict:
     if not isinstance(raw, dict):
@@ -79,7 +116,7 @@ def step_keeping_day(day: date, interval: str, keep: int | None) -> date:
     it has one, so stepping from a short month never drifts it earlier (forecast.upcoming's
     `day`, subscription_check's renewals)."""
     day = step(day, interval)
-    if keep is not None and interval in ("monthly", "quarterly", "yearly"):
+    if keep is not None and month_based(interval):
         day = day.replace(day=min(keep, dates.days_in_month(day)))
     return day
 
@@ -95,6 +132,10 @@ def step(day: date, interval: str) -> date:
         return dates.add_months(day, 3)
     if interval == "yearly":
         return dates.add_months(day, 12)
+    own = custom_interval(interval)
+    if own is not None:
+        unit, n = own
+        return day + timedelta(days=7 * n) if unit == "weeks" else dates.add_months(day, n)
     raise RuleError("invalid_interval")
 
 
@@ -241,6 +282,56 @@ def _current_price(run: list[dict], min_run: int) -> int | None:
     return price if len(stretch) >= max(3, min_run) else None
 
 
+def price_bands(items: list[dict]) -> list[list[dict]]:
+    """A payee's charges split by price (December 7, 2026: two plans from one merchant): in
+    price order, a charge joins the band whose first price it is within 10% of, else starts a
+    new one; each band back in date order. The 10% is the run rule's own."""
+    bands: list[list[dict]] = []
+    for e in sorted(items, key=lambda e: (e["cents"], e["date"], e["id"] or "")):
+        if bands and within_ten_percent(e["cents"], bands[-1][0]["cents"]):
+            bands[-1].append(e)
+        else:
+            bands.append([e])
+    return [sorted(b, key=lambda e: (e["date"], e["cents"], e["id"] or "")) for b in bands]
+
+
+def _run_series(payee: str, direction: str, items: list[dict], today: date) -> dict | None:
+    """The one run at a standard interval in date-ordered charges, or None."""
+    last_gap = (items[-1]["date"] - items[-2]["date"]).days
+    interval = interval_of(last_gap)
+    if interval is None:
+        return None
+    lo, hi = GAPS[interval]
+    start = len(items) - 2
+    while start > 0 and lo <= (items[start]["date"] - items[start - 1]["date"]).days <= hi:
+        start -= 1
+    run = items[start:]
+    if len(run) < MIN_RUN[interval]:
+        return None
+    last = run[-1]["date"]
+    if _stopped(last, today, hi):
+        return None
+    current = _current_price(run, MIN_RUN[interval])
+    if current is None:
+        return None
+    # A month-based bill keeps its usual day (October 29, 2026, invariant 49): rent on the
+    # 30th, 31st and 31st is due on the last day, so February's 28th never drifts it.
+    keep = usual_day(run) if interval in ("monthly", "quarterly", "yearly") else None
+    return {
+        "payee": payee,
+        "kind": "income" if direction == "in" else "bill",
+        "direction": direction,
+        "expected_cents": current,
+        "interval": interval,
+        "day": keep,
+        "days": None,
+        "last_date": last.isoformat(),
+        "next_date": step_keeping_day(last, interval, keep).isoformat(),
+        "occurrences": len(run),
+        "entry_ids": [e["id"] for e in run if e["id"] is not None],
+    }
+
+
 def detect(entries_in: list, as_of: str) -> dict:
     today = dates.parse_date(as_of)
     rows = [e for e in entries(entries_in) if not e["is_transfer"] and e["date"] <= today]
@@ -275,47 +366,52 @@ def detect(entries_in: list, as_of: str) -> dict:
                     }
                 )
                 continue
-        last_gap = (items[-1]["date"] - items[-2]["date"]).days
-        interval = interval_of(last_gap)
-        if interval is None:
+        one = _run_series(payee, direction, items, today)
+        if one is not None:
+            series.append(one)
             continue
-        lo, hi = GAPS[interval]
-        start = len(items) - 2
-        while start > 0 and lo <= (items[start]["date"] - items[start - 1]["date"]).days <= hi:
-            start -= 1
-        run = items[start:]
-        if len(run) < MIN_RUN[interval]:
-            continue
-        last = run[-1]["date"]
-        if _stopped(last, today, hi):
-            continue
-        current = _current_price(run, MIN_RUN[interval])
-        if current is None:
-            continue
-        expected = current
-        # A month-based bill keeps its usual day (October 29, 2026, invariant 49): rent on the
-        # 30th, 31st and 31st is due on the last day, so February's 28th never drifts it.
-        keep = usual_day(run) if interval in ("monthly", "quarterly", "yearly") else None
-        series.append(
-            {
-                "payee": payee,
-                "kind": "income" if direction == "in" else "bill",
-                "direction": direction,
-                "expected_cents": expected,
-                "interval": interval,
-                "day": keep,
-                "days": None,
-                "last_date": last.isoformat(),
-                "next_date": step_keeping_day(last, interval, keep).isoformat(),
-                "occurrences": len(run),
-                "entry_ids": [e["id"] for e in run if e["id"] is not None],
-            }
-        )
+        # Nothing as one run: two or more plans from one merchant, each its own price
+        # (December 7, 2026). Each band is judged like a payee of its own. Two or more bands
+        # that are runs at once are plans of their own, each marked `price_band` so the device
+        # tells them apart by price; one band alone is a plan only on three charges or more.
+        found = [
+            run
+            for band in price_bands(items)
+            if len(band) >= 2
+            for run in [_run_series(payee, direction, band, today)]
+            if run is not None
+        ]
+        if len(found) >= 2:
+            for run in found:
+                run["price_band"] = True
+                series.append(run)
+        elif found and found[0]["occurrences"] >= max(3, MIN_RUN[found[0]["interval"]]):
+            # One plan with a one-off at another price between its charges: the plan stands,
+            # on three charges at least, as a new price does (two look-alikes are not a bill).
+            series.append(found[0])
     return {"series": series}
 
 
 PER_YEAR = {"weekly": 52, "biweekly": 26, "monthly": 12, "quarterly": 4, "yearly": 1}
 MAX_SAFE_CENTS = 2**53 - 1  # past this the TypeScript port cannot count exactly
+
+
+def per_year_cents(cents: int, interval: object) -> int:
+    """What a charge costs a year: × PER_YEAR, or for the person's own cadence every N weeks
+    52 ÷ N and every N months 12 ÷ N times a year, half-even. Past 2^53 − 1: invalid_amount."""
+    if isinstance(interval, str) and interval in PER_YEAR:
+        yearly = cents * PER_YEAR[interval]
+    else:
+        own = custom_interval(interval)
+        if own is None:
+            raise RuleError("invalid_interval")
+        unit, n = own
+        if cents * 52 > MAX_SAFE_CENTS:
+            raise RuleError("invalid_amount")
+        yearly = money.round_div(cents * (52 if unit == "weeks" else 12), n)
+    if yearly > MAX_SAFE_CENTS:
+        raise RuleError("invalid_amount")
+    return yearly
 
 
 def yearly_cost(series_in: object) -> dict:
@@ -336,14 +432,12 @@ def yearly_cost(series_in: object) -> dict:
         if not isinstance(sid, str) or not isinstance(label, str):
             raise RuleError("invalid_series")
         interval = raw.get("interval")
-        if not isinstance(interval, str) or interval not in PER_YEAR:
+        if not is_interval(interval):
             raise RuleError("invalid_interval")
         cents = _int(raw.get("expected_cents"), "invalid_amount")
         if cents < 0:
             raise RuleError("invalid_amount")
-        yearly = cents * PER_YEAR[interval]
-        if yearly > MAX_SAFE_CENTS:
-            raise RuleError("invalid_amount")
+        yearly = per_year_cents(cents, interval)
         items.append(
             {
                 "id": sid,
@@ -534,14 +628,12 @@ def subscription_check(
         if not isinstance(sid, str) or not isinstance(label, str) or not isinstance(payee, str):
             raise RuleError("invalid_series")
         interval = raw.get("interval")
-        if not isinstance(interval, str) or interval not in PER_YEAR:
+        if not is_interval(interval):
             raise RuleError("invalid_interval")
         expected = _int(raw.get("expected_cents"), "invalid_amount")
         if expected < 0:
             raise RuleError("invalid_amount")
-        yearly = expected * PER_YEAR[interval]
-        if yearly > MAX_SAFE_CENTS:
-            raise RuleError("invalid_amount")
+        yearly = per_year_cents(expected, interval)
         next_date = dates.parse_date(raw.get("next_date"))
         checked_raw = raw.get("checked_at")
         checked = None if checked_raw is None else dates.parse_date(checked_raw)
@@ -582,7 +674,7 @@ def subscription_check(
                 "date": charges[up][0].isoformat(),
             }
         renewal = None
-        if interval in ("quarterly", "yearly"):
+        if far_apart(interval):
             due = next_date
             while due < today:
                 due = step_keeping_day(due, interval, next_date.day)

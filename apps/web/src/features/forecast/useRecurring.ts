@@ -29,8 +29,13 @@ import { byLabel, compareText } from "../../lib/order.ts";
 import { tidyName } from "../../lib/tidyName.ts";
 import { bankRows } from "../entries/splits.ts";
 import { ownCardLast4, paysOwnCard } from "../entries/transferRules.ts";
+import { intervalText, monthBased, samePrice, stepOf } from "./intervals.ts";
 
-export const INTERVAL_LABELS: Record<RecurringInterval, string> = {
+/** The fixed cadences, in the order the bill form offers them (own cadences read `intervalText`). */
+export const INTERVAL_LABELS: Record<
+  "weekly" | "biweekly" | "monthly" | "quarterly" | "yearly",
+  string
+> = {
   weekly: "Weekly",
   biweekly: "Every 2 weeks",
   monthly: "Monthly",
@@ -40,7 +45,14 @@ export const INTERVAL_LABELS: Record<RecurringInterval, string> = {
 
 /** A suggestion's how-often, twice a month included (it is confirmed as one series per day). */
 export function suggestionInterval(interval: DetectedSeries["interval"]): string {
-  return interval === "semimonthly" ? "Twice a month" : INTERVAL_LABELS[interval];
+  return intervalText(interval);
+}
+
+/** A suggestion's own key: its merchant and kind, and its price when it is one of several plans. */
+export function suggestionKey(
+  s: Pick<DetectedSeries, "payee" | "kind" | "price_band" | "expected_cents">,
+): string {
+  return `${s.payee}:${s.kind}${s.price_band ? `:${s.expected_cents}` : ""}`;
 }
 
 export interface Suggestion extends DetectedSeries {
@@ -111,7 +123,7 @@ export function useRegularPrefs(): RegularPrefs | undefined {
 }
 
 /** Whether a run can be regular spending at all: money out at a weekly kind of interval. */
-export function canBeRegular(s: Pick<DetectedSeries, "kind" | "interval">): boolean {
+export function canBeRegular(s: { kind: string; interval: string }): boolean {
   return s.kind === "bill" && REGULAR_INTERVALS.has(s.interval);
 }
 
@@ -180,7 +192,7 @@ export async function billToRegular(db: StackdDb, series: RecurringSeries): Prom
 
 /** Home's "Confirm all" takes only bills due monthly or less often (invariant 52). */
 export function inConfirmAll(s: Pick<Suggestion, "kind" | "interval" | "regular">): boolean {
-  return s.kind === "bill" && !s.regular && MONTH_BASED.has(s.interval as RecurringInterval);
+  return s.kind === "bill" && !s.regular && monthBased(s.interval);
 }
 
 export function toRecurringEntry(e: Entry) {
@@ -193,8 +205,6 @@ export function toRecurringEntry(e: Entry) {
     payee: bankText(e), // the bank's text, never the person's rename (invariant 47)
   };
 }
-
-const MONTH_BASED = new Set<RecurringInterval>(["monthly", "quarterly", "yearly"]);
 
 /**
  * A confirmed series as forecast.upcoming takes it, with the day of the month it is due (invariant
@@ -209,7 +219,7 @@ export function seriesInput(s: RecurringSeries): SeriesInput {
     interval: s.interval,
     next_date: s.next_date,
   };
-  if (MONTH_BASED.has(s.interval)) input.day = s.day ?? Number(s.next_date.slice(8, 10));
+  if (monthBased(s.interval)) input.day = s.day ?? Number(s.next_date.slice(8, 10));
   return input;
 }
 
@@ -238,12 +248,24 @@ export function useFoundRuns(
       const detected = await detectRecurring(bankRows(entries).map(toRecurringEntry), asOf);
       // Stored payees may predate the merchant key: compare keys (one merchant, one key).
       const keys = await merchantKeys(known.map((s) => s.payee));
-      const seen = new Set(known.map((s) => `${keys.get(s.payee)}\u0000${s.kind}`));
+      const seen = new Map<string, RecurringSeries[]>();
+      for (const k of known) {
+        const key = `${keys.get(k.payee)}\u0000${k.kind}`;
+        seen.set(key, [...(seen.get(key) ?? []), k]);
+      }
+      // A merchant's plan is known once any row has its merchant; one of two or more plans
+      // (price_band) only once a row is within 10% of its price (December 7, 2026).
+      const isKnown = (s: DetectedSeries) => {
+        const rows = seen.get(`${s.payee}\u0000${s.kind}`) ?? [];
+        return s.price_band
+          ? rows.some((r) => samePrice(s.expected_cents, r.expected_cents))
+          : rows.length > 0;
+      };
       const byId = new Map(entries.map((e) => [e.id, e]));
       const ownCard = await paysOwnCardRows(db, detected, byId);
       const fresh = await Promise.all(
         detected
-          .filter((s) => !seen.has(`${s.payee}\u0000${s.kind}`))
+          .filter((s) => !isKnown(s))
           // Paying your own card is moving money, never a bill (invariant 105).
           .filter((s) => !ownCard.has(s.payee))
           .map(async (s) => {
@@ -270,10 +292,6 @@ export function useFoundRuns(
   return found;
 }
 
-/** Months a month-based run steps; the rest step in days. */
-const STEP_MONTHS: Record<string, number> = { monthly: 1, quarterly: 3, yearly: 12 };
-const STEP_DAYS: Record<string, number> = { weekly: 7, biweekly: 14 };
-
 /**
  * A found run's next date on or after today (November 30, 2026; found linking a real bank:
  * "next ~Oct 10" on November 30). Steps whole periods from the date the rule gave, so a
@@ -295,8 +313,9 @@ export async function rollForward(
     }
     return s.next_date;
   }
-  const months = STEP_MONTHS[s.interval];
-  const days = STEP_DAYS[s.interval];
+  const one = stepOf(s.interval);
+  const months = one && "months" in one ? one.months : undefined;
+  const days = one && "days" in one ? one.days : undefined;
   for (let k = 1; k <= 520; k++) {
     const next = months
       ? await addMonths(s.next_date, months * k)
@@ -369,6 +388,7 @@ async function rowsFor(
     status,
     source: "detected" as const,
     account_id: null,
+    ...(s.price_band ? { price_band: true } : {}),
     created_at: stamp,
     updated_at: stamp,
   };
@@ -428,7 +448,7 @@ export async function addSeries(db: StackdDb, draft: SeriesDraft): Promise<Recur
 
 /** The day of the month a hand-made series is due: its next date's (monthly and longer only). */
 function dayOf(draft: Pick<SeriesDraft, "interval" | "next_date">): number | null {
-  return MONTH_BASED.has(draft.interval) ? Number(draft.next_date.slice(8, 10)) : null;
+  return monthBased(draft.interval) ? Number(draft.next_date.slice(8, 10)) : null;
 }
 
 export async function updateSeries(db: StackdDb, id: string, draft: SeriesDraft): Promise<void> {
@@ -462,7 +482,7 @@ export async function backfillSeriesDays(
   entries: Entry[],
   asOf: string,
 ): Promise<RecurringSeries[]> {
-  const missing = series.filter((s) => MONTH_BASED.has(s.interval) && s.day == null);
+  const missing = series.filter((s) => monthBased(s.interval) && s.day == null);
   if (missing.length === 0) return series;
   const rows = bankRows(entries);
   const keys = await merchantKeys([...rows.map(bankText), ...missing.map((s) => s.payee)]);

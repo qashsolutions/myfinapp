@@ -1,0 +1,24 @@
+{
+  "series": [
+    {
+      "id": "groom",
+      "payee": "Groomer",
+      "kind": "bill",
+      "expected_cents": 6500,
+      "interval": "weeks:7",
+      "next_date": "2026-10-22"
+    },
+    {
+      "id": "water",
+      "payee": "Water",
+      "kind": "bill",
+      "expected_cents": 4500,
+      "interval": "months:2",
+      "next_date": "2026-10-31",
+      "day": 31
+    }
+  ],
+  "entries": [],
+  "as_of": "2026-10-20",
+  "days": 140
+}

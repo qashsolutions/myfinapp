@@ -2,11 +2,13 @@ import "../auth/auth.css";
 import "../entries/entries.css";
 
 import { Button, Sheet } from "@stackd/ui";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { RecurringInterval, RecurringKind, RecurringSeries } from "../../data/db.ts";
 import { parseAmount } from "../../engine/bridge.ts";
 import { todayIso } from "../../lib/format.ts";
+import { parseWholeNumber } from "../../lib/ownValues.ts";
+import { OWN_LIMITS, type OwnUnit, ownCadence, ownInterval } from "../forecast/intervals.ts";
 import {
   addSeries,
   billToRegular,
@@ -34,6 +36,11 @@ export function BillSheet({
   const [amount, setAmount] = useState("");
   const [kind, setKind] = useState<RecurringKind>("bill");
   const [interval, setInterval] = useState<RecurringInterval>("monthly");
+  // Your own cadence (December 7, 2026): every N weeks or months.
+  const [own, setOwn] = useState(false);
+  const [ownN, setOwnN] = useState("");
+  const [ownUnit, setOwnUnit] = useState<OwnUnit>("weeks");
+  const ownBox = useRef<HTMLInputElement>(null);
   const [nextDate, setNextDate] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -44,6 +51,10 @@ export function BillSheet({
     setAmount(series ? (series.expected_cents / 100).toFixed(2) : "");
     setKind(series?.kind ?? "bill");
     setInterval(series?.interval ?? "monthly");
+    const mine = series ? ownCadence(series.interval) : null;
+    setOwn(!!mine);
+    setOwnUnit(mine?.[0] ?? "weeks");
+    setOwnN(mine ? String(mine[1]) : "");
     setNextDate(series?.next_date ?? "");
     setError(null);
     setConfirmRemove(false);
@@ -70,7 +81,17 @@ export function BillSheet({
       setError("Pick the next date, today or later.");
       return;
     }
-    const draft = { label, kind, expected_cents: cents, interval, next_date: nextDate };
+    let every: RecurringInterval = interval;
+    if (own) {
+      const n = parseWholeNumber(ownN, 1, OWN_LIMITS[ownUnit]);
+      if (n === null) {
+        setError(`Every: 1 to ${OWN_LIMITS[ownUnit]} ${ownUnit}.`);
+        ownBox.current?.focus();
+        return;
+      }
+      every = ownInterval(ownUnit, n);
+    }
+    const draft = { label, kind, expected_cents: cents, interval: every, next_date: nextDate };
     if (series) await updateSeries(db, series.id, draft);
     else await addSeries(db, draft);
     onClose();
@@ -114,14 +135,49 @@ export function BillSheet({
         <legend className="auth__label">How often</legend>
         <ChoiceChips
           name={`${ids}-interval`}
-          options={(Object.keys(INTERVAL_LABELS) as RecurringInterval[]).map((k) => [
-            k,
-            INTERVAL_LABELS[k],
-          ])}
-          value={interval}
-          onPick={(v) => setInterval(v as RecurringInterval)}
+          options={[
+            ...(Object.keys(INTERVAL_LABELS) as Array<keyof typeof INTERVAL_LABELS>).map(
+              (k): [string, string] => [k, INTERVAL_LABELS[k]],
+            ),
+            ["own", "Your own"],
+          ]}
+          value={own ? "own" : interval}
+          onPick={(v) => {
+            if (v === "own") setOwn(true);
+            else {
+              setOwn(false);
+              setInterval(v as RecurringInterval);
+            }
+          }}
         />
       </fieldset>
+      {own ? (
+        <div className="bill-own">
+          <label className="auth__field">
+            <span className="auth__label">Every</span>
+            <input
+              ref={ownBox}
+              className="auth__input"
+              inputMode="numeric"
+              placeholder="7"
+              value={ownN}
+              onChange={(e) => {
+                setOwnN(e.target.value);
+                setError(null);
+              }}
+            />
+          </label>
+          <ChoiceChips
+            name={`${ids}-own-unit`}
+            options={[
+              ["weeks", "weeks"],
+              ["months", "months"],
+            ]}
+            value={ownUnit}
+            onPick={(v) => setOwnUnit(v === "months" ? "months" : "weeks")}
+          />
+        </div>
+      ) : null}
       <label className="auth__field">
         <span className="auth__label">Next date</span>
         <input

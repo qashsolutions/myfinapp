@@ -1,0 +1,16 @@
+{
+  "series": [
+    {
+      "id": "w",
+      "label": "Groomer",
+      "interval": "months:2",
+      "expected_cents": 6000
+    },
+    {
+      "id": "g",
+      "label": "Dog walk",
+      "interval": "weeks:7",
+      "expected_cents": 4900
+    }
+  ]
+}

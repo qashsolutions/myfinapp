@@ -13,6 +13,7 @@ import {
   dismissSuggestion,
   inConfirmAll,
   suggestionInterval,
+  suggestionKey,
   useRecurringSuggestions,
 } from "../forecast/useRecurring.ts";
 
@@ -114,7 +115,7 @@ export function FoundCard({ asOf }: { asOf: string }) {
       {bills.length > 0 ? (
         <ul className="found__list" aria-label="Regular bills found">
           {bills.slice(0, 4).map((s) => (
-            <li key={s.payee} className="found__item">
+            <li key={suggestionKey(s)} className="found__item">
               <span className="found__name">{s.label}</span>
               <span className="found__meta">
                 {formatCents(s.expected_cents)} · {suggestionInterval(s.interval)} · next{" "}

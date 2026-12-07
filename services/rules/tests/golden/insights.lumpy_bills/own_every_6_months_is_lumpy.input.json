@@ -1,0 +1,23 @@
+{
+  "as_of": "2026-10-11",
+  "months": 12,
+  "thresholds": {
+    "lumpy_month_cents": 30000
+  },
+  "series": [
+    {
+      "payee": "Pest Control",
+      "kind": "bill",
+      "expected_cents": 12000,
+      "interval": "months:6",
+      "next_date": "2026-11-05"
+    },
+    {
+      "payee": "Window Wash",
+      "kind": "bill",
+      "expected_cents": 9000,
+      "interval": "months:2",
+      "next_date": "2026-10-20"
+    }
+  ]
+}
