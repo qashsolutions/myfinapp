@@ -56,7 +56,7 @@ test("@phone paycheck: found, a stub PDF read, the breakdown, a newer stub, noth
     mimeType: "application/pdf",
     buffer: Buffer.from("this is not a pdf at all"),
   });
-  await expect(start.getByRole("alert")).toContainText("Couldn't read this stub.");
+  await expect(start.getByRole("alert")).toContainText("Couldn't open this file.");
 
   // A real stub PDF, read on the device: the form fills itself to check.
   await start.getByLabel(/Add your pay stub/).setInputFiles({

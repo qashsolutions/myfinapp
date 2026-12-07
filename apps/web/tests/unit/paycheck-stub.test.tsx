@@ -230,4 +230,32 @@ describe("Paycheck: the pay stub", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read this stub.");
     expect(screen.getByLabelText("Earned, before anything comes out")).toHaveValue("");
   });
+
+  it("a reader that fails to load is tried once more; a file pdf.js refuses is said plainly", async () => {
+    await db.entries.bulkAdd([58, 44, 30, 16, 2].map((d) => pay(d, 214000)));
+    readPdf
+      .mockReset()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch dynamically imported module"))
+      .mockResolvedValueOnce({
+        pay_date: ago(2),
+        gross_cents: 300000,
+        net_cents: 214000,
+        ytd_gross_cents: null,
+        ytd_net_cents: null,
+        lines: DESIGN.map((l) => ({ ...l, ytd_cents: null })),
+      });
+    const user = userEvent.setup();
+    renderApp("/paycheck/stub");
+    const pdf = () =>
+      new File([new Uint8Array([37, 80, 68, 70])], "s.pdf", { type: "application/pdf" });
+    await user.upload(await screen.findByLabelText(/Read it from a PDF/), pdf());
+    expect(await screen.findByRole("status")).toHaveTextContent("Read from your stub.");
+    expect(readPdf).toHaveBeenCalledTimes(2);
+
+    readPdf.mockReset().mockRejectedValue(new Error("Invalid PDF structure"));
+    renderApp("/paycheck/stub");
+    await user.upload(await screen.findByLabelText(/Read it from a PDF/), pdf());
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't open this file.");
+    expect(readPdf).toHaveBeenCalledTimes(1);
+  });
 });
