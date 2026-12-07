@@ -107,22 +107,42 @@ export function BreakdownCard({ p, view }: { p: Paycheck; view: StubView }) {
   );
 }
 
-/** A changed paycheck, asked once: add the new stub, or it's fine. */
-export function AskCard({ p }: { p: Paycheck }) {
+/** A changed paycheck, asked once: add the new stub, or it's fine. On Home and the screen. */
+export function AskCard({ p, home = false }: { p: Paycheck; home?: boolean }) {
   const { db } = useDb();
   const navigate = useNavigate();
   const s = p.summary;
   if (!s?.latest || s.change_cents === null) return null;
+  const pair = s.recent.slice(-2);
+  const top = Math.max(...pair.map((r) => r.amount_cents));
   return (
     <Card as="div" role="group" aria-label="Your paycheck changed">
+      {home ? <p className="sk-card__eyebrow">Paycheck</p> : null}
       <Word>Changed</Word>
       <p className="sk-card__hero sk-card__hero--empty">
         {s.change_cents < 0 ? "−" : "+"}
         {formatCentsTidy(Math.abs(s.change_cents))}
       </p>
       <p>
-        {formatDay(s.latest.date)} paycheck: {formatCentsTidy(s.latest.amount_cents)}.
+        This paycheck was {formatCentsTidy(s.latest.amount_cents)}, not{" "}
+        {formatCentsTidy(s.usual_cents ?? 0)}.
       </p>
+      {pair.length === 2 ? (
+        <ul className="pc-pair">
+          {pair.map((r, i) => (
+            <li key={r.date}>
+              <span>{formatDay(r.date)}</span>
+              <span className="pc-pair__track">
+                <span
+                  className={`pc-pair__bar${i === 1 ? " pc-pair__bar--now" : ""}`}
+                  style={{ width: `${Math.round((r.amount_cents / top) * 100)}%` }}
+                />
+              </span>
+              <strong>{formatCentsTidy(r.amount_cents)}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="pc-actions">
         <Button onClick={() => navigate("/paycheck/stub")}>Add new stub</Button>
         <Button

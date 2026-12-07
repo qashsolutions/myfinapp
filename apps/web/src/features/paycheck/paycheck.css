@@ -175,3 +175,37 @@
 .pc-groups .pc-dot {
   margin-top: 6px;
 }
+.pc-caption {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--c-sub);
+}
+.pc-pair {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pc-pair li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-pair__track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.pc-pair__bar {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--c-success);
+}
+.pc-pair__bar--now {
+  background: var(--c-warning);
+}
