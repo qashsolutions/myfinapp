@@ -12,10 +12,12 @@ import { addMonths, monthViewAsOf, ratioBps } from "../../engine/bridge.ts";
 import { formatCents, formatMonth, todayIso } from "../../lib/format.ts";
 import { cardText } from "../../moments/catalog.ts";
 import { useLookups } from "../entries/useEntries.ts";
+import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 import { MonthPicker } from "../money/MonthPicker.tsx";
 import { WatchBudgetCard } from "../watch/WatchCards.tsx";
 import { AdjustBudgetAlerts } from "./BudgetAlertOptions.tsx";
 import { BudgetSetup } from "./BudgetSetup.tsx";
+import { BudgetYear } from "./BudgetYear.tsx";
 import { RolloverOffer } from "./CarryOffer.tsx";
 import { paceLines, useBudgetPace } from "./pace.ts";
 import { BUCKET_LABELS, RuleView } from "./RuleView.tsx";
@@ -28,6 +30,8 @@ import { ZeroBasedView } from "./ZeroBasedView.tsx";
 /** The Budget tab (mockup F5Budget): 50/30/20 or zero-based, switchable, for the month. */
 export function BudgetScreen() {
   const [asOf, setAsOf] = useState(todayIso());
+  // Month or the year so far (December 7, 2026).
+  const [span, setSpan] = useState<"month" | "year">("month");
   const isCurrentMonth = monthKey(asOf) === monthKey(todayIso());
   const view = useBudget(asOf, isCurrentMonth);
   // The one reading of the alert marks, shared with Your month (invariant 30).
@@ -168,6 +172,35 @@ export function BudgetScreen() {
 
   const budget = view.budget;
   const styleName = budget.method === "50_30_20" ? splitLabel(budget.split_bps) : "Zero-based";
+  const spanChips = (
+    <ChoiceChips
+      name="budget-span"
+      options={[
+        ["month", "Month"],
+        ["year", "Year"],
+      ]}
+      value={span}
+      onPick={(v) => setSpan(v === "year" ? "year" : "month")}
+    />
+  );
+  if (span === "year")
+    return (
+      <>
+        <ScreenHeader title="Budget" eyebrow="The year so far" actions={inOut} />
+        {spanChips}
+        {lookups ? (
+          <BudgetYear
+            categories={lookups.categories}
+            onOpenMonth={(start) => {
+              void monthViewAsOf(start, todayIso()).then((d) => {
+                setAsOf(d);
+                setSpan("month");
+              });
+            }}
+          />
+        ) : null}
+      </>
+    );
   return (
     <>
       <ScreenHeader
@@ -176,6 +209,7 @@ export function BudgetScreen() {
         eyebrow={`${formatCents(budget.take_home_cents)} take-home · ${styleName}`}
         actions={inOut}
       />
+      {spanChips}
       <MonthPicker start={view.bounds.start} onShift={shift} onToday={() => setAsOf(todayIso())} />
       {summary && lookups ? (
         budget.method === "50_30_20" ? (
