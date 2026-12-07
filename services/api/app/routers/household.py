@@ -66,7 +66,7 @@ router = APIRouter(
 CODE_RE = re.compile(r"^HH-[A-Z0-9]{6}$")
 INVITE_TTL = timedelta(days=7)
 MAX_BLOB_BYTES = 64 * 1024
-BlobKind = Literal["jars", "summary"]
+BlobKind = Literal["jars", "summary", "paycheck"]
 
 
 class HouseholdMemberOut(BaseModel):

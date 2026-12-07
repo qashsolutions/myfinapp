@@ -6442,7 +6442,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "jars" | "summary";
+                kind: "jars" | "summary" | "paycheck";
             };
             cookie?: never;
         };

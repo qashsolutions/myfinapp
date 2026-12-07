@@ -7982,7 +7982,8 @@
             "schema": {
               "enum": [
                 "jars",
-                "summary"
+                "summary",
+                "paycheck"
               ],
               "title": "Kind",
               "type": "string"

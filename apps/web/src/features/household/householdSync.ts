@@ -26,6 +26,7 @@ import {
 import { monthBounds, monthTotals } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
 import { toRuleEntry } from "../money/ruleEntries.ts";
+import { findPaychecks, type Paycheck, paycheckFacts } from "../paycheck/usePaycheck.ts";
 
 export const HOUSEHOLD_KEY = "household.key";
 export const HOUSEHOLD_ID = "household.id";
@@ -36,6 +37,13 @@ const SUMMARY_HASH = "household.summary_hash";
 const SUMMARY_VERSION = "household.summary_version";
 export const PARTNER_SUMMARY = "household.partner_summary";
 export const LAST_PULL = "household.last_pull_at";
+/** Paycheck Together (owner, December 7, 2026): my paychecks, only while this is on. */
+export const SHARE_PAYCHECK = "household.share_paycheck";
+export const PARTNER_PAYCHECK = "household.partner_paycheck";
+/** The partner as the server names them, kept for screens that make no request of their own. */
+export const PARTNER_NAME = "household.partner_name";
+const PAYCHECK_HASH = "household.paycheck_hash";
+const PAYCHECK_VERSION = "household.paycheck_version";
 
 export interface HouseholdMember {
   user_id: string;
@@ -72,6 +80,26 @@ export interface SummaryBlob {
   month: string; // YYYY-MM-DD, the month's first day
   in_cents: number;
   out_cents: number;
+  updated_at: string;
+}
+
+/** One employer's paychecks as the partner sees them: amounts and dates, never a stub. */
+export interface SharedPaycheck {
+  employer: string | null;
+  how: string;
+  last_cents: number | null;
+  last_date: string | null;
+  usual_cents: number | null;
+  next_payday: string | null;
+  recent: Array<{ date: string; amount_cents: number }>;
+}
+
+export interface PaycheckBlob {
+  version: 1;
+  member_id: string;
+  /** False once the person stops sharing: the partner's copy empties at the next pull. */
+  shared: boolean;
+  paychecks: SharedPaycheck[];
   updated_at: string;
 }
 
@@ -145,8 +173,36 @@ export async function myMonthSummary(
   };
 }
 
+/** What Share my paycheck sends: each employer's paychecks, biggest first. */
+export function toSharedPaychecks(found: Paycheck[]): SharedPaycheck[] {
+  return found.map((p) => ({
+    employer: p.employer,
+    how: p.how,
+    last_cents: p.summary?.latest?.amount_cents ?? p.pay_cents,
+    last_date: p.summary?.latest?.date ?? null,
+    usual_cents: p.summary?.usual_cents ?? null,
+    next_payday: p.next_payday,
+    recent: (p.summary?.recent ?? []).map((r) => ({ date: r.date, amount_cents: r.amount_cents })),
+  }));
+}
+
+export async function myPaycheckBlob(
+  db: StackdDb,
+  userId: string,
+  asOf: string,
+  shared: boolean,
+): Promise<PaycheckBlob> {
+  return {
+    version: 1,
+    member_id: userId,
+    shared,
+    paychecks: shared ? toSharedPaychecks(await findPaychecks(await paycheckFacts(db), asOf)) : [],
+    updated_at: new Date().toISOString(),
+  };
+}
+
 async function putBlob(
-  kind: "jars" | "summary",
+  kind: "jars" | "summary" | "paycheck",
   ciphertext: Uint8Array,
   version: number,
   background: boolean,
@@ -164,10 +220,10 @@ export async function publishHousehold(
   userId: string,
   asOf: string,
   background = false,
-): Promise<{ jars: boolean; summary: boolean }> {
+): Promise<{ jars: boolean; summary: boolean; paycheck: boolean }> {
   const id = await householdId(db);
   const key = await householdKey(db);
-  if (!id || !key) return { jars: false, summary: false };
+  if (!id || !key) return { jars: false, summary: false, paycheck: false };
   const goals = await sharedGoals(db, id);
   const goalIds = new Set(goals.map((g) => g.id));
   const events = (await db.goal_events.toArray()).filter(
@@ -201,13 +257,30 @@ export async function publishHousehold(
       }
     }
   }
-  return { jars: jarsSent, summary: summarySent };
+  // Sent while sharing, and once more as an empty blob after it is turned off (never before
+  // the first share: someone who never shared sends nothing).
+  let paycheckSent = false;
+  const sharePaycheck = (await setting<boolean>(db, SHARE_PAYCHECK)) ?? null;
+  if (sharePaycheck !== null) {
+    const blob = await myPaycheckBlob(db, userId, asOf, sharePaycheck);
+    const paycheckHash = await sha256Hex(JSON.stringify({ ...blob, updated_at: null }));
+    if ((await setting<string>(db, PAYCHECK_HASH)) !== paycheckHash) {
+      const version = ((await setting<number>(db, PAYCHECK_VERSION)) ?? 0) + 1;
+      if (await putBlob("paycheck", await encryptJson(key, blob, aad(id)), version, background)) {
+        await putSetting(db, PAYCHECK_HASH, paycheckHash);
+        await putSetting(db, PAYCHECK_VERSION, version);
+        paycheckSent = true;
+      }
+    }
+  }
+  return { jars: jarsSent, summary: summarySent, paycheck: paycheckSent };
 }
 
 export interface PullReport {
   goalsAdded: number;
   eventsAdded: number;
   partnerSummary: SummaryBlob | null;
+  partnerPaycheck: PaycheckBlob | null;
 }
 
 /** Bring in the partner's shared jars and deposits, and their month totals if they share them. */
@@ -216,7 +289,12 @@ export async function pullHousehold(
   userId: string,
   background = false,
 ): Promise<PullReport> {
-  const report: PullReport = { goalsAdded: 0, eventsAdded: 0, partnerSummary: null };
+  const report: PullReport = {
+    goalsAdded: 0,
+    eventsAdded: 0,
+    partnerSummary: null,
+    partnerPaycheck: null,
+  };
   const id = await householdId(db);
   const key = await householdKey(db);
   if (!id || !key) return report;
@@ -256,6 +334,11 @@ export async function pullHousehold(
     } else if (blob.kind === "summary" && isSummary(plain)) {
       report.partnerSummary = plain;
       await putSetting(db, PARTNER_SUMMARY, plain);
+    } else if (blob.kind === "paycheck" && isPaycheck(plain)) {
+      if (plain.shared) {
+        report.partnerPaycheck = plain;
+        await putSetting(db, PARTNER_PAYCHECK, plain);
+      } else await db.settings.delete(PARTNER_PAYCHECK);
     }
   }
   await putSetting(db, LAST_PULL, new Date().toISOString());
@@ -269,6 +352,27 @@ function isJars(v: unknown): v is JarsBlob {
     (v as JarsBlob).version === 1 &&
     Array.isArray((v as JarsBlob).goals) &&
     Array.isArray((v as JarsBlob).events)
+  );
+}
+
+function isPaycheck(v: unknown): v is PaycheckBlob {
+  const p = v as PaycheckBlob;
+  return (
+    !!v &&
+    typeof v === "object" &&
+    p.version === 1 &&
+    typeof p.member_id === "string" &&
+    typeof p.shared === "boolean" &&
+    Array.isArray(p.paychecks) &&
+    p.paychecks.every(
+      (x) =>
+        !!x &&
+        typeof x === "object" &&
+        (x.last_cents === null || Number.isInteger(x.last_cents)) &&
+        (x.usual_cents === null || Number.isInteger(x.usual_cents)) &&
+        Array.isArray(x.recent) &&
+        x.recent.every((r) => typeof r?.date === "string" && Number.isInteger(r?.amount_cents)),
+    )
   );
 }
 
@@ -318,6 +422,11 @@ export async function splitLocally(db: StackdDb, userId: string): Promise<number
     SUMMARY_VERSION,
     PARTNER_SUMMARY,
     LAST_PULL,
+    SHARE_PAYCHECK,
+    PARTNER_PAYCHECK,
+    PARTNER_NAME,
+    PAYCHECK_HASH,
+    PAYCHECK_VERSION,
   ])
     await db.settings.delete(k);
   return kept;
@@ -338,6 +447,8 @@ export async function dropPartnerEvents(db: StackdDb, userId: string): Promise<v
     }
   });
   await db.settings.delete(PARTNER_SUMMARY);
+  await db.settings.delete(PARTNER_PAYCHECK);
+  await db.settings.delete(PARTNER_NAME);
 }
 
 /** One round: what the server says, then pull and publish. Safe to call often. */
@@ -355,6 +466,12 @@ export async function syncHousehold(
   }
   if (localId !== status.household.id) return status; // joined elsewhere; this device has no key
   if (status.household.members.length < 2) await dropPartnerEvents(db, userId);
+  const partner = status.household.members.find((m) => !m.is_me);
+  if (partner)
+    await putSetting(db, PARTNER_NAME, {
+      display_name: partner.display_name,
+      named: partner.named,
+    });
   await pullHousehold(db, userId, true);
   await publishHousehold(db, userId, asOf, true);
   return status;

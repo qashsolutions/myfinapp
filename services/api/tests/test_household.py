@@ -100,8 +100,19 @@ def test_invite_join_share_leave() -> None:
         ).status_code
         == 200
     )
+    # Paycheck Together (December 7, 2026): the paychecks travel as one more ciphertext kind
+    assert (
+        dev.put(
+            "/api/household/blobs/paycheck", json={"ciphertext": b64(b"p"), "version": 1}
+        ).status_code
+        == 200
+    )
     blobs = maya.get("/api/household/blobs").json()
-    assert sorted((b["kind"], b["version"]) for b in blobs) == [("jars", 2), ("summary", 1)]
+    assert sorted((b["kind"], b["version"]) for b in blobs) == [
+        ("jars", 2),
+        ("paycheck", 1),
+        ("summary", 1),
+    ]
     assert (
         dev.put("/api/household/blobs/photos", json={"ciphertext": jars, "version": 1}).status_code
         == 422
