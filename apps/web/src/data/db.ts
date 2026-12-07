@@ -512,6 +512,33 @@ export interface NetWorthItem {
  * date the document gives; what it became. One row per document added, so "Your documents"
  * lists them all; the Net worth item keeps the latest value. Synced and exported.
  */
+/**
+ * A pay stub (Paycheck P.2, December 7, 2026): gross pay and each line that came out, typed once
+ * (or read from a PDF on this device, P.3). Numbers and line names only: never a Social Security
+ * number, address or employee id. `employer` is the merchant key of that employer's deposits.
+ */
+export type PayStubGroup = "taxes" | "retirement" | "health" | "other";
+
+export interface PayStubLine {
+  label: string;
+  group: PayStubGroup;
+  cents: number;
+}
+
+export interface PayStub {
+  id: string;
+  employer: string;
+  pay_date: string;
+  gross_cents: number;
+  lines: PayStubLine[];
+  net_cents: number;
+  /** The deposit it was checked against, when there was one. */
+  entry_id: string | null;
+  source: "typed" | "pdf";
+  created_at: string;
+  updated_at: string;
+}
+
 export interface DocumentImport {
   id: string;
   file_name: string;
@@ -639,6 +666,7 @@ export class StackdDb extends Dexie {
   split_payments!: EntityTable<SplitPayment, "id">;
   split_blobs!: EntityTable<SplitBlobCache, "id">;
   document_imports!: EntityTable<DocumentImport, "id">;
+  pay_stubs!: EntityTable<PayStub, "id">;
   files!: EntityTable<StoredFile, "id">;
   computed_results!: EntityTable<ComputedResult, "id">;
   budgets!: EntityTable<Budget, "id">;
@@ -752,6 +780,8 @@ export class StackdDb extends Dexie {
     this.version(20).stores({ split_blobs: "id, group_id" });
     // Documents into Net worth (November 16, 2026): each one added, for Your documents.
     this.version(21).stores({ document_imports: "id, created_at" });
+    // Paycheck (December 7, 2026): pay stubs, typed once or read on this device.
+    this.version(22).stores({ pay_stubs: "id, employer, pay_date" });
   }
 }
 

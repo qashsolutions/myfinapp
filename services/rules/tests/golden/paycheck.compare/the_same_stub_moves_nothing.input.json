@@ -1,0 +1,79 @@
+{
+  "before_gross_cents": 300000,
+  "before_lines": [
+    {
+      "label": "Federal tax",
+      "group": "taxes",
+      "cents": 22250
+    },
+    {
+      "label": "State tax",
+      "group": "taxes",
+      "cents": 10800
+    },
+    {
+      "label": "Social Security",
+      "group": "taxes",
+      "cents": 18600
+    },
+    {
+      "label": "Medicare",
+      "group": "taxes",
+      "cents": 4350
+    },
+    {
+      "label": "401(k)",
+      "group": "retirement",
+      "cents": 18000
+    },
+    {
+      "label": "Health",
+      "group": "health",
+      "cents": 9600
+    },
+    {
+      "label": "Dental",
+      "group": "health",
+      "cents": 2400
+    }
+  ],
+  "after_gross_cents": 300000,
+  "after_lines": [
+    {
+      "label": "Federal tax",
+      "group": "taxes",
+      "cents": 22250
+    },
+    {
+      "label": "State tax",
+      "group": "taxes",
+      "cents": 10800
+    },
+    {
+      "label": "Social Security",
+      "group": "taxes",
+      "cents": 18600
+    },
+    {
+      "label": "Medicare",
+      "group": "taxes",
+      "cents": 4350
+    },
+    {
+      "label": "401(k)",
+      "group": "retirement",
+      "cents": 18000
+    },
+    {
+      "label": "Health",
+      "group": "health",
+      "cents": 9600
+    },
+    {
+      "label": "Dental",
+      "group": "health",
+      "cents": 2400
+    }
+  ],
+  "interval": "semimonthly"
+}

@@ -1,0 +1,27 @@
+{
+  "gross_change_cents": 0,
+  "moved": [
+    {
+      "label": "A",
+      "group": "other",
+      "before_cents": 100,
+      "after_cents": 0,
+      "change_cents": -100
+    },
+    {
+      "label": "B",
+      "group": "other",
+      "before_cents": 0,
+      "after_cents": 100,
+      "change_cents": 100
+    }
+  ],
+  "top": {
+    "label": "A",
+    "group": "other",
+    "before_cents": 100,
+    "after_cents": 0,
+    "change_cents": -100
+  },
+  "yearly_cents": -1200
+}

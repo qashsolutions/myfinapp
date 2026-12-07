@@ -1,0 +1,27 @@
+{
+  "gross_cents": 300000,
+  "deducted_cents": 86000,
+  "net_cents": 214000,
+  "groups": [
+    {
+      "group": "take_home",
+      "cents": 214000,
+      "bps": 7133
+    },
+    {
+      "group": "taxes",
+      "cents": 56000,
+      "bps": 1867
+    },
+    {
+      "group": "retirement",
+      "cents": 18000,
+      "bps": 600
+    },
+    {
+      "group": "health",
+      "cents": 12000,
+      "bps": 400
+    }
+  ]
+}

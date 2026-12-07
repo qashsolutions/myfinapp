@@ -1,0 +1,19 @@
+{
+  "before_gross_cents": 100000,
+  "before_lines": [
+    {
+      "label": "A",
+      "group": "other",
+      "cents": 100
+    }
+  ],
+  "after_gross_cents": 100000,
+  "after_lines": [
+    {
+      "label": "B",
+      "group": "other",
+      "cents": 100
+    }
+  ],
+  "interval": "monthly"
+}

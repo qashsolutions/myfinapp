@@ -2311,3 +2311,52 @@ export async function paycheckSummary(
     config,
   });
 }
+
+/** A pay stub worked out (`paycheck.stub`): take-home and each group's share of gross. */
+export interface StubResult {
+  gross_cents: number;
+  deducted_cents: number;
+  net_cents: number;
+  groups: Array<{
+    group: "take_home" | "taxes" | "retirement" | "health" | "other";
+    cents: number;
+    bps: number | null;
+  }>;
+}
+
+export async function paycheckStub(
+  grossCents: number,
+  lines: Array<{ label: string; group: string; cents: number }>,
+): Promise<StubResult> {
+  return engine.call<StubResult>("paycheck.stub", { gross_cents: grossCents, lines });
+}
+
+/** Two stubs of one employer compared (`paycheck.compare`): what moved, biggest first. */
+export interface StubMove {
+  label: string;
+  group: "taxes" | "retirement" | "health" | "other";
+  before_cents: number;
+  after_cents: number;
+  change_cents: number;
+}
+
+export interface StubCompareResult {
+  gross_change_cents: number;
+  moved: StubMove[];
+  top: StubMove | null;
+  yearly_cents: number | null;
+}
+
+export async function paycheckCompare(
+  before: { gross_cents: number; lines: Array<{ label: string; group: string; cents: number }> },
+  after: { gross_cents: number; lines: Array<{ label: string; group: string; cents: number }> },
+  interval: "weekly" | "biweekly" | "semimonthly" | "monthly",
+): Promise<StubCompareResult> {
+  return engine.call<StubCompareResult>("paycheck.compare", {
+    before_gross_cents: before.gross_cents,
+    before_lines: before.lines,
+    after_gross_cents: after.gross_cents,
+    after_lines: after.lines,
+    interval,
+  });
+}

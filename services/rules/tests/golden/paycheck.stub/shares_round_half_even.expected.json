@@ -1,0 +1,17 @@
+{
+  "gross_cents": 20000,
+  "deducted_cents": 1,
+  "net_cents": 19999,
+  "groups": [
+    {
+      "group": "take_home",
+      "cents": 19999,
+      "bps": 10000
+    },
+    {
+      "group": "other",
+      "cents": 1,
+      "bps": 0
+    }
+  ]
+}

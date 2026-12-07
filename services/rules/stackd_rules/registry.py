@@ -341,6 +341,22 @@ def _paycheck_summary(as_of: str, paychecks: list, next_date: str | None, config
     return paycheck.summary(as_of, paychecks, next_date, config)
 
 
+def _paycheck_stub(gross_cents: int, lines: list) -> dict:
+    return paycheck.stub(gross_cents, lines)
+
+
+def _paycheck_compare(
+    before_gross_cents: int,
+    before_lines: list,
+    after_gross_cents: int,
+    after_lines: list,
+    interval: str,
+) -> dict:
+    return paycheck.compare(
+        before_gross_cents, before_lines, after_gross_cents, after_lines, interval
+    )
+
+
 def _credit_carried(as_of: str, statement_date: str | None, owed_cents: int, entries: list) -> dict:
     return credit.carried(as_of, statement_date, owed_cents, entries)
 
@@ -674,6 +690,8 @@ _BARE: dict[str, Rule] = {
     "credit.utilization_bps": _credit_utilization_bps,
     "credit.carried": _credit_carried,
     "paycheck.summary": _paycheck_summary,
+    "paycheck.stub": _paycheck_stub,
+    "paycheck.compare": _paycheck_compare,
     "credit.month_interest": _credit_month_interest,
     "credit.pay_in_full": _credit_pay_in_full,
     "credit.card_trend": _credit_card_trend,

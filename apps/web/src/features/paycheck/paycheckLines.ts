@@ -5,7 +5,7 @@ import type { Paycheck } from "./usePaycheck.ts";
 export function paycheckLine(p: Paycheck): string {
   const s = p.summary;
   if (s?.missed && s.latest) return `No paycheck since ${formatDay(s.latest.date)}.`;
-  if (s?.changed && s.change_cents !== null && s.usual_cents !== null)
+  if (s?.changed && !p.acknowledged && s.change_cents !== null && s.usual_cents !== null)
     return `${s.changed === "up" ? "Up" : "Down"} ${formatCentsTidy(Math.abs(s.change_cents))} from your usual ${formatCentsTidy(s.usual_cents)}.`;
   return p.employer ? `${p.employer} · ${p.how}` : `Your pay · ${p.how}`;
 }

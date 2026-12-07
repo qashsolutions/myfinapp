@@ -1,0 +1,29 @@
+{
+  "before_gross_cents": 300000,
+  "before_lines": [
+    {
+      "label": "401(k)",
+      "group": "retirement",
+      "cents": 18000
+    },
+    {
+      "label": "federal  tax",
+      "group": "taxes",
+      "cents": 22250
+    }
+  ],
+  "after_gross_cents": 302000,
+  "after_lines": [
+    {
+      "label": "401(K)",
+      "group": "retirement",
+      "cents": 18000
+    },
+    {
+      "label": "Federal Tax",
+      "group": "taxes",
+      "cents": 23000
+    }
+  ],
+  "interval": "monthly"
+}

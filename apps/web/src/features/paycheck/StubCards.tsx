@@ -1,0 +1,157 @@
+import { Button, Card } from "@stackd/ui";
+import { useNavigate } from "react-router";
+import { Word } from "../../app/layout/Word.tsx";
+import { useDb } from "../../data/DbProvider.tsx";
+import type { StubResult } from "../../engine/bridge.ts";
+import { formatCents, formatCentsTidy, formatDay } from "../../lib/format.ts";
+import { GROUP_NAMES } from "./StubForm.tsx";
+import type { Paycheck } from "./usePaycheck.ts";
+import { payIsFine, type StubView, stubAsPay } from "./useStubView.ts";
+
+const NAMES: Record<StubResult["groups"][number]["group"], string> = {
+  take_home: "Take-home",
+  ...GROUP_NAMES,
+};
+
+const pct = (bps: number | null) => `${Math.round((bps ?? 0) / 100)}%`;
+
+/** One bar from gross to take-home, a part per group (Paycheck P.2). */
+export function StubBar({ breakdown }: { breakdown: StubResult }) {
+  const label = breakdown.groups.map((g) => `${NAMES[g.group]} ${formatCents(g.cents)}`).join(", ");
+  return (
+    <div className="pc-stack" role="img" aria-label={label}>
+      {breakdown.groups.map((g) => (
+        <span
+          key={g.group}
+          className={`pc-part pc-part--${g.group}`}
+          style={{ flexGrow: Math.max(1, g.bps ?? 0) }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** "See where the rest went": no stub yet. */
+export function StartStubCard() {
+  const navigate = useNavigate();
+  return (
+    <Card as="div" role="group" aria-label="Where the rest went">
+      <Word>Start</Word>
+      <p className="sk-card__hero sk-card__hero--empty">See where the rest went</p>
+      <p>Your pay stub shows what came out.</p>
+      <Button onClick={() => navigate("/paycheck/stub")}>Type my pay stub</Button>
+      <p className="auth__fineprint">About a minute. We do the math.</p>
+    </Card>
+  );
+}
+
+/** The breakdown: how much reached you, the bar, each group, and which stub it is from. */
+export function BreakdownCard({ p, view }: { p: Paycheck; view: StubView }) {
+  const { db } = useDb();
+  const navigate = useNavigate();
+  const b = view.breakdown;
+  const stub = view.latest;
+  if (!b || !stub) return null;
+  const home = b.groups[0];
+  return (
+    <Card as="div" role="group" aria-label="Where it went">
+      <Word>Reached</Word>
+      <p className="sk-card__hero">
+        {pct(home?.bps ?? null)} <span className="sk-card__hero-unit">reached you</span>
+      </p>
+      <p>
+        {formatCentsTidy(b.gross_cents)} earned → {formatCentsTidy(b.net_cents)} take-home.
+      </p>
+      <StubBar breakdown={b} />
+      <ul className="pc-groups">
+        {b.groups.map((g) => (
+          <li key={g.group}>
+            <span className={`pc-dot pc-part--${g.group}`} aria-hidden="true" />
+            <span>{NAMES[g.group]}</span>
+            <strong>{formatCents(g.cents)}</strong>
+          </li>
+        ))}
+      </ul>
+      <details className="pc-details">
+        <summary>Every line</summary>
+        <ul className="pc-list">
+          {stub.lines.map((l) => (
+            <li key={`${l.group}-${l.label}`}>
+              <span>{l.label}</span>
+              <strong>{formatCents(l.cents)}</strong>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="pc-line">
+        {view.same ? "Same as" : "From"} your {formatDay(stub.pay_date)} stub.
+      </p>
+      {view.offerPay && p.source === "bank" ? (
+        <Button variant="secondary" onClick={() => void stubAsPay(db, p, b.net_cents)}>
+          Use {formatCentsTidy(b.net_cents)} as my pay
+        </Button>
+      ) : null}
+      <button type="button" className="auth__link" onClick={() => navigate("/paycheck/stub")}>
+        Add a newer stub
+      </button>
+    </Card>
+  );
+}
+
+/** A changed paycheck, asked once: add the new stub, or it's fine. */
+export function AskCard({ p }: { p: Paycheck }) {
+  const { db } = useDb();
+  const navigate = useNavigate();
+  const s = p.summary;
+  if (!s?.latest || s.change_cents === null) return null;
+  return (
+    <Card as="div" role="group" aria-label="Your paycheck changed">
+      <Word>Changed</Word>
+      <p className="sk-card__hero sk-card__hero--empty">
+        {s.change_cents < 0 ? "−" : "+"}
+        {formatCentsTidy(Math.abs(s.change_cents))}
+      </p>
+      <p>
+        {formatDay(s.latest.date)} paycheck: {formatCentsTidy(s.latest.amount_cents)}.
+      </p>
+      <div className="pc-actions">
+        <Button onClick={() => navigate("/paycheck/stub")}>Add new stub</Button>
+        <Button
+          variant="secondary"
+          onClick={() => (p.latest_entry_id ? void payIsFine(db, p.latest_entry_id) : undefined)}
+        >
+          It's fine
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/** Two stubs compared: the line that moved most, and what that is in a year. */
+export function MovedCard({ view }: { view: StubView }) {
+  const c = view.compare;
+  const top = c?.top;
+  if (!c || !top) return null;
+  const word = top.change_cents > 0 ? "up" : "down";
+  return (
+    <Card as="div" role="group" aria-label="What changed">
+      <Word>Changed</Word>
+      <p className="sk-card__hero sk-card__hero--empty">
+        {top.label} {word} {formatCentsTidy(Math.abs(top.change_cents))}
+      </p>
+      {c.yearly_cents !== null ? (
+        <p>That's {formatCentsTidy(Math.abs(c.yearly_cents))} a year.</p>
+      ) : null}
+      <ul className="pc-list">
+        {c.moved.slice(0, 3).map((m) => (
+          <li key={m.label}>
+            <span>{m.label}</span>
+            <span>
+              {formatCentsTidy(m.before_cents)} → <strong>{formatCentsTidy(m.after_cents)}</strong>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

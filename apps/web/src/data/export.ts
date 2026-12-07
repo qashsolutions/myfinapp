@@ -145,6 +145,7 @@ export async function collectExport(
     ownSubscriptionWords,
     splitPayments,
     documentImports,
+    payStubs,
   ] = await Promise.all([
     db.accounts.toArray(),
     db.categories.toArray(),
@@ -174,6 +175,7 @@ export async function collectExport(
     db.own_subscription_words.toArray(),
     db.split_payments.toArray(),
     db.document_imports.toArray(),
+    db.pay_stubs.toArray(),
   ]);
   const settings = allSettings.filter((s) => exportsSetting(s.key));
   const statementPath = (f: { id: string; name: string }) =>
@@ -280,6 +282,7 @@ export async function collectExport(
         balance_anchors: anchors,
         statement_imports: imports,
         document_imports: documentImports,
+        pay_stubs: payStubs,
         card_details: cards,
         card_due_dates: cardDueDates,
         csv_mappings: csvMappings,
