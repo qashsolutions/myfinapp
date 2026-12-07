@@ -1,0 +1,26 @@
+{
+  "count": 3,
+  "latest": {
+    "date": "2026-12-19",
+    "amount_cents": 100001
+  },
+  "usual_cents": 100002,
+  "change_cents": -1,
+  "changed": null,
+  "missed": false,
+  "days_late": null,
+  "recent": [
+    {
+      "date": "2026-11-21",
+      "amount_cents": 100001
+    },
+    {
+      "date": "2026-12-05",
+      "amount_cents": 100002
+    },
+    {
+      "date": "2026-12-19",
+      "amount_cents": 100001
+    }
+  ]
+}

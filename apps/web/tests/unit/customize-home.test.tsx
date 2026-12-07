@@ -27,10 +27,11 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     // Your month; Streaks after Set aside, November 19, 2026; At a glance after This month and
     // Rainy day funds after Set aside, December 1, 2026; Watching after Budget, New entries and
     // Refunds after Found, December 5, 2026), sixteen moves up
-    // Your money leads since December 6, 2026: seventeen moves up, of 23.
-    for (let i = 0; i < 17; i++)
+    // Your money leads since December 6, 2026: seventeen moves up, of 23. Paycheck after At a
+    // glance since December 7, 2026: eighteen, of 24.
+    for (let i = 0; i < 18; i++)
       await user.click(within(sheet).getByRole("button", { name: "Move Next 30 days up" }));
-    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 23");
+    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 24");
 
     // Switch "Make Qash yours" off
     await user.click(within(sheet).getByRole("switch", { name: /Make Qash yours/ }));

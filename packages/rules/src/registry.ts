@@ -23,6 +23,7 @@ import * as money from "./money.ts";
 import * as networth from "./networth.ts";
 import * as nextMove from "./next_move.ts";
 import * as notify from "./notify.ts";
+import * as paycheck from "./paycheck.ts";
 import * as recurring from "./recurring.ts";
 import * as splits from "./splits.ts";
 import * as streaks from "./streaks.ts";
@@ -437,6 +438,15 @@ const BARE: Record<string, Rule> = {
       "entries",
     ]);
     return { ...credit.carried(as_of, statement_date, owed_cents, entries) };
+  },
+  "paycheck.summary": (input) => {
+    const { as_of, paychecks, next_date, config } = args(input, [
+      "as_of",
+      "paychecks",
+      "next_date",
+      "config",
+    ]);
+    return { ...paycheck.summary(as_of, paychecks, next_date, config) };
   },
   "credit.month_interest": (input) => {
     const { balance_cents, apr_bps } = args(input, ["balance_cents", "apr_bps"]);

@@ -330,6 +330,16 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "paycheck",
+    label: "Paycheck",
+    section: "Insights",
+    line: "What landed and the next payday",
+    path: "/paycheck",
+    words:
+      "paycheck pay check salary wages payday pay day employer income take home deposit direct deposit missed raise smaller",
+    kind: "place",
+  },
+  {
     id: "net-worth",
     label: "Net worth",
     section: "Insights",

@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-05",
+  "paychecks": {
+    "a": 1
+  },
+  "next_date": null,
+  "config": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 8
+  }
+}

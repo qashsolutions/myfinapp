@@ -30,6 +30,7 @@ from . import (
     networth,
     next_move,
     notify,
+    paycheck,
     recurring,
     splits,
     streaks,
@@ -334,6 +335,10 @@ def _credit_utilization_bps(
     statement_balance_cents: int | None, current_balance_cents: int | None, limit_cents: int | None
 ) -> dict:
     return credit.utilization_bps(statement_balance_cents, current_balance_cents, limit_cents)
+
+
+def _paycheck_summary(as_of: str, paychecks: list, next_date: str | None, config: dict) -> dict:
+    return paycheck.summary(as_of, paychecks, next_date, config)
 
 
 def _credit_carried(as_of: str, statement_date: str | None, owed_cents: int, entries: list) -> dict:
@@ -668,6 +673,7 @@ _BARE: dict[str, Rule] = {
     "bills.payoff_plan": _bills_payoff_plan,
     "credit.utilization_bps": _credit_utilization_bps,
     "credit.carried": _credit_carried,
+    "paycheck.summary": _paycheck_summary,
     "credit.month_interest": _credit_month_interest,
     "credit.pay_in_full": _credit_pay_in_full,
     "credit.card_trend": _credit_card_trend,

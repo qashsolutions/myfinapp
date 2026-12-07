@@ -87,3 +87,13 @@ your_money:
     - unsorted         # unsorted spending large enough to throw the numbers off
   watch_max: 3
   well_max: 2
+# Paycheck (December 7, 2026; owner: proposed December 6, approved with the design December 7):
+# a paycheck counts as changed when it moves more than change_cents or change_bps from the
+# usual (the median of the last usual_count); missed when the expected payday is more than
+# late_days past with nothing in; recent_count paychecks drawn as bars.
+paycheck:
+  change_cents: 2000
+  change_bps: 200
+  late_days: 3
+  usual_count: 6
+  recent_count: 8
