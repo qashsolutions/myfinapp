@@ -1,0 +1,42 @@
+{
+  "series": [
+    {
+      "payee": "STREAMCO",
+      "kind": "bill",
+      "direction": "out",
+      "expected_cents": 299,
+      "interval": "monthly",
+      "day": 5,
+      "days": null,
+      "last_date": "2026-09-05",
+      "next_date": "2026-10-05",
+      "occurrences": 4,
+      "entry_ids": [
+        "a6",
+        "a7",
+        "a8",
+        "a9"
+      ],
+      "price_band": true
+    },
+    {
+      "payee": "STREAMCO",
+      "kind": "bill",
+      "direction": "out",
+      "expected_cents": 999,
+      "interval": "monthly",
+      "day": 20,
+      "days": null,
+      "last_date": "2026-09-20",
+      "next_date": "2026-10-20",
+      "occurrences": 4,
+      "entry_ids": [
+        "b6",
+        "b7",
+        "b8",
+        "b9"
+      ],
+      "price_band": true
+    }
+  ]
+}

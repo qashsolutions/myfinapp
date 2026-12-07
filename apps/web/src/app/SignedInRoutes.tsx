@@ -8,6 +8,7 @@ import { CreditHabitsScreen } from "../features/credit/CreditHabits.tsx";
 import { EmergencyScreen } from "../features/emergency/EmergencyScreen.tsx";
 import { AddEntrySheet } from "../features/entries/AddEntrySheet.tsx";
 import { ItemsScreen } from "../features/entries/ItemsScreen.tsx";
+import { SplitRuleScreen } from "../features/entries/SplitRuleScreen.tsx";
 import { TagDetail, TagsScreen } from "../features/entries/TagScreens.tsx";
 import { FeeCheckScreen } from "../features/fees/FeeCheckScreen.tsx";
 import { FirstLook } from "../features/firstlook/FirstLook.tsx";
@@ -170,6 +171,7 @@ export function SignedInRoutes() {
           <Route path="import" element={<ImportFlow />} />
           <Route path="entries/:id" element={<AddEntrySheet />} />
           <Route path="entries/:id/items" element={<ItemsScreen />} />
+          <Route path="entries/:id/split-rule" element={<SplitRuleScreen />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

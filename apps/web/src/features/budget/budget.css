@@ -370,3 +370,102 @@
   gap: 8px;
   margin-top: 12px;
 }
+
+/* The Year view (December 7, 2026). */
+.budget-year__line {
+  margin: 4px 0 0;
+  color: var(--c-sub);
+}
+.budget-year__months {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 4px;
+}
+.budget-year__month {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--c-sub);
+  font: inherit;
+  cursor: pointer;
+}
+.budget-year__month:disabled {
+  cursor: default;
+}
+.budget-year__month--on {
+  outline: 2px solid var(--c-a1);
+  outline-offset: 2px;
+}
+.budget-year__col {
+  position: relative;
+  height: 96px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--c-bg);
+  border-radius: 4px;
+}
+.budget-year__bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--c-a1);
+}
+.budget-year__bar--over {
+  background: var(--c-danger);
+}
+.budget-year__plan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--c-ink);
+}
+.budget-year__abbr {
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+.budget-year__key {
+  margin: 8px 0 0;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.budget-year__key-plan {
+  display: inline-block;
+  width: 16px;
+  vertical-align: middle;
+  border-top: 2px solid var(--c-ink);
+}
+.budget-year__picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+.budget-year__picked p {
+  margin: 0;
+}
+.budget-year__row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+}
+.budget-year__row:first-of-type {
+  border-top: 0;
+}
+.budget-year__row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.budget-year__row-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}

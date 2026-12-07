@@ -1,0 +1,60 @@
+{
+  "start": "2026-10-20",
+  "end": "2027-03-09",
+  "items": [
+    {
+      "date": "2026-10-22",
+      "series_id": "groom",
+      "payee": "GROOMER",
+      "kind": "bill",
+      "amount_cents": 6500,
+      "matched": false,
+      "entry_id": null
+    },
+    {
+      "date": "2026-10-31",
+      "series_id": "water",
+      "payee": "WATER",
+      "kind": "bill",
+      "amount_cents": 4500,
+      "matched": false,
+      "entry_id": null
+    },
+    {
+      "date": "2026-12-10",
+      "series_id": "groom",
+      "payee": "GROOMER",
+      "kind": "bill",
+      "amount_cents": 6500,
+      "matched": false,
+      "entry_id": null
+    },
+    {
+      "date": "2026-12-31",
+      "series_id": "water",
+      "payee": "WATER",
+      "kind": "bill",
+      "amount_cents": 4500,
+      "matched": false,
+      "entry_id": null
+    },
+    {
+      "date": "2027-01-28",
+      "series_id": "groom",
+      "payee": "GROOMER",
+      "kind": "bill",
+      "amount_cents": 6500,
+      "matched": false,
+      "entry_id": null
+    },
+    {
+      "date": "2027-02-28",
+      "series_id": "water",
+      "payee": "WATER",
+      "kind": "bill",
+      "amount_cents": 4500,
+      "matched": false,
+      "entry_id": null
+    }
+  ]
+}

@@ -13,7 +13,8 @@ import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { RecurringSeries } from "../../data/db.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
-import { INTERVAL_LABELS, removeSeries } from "../forecast/useRecurring.ts";
+import { intervalText } from "../forecast/intervals.ts";
+import { removeSeries } from "../forecast/useRecurring.ts";
 import { KindBar, KindLegend } from "./KindBar.tsx";
 import { kindLabel, useCheckIntervals } from "./kinds.ts";
 import { SubscriptionCheckCard } from "./SubscriptionCheckCard.tsx";
@@ -174,7 +175,7 @@ export function SubscriptionsScreen() {
               <div className="hero-split subs__other" key={s.id}>
                 <span>
                   {s.label} · {formatCents(s.expected_cents)}{" "}
-                  {INTERVAL_LABELS[s.interval].toLowerCase()}
+                  {intervalText(s.interval).toLowerCase()}
                 </span>
                 <Button
                   size="sm"

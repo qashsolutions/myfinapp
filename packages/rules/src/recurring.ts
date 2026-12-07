@@ -35,6 +35,46 @@ const MIN_RUN: Record<Interval, number> = {
 };
 export const DIRECTIONS = ["in", "out"] as const;
 
+/**
+ * The person's own cadence (December 7, 2026): "weeks:N" every N weeks (1-52) or "months:N"
+ * every N months (1-24). Set by the person, never detected.
+ */
+const CUSTOM_UNITS: Record<string, number> = { weeks: 52, months: 24 };
+
+export function customInterval(interval: unknown): ["weeks" | "months", number] | null {
+  if (typeof interval !== "string") return null;
+  const parts = interval.split(":");
+  if (parts.length !== 2) return null;
+  const [unit, n] = parts as [string, string];
+  if (!Object.hasOwn(CUSTOM_UNITS, unit) || n.length === 0 || n.length > 2) return null;
+  for (const c of n) if (c < "0" || c > "9") return null;
+  if (n[0] === "0") return null;
+  const count = Number(n);
+  if (count < 1 || count > (CUSTOM_UNITS[unit] as number)) return null;
+  return [unit as "weeks" | "months", count];
+}
+
+export function isInterval(interval: unknown): boolean {
+  return (
+    (typeof interval === "string" && (INTERVALS as readonly string[]).includes(interval)) ||
+    customInterval(interval) !== null
+  );
+}
+
+/** Quarterly and yearly, and the person's own every 3 months or more. */
+export function farApart(interval: unknown): boolean {
+  if (interval === "quarterly" || interval === "yearly") return true;
+  const own = customInterval(interval);
+  return own !== null && own[0] === "months" && own[1] >= 3;
+}
+
+/** A cadence that keeps a day of the month. */
+export function monthBased(interval: unknown): boolean {
+  if (interval === "monthly" || interval === "quarterly" || interval === "yearly") return true;
+  const own = customInterval(interval);
+  return own !== null && own[0] === "months";
+}
+
 export interface RecurringEntry {
   id: string | null;
   date: Day;
@@ -84,11 +124,7 @@ export function intervalOf(gapDays: number): Interval | null {
  */
 export function stepKeepingDay(day: Day, interval: unknown, keep: number | null): Day {
   const stepped = step(day, interval);
-  if (
-    keep === null ||
-    !(interval === "monthly" || interval === "quarterly" || interval === "yearly")
-  )
-    return stepped;
+  if (keep === null || !monthBased(interval)) return stepped;
   return { ...stepped, d: Math.min(keep, daysInMonth(stepped)) };
 }
 
@@ -98,6 +134,8 @@ export function step(day: Day, interval: unknown): Day {
   if (interval === "monthly") return addMonths(day, 1);
   if (interval === "quarterly") return addMonths(day, 3);
   if (interval === "yearly") return addMonths(day, 12);
+  const own = customInterval(interval);
+  if (own !== null) return own[0] === "weeks" ? addDays(day, 7 * own[1]) : addMonths(day, own[1]);
   throw new RuleError("invalid_interval");
 }
 
@@ -128,6 +166,8 @@ export interface Series {
   next_date: string;
   occurrences: number;
   entry_ids: string[];
+  /** Two or more plans from one merchant, told apart by price (December 7, 2026); only when true. */
+  price_band?: true;
 }
 
 export const LAST_DAY = 31;
@@ -270,6 +310,78 @@ function currentPrice(run: RecurringEntry[], minRun: number): number | null {
   return stretch.length >= Math.max(3, minRun) ? price : null;
 }
 
+/**
+ * A payee's charges split by price (December 7, 2026): in price order, a charge joins the band
+ * whose first price it is within 10% of, else starts a new one; each band back in date order.
+ */
+export function priceBands(items: RecurringEntry[]): RecurringEntry[][] {
+  const byPrice = [...items].sort(
+    (a, b) =>
+      a.cents - b.cents ||
+      compareText(iso(a.date), iso(b.date)) ||
+      compareText(a.id ?? "", b.id ?? ""),
+  );
+  const bands: RecurringEntry[][] = [];
+  for (const e of byPrice) {
+    const last = bands[bands.length - 1];
+    if (last && withinTenPercent(e.cents, (last[0] as RecurringEntry).cents)) last.push(e);
+    else bands.push([e]);
+  }
+  return bands.map((b) =>
+    b.sort(
+      (a, c) =>
+        compareText(iso(a.date), iso(c.date)) ||
+        a.cents - c.cents ||
+        compareText(a.id ?? "", c.id ?? ""),
+    ),
+  );
+}
+
+/** The one run at a standard interval in date-ordered charges, or null. */
+function runSeries(items: RecurringEntry[], todayDay: Day): Series | null {
+  const lastGap = daysUntil(
+    (items[items.length - 2] as RecurringEntry).date,
+    (items[items.length - 1] as RecurringEntry).date,
+  );
+  const interval = intervalOf(lastGap);
+  if (interval === null) return null;
+  const [lo, hi] = GAPS[interval];
+  let start = items.length - 2;
+  while (start > 0) {
+    const gap = daysUntil(
+      (items[start - 1] as RecurringEntry).date,
+      (items[start] as RecurringEntry).date,
+    );
+    if (gap < lo || gap > hi) break;
+    start -= 1;
+  }
+  const run = items.slice(start);
+  if (run.length < MIN_RUN[interval]) return null;
+  const last = (run[run.length - 1] as RecurringEntry).date;
+  if (stopped(last, todayDay, hi)) return null;
+  const expected = currentPrice(run, MIN_RUN[interval]);
+  if (expected === null) return null;
+  const first = run[0] as RecurringEntry;
+  // A month-based bill keeps its usual day (October 29, 2026, invariant 49).
+  const keep =
+    interval === "monthly" || interval === "quarterly" || interval === "yearly"
+      ? usualDay(run)
+      : null;
+  return {
+    payee: first.payee,
+    kind: first.direction === "in" ? "income" : "bill",
+    direction: first.direction,
+    expected_cents: expected,
+    interval,
+    day: keep,
+    days: null,
+    last_date: iso(last),
+    next_date: iso(stepKeepingDay(last, interval, keep)),
+    occurrences: run.length,
+    entry_ids: run.map((e) => e.id).filter((id): id is string => id !== null),
+  };
+}
+
 export function detect(rawEntries: unknown, asOf: unknown): { series: Series[] } {
   const todayDay = parseDate(asOf);
   const today = iso(todayDay);
@@ -328,47 +440,26 @@ export function detect(rawEntries: unknown, asOf: unknown): { series: Series[] }
         continue;
       }
     }
-    const lastGap = daysUntil(
-      (items[items.length - 2] as RecurringEntry).date,
-      (items[items.length - 1] as RecurringEntry).date,
-    );
-    const interval = intervalOf(lastGap);
-    if (interval === null) continue;
-    const [lo, hi] = GAPS[interval];
-    let start = items.length - 2;
-    while (start > 0) {
-      const gap = daysUntil(
-        (items[start - 1] as RecurringEntry).date,
-        (items[start] as RecurringEntry).date,
-      );
-      if (gap < lo || gap > hi) break;
-      start -= 1;
+    const one = runSeries(items, todayDay);
+    if (one !== null) {
+      series.push(one);
+      continue;
     }
-    const run = items.slice(start);
-    if (run.length < MIN_RUN[interval]) continue;
-    const last = (run[run.length - 1] as RecurringEntry).date;
-    if (stopped(last, todayDay, hi)) continue;
-    const expected = currentPrice(run, MIN_RUN[interval]);
-    if (expected === null) continue;
-    const first = run[0] as RecurringEntry;
-    // A month-based bill keeps its usual day (October 29, 2026, invariant 49).
-    const keep =
-      interval === "monthly" || interval === "quarterly" || interval === "yearly"
-        ? usualDay(run)
-        : null;
-    series.push({
-      payee: first.payee,
-      kind: first.direction === "in" ? "income" : "bill",
-      direction: first.direction,
-      expected_cents: expected,
-      interval,
-      day: keep,
-      days: null,
-      last_date: iso(last),
-      next_date: iso(stepKeepingDay(last, interval, keep)),
-      occurrences: run.length,
-      entry_ids: run.map((e) => e.id).filter((id): id is string => id !== null),
-    });
+    // Nothing as one run: two or more plans from one merchant, each its own price (December 7,
+    // 2026). Two or more bands that are runs at once are plans of their own, each marked
+    // `price_band`; one band alone is a plan only on three charges or more.
+    const found: Series[] = [];
+    for (const band of priceBands(items)) {
+      if (band.length < 2) continue;
+      const run = runSeries(band, todayDay);
+      if (run !== null) found.push(run);
+    }
+    if (found.length >= 2) {
+      for (const run of found) series.push({ ...run, price_band: true });
+    } else if (found.length === 1) {
+      const only = found[0] as Series;
+      if (only.occurrences >= Math.max(3, MIN_RUN[only.interval as Interval])) series.push(only);
+    }
   }
   return { series };
 }
@@ -380,6 +471,26 @@ export const PER_YEAR: Record<Interval, number> = {
   quarterly: 4,
   yearly: 1,
 };
+
+const MAX_SAFE_CENTS = Number.MAX_SAFE_INTEGER;
+
+/**
+ * What a charge costs a year: × PER_YEAR, or for the person's own cadence every N weeks 52 ÷ N
+ * and every N months 12 ÷ N times a year, half-even. Past 2^53 − 1: invalid_amount.
+ */
+export function perYearCents(cents: number, interval: unknown): number {
+  let yearly: number;
+  if (typeof interval === "string" && Object.hasOwn(PER_YEAR, interval)) {
+    yearly = cents * PER_YEAR[interval as Interval]; // checked below
+  } else {
+    const own = customInterval(interval);
+    if (own === null) throw new RuleError("invalid_interval");
+    if (mul(cents, 52) > BigInt(MAX_SAFE_CENTS)) throw new RuleError("invalid_amount");
+    yearly = roundDiv(cents * (own[0] === "weeks" ? 52 : 12), own[1]);
+  }
+  if (!Number.isSafeInteger(yearly)) throw new RuleError("invalid_amount");
+  return yearly;
+}
 
 export interface YearlyItem {
   id: string;
@@ -402,12 +513,10 @@ export function yearlyCost(raw: unknown): {
     const r = s as Record<string, unknown>;
     if (typeof r.id !== "string" || typeof r.label !== "string")
       throw new RuleError("invalid_series");
-    if (typeof r.interval !== "string" || !Object.hasOwn(PER_YEAR, r.interval))
-      throw new RuleError("invalid_interval");
+    if (!isInterval(r.interval)) throw new RuleError("invalid_interval");
     const cents = assertInt(r.expected_cents, "invalid_amount");
     if (cents < 0) throw new RuleError("invalid_amount");
-    const yearly = cents * PER_YEAR[r.interval as Interval]; // past 2^53 it is not safe: invalid_amount below
-    if (!Number.isSafeInteger(yearly)) throw new RuleError("invalid_amount");
+    const yearly = perYearCents(cents, r.interval);
     items.push({
       id: r.id,
       label: r.label,
@@ -609,13 +718,11 @@ export function subscriptionCheck(
     const r = raw as Record<string, unknown>;
     if (typeof r.id !== "string" || typeof r.label !== "string" || typeof r.payee !== "string")
       throw new RuleError("invalid_series");
-    if (typeof r.interval !== "string" || !Object.hasOwn(PER_YEAR, r.interval))
-      throw new RuleError("invalid_interval");
-    const interval = r.interval as Interval;
+    if (!isInterval(r.interval)) throw new RuleError("invalid_interval");
+    const interval = r.interval as string;
     const expected = assertInt(r.expected_cents, "invalid_amount");
     if (expected < 0) throw new RuleError("invalid_amount");
-    const yearly = expected * PER_YEAR[interval];
-    if (!Number.isSafeInteger(yearly)) throw new RuleError("invalid_amount");
+    const yearly = perYearCents(expected, interval);
     const nextDate = parseDate(r.next_date);
     const checked =
       r.checked_at === null || r.checked_at === undefined ? null : parseDate(r.checked_at);
@@ -655,7 +762,7 @@ export function subscriptionCheck(
         rise = { from_cents: before[1], to_cents: latest[1], date: iso(raised[0]) };
     }
     let renewal: SubscriptionCheckItem["renewal"] = null;
-    if (interval === "quarterly" || interval === "yearly") {
+    if (farApart(interval)) {
       let due = nextDate;
       while (daysUntil(due, today) > 0) due = stepKeepingDay(due, interval, nextDate.d);
       if (daysUntil(today, due) <= limits.subscription_renewal_days)

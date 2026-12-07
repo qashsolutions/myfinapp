@@ -837,6 +837,8 @@ export interface DetectedSeries {
   next_date: string;
   occurrences: number;
   entry_ids: string[];
+  /** One of two or more plans from one merchant, told apart by price (RULES_VERSION 0.69.0). */
+  price_band?: true;
 }
 
 export async function detectRecurring(
@@ -973,7 +975,15 @@ export interface SeriesInput {
   payee: string;
   kind: "bill" | "income";
   expected_cents: number;
-  interval: "weekly" | "biweekly" | "monthly" | "quarterly" | "yearly";
+  /** A fixed cadence, or the person's own "weeks:N" / "months:N" (RULES_VERSION 0.69.0). */
+  interval:
+    | "weekly"
+    | "biweekly"
+    | "monthly"
+    | "quarterly"
+    | "yearly"
+    | `weeks:${number}`
+    | `months:${number}`;
   next_date: string;
   /** The day of the month a monthly series keeps (31 = the last day); forecast.upcoming. */
   day?: number;

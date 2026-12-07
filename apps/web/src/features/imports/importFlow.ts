@@ -25,6 +25,7 @@ import { type DocumentTotal, readCsvTotal, readDocumentTotal } from "../../impor
 import { addDaysIso } from "../../lib/dates.ts";
 import { compareText } from "../../lib/order.ts";
 import { savedNames } from "../entries/entryActions.ts";
+import { applySplitRules } from "../entries/splitRules.ts";
 import { isTransferCandidate, splitParents } from "../entries/transfers.ts";
 
 export function detectFormat(name: string, text: string): ImportFormat | null {
@@ -467,6 +468,11 @@ export async function commitImport(db: StackdDb, input: CommitInput): Promise<St
       }
       await db.statement_imports.add(record);
     },
+  );
+  // Split rules (December 7, 2026): the new rows a rule names are split, never undoing the import.
+  await applySplitRules(
+    db,
+    entries.map((e) => e.id),
   );
   return record;
 }

@@ -35,6 +35,7 @@ import { addDaysIso } from "../../lib/dates.ts";
 import { todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { savedNames } from "../entries/entryActions.ts";
+import { applySplitRules } from "../entries/splitRules.ts";
 import { splitTree } from "../entries/splits.ts";
 import {
   markCardPaymentsIn,
@@ -599,6 +600,8 @@ async function applyOnce(
   const written = new Set(plan.put.map((e) => e.id));
   plan.report.added = 0;
   plan.report.updated = 0;
+  // The bank's new rows, for the person's split rules once they are stored (December 7, 2026).
+  const fresh: string[] = [];
   for (const e of plan.put) {
     // The bank's own rows only: a partner or a part moved along with one isn't another change.
     if (e.split_parent_id || !claimed.has(e.id)) continue;
@@ -606,7 +609,10 @@ async function applyOnce(
     if (stored) {
       if (!plan.adopted.has(e.id)) plan.report.updated += 1;
     } else if (replaces.has(e.id)) plan.report.updated += 1;
-    else plan.report.added += 1;
+    else {
+      plan.report.added += 1;
+      fresh.push(e.id);
+    }
   }
   plan.report.removed = plan.remove.filter(
     (id) => !wasPart(id) && !replaced.has(id) && !written.has(id),
@@ -642,6 +648,7 @@ async function applyOnce(
       });
     },
   );
+  await applySplitRules(db, fresh);
   return plan.report;
 }
 

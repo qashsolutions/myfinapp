@@ -14,14 +14,15 @@ import { useDb } from "../../data/DbProvider.tsx";
 import { type Debt, ignoreClosed, type RecurringSeries } from "../../data/db.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { CardSpending, CreditHabitsCard } from "../credit/CreditHabits.tsx";
+import { intervalText } from "../forecast/intervals.ts";
 import {
   canBeRegular,
   confirmSuggestion,
   dismissSuggestion,
-  INTERVAL_LABELS,
   markAsBill,
   markAsRegular,
   suggestionInterval,
+  suggestionKey,
   useFoundRuns,
   useRecurringSeries,
 } from "../forecast/useRecurring.ts";
@@ -165,7 +166,7 @@ export function BillsScreen() {
               <p>Everyday spending on a schedule. It stays in your usual spending.</p>
               <ul className="regular-list" aria-label="Regular spending">
                 {regular.map((s) => (
-                  <li key={`${s.payee}:${s.kind}`} className="regular-row">
+                  <li key={suggestionKey(s)} className="regular-row">
                     <span>
                       <strong>{s.label}</strong> · {formatCents(s.expected_cents)}{" "}
                       {suggestionInterval(s.interval).toLowerCase()}
@@ -218,7 +219,7 @@ export function BillsScreen() {
                     </span>
                   }
                   label={s.label}
-                  sublabel={`${INTERVAL_LABELS[s.interval]} · ${
+                  sublabel={`${intervalText(s.interval)} · ${
                     nextIn.has(s.id)
                       ? `${whenText(nextIn.get(s.id) ?? 0)}, ${formatDay(s.next_date)}`
                       : formatDay(s.next_date)

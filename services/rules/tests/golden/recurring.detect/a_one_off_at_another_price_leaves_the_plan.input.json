@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "id": "p6",
+      "date": "2026-06-10",
+      "amount_cents": 1500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "STREAMCO"
+    },
+    {
+      "id": "p7",
+      "date": "2026-07-10",
+      "amount_cents": 1500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "STREAMCO"
+    },
+    {
+      "id": "p8",
+      "date": "2026-08-10",
+      "amount_cents": 1500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "STREAMCO"
+    },
+    {
+      "id": "p9",
+      "date": "2026-09-10",
+      "amount_cents": 1500,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "STREAMCO"
+    },
+    {
+      "id": "x",
+      "date": "2026-08-25",
+      "amount_cents": 4999,
+      "direction": "out",
+      "is_transfer": false,
+      "payee": "STREAMCO"
+    }
+  ],
+  "as_of": "2026-10-01"
+}

@@ -191,3 +191,40 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Transactions: filters and saved views (December 7, 2026). */
+.tx-filters {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.tx-filters__views {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tx-filters__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 480px) {
+  .tx-filters__row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tx-filters__row select:first-child {
+    grid-column: 1 / -1;
+  }
+}
+.tx-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tx-filters__name {
+  display: grid;
+  gap: 6px;
+}

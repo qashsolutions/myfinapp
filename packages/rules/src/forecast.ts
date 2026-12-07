@@ -5,8 +5,9 @@ import { RuleError } from "./errors.ts";
 import { merchantKey } from "./fingerprint.ts";
 import { assertInt, mul, roundDiv, safeNumber } from "./money.ts";
 import {
-  INTERVALS,
   type Interval,
+  isInterval,
+  monthBased,
   entries as recurringEntries,
   stepKeepingDay,
   withinTenPercent,
@@ -138,15 +139,14 @@ function series(raw: unknown): SeriesIn {
   const r = raw as Record<string, unknown>;
   if (typeof r.id !== "string" || r.id === "") throw new RuleError("invalid_series");
   if (r.kind !== "bill" && r.kind !== "income") throw new RuleError("invalid_series");
-  if (typeof r.interval !== "string" || !(INTERVALS as readonly string[]).includes(r.interval))
+  if (typeof r.interval !== "string" || !isInterval(r.interval))
     throw new RuleError("invalid_interval");
   const cents = assertInt(r.expected_cents);
   if (cents < 0) throw new RuleError("invalid_amount");
   let keep: number | null = null;
   if (r.day !== undefined && r.day !== null) {
     keep = assertInt(r.day, "invalid_series");
-    if (keep < 1 || keep > 31 || r.interval === "weekly" || r.interval === "biweekly")
-      throw new RuleError("invalid_series");
+    if (keep < 1 || keep > 31 || !monthBased(r.interval)) throw new RuleError("invalid_series");
   }
   return {
     day: keep,

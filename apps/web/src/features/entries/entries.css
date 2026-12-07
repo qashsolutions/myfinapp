@@ -372,3 +372,22 @@ fieldset.tag-field__offers {
   min-height: 120px;
   font: inherit;
 }
+
+/* A bill's own cadence: Every [7] weeks / months (December 7, 2026). */
+.bill-own {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+}
+/* Split rule parts: category, $ or %, value (December 7, 2026). */
+.split-rule-row {
+  grid-template-columns: minmax(0, 1fr) 4.5rem 6rem;
+}
+.split-rule-row select:first-of-type {
+  grid-column: auto;
+}
+.split-rule-row .auth__link {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

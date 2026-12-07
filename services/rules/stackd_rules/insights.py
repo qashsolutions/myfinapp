@@ -213,7 +213,7 @@ def lumpy_bills(as_of: str, series: list, thresholds: dict, months: int) -> dict
         if not isinstance(raw, dict):
             raise RuleError("invalid_series")
         interval = raw.get("interval")
-        if interval not in recurring.INTERVALS:
+        if not recurring.is_interval(interval):
             raise RuleError("invalid_interval")
         if raw.get("kind") not in ("bill", "income"):
             raise RuleError("invalid_series")
@@ -222,7 +222,7 @@ def lumpy_bills(as_of: str, series: list, thresholds: dict, months: int) -> dict
             raise RuleError("invalid_amount")
         payee = recurring.clean_description(raw.get("payee"))
         due = dates.parse_date(raw.get("next_date"))
-        if raw["kind"] != "bill" or interval not in LUMPY:
+        if raw["kind"] != "bill" or not recurring.far_apart(interval):
             continue
         while due < today:
             due = recurring.step(due, interval)

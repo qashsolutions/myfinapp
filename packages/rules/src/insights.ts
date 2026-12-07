@@ -8,10 +8,8 @@ import { addDays, addMonths, type Day, daysInMonth, daysUntil, iso, parseDate } 
 import { RuleError } from "./errors.ts";
 import { cleanDescription } from "./fingerprint.ts";
 import { assertInt, mul, roundDiv } from "./money.ts";
-import { INTERVALS, step } from "./recurring.ts";
+import { farApart, isInterval, step } from "./recurring.ts";
 import { compareText, trimSpaces } from "./text.ts";
-
-const LUMPY = new Set(["quarterly", "yearly"]);
 
 function threshold(thresholds: unknown, key: string): number {
   if (typeof thresholds !== "object" || thresholds === null || Array.isArray(thresholds))
@@ -274,14 +272,14 @@ export function lumpyBills(
       throw new RuleError("invalid_series");
     const r = raw as Record<string, unknown>;
     const interval = r.interval;
-    if (typeof interval !== "string" || !(INTERVALS as readonly string[]).includes(interval))
+    if (typeof interval !== "string" || !isInterval(interval))
       throw new RuleError("invalid_interval");
     if (r.kind !== "bill" && r.kind !== "income") throw new RuleError("invalid_series");
     const cents = assertInt(r.expected_cents);
     if (cents < 0) throw new RuleError("invalid_amount");
     const payee = cleanDescription(r.payee);
     let due = parseDate(r.next_date);
-    if (r.kind !== "bill" || !LUMPY.has(interval)) continue;
+    if (r.kind !== "bill" || !farApart(interval)) continue;
     while (cmp(due, today) < 0) due = step(due, interval);
     const monthsToSave = (due.y - today.y) * 12 + due.m - today.m + 1;
     bills.push({

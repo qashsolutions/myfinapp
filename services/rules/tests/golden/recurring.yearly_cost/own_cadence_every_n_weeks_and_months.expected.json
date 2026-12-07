@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "g",
+      "label": "Dog walk",
+      "yearly_cents": 36400,
+      "monthly_cents": 3033
+    },
+    {
+      "id": "w",
+      "label": "Groomer",
+      "yearly_cents": 36000,
+      "monthly_cents": 3000
+    }
+  ],
+  "yearly_cents": 72400,
+  "monthly_cents": 6033
+}

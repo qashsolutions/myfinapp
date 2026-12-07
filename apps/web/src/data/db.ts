@@ -406,7 +406,15 @@ export interface Tombstone {
   deleted_at: string;
 }
 
-export type RecurringInterval = "weekly" | "biweekly" | "monthly" | "quarterly" | "yearly";
+export type RecurringInterval =
+  | "weekly"
+  | "biweekly"
+  | "monthly"
+  | "quarterly"
+  | "yearly"
+  // The person's own cadence (December 7, 2026): every N weeks (1–52) or months (1–24).
+  | `weeks:${number}`
+  | `months:${number}`;
 export type RecurringKind = "bill" | "income";
 export type RecurringStatus = "suggested" | "confirmed" | "dismissed";
 
@@ -439,6 +447,11 @@ export interface RecurringSeries {
    * date's day.
    */
   day?: number | null;
+  /**
+   * One of two or more plans from one merchant, told apart by price (December 7, 2026): its
+   * suggestion is hidden only by a row within 10% of its price. No index, no new Dexie version.
+   */
+  price_band?: boolean;
   created_at: string;
   updated_at: string;
 }

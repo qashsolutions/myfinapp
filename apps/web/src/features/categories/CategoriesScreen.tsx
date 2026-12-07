@@ -8,7 +8,9 @@ import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { Bucket, Category } from "../../data/db.ts";
+import { formatCents } from "../../lib/format.ts";
 import { forgetName } from "../entries/entryActions.ts";
+import { readSplitRules, removeSplitRule, SPLIT_RULES_KEY } from "../entries/splitRules.ts";
 import { CategorySheet } from "./CategorySheet.tsx";
 import { BUCKET_LABEL, type CategoryKind, usageCounts } from "./categories.ts";
 
@@ -27,6 +29,11 @@ export function CategoriesScreen() {
   const uses = useLiveQuery(() => usageCounts(db), [db]);
   // How entries get labelled, all in one place (October 23, 2026): rules and saved names.
   const rules = useLiveQuery(() => db.merchant_rules.toArray(), [db]);
+  // Split rules (December 7, 2026): every charge from a merchant split the same way.
+  const split = useLiveQuery(
+    async () => readSplitRules((await db.settings.get(SPLIT_RULES_KEY))?.value),
+    [db],
+  );
   const names = useLiveQuery(() => db.merchant_names.orderBy("match").toArray(), [db]);
   const nameOf = new Map((all ?? []).map((c) => [c.id, c.name]));
   const list = (all ?? []).filter((c) => c.kind === kind);
@@ -115,6 +122,31 @@ export function CategoriesScreen() {
                     .delete(r.id)
                     .then(() => recordDeletion(db, "merchant_rules", [r.id]))
                 }
+              />
+            ))}
+          </List>
+        </section>
+      ) : null}
+      {split && split.length > 0 ? (
+        <section aria-labelledby={`${ids}-split`}>
+          <h2 className="sk-card__eyebrow" id={`${ids}-split`}>
+            Split rules
+          </h2>
+          <p className="auth__fineprint">New charges from these split as set.</p>
+          <List card>
+            {split.map((r) => (
+              <ListRow
+                key={r.id}
+                label={r.label}
+                sublabel={[
+                  ...r.fixed.map(
+                    (f) => `${formatCents(f.cents)} ${nameOf.get(f.category_id) ?? "?"}`,
+                  ),
+                  ...r.percents.map((p) => `${p.bps / 100}% ${nameOf.get(p.category_id) ?? "?"}`),
+                ].join(" · ")}
+                value="Remove"
+                valueTone="danger"
+                onClick={() => void removeSplitRule(db, r.id)}
               />
             ))}
           </List>

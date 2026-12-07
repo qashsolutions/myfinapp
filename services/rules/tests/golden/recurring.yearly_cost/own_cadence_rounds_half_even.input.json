@@ -1,0 +1,10 @@
+{
+  "series": [
+    {
+      "id": "g",
+      "label": "Mow",
+      "interval": "weeks:3",
+      "expected_cents": 4900
+    }
+  ]
+}

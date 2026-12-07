@@ -222,6 +222,7 @@ export async function collectExport(
             "bank_text",
             "renamed",
             "split_bill",
+            "reviewed_at",
           ],
           ...entries.map((e) => [
             e.id,
@@ -246,6 +247,7 @@ export async function collectExport(
             e.raw_description ?? "",
             !!e.renamed,
             e.split_bill ?? "",
+            e.reviewed_at ?? "",
           ]),
         ]),
       ),

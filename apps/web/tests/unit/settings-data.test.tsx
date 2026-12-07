@@ -250,6 +250,7 @@ describe("Settings + data rights", () => {
       "bank_text",
       "renamed",
       "split_bill",
+      "reviewed_at",
     ])
       expect(cols).toContain(c);
     const cell = (line: string | undefined, c: string) => line?.split(",")[cols.indexOf(c)];

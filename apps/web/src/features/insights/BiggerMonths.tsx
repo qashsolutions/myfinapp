@@ -2,6 +2,7 @@ import "./insights.css";
 
 import { Card } from "@stackd/ui";
 import { formatCents, formatDay, formatMonth } from "../../lib/format.ts";
+import { intervalText } from "../forecast/intervals.ts";
 import { useBiggerMonths } from "./useInsights.ts";
 
 const EVERY: Record<string, string> = { quarterly: "every 3 months", yearly: "yearly" };
@@ -27,7 +28,8 @@ export function BiggerMonths({ asOf, labels }: { asOf: string; labels: Map<strin
               <span>
                 {labels.get(b.payee) ?? b.payee} · {formatCents(b.amount_cents)}
                 <span className="insight__sub">
-                  {EVERY[b.interval] ?? b.interval}, next {formatDay(b.due_date)}
+                  {EVERY[b.interval] ?? intervalText(b.interval).toLowerCase()}, next{" "}
+                  {formatDay(b.due_date)}
                 </span>
               </span>
               <strong>
