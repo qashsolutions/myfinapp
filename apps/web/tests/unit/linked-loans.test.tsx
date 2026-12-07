@@ -125,6 +125,22 @@ describe("linked loans and investments", () => {
     expect(await db.debts.get(id)).toBeUndefined();
   });
 
+  it("a loan overpaid or with no balance, and a holding with none, never become nonsense", async () => {
+    await keepLoans(
+      db,
+      "bc1",
+      [
+        { ...AUTO, account_id: "acc-over", balance_cents: -5000 },
+        { ...AUTO, account_id: "acc-none", balance_cents: null },
+      ],
+      NOW,
+    );
+    expect((await db.debts.get(linkedDebtId("acc-over")))?.balance_cents).toBe(0);
+    expect(await db.debts.get(linkedDebtId("acc-none"))).toBeUndefined();
+    await keepInvestments(db, "bc1", [{ ...K401, balance_cents: null }], NOW);
+    expect(await db.net_worth_items.get(linkedHoldingId("acc-401k"))).toBeUndefined();
+  });
+
   it("Disconnect keeps them as the person's own, no longer updated", async () => {
     await keepLoans(db, "bc1", [MORTGAGE], NOW);
     await keepInvestments(db, "bc1", [K401], NOW);

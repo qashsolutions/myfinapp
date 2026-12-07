@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from datetime import date as date_cls
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 from typing import Any
 
@@ -88,6 +89,9 @@ def _post(path: str, body: dict[str, Any]) -> dict[str, Any]:
     except ValueError as exc:
         log.warning("plaid %s: HTTP %s, not JSON", path, response.status_code)
         raise LinkError("provider_error") from exc
+    if not isinstance(data, dict):  # never trusted to be the shape asked for (December 6, 2026)
+        log.warning("plaid %s: HTTP %s, not an object", path, response.status_code)
+        raise LinkError("provider_error")
     if response.status_code >= 400:
         # Plaid's error_code is a stable identifier (e.g. ITEM_LOGIN_REQUIRED), never user data.
         # The request_id is what Plaid support asks for. Nothing else from the body is logged:
@@ -151,12 +155,12 @@ def link_results(link_token: str) -> list[ItemAdd]:
     """What the user linked in the session; empty when they left without linking."""
     data = _post("/link/token/get", {"link_token": link_token})
     adds: list[ItemAdd] = []
-    for session in data.get("link_sessions") or []:
-        results = session.get("results") or {}
-        for item in results.get("item_add_results") or []:
+    for session in _objs(data.get("link_sessions")):
+        results = _obj(session.get("results"))
+        for item in _objs(results.get("item_add_results")):
             token = item.get("public_token")
-            if token:
-                institution = item.get("institution") or {}
+            if isinstance(token, str) and token:
+                institution = _obj(item.get("institution"))
                 name = str(institution.get("name") or "Your bank")[:120]
                 ins_id = institution.get("institution_id")
                 adds.append(
@@ -175,8 +179,8 @@ def update_finished(link_token: str) -> bool:
     for stays (invariant 96)."""
     data = _post("/link/token/get", {"link_token": link_token})
     done = False
-    for session in data.get("link_sessions") or []:
-        results = session.get("results") or {}
+    for session in _objs(data.get("link_sessions")):
+        results = _obj(session.get("results"))
         if session.get("on_success") or results.get("item_add_results"):
             return True
         if session.get("exit"):
@@ -204,7 +208,7 @@ def accounts(access_token: str) -> list[dict[str, str | None]]:
             "type": str(a.get("type") or "other"),
             "subtype": (str(a["subtype"]) if a.get("subtype") else None),
         }
-        for a in data.get("accounts") or []
+        for a in _objs(data.get("accounts"))
         if a.get("account_id")
     ]
 
@@ -230,24 +234,47 @@ class SyncResult:
     has_more: bool = False
 
 
+# What a bank sends through Plaid is data, never trusted (December 6, 2026; found by the hostile
+# tests: a list item that wasn't an object crashed a request). Every reader goes through these:
+# only objects, only amounts the device's engine can hold, only rates a lender could charge,
+# only real dates. Anything else is left out or answered as unknown, never guessed.
+MAX_SAFE_CENTS = 2**53 - 1
+MAX_RATE_BPS = 40000  # 400%, the most any debt on the device may carry (bills/apr.ts)
+
+
+def _obj(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _objs(value: Any) -> list[dict[str, Any]]:
+    return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
+
+
 def _cents(value: Any) -> int | None:
-    """Plaid amounts are JSON numbers in dollars: cents through Decimal, half-even."""
-    try:
-        return int((Decimal(str(value)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_EVEN))
-    except (InvalidOperation, ValueError, TypeError):
+    """Plaid amounts are JSON numbers in dollars: cents through Decimal, half-even. None for
+    anything that isn't a number, or one past what the device's engine holds."""
+    if isinstance(value, bool):
         return None
+    try:
+        cents = int((Decimal(str(value)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_EVEN))
+    except (InvalidOperation, ValueError, TypeError, OverflowError):
+        return None
+    return cents if abs(cents) <= MAX_SAFE_CENTS else None
 
 
 def _txn(t: dict[str, Any]) -> dict[str, Any] | None:
     """Keep only the fields the device's rules read. Provider categories, locations, payment
     channels, counterparties and logos are dropped here (results stay deterministic)."""
+    if not isinstance(t, dict):
+        return None
     cents = _cents(t.get("amount"))
-    if cents is None or not t.get("transaction_id") or not t.get("account_id") or not t.get("date"):
+    date = _day(t.get("date"))
+    if cents is None or not t.get("transaction_id") or not t.get("account_id") or date is None:
         return None
     return {
         "transaction_id": str(t["transaction_id"]),
         "account_id": str(t["account_id"]),
-        "date": str(t["date"])[:10],
+        "date": date,
         # Plaid: positive = money leaving the account (a purchase, a card charge).
         "direction": "out" if cents > 0 else "in",
         "amount_cents": abs(cents),
@@ -260,7 +287,9 @@ def _txn(t: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def _balance(a: dict[str, Any]) -> dict[str, Any] | None:
-    balances = a.get("balances") or {}
+    if not isinstance(a, dict):
+        return None
+    balances = _obj(a.get("balances"))
     cents = _cents(balances.get("current"))
     if cents is None or not a.get("account_id"):
         return None
@@ -282,15 +311,15 @@ def transactions_sync(access_token: str, cursor: str | None) -> SyncResult:
                 if out.next_cursor:
                     body["cursor"] = out.next_cursor
                 data = _post("/transactions/sync", body)
-                out.added += [x for x in map(_txn, data.get("added") or []) if x]
-                out.modified += [x for x in map(_txn, data.get("modified") or []) if x]
+                out.added += [x for x in map(_txn, _objs(data.get("added"))) if x]
+                out.modified += [x for x in map(_txn, _objs(data.get("modified"))) if x]
                 out.removed += [
                     str(r["transaction_id"])
-                    for r in data.get("removed") or []
+                    for r in _objs(data.get("removed"))
                     if r.get("transaction_id")
                 ]
-                if data.get("accounts"):
-                    out.balances = [x for x in map(_balance, data["accounts"]) if x]
+                if _objs(data.get("accounts")):
+                    out.balances = [x for x in map(_balance, _objs(data["accounts"])) if x]
                 out.next_cursor = str(data.get("next_cursor") or out.next_cursor)
                 out.has_more = bool(data.get("has_more"))
                 if not out.has_more:
@@ -304,22 +333,32 @@ def transactions_sync(access_token: str, cursor: str | None) -> SyncResult:
 
 
 def _bps(value: Any) -> int | None:
-    """An APR percentage (24.99) to basis points (2499), half-even."""
-    try:
-        return int((Decimal(str(value)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_EVEN))
-    except (InvalidOperation, ValueError, TypeError):
+    """An APR percentage (24.99) to basis points (2499), half-even; None for anything that
+    isn't a rate a lender could charge (below 0 or above 400%)."""
+    if isinstance(value, bool):
         return None
+    try:
+        bps = int((Decimal(str(value)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_EVEN))
+    except (InvalidOperation, ValueError, TypeError, OverflowError):
+        return None
+    return bps if 0 <= bps <= MAX_RATE_BPS else None
 
 
 def _day(value: Any) -> str | None:
-    return str(value)[:10] if value else None
+    """A real calendar date as YYYY-MM-DD, else None."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return date_cls.fromisoformat(value[:10]).isoformat()
+    except ValueError:
+        return None
 
 
 def _card(c: dict[str, Any], limits: dict[str, int | None]) -> dict[str, Any] | None:
     """One credit card's statement facts. The purchase APR when the issuer lists several."""
-    if not c.get("account_id"):
+    if not isinstance(c, dict) or not c.get("account_id"):
         return None
-    aprs = c.get("aprs") or []
+    aprs = _objs(c.get("aprs"))
     purchase = next((a for a in aprs if a.get("apr_type") == "purchase_apr"), None)
     chosen = purchase or (aprs[0] if aprs else None)
     return {
@@ -370,7 +409,7 @@ def _loan(
     rate = None
     payment = due = payoff = None
     if m is not None:
-        rate = _bps((m.get("interest_rate") or {}).get("percentage"))
+        rate = _bps(_obj(m.get("interest_rate")).get("percentage"))
         payment = _cents(m.get("next_monthly_payment"))
         due = _day(m.get("next_payment_due_date"))
         payoff = _day(m.get("maturity_date"))
@@ -386,7 +425,7 @@ def _loan(
         "name": str(account.get("official_name") or account.get("name") or "Loan")[:60],
         "mask": (str(account["mask"])[-4:] if account.get("mask") else None),
         "kind": kind,
-        "balance_cents": _cents((account.get("balances") or {}).get("current")),
+        "balance_cents": _cents(_obj(account.get("balances")).get("current")),
         "apr_bps": rate,
         "payment_cents": payment,
         "due_date": due,
@@ -404,13 +443,14 @@ def liabilities(access_token: str) -> tuple[list[dict[str, Any]], list[dict[str,
         if exc.code in NO_CARD_DATA:
             return [], []
         raise
-    accounts = [a for a in data.get("accounts") or [] if a.get("account_id")]
-    limits = {
-        str(a["account_id"]): _cents((a.get("balances") or {}).get("limit")) for a in accounts
-    }
-    found = data.get("liabilities") or {}
-    cards = [x for x in (_card(c, limits) for c in found.get("credit") or []) if x]
-    by_id = lambda rows: {str(r.get("account_id")): r for r in rows or [] if r.get("account_id")}  # noqa: E731
+    accounts = [a for a in _objs(data.get("accounts")) if a.get("account_id")]
+    limits = {str(a["account_id"]): _cents(_obj(a.get("balances")).get("limit")) for a in accounts}
+    found = _obj(data.get("liabilities"))
+    cards = [x for x in (_card(c, limits) for c in _objs(found.get("credit"))) if x]
+
+    def by_id(rows: Any) -> dict[str, dict[str, Any]]:
+        return {str(r["account_id"]): r for r in _objs(rows) if r.get("account_id")}
+
     mortgages, students = by_id(found.get("mortgage")), by_id(found.get("student"))
     loans = [x for x in (_loan(a, mortgages, students) for a in accounts) if x]
     return cards, loans
@@ -466,7 +506,7 @@ def investments(access_token: str) -> list[dict[str, Any]]:
             return []
         raise
     out = []
-    for a in data.get("accounts") or []:
+    for a in _objs(data.get("accounts")):
         if a.get("type") != "investment" or not a.get("account_id"):
             continue
         subtype = str(a.get("subtype") or "").lower()
@@ -476,7 +516,7 @@ def investments(access_token: str) -> list[dict[str, Any]]:
                 "name": str(a.get("official_name") or a.get("name") or "Investments")[:60],
                 "mask": (str(a["mask"])[-4:] if a.get("mask") else None),
                 "kind": "retirement" if subtype in RETIREMENT else "investments",
-                "balance_cents": _cents((a.get("balances") or {}).get("current")),
+                "balance_cents": _cents(_obj(a.get("balances")).get("current")),
             }
         )
     return out
