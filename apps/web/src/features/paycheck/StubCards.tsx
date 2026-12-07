@@ -33,7 +33,7 @@ export function StubBar({ breakdown }: { breakdown: StubResult }) {
 }
 
 /** "See where the rest went": no stub yet. A stub PDF, or type it once. */
-export function StartStubCard() {
+export function StartStubCard({ employer }: { employer: string }) {
   const navigate = useNavigate();
   return (
     <Card as="div" role="group" aria-label="Where the rest went">
@@ -44,9 +44,12 @@ export function StartStubCard() {
         <PdfPick
           title="Add your pay stub"
           sub="A PDF from your payroll site."
-          onRead={(stub) => navigate("/paycheck/stub", { state: { prefill: stub } })}
+          onRead={(stub) => navigate("/paycheck/stub", { state: { prefill: stub, employer } })}
         />
-        <Button variant="secondary" onClick={() => navigate("/paycheck/stub")}>
+        <Button
+          variant="secondary"
+          onClick={() => navigate("/paycheck/stub", { state: { employer } })}
+        >
           Type my pay stub
         </Button>
       </div>
@@ -100,7 +103,11 @@ export function BreakdownCard({ p, view }: { p: Paycheck; view: StubView }) {
           Use {formatCentsTidy(b.net_cents)} as my pay
         </Button>
       ) : null}
-      <button type="button" className="auth__link" onClick={() => navigate("/paycheck/stub")}>
+      <button
+        type="button"
+        className="auth__link"
+        onClick={() => navigate("/paycheck/stub", { state: { employer: p.employer_key } })}
+      >
         Add a newer stub
       </button>
     </Card>
@@ -144,7 +151,9 @@ export function AskCard({ p, home = false }: { p: Paycheck; home?: boolean }) {
         </ul>
       ) : null}
       <div className="pc-actions">
-        <Button onClick={() => navigate("/paycheck/stub")}>Add new stub</Button>
+        <Button onClick={() => navigate("/paycheck/stub", { state: { employer: p.employer_key } })}>
+          Add new stub
+        </Button>
         <Button
           variant="secondary"
           onClick={() => (p.latest_entry_id ? void payIsFine(db, p.latest_entry_id) : undefined)}

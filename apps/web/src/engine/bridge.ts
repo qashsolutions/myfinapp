@@ -2360,3 +2360,48 @@ export async function paycheckCompare(
     interval,
   });
 }
+
+/** The year so far and what's worth knowing (`paycheck.year`, Paycheck P.4). */
+export interface PaycheckYear {
+  year: number;
+  count: number;
+  take_home_cents: number;
+  from_stub: {
+    pay_date: string;
+    gross_cents: number;
+    net_cents: number;
+    groups: StubResult["groups"];
+  } | null;
+  extra: { month: string; paydays: number } | null;
+  raise: { since: string; change_cents: number } | null;
+}
+
+export async function paycheckYear(
+  asOf: string,
+  paychecks: PaycheckRow[],
+  stub: {
+    pay_date: string;
+    ytd_gross_cents?: number | null;
+    ytd_net_cents?: number | null;
+    lines: Array<{ group: string; ytd_cents?: number | null }>;
+  } | null,
+  interval: "weekly" | "biweekly" | "semimonthly" | "monthly",
+  nextPayday: string | null,
+  config: PaycheckConfig,
+): Promise<PaycheckYear> {
+  return engine.call<PaycheckYear>("paycheck.year", {
+    as_of: asOf,
+    paychecks,
+    stub: stub
+      ? {
+          pay_date: stub.pay_date,
+          ytd_gross_cents: stub.ytd_gross_cents ?? null,
+          ytd_net_cents: stub.ytd_net_cents ?? null,
+          lines: stub.lines.map((l) => ({ group: l.group, ytd_cents: l.ytd_cents ?? null })),
+        }
+      : null,
+    interval,
+    next_payday: nextPayday,
+    config,
+  });
+}

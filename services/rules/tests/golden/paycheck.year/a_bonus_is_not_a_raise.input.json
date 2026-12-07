@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-04-20",
+  "paychecks": [
+    {
+      "date": "2026-03-06",
+      "amount_cents": 200000
+    },
+    {
+      "date": "2026-03-20",
+      "amount_cents": 200000
+    },
+    {
+      "date": "2026-04-03",
+      "amount_cents": 500000
+    },
+    {
+      "date": "2026-04-17",
+      "amount_cents": 200000
+    }
+  ],
+  "stub": null,
+  "interval": "biweekly",
+  "next_payday": null,
+  "config": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 8
+  }
+}

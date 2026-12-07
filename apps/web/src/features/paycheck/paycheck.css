@@ -209,3 +209,38 @@
 .pc-pair__bar--now {
   background: var(--c-warning);
 }
+.pc-know {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.pc-know li {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-line);
+}
+.pc-know li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.pc-know p {
+  margin: 0;
+}
+.pc-bar-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+.pc-bar-stack .pc-bar {
+  flex: none;
+}
+.pc-bar--out {
+  background: var(--c-line);
+  border-radius: 4px 4px 0 0;
+}

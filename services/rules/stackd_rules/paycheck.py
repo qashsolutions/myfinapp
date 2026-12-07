@@ -10,7 +10,7 @@ summary   one employer's deposits on or before as_of, by date (ties keep input o
 
 from __future__ import annotations
 
-from .dates import days_until, parse_date
+from .dates import add_days, days_until, parse_date
 from .errors import RuleError
 from .money import _int, ratio_bps, round_div
 from .text import collapse_spaces, trim_spaces
@@ -184,4 +184,129 @@ def compare(
         "moved": moved,
         "top": top,
         "yearly_cents": top["change_cents"] * PER_YEAR[interval] if top else None,
+    }
+
+
+_NORMAL = {"weekly": (7, 4), "biweekly": (14, 2)}
+
+
+def _counts(change: int, base: int, cfg: dict) -> bool:
+    size = abs(change)
+    return size > cfg["change_cents"] or size * 10000 > base * cfg["change_bps"]
+
+
+def _stub_ytd(raw: object) -> dict | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise RuleError("invalid_stub")
+    gross = raw.get("ytd_gross_cents")
+    net = raw.get("ytd_net_cents")
+    if gross is None or net is None:
+        return None
+    gross = _int(gross, "invalid_amount")
+    net = _int(net, "invalid_amount")
+    if gross <= 0 or net < 0 or net > gross:
+        raise RuleError("invalid_amount")
+    lines = raw.get("lines")
+    if not isinstance(lines, list):
+        raise RuleError("invalid_line")
+    totals = {g: 0 for g in GROUPS}
+    for line in lines:
+        if not isinstance(line, dict) or line.get("group") not in GROUPS:
+            raise RuleError("invalid_line")
+        ytd = line.get("ytd_cents")
+        if ytd is None:
+            continue
+        ytd = _int(ytd, "invalid_amount")
+        if ytd < 0:
+            raise RuleError("invalid_amount")
+        totals[line["group"]] += ytd
+    groups = [{"group": "take_home", "cents": net, "bps": ratio_bps(net, gross)}]
+    groups += [
+        {"group": g, "cents": totals[g], "bps": ratio_bps(totals[g], gross)}
+        for g in GROUPS
+        if totals[g]
+    ]
+    return {
+        "pay_date": parse_date(raw.get("pay_date")),
+        "gross_cents": gross,
+        "net_cents": net,
+        "groups": groups,
+    }
+
+
+def year(
+    as_of: str,
+    paychecks: object,
+    stub: object,
+    interval: object,
+    next_payday: object,
+    config: object,
+) -> dict:
+    """The year so far and what's worth knowing (P.4).
+
+    take_home  paychecks dated in as_of's year, on or before it: their count and sum.
+    from_stub  the stub's year-to-date columns when its pay date is in that year (gross, net,
+               each group's year-to-date and its share of gross), else null.
+    extra      every 2 weeks or weekly: the first month (YYYY-MM) of the next 366 days, from
+               the next payday, with more paydays than usual (3, or 5), and how many; else null.
+    raise      the last paycheck that rose (the summary's test) over the one before and that
+               every later paycheck stays near (none counts as a change from it): its date and
+               the rise; null when none.
+    """
+    today = parse_date(as_of)
+    cfg = _config(config)
+    if interval not in PER_YEAR:
+        raise RuleError("invalid_interval")
+    if not isinstance(paychecks, list):
+        raise RuleError("invalid_paychecks")
+    rows = sorted(
+        (p for p in (_paycheck(p) for p in paychecks) if p["date"] <= today),
+        key=lambda p: p["date"],
+    )
+    mine = [p for p in rows if p["date"].year == today.year]
+
+    ytd = _stub_ytd(stub)
+    if ytd is not None and (ytd["pay_date"].year != today.year or ytd["pay_date"] > today):
+        ytd = None
+    if ytd is not None:
+        ytd["pay_date"] = ytd["pay_date"].isoformat()
+
+    extra = None
+    if interval in _NORMAL and next_payday is not None:
+        step, normal = _NORMAL[interval]
+        day = parse_date(next_payday)
+        end = add_days(today, 366)
+        counts: dict[str, int] = {}
+        order: list[str] = []
+        while day <= end:
+            key = day.isoformat()[:7]
+            if key not in counts:
+                counts[key] = 0
+                order.append(key)
+            counts[key] += 1
+            day = add_days(day, step)
+        for key in order:
+            if counts[key] > normal:
+                extra = {"month": key, "paydays": counts[key]}
+                break
+
+    rise = None
+    for i in range(len(rows) - 1, 0, -1):
+        now, before = rows[i]["amount_cents"], rows[i - 1]["amount_cents"]
+        up = now - before
+        if up > 0 and _counts(up, before, cfg):
+            later = rows[i + 1 :]
+            if all(not _counts(p["amount_cents"] - now, now, cfg) for p in later):
+                rise = {"since": rows[i]["date"].isoformat(), "change_cents": up}
+            break
+
+    return {
+        "year": today.year,
+        "count": len(mine),
+        "take_home_cents": sum(p["amount_cents"] for p in mine),
+        "from_stub": ytd,
+        "extra": extra,
+        "raise": rise,
     }

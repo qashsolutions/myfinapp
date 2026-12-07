@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-06-02",
+  "paychecks": [],
+  "stub": {
+    "pay_date": "2026-06-01",
+    "ytd_gross_cents": 100,
+    "ytd_net_cents": 101,
+    "lines": []
+  },
+  "interval": "monthly",
+  "next_payday": null,
+  "config": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 8
+  }
+}

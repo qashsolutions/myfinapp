@@ -1,0 +1,35 @@
+{
+  "as_of": "2026-05-20",
+  "paychecks": [
+    {
+      "date": "2026-01-15",
+      "amount_cents": 200000
+    },
+    {
+      "date": "2026-02-15",
+      "amount_cents": 200000
+    },
+    {
+      "date": "2026-03-15",
+      "amount_cents": 212000
+    },
+    {
+      "date": "2026-04-15",
+      "amount_cents": 212000
+    },
+    {
+      "date": "2026-05-15",
+      "amount_cents": 212500
+    }
+  ],
+  "stub": null,
+  "interval": "monthly",
+  "next_payday": "2026-06-15",
+  "config": {
+    "change_cents": 2000,
+    "change_bps": 200,
+    "late_days": 3,
+    "usual_count": 6,
+    "recent_count": 8
+  }
+}

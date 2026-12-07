@@ -452,6 +452,17 @@ const BARE: Record<string, Rule> = {
     const { gross_cents, lines } = args(input, ["gross_cents", "lines"]);
     return { ...paycheck.stub(gross_cents, lines) };
   },
+  "paycheck.year": (input) => {
+    const { as_of, paychecks, stub, interval, next_payday, config } = args(input, [
+      "as_of",
+      "paychecks",
+      "stub",
+      "interval",
+      "next_payday",
+      "config",
+    ]);
+    return { ...paycheck.year(as_of, paychecks, stub, interval, next_payday, config) };
+  },
   "paycheck.compare": (input) => {
     const { before_gross_cents, before_lines, after_gross_cents, after_lines, interval } = args(
       input,

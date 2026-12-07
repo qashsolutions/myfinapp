@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, type PaySettings, type PayStub, type StackdDb } from "../../data/db.ts";
 import {
+  EngineError,
   monthlyTakeHome,
   paycheckCompare,
   paycheckStub,
@@ -35,11 +36,18 @@ export function newestFirst(a: PayStub, b: PayStub): number {
 export function useStubView(p: Paycheck | null | undefined): StubView | undefined {
   const { db } = useDb();
   const key = p?.employer_key ?? null;
-  const stubs = useLiveQuery(
-    async () =>
-      key ? (await db.pay_stubs.where("employer").equals(key).toArray()).sort(newestFirst) : [],
+  // Tagged with the employer they were read for, so a list read for another employer (or
+  // before the paycheck was known) is never taken for this one's.
+  const read = useLiveQuery(
+    async () => ({
+      key,
+      rows: key
+        ? (await db.pay_stubs.where("employer").equals(key).toArray()).sort(newestFirst)
+        : [],
+    }),
     [db, key],
   );
+  const stubs = read && read.key === key ? read.rows : undefined;
   const pay = useLiveQuery(
     async () => ((await db.settings.get("pay"))?.value as PaySettings | undefined) ?? null,
     [db],
@@ -49,10 +57,27 @@ export function useStubView(p: Paycheck | null | undefined): StubView | undefine
     if (!p || !stubs || pay === undefined) return;
     let alive = true;
     void (async () => {
-      const [latest, previous] = stubs;
-      const breakdown = latest ? await paycheckStub(latest.gross_cents, latest.lines) : null;
+      // Only stubs the rule accepts count: a damaged row (a bad sync, an old copy) is
+      // passed over, never shown and never a crash.
+      const usable: Array<{ stub: PayStub; breakdown: StubResult }> = [];
+      for (const s of stubs) {
+        const b = await paycheckStub(s.gross_cents, s.lines).catch((e) => {
+          if (e instanceof EngineError) return null;
+          throw e;
+        });
+        if (b) usable.push({ stub: s, breakdown: b });
+        if (usable.length === 2) break;
+      }
+      const latest = usable[0]?.stub;
+      const previous = usable[1]?.stub;
+      const breakdown = usable[0]?.breakdown ?? null;
       const compare =
-        latest && previous ? await paycheckCompare(previous, latest, p.interval) : null;
+        latest && previous
+          ? await paycheckCompare(previous, latest, p.interval).catch((e) => {
+              if (e instanceof EngineError) return null;
+              throw e;
+            })
+          : null;
       const deposit = p.summary?.latest?.amount_cents ?? null;
       const result: StubView = {
         stubs,

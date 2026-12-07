@@ -53,7 +53,9 @@ export function StubForm() {
   const { db } = useDb();
   const navigate = useNavigate();
   const ids = useId();
-  const p = usePaycheck(todayIso());
+  const location = useLocation();
+  const asked = location.state as { prefill?: ParsedStub; employer?: string } | null;
+  const p = usePaycheck(todayIso(), asked?.employer);
   const [gross, setGross] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [ownName, setOwnName] = useState("");
@@ -64,10 +66,7 @@ export function StubForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const grossBox = useRef<HTMLInputElement>(null);
-  const location = useLocation();
-  const [read, setRead] = useState<ParsedStub | null>(
-    (location.state as { prefill?: ParsedStub } | null)?.prefill ?? null,
-  );
+  const [read, setRead] = useState<ParsedStub | null>(asked?.prefill ?? null);
 
   /** What a PDF gave: on the form to check, nothing saved yet. */
   function fill(stub: ParsedStub) {
@@ -90,7 +89,7 @@ export function StubForm() {
         newestFirst,
       );
       if (!alive) return;
-      if (last) {
+      if (last && Array.isArray(last.lines) && Number.isSafeInteger(last.gross_cents)) {
         setGross(toText(last.gross_cents));
         setRows(last.lines.map((l) => ({ ...l, key: newId(), text: toText(l.cents) })));
       } else {

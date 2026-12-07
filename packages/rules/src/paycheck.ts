@@ -1,6 +1,6 @@
 /** Port of stackd_rules/paycheck.py: a paycheck from the bank's own deposits (December 7, 2026). */
 
-import { type Day, daysUntil, iso, parseDate } from "./dates.ts";
+import { addDays, type Day, daysUntil, iso, parseDate } from "./dates.ts";
 import { RuleError } from "./errors.ts";
 import { assertInt, mul, ratioBps, roundDiv } from "./money.ts";
 import { collapseSpaces, compareText, trimSpaces } from "./text.ts";
@@ -233,5 +233,133 @@ export function compare(
     yearly_cents: top
       ? assertInt(top.change_cents * (PER_YEAR[interval] as number), "too_large")
       : null,
+  };
+}
+
+const NORMAL: Record<string, [number, number]> = { weekly: [7, 4], biweekly: [14, 2] };
+
+function counts(change: number, base: number, cfg: Config): boolean {
+  const size = Math.abs(change);
+  return size > cfg.change_cents || mul(size, 10000) > mul(base, cfg.change_bps);
+}
+
+export interface YearFromStub {
+  pay_date: string;
+  gross_cents: number;
+  net_cents: number;
+  groups: StubGroupTotal[];
+}
+
+function stubYtd(raw: unknown): YearFromStub | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw !== "object" || Array.isArray(raw)) throw new RuleError("invalid_stub");
+  const r = raw as Record<string, unknown>;
+  if (
+    r.ytd_gross_cents === null ||
+    r.ytd_gross_cents === undefined ||
+    r.ytd_net_cents === null ||
+    r.ytd_net_cents === undefined
+  )
+    return null;
+  const gross = assertInt(r.ytd_gross_cents, "invalid_amount");
+  const net = assertInt(r.ytd_net_cents, "invalid_amount");
+  if (gross <= 0 || net < 0 || net > gross) throw new RuleError("invalid_amount");
+  if (!Array.isArray(r.lines)) throw new RuleError("invalid_line");
+  const totals: Record<StubGroup, number> = { taxes: 0, retirement: 0, health: 0, other: 0 };
+  for (const line of r.lines) {
+    if (line === null || typeof line !== "object" || Array.isArray(line))
+      throw new RuleError("invalid_line");
+    const l = line as Record<string, unknown>;
+    if (typeof l.group !== "string" || !(GROUPS as readonly string[]).includes(l.group))
+      throw new RuleError("invalid_line");
+    if (l.ytd_cents === null || l.ytd_cents === undefined) continue;
+    const ytd = assertInt(l.ytd_cents, "invalid_amount");
+    if (ytd < 0) throw new RuleError("invalid_amount");
+    totals[l.group as StubGroup] = assertInt(totals[l.group as StubGroup] + ytd, "too_large");
+  }
+  const groups: StubGroupTotal[] = [{ group: "take_home", cents: net, bps: ratioBps(net, gross) }];
+  for (const g of GROUPS)
+    if (totals[g]) groups.push({ group: g, cents: totals[g], bps: ratioBps(totals[g], gross) });
+  return { pay_date: iso(parseDate(r.pay_date)), gross_cents: gross, net_cents: net, groups };
+}
+
+export interface PaycheckYear {
+  year: number;
+  count: number;
+  take_home_cents: number;
+  from_stub: YearFromStub | null;
+  extra: { month: string; paydays: number } | null;
+  raise: { since: string; change_cents: number } | null;
+}
+
+export function year(
+  asOf: unknown,
+  paychecks: unknown,
+  stub: unknown,
+  interval: unknown,
+  nextPayday: unknown,
+  config: unknown,
+): PaycheckYear {
+  const today = parseDate(asOf);
+  const cfg = readConfig(config);
+  if (typeof interval !== "string" || !(interval in PER_YEAR))
+    throw new RuleError("invalid_interval");
+  if (!Array.isArray(paychecks)) throw new RuleError("invalid_paychecks");
+  const todayIso = iso(today);
+  const rows = paychecks
+    .map(readPaycheck)
+    .filter((p) => compareText(p.date, todayIso) <= 0)
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => compareText(a.p.date, b.p.date) || a.i - b.i)
+    .map(({ p }) => p);
+  const yearText = todayIso.slice(0, 4);
+  const mine = rows.filter((p) => p.date.slice(0, 4) === yearText);
+
+  let ytd = stubYtd(stub);
+  if (ytd && (ytd.pay_date.slice(0, 4) !== yearText || compareText(ytd.pay_date, todayIso) > 0))
+    ytd = null;
+
+  let extra: PaycheckYear["extra"] = null;
+  const normal = NORMAL[interval];
+  if (normal && nextPayday !== null && nextPayday !== undefined) {
+    const [step, usual] = normal;
+    let day = parseDate(nextPayday);
+    const end = iso(addDays(today, 366));
+    const seen = new Map<string, number>();
+    while (compareText(iso(day), end) <= 0) {
+      const key = iso(day).slice(0, 7);
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+      day = addDays(day, step);
+    }
+    for (const [key, n] of seen)
+      if (n > usual) {
+        extra = { month: key, paydays: n };
+        break;
+      }
+  }
+
+  let rise: PaycheckYear["raise"] = null;
+  for (let i = rows.length - 1; i > 0; i--) {
+    const now = (rows[i] as Row).amount_cents;
+    const before = (rows[i - 1] as Row).amount_cents;
+    const up = now - before;
+    if (up > 0 && counts(up, before, cfg)) {
+      const later = rows.slice(i + 1);
+      if (later.every((p) => !counts(p.amount_cents - now, now, cfg)))
+        rise = { since: (rows[i] as Row).date, change_cents: up };
+      break;
+    }
+  }
+
+  return {
+    year: Number(yearText),
+    count: mine.length,
+    take_home_cents: assertInt(
+      mine.reduce((s, p) => s + p.amount_cents, 0),
+      "too_large",
+    ),
+    from_stub: ytd,
+    extra,
+    raise: rise,
   };
 }

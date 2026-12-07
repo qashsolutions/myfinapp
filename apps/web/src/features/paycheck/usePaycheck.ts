@@ -7,6 +7,7 @@ import {
   detectRecurring,
   nextPaydays,
   type PaycheckConfig,
+  type PaycheckRow,
   type PaycheckSummary,
   paycheckSummary,
 } from "../../engine/bridge.ts";
@@ -41,6 +42,8 @@ export interface Paycheck {
   employer: string | null;
   how: string;
   summary: PaycheckSummary | null;
+  /** Every paycheck in the run, oldest first (the year so far reads them). */
+  paychecks: PaycheckRow[];
   /** Budget's pay per paycheck when nothing was found in the bank. */
   pay_cents: number | null;
   next_payday: string | null;
@@ -52,7 +55,20 @@ export interface Paycheck {
  * (setting it as pay dismisses its suggestion), else Budget's pay; null when neither exists.
  * Nothing leaves the device.
  */
-export function usePaycheck(asOf: string): Paycheck | null | undefined {
+export function usePaycheck(
+  asOf: string,
+  employerKey?: string | null,
+): Paycheck | null | undefined {
+  const all = usePaychecks(asOf);
+  if (!all) return undefined;
+  return all.find((p) => p.employer_key === employerKey) ?? all[0] ?? null;
+}
+
+/**
+ * Every employer paying on a schedule (Paycheck P.4: two jobs, December 7, 2026), the
+ * biggest paycheck first; Budget's pay alone when none is found; [] with neither.
+ */
+export function usePaychecks(asOf: string): Paycheck[] | undefined {
   const { db } = useDb();
   const entries = useLiveQuery(() => db.entries.toArray(), [db]);
   const pay = useLiveQuery(
@@ -67,24 +83,24 @@ export function usePaycheck(asOf: string): Paycheck | null | undefined {
     async () => new Set((await db.pay_stubs.toArray()).map((s) => s.entry_id)),
     [db],
   );
-  const [found, setFound] = useState<Paycheck | null>();
+  const [found, setFound] = useState<Paycheck[]>();
   useEffect(() => {
     if (!entries || pay === undefined || ok === undefined || !stubbed) return;
     let alive = true;
     void (async () => {
       const detected = await detectRecurring(bankRows(entries).map(toRecurringEntry), asOf);
-      const run = detected
+      const runs = detected
         .filter((s) => s.kind === "income" && PAY_INTERVALS.has(s.interval))
-        .sort((a, b) => b.expected_cents - a.expected_cents)[0];
-      let result: Paycheck | null = null;
-      if (run) {
-        const byId = new Map(entries.map((e) => [e.id, e]));
+        .sort((a, b) => b.expected_cents - a.expected_cents);
+      const result: Paycheck[] = [];
+      const byId = new Map(entries.map((e) => [e.id, e]));
+      for (const run of runs) {
         const rows = run.entry_ids.flatMap((id) => {
           const e = byId.get(id);
           return e ? [{ date: e.date, amount_cents: e.amount_cents }] : [];
         });
         const latest = byId.get(run.entry_ids[run.entry_ids.length - 1] ?? "");
-        result = {
+        result.push({
           source: "bank",
           employer_key: run.payee,
           interval: run.interval as PayInterval,
@@ -94,13 +110,15 @@ export function usePaycheck(asOf: string): Paycheck | null | undefined {
           employer: tidyName(latest?.merchant || run.payee),
           how: paidHow(run),
           summary: await paycheckSummary(asOf, rows, run.next_date, PAYCHECK_CONFIG),
+          paychecks: rows,
           pay_cents: null,
           next_payday: await rollForward(run, asOf),
-        };
-      } else if (pay) {
+        });
+      }
+      if (result.length === 0 && pay) {
         const schedule = payScheduleOf(pay);
         const [next] = schedule ? await nextPaydays(asOf, schedule, 1) : [];
-        result = {
+        result.push({
           source: "budget",
           employer_key: "budget",
           interval: pay.frequency,
@@ -110,9 +128,10 @@ export function usePaycheck(asOf: string): Paycheck | null | undefined {
           employer: null,
           how: HOW[pay.frequency] ?? "paid regularly",
           summary: null,
+          paychecks: [],
           pay_cents: pay.amount_cents,
           next_payday: next ?? null,
-        };
+        });
       }
       if (alive) setFound(result);
     })().catch(ignoreClosed);
