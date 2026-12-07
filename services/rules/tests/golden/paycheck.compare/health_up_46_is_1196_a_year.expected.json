@@ -1,0 +1,20 @@
+{
+  "gross_change_cents": 0,
+  "moved": [
+    {
+      "label": "Health",
+      "group": "health",
+      "before_cents": 9600,
+      "after_cents": 14200,
+      "change_cents": 4600
+    }
+  ],
+  "top": {
+    "label": "Health",
+    "group": "health",
+    "before_cents": 9600,
+    "after_cents": 14200,
+    "change_cents": 4600
+  },
+  "yearly_cents": 119600
+}

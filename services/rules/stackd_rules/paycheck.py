@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from .dates import days_until, parse_date
 from .errors import RuleError
-from .money import _int, round_div
+from .money import _int, ratio_bps, round_div
+from .text import collapse_spaces, trim_spaces
 
 _CONFIG = ("change_cents", "change_bps", "late_days", "usual_count", "recent_count")
 
@@ -83,4 +84,104 @@ def summary(as_of: str, paychecks: object, next_date: object, config: object) ->
         "missed": days_late is not None,
         "days_late": days_late,
         "recent": [out(p) for p in rows[-cfg["recent_count"] :]],
+    }
+
+
+# A pay stub (P.2): gross pay and what comes out, each line in one group.
+GROUPS = ("taxes", "retirement", "health", "other")
+PER_YEAR = {"weekly": 52, "biweekly": 26, "semimonthly": 24, "monthly": 12}
+
+
+def _line(raw: object) -> dict:
+    if not isinstance(raw, dict):
+        raise RuleError("invalid_line")
+    label = raw.get("label")
+    group = raw.get("group")
+    if not isinstance(label, str) or not trim_spaces(label) or group not in GROUPS:
+        raise RuleError("invalid_line")
+    cents = _int(raw.get("cents"), "invalid_amount")
+    if cents < 0:
+        raise RuleError("invalid_amount")
+    return {"label": collapse_spaces(trim_spaces(label)), "group": group, "cents": cents}
+
+
+def _lines(raw: object) -> list[dict]:
+    if not isinstance(raw, list):
+        raise RuleError("invalid_line")
+    return [_line(r) for r in raw]
+
+
+def stub(gross_cents: object, lines: object) -> dict:
+    """net = gross - every line; each group's total and its share of gross in bps (half-even),
+    take-home first, then taxes, retirement, health, other, empty groups left out."""
+    gross = _int(gross_cents, "invalid_amount")
+    if gross <= 0:
+        raise RuleError("invalid_amount")
+    rows = _lines(lines)
+    deducted = sum(r["cents"] for r in rows)
+    net = gross - deducted
+    if net < 0:
+        raise RuleError("deductions_exceed_gross")
+    groups = [{"group": "take_home", "cents": net, "bps": ratio_bps(net, gross)}]
+    for g in GROUPS:
+        total = sum(r["cents"] for r in rows if r["group"] == g)
+        if total:
+            groups.append({"group": g, "cents": total, "bps": ratio_bps(total, gross)})
+    return {"gross_cents": gross, "deducted_cents": deducted, "net_cents": net, "groups": groups}
+
+
+def _key(label: str) -> str:
+    return "".join(chr(ord(c) - 32) if "a" <= c <= "z" else c for c in label)
+
+
+def compare(
+    before_gross_cents: object,
+    before_lines: object,
+    after_gross_cents: object,
+    after_lines: object,
+    interval: object,
+) -> dict:
+    """Two stubs of one employer: each line matched by its label (spaces collapsed, ASCII
+    letters upper-cased; repeats summed), the change per line, biggest first (ties by label in
+    code-point order); top = the first, with yearly_cents = its change x paychecks a year."""
+    if interval not in PER_YEAR:
+        raise RuleError("invalid_interval")
+    before_gross = _int(before_gross_cents, "invalid_amount")
+    after_gross = _int(after_gross_cents, "invalid_amount")
+    if before_gross <= 0 or after_gross <= 0:
+        raise RuleError("invalid_amount")
+
+    def totals(rows: list[dict]) -> dict:
+        out: dict[str, dict] = {}
+        for r in rows:
+            k = _key(r["label"])
+            if k not in out:
+                out[k] = {"label": r["label"], "group": r["group"], "cents": 0}
+            out[k]["cents"] += r["cents"]
+        return out
+
+    b = totals(_lines(before_lines))
+    a = totals(_lines(after_lines))
+    moved = []
+    for k in sorted(set(b) | set(a)):
+        was = b[k]["cents"] if k in b else 0
+        now = a[k]["cents"] if k in a else 0
+        if was != now:
+            src = a.get(k) or b[k]
+            moved.append(
+                {
+                    "label": src["label"],
+                    "group": src["group"],
+                    "before_cents": was,
+                    "after_cents": now,
+                    "change_cents": now - was,
+                }
+            )
+    moved.sort(key=lambda m: -abs(m["change_cents"]))  # stable: ties keep label order
+    top = moved[0] if moved else None
+    return {
+        "gross_change_cents": after_gross - before_gross,
+        "moved": moved,
+        "top": top,
+        "yearly_cents": top["change_cents"] * PER_YEAR[interval] if top else None,
     }

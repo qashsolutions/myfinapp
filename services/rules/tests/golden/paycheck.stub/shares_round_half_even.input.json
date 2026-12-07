@@ -1,0 +1,10 @@
+{
+  "gross_cents": 20000,
+  "lines": [
+    {
+      "label": "Fee",
+      "group": "other",
+      "cents": 1
+    }
+  ]
+}

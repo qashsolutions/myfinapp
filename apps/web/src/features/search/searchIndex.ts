@@ -340,6 +340,16 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "pay-stub",
+    label: "Type my pay stub",
+    section: "Insights",
+    line: "See where the rest of your pay went",
+    path: "/paycheck/stub",
+    words:
+      "pay stub paystub payslip pay slip gross net take home deductions taxes withholding 401k health insurance breakdown where did my pay go",
+    kind: "action",
+  },
+  {
     id: "net-worth",
     label: "Net worth",
     section: "Insights",

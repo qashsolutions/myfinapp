@@ -43,3 +43,99 @@
 .pc-list li:first-child {
   border-top: 0;
 }
+.pc-lines {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pc-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem auto;
+  align-items: center;
+  gap: 8px;
+}
+.pc-line-field {
+  display: grid;
+}
+.pc-line-group {
+  font-size: var(--fs-caption);
+  color: var(--c-sub);
+}
+.pc-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pc-own {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.pc-match {
+  margin: 0;
+  color: var(--c-success);
+  font-weight: 600;
+}
+.pc-warn {
+  margin: 0;
+  color: var(--c-warning);
+  font-weight: 600;
+}
+.pc-stack {
+  display: flex;
+  gap: 3px;
+  height: 24px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.pc-part--take_home {
+  background: var(--c-success);
+}
+.pc-part--taxes {
+  background: var(--c-a1);
+}
+.pc-part--retirement {
+  background: var(--c-a3);
+}
+.pc-part--health {
+  background: var(--c-warning);
+}
+.pc-part--other {
+  background: var(--c-sub);
+}
+.pc-groups {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pc-groups li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pc-groups strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.pc-details summary {
+  cursor: pointer;
+  color: var(--c-link);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.pc-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}

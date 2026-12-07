@@ -16,14 +16,28 @@ import { bankRows } from "../entries/splits.ts";
 import { paidHow } from "../forecast/payLine.ts";
 import { rollForward, toRecurringEntry } from "../forecast/useRecurring.ts";
 
+/** `settings` (synced): the deposit whose change the person called fine ("It's fine"). */
+export const PAYCHECK_OK_KEY = "paycheck.ok";
+
 /** Thresholds signed off with the design (config/insights.yaml `paycheck`, December 7, 2026). */
 export const PAYCHECK_CONFIG = (insightsConfig as unknown as { paycheck: PaycheckConfig }).paycheck;
 
 const PAY_INTERVALS = new Set(["weekly", "biweekly", "semimonthly", "monthly"]);
 
+export type PayInterval = "weekly" | "biweekly" | "semimonthly" | "monthly";
+
 export interface Paycheck {
   /** "bank": found in the deposits; "budget": only Budget's pay, nothing found yet. */
   source: "bank" | "budget";
+  /** The employer's merchant key (pay stubs are kept under it); "budget" for Budget's pay. */
+  employer_key: string;
+  interval: PayInterval;
+  /** Twice a month: the two days; monthly: the one day (31 = the last day). */
+  days: number[] | null;
+  /** The latest deposit's entry, to check a stub against. */
+  latest_entry_id: string | null;
+  /** A changed paycheck the person said is fine, or has a stub for: no longer flagged. */
+  acknowledged: boolean;
   employer: string | null;
   how: string;
   summary: PaycheckSummary | null;
@@ -45,9 +59,17 @@ export function usePaycheck(asOf: string): Paycheck | null | undefined {
     async () => ((await db.settings.get("pay"))?.value as PaySettings | undefined) ?? null,
     [db],
   );
+  const ok = useLiveQuery(
+    async () => ((await db.settings.get(PAYCHECK_OK_KEY))?.value as string | undefined) ?? null,
+    [db],
+  );
+  const stubbed = useLiveQuery(
+    async () => new Set((await db.pay_stubs.toArray()).map((s) => s.entry_id)),
+    [db],
+  );
   const [found, setFound] = useState<Paycheck | null>();
   useEffect(() => {
-    if (!entries || pay === undefined) return;
+    if (!entries || pay === undefined || ok === undefined || !stubbed) return;
     let alive = true;
     void (async () => {
       const detected = await detectRecurring(bankRows(entries).map(toRecurringEntry), asOf);
@@ -64,6 +86,11 @@ export function usePaycheck(asOf: string): Paycheck | null | undefined {
         const latest = byId.get(run.entry_ids[run.entry_ids.length - 1] ?? "");
         result = {
           source: "bank",
+          employer_key: run.payee,
+          interval: run.interval as PayInterval,
+          days: run.interval === "semimonthly" ? run.days : run.day ? [run.day] : null,
+          latest_entry_id: latest?.id ?? null,
+          acknowledged: !!latest && (ok === latest.id || stubbed.has(latest.id)),
           employer: tidyName(latest?.merchant || run.payee),
           how: paidHow(run),
           summary: await paycheckSummary(asOf, rows, run.next_date, PAYCHECK_CONFIG),
@@ -75,6 +102,11 @@ export function usePaycheck(asOf: string): Paycheck | null | undefined {
         const [next] = schedule ? await nextPaydays(asOf, schedule, 1) : [];
         result = {
           source: "budget",
+          employer_key: "budget",
+          interval: pay.frequency,
+          days: pay.days ?? null,
+          latest_entry_id: null,
+          acknowledged: false,
           employer: null,
           how: HOW[pay.frequency] ?? "paid regularly",
           summary: null,
@@ -87,7 +119,7 @@ export function usePaycheck(asOf: string): Paycheck | null | undefined {
     return () => {
       alive = false;
     };
-  }, [entries, pay, asOf]);
+  }, [entries, pay, ok, stubbed, asOf]);
   return found;
 }
 
@@ -103,7 +135,7 @@ export function paycheckWord(p: Paycheck): "Missed" | "Changed" | "Up" | "Paid" 
   const s = p.summary;
   if (!s) return "Payday";
   if (s.missed) return "Missed";
-  if (s.changed === "down") return "Changed";
-  if (s.changed === "up") return "Up";
+  if (s.changed === "down" && !p.acknowledged) return "Changed";
+  if (s.changed === "up" && !p.acknowledged) return "Up";
   return "Paid";
 }

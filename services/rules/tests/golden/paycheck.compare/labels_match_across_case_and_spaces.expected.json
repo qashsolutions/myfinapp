@@ -1,0 +1,20 @@
+{
+  "gross_change_cents": 2000,
+  "moved": [
+    {
+      "label": "Federal Tax",
+      "group": "taxes",
+      "before_cents": 22250,
+      "after_cents": 23000,
+      "change_cents": 750
+    }
+  ],
+  "top": {
+    "label": "Federal Tax",
+    "group": "taxes",
+    "before_cents": 22250,
+    "after_cents": 23000,
+    "change_cents": 750
+  },
+  "yearly_cents": 9000
+}

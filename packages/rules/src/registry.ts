@@ -448,6 +448,25 @@ const BARE: Record<string, Rule> = {
     ]);
     return { ...paycheck.summary(as_of, paychecks, next_date, config) };
   },
+  "paycheck.stub": (input) => {
+    const { gross_cents, lines } = args(input, ["gross_cents", "lines"]);
+    return { ...paycheck.stub(gross_cents, lines) };
+  },
+  "paycheck.compare": (input) => {
+    const { before_gross_cents, before_lines, after_gross_cents, after_lines, interval } = args(
+      input,
+      ["before_gross_cents", "before_lines", "after_gross_cents", "after_lines", "interval"],
+    );
+    return {
+      ...paycheck.compare(
+        before_gross_cents,
+        before_lines,
+        after_gross_cents,
+        after_lines,
+        interval,
+      ),
+    };
+  },
   "credit.month_interest": (input) => {
     const { balance_cents, apr_bps } = args(input, ["balance_cents", "apr_bps"]);
     return { ...credit.monthInterest(balance_cents, apr_bps) };

@@ -35,6 +35,7 @@ import { NetWorthScreen } from "../features/networth/NetWorthScreen.tsx";
 import { NotificationSettings } from "../features/notifications/NotificationSettings.tsx";
 import { SetupHub } from "../features/onboarding/SetupHub.tsx";
 import { PaycheckScreen } from "../features/paycheck/PaycheckScreen.tsx";
+import { StubForm } from "../features/paycheck/StubForm.tsx";
 import { WeeklyRecap } from "../features/recap/WeeklyRecap.tsx";
 import { ReviewScreen } from "../features/review/ReviewScreen.tsx";
 import { MatchingEntries } from "../features/search/MatchingEntries.tsx";
@@ -124,6 +125,7 @@ export function SignedInRoutes() {
           <Route path="net-worth" element={<NetWorthScreen />} />
           <Route path="your-money" element={<YourMoneyScreen />} />
           <Route path="paycheck" element={<PaycheckScreen />} />
+          <Route path="paycheck/stub" element={<StubForm />} />
           <Route path="fee-check" element={<FeeCheckScreen />} />
           <Route path="setup" element={<SetupHub />} />
           <Route path="first-look" element={<FirstLook />} />

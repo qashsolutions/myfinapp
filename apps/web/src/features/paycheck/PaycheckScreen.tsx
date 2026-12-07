@@ -6,7 +6,9 @@ import { Word } from "../../app/layout/Word.tsx";
 import { formatCents, formatDate, todayIso } from "../../lib/format.ts";
 import { PaycheckBars } from "./PaycheckBars.tsx";
 import { keyed, nextLine, paycheckAmount, paycheckLine } from "./paycheckLines.ts";
+import { AskCard, BreakdownCard, MovedCard, StartStubCard } from "./StubCards.tsx";
 import { paycheckWord, usePaycheck } from "./usePaycheck.ts";
+import { useStubView } from "./useStubView.ts";
 
 /**
  * Paycheck (owner, December 7, 2026; spec "Paycheck"): what landed, the next payday, and every
@@ -14,6 +16,7 @@ import { paycheckWord, usePaycheck } from "./usePaycheck.ts";
  */
 export function PaycheckScreen() {
   const p = usePaycheck(todayIso());
+  const view = useStubView(p);
   const navigate = useNavigate();
   return (
     <>
@@ -44,6 +47,9 @@ export function PaycheckScreen() {
                 <p className="pc-line">From your Budget. Link a bank to see each one.</p>
               ) : null}
             </Card>
+            {view?.ask ? <AskCard p={p} /> : null}
+            {view ? view.latest ? <BreakdownCard p={p} view={view} /> : <StartStubCard /> : null}
+            {view ? <MovedCard view={view} /> : null}
             {p.summary && p.summary.recent.length > 0 ? (
               <Card as="div" role="group" aria-label="Every paycheck">
                 <p className="sk-card__eyebrow">Every paycheck</p>
