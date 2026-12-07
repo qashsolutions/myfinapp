@@ -48,7 +48,7 @@ def test_an_admin_switches_to_every_plan_for_free_and_back() -> None:
     client, user_id = admin("owner")
     grant_plan(user_id, "private", interval="yearly")  # the real plan
     assert client.get("/api/billing").json()["tester"] is True
-    for plan, links in (("connected", 3), ("founding", 3), ("free", 0), ("private", 0)):
+    for plan, links in (("connected", 5), ("founding", 3), ("free", 0), ("private", 0)):
         mails = len(outbox())
         r = client.post("/api/billing/tester", json={"plan": plan})
         assert r.status_code == 200, r.text

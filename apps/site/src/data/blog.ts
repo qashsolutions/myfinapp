@@ -193,7 +193,7 @@ export const POSTS: BlogPost[] = [
       label: "Try the free What if calculator",
       line: "See what your subscriptions really cost, and how long your savings would last. It runs on the page. Nothing is sent.",
     },
-    kicker: `Qash Connected links up to 3 banks or cards, read-only, and one plan covers you both: ${dollars(CONNECTED?.monthlyCents ?? 0)} a month. No ads, and it can't move your money. Try it ${CONNECTED?.trialDays ?? 3} days free, no card.`,
+    kicker: `Qash Connected links up to 5 banks or cards, read-only, and one plan covers you both: ${dollars(CONNECTED?.monthlyCents ?? 0)} a month. No ads, and it can't move your money. Try it ${CONNECTED?.trialDays ?? 3} days free, no card.`,
     kickerLink: { href: "/pricing#connected", label: "See Connected" },
   },
   {

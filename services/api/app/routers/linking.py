@@ -118,8 +118,38 @@ class CardDetail(BaseModel):
     is_overdue: bool
 
 
+class LoanDetail(BaseModel):
+    """A linked loan (December 6, 2026): what a debt needs. Rate, payment and dates only where
+    the issuer gives them (mortgages and student loans); never guessed."""
+
+    account_id: str
+    name: str
+    mask: str | None
+    kind: str  # mortgage | home_equity | student | auto | other
+    balance_cents: int | None
+    apr_bps: int | None
+    payment_cents: int | None
+    due_date: str | None
+    payoff_date: str | None
+
+
+class InvestmentDetail(BaseModel):
+    """A linked investment or retirement account's value, for Net worth (December 6, 2026)."""
+
+    account_id: str
+    name: str
+    mask: str | None
+    kind: str  # investments | retirement
+    balance_cents: int | None
+
+
 class CardsOut(BaseModel):
+    """Everything about the debts and holdings a connection shares, in one call after a sync:
+    cards (chunk 3.5), loans and investments (December 6, 2026)."""
+
     cards: list[CardDetail]
+    loans: list[LoanDetail] = []
+    investments: list[InvestmentDetail] = []
 
 
 class LinkingOut(BaseModel):
@@ -258,7 +288,7 @@ def _require_authorized(row: BankConnection) -> None:
 
 def _consent_out(text: authorization.ConsentText) -> LinkConsentOut:
     return LinkConsentOut(
-        version=authorization.LINK_CONSENT_VERSION,
+        version=authorization.version(),
         points=[LinkConsentPoint(text=p.text, icon=p.icon, head=p.head) for p in text.points],
         lines=text.lines,
         agreement=text.agreement,
@@ -267,7 +297,7 @@ def _consent_out(text: authorization.ConsentText) -> LinkConsentOut:
 
 def _check_words(consent: LinkConsentIn, institution: str | None) -> None:
     canonical = authorization.text(institution)
-    if consent.version != authorization.LINK_CONSENT_VERSION:
+    if consent.version != authorization.version():
         raise HTTPException(status.HTTP_409_CONFLICT, detail="consent_outdated")
     if consent.lines != canonical.lines or consent.agreement != canonical.agreement:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="consent_mismatch")
@@ -288,7 +318,7 @@ def _record_link_consent(
     row = LinkConsent(
         user_id=caller.user.id,
         kind=kind,
-        version=authorization.LINK_CONSENT_VERSION,
+        version=authorization.version(),
         terms_text="\n".join([*canonical.lines, f"[x] {canonical.agreement}"]),
         agreed_at=datetime.now(UTC),
         ip_hash=pseudonym(ip) if ip else None,
@@ -813,7 +843,9 @@ def cards(
     if row.status == "revoked":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="connection_revoked")
     try:
-        found = plaid.card_details(token_vault.open_(row.access_token_encrypted))
+        token = token_vault.open_(row.access_token_encrypted)
+        found, loans = plaid.liabilities(token)
+        held = plaid.investments(token)
     except plaid.LinkError as exc:
         if exc.code in ("item_login_required", "pending_expiration"):
             row = _still_live(db, row.id)
@@ -825,7 +857,11 @@ def cards(
     row = _still_live(db, row.id)
     row.last_used_at = datetime.now(UTC)
     db.commit()
-    return CardsOut(cards=[CardDetail(**c) for c in found])
+    return CardsOut(
+        cards=[CardDetail(**c) for c in found],
+        loans=[LoanDetail(**x) for x in loans],
+        investments=[InvestmentDetail(**x) for x in held],
+    )
 
 
 def revoke(db: DbSession, row: BankConnection) -> None:

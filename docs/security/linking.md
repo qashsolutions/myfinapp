@@ -22,17 +22,20 @@ Card details decided it: chunk 3.5 needs liabilities data, and only Plaid provid
 | Plaid product | Enabled | Why |
 |---|---|---|
 | Transactions | yes | Money in & out, the forecast, recurring detection (chunk 3.3) |
-| Liabilities | yes | Card statement balance, due date, minimum, limit, APR (chunk 3.5) |
+| Liabilities | yes | Card statement balance, due date, minimum, limit, APR (chunk 3.5); mortgages and student loans' balance, rate, payment, due and payoff dates; auto and other loans' balance (December 6, 2026) |
 | Recurring Transactions, Enrich, Transactions Refresh | no | Recurring bills and categories come from our own versioned rules; provider categories are ignored (hard constraint 1). Refresh is an extra per-call cost |
-| Auth, Identity, Balance, Signal, Transfer, Payments, Investments, Income, Assets | no | Account / routing numbers, identity data, money movement and brokerage are out of scope by spec |
+| Investments (Holdings) | requested December 6, 2026; off until approved | Investment and retirement account values for Net worth: the balance per account only, never holdings or trades passed on |
+| Auth, Identity, Balance, Signal, Transfer, Payments, Investment Transactions, Income, Assets | no | Account / routing numbers, identity data, money movement and trading are out of scope by spec |
 
 ## Cost against the plan price
 
-Connected is $7 a month or $65 a year (`plans.yaml`, owner decision October 22, 2026; $9.99 / $95.88 before), with up to 3 connections.
+Connected is $7 a month or $65 a year (`plans.yaml`, owner decision October 22, 2026; $9.99 / $95.88 before), with up to 5 connections since December 6, 2026 (3 before; Founding keeps 3).
 
 | Per connection per month | Transactions | Liabilities (cards only) | 3 connections, worst case | Share of the monthly price |
 |---|---|---|---|---|
 | Plaid's rate card, October 13, 2026 | $0.30 | $0.20 | $1.50 | about 21% of $7 monthly; about 28% of the yearly price (about $5.42 a month); about 48% of a Founding membership ($150 over 48 months, about $3.13 a month) |
+
+**December 6, 2026 (owner):** Connected links 5, Founding 3. Liabilities now also reads mortgages and student loans (the same product, no new fee); auto and other loans give their balance only. **Investments** (Holdings, $0.18 per connection a month from the Dashboard's price on December 6, 2026; Investment Transactions at $0.35 is not used) was requested that day and stays off (`plans.yaml` `linking.investments`) until Plaid approves it. Worst case at 5 connections, each with cards and investments: 5 × ($0.30 + $0.20 + $0.18) = $3.40 a month, about 49% of $7 monthly and 63% of the yearly price; most connections carry fewer products. The Dashboard shows a cap of 200 connections per product on our plan; `stackd-api revoke-links` emails the admins once live connections reach 150 and 180 (`linking.plaid_item_warn`), counts only.
 
 An Item is one login at one institution: a checking account, a savings account and a card at the same bank shared in one sign-in are one Item. Most users are expected to link one or two. Plaid's billing documentation answers the partial month: an Item is billed every month while a valid access token exists for it, and an Item created or removed mid-month is billed for the whole month (no pro-rating). So a link we would not keep is never exchanged for an access token (step 3). Still to confirm with Plaid before signing: whether Liabilities is billed on Items with no card, and any monthly minimum or platform fee.
 

@@ -63,7 +63,7 @@ def test_the_admin_routes_do_not_exist_for_anyone_else() -> None:
     assert client.get("/api/billing/pass").json()["state"] == "none"
 
 
-def test_an_invited_person_gets_connected_for_31_days_with_3_banks_and_no_card() -> None:
+def test_an_invited_person_gets_connected_for_31_days_with_5_banks_and_no_card() -> None:
     boss, _ = admin()
     tester, tester_id, email = person()
     before = boss.get("/api/billing/passes").json()
@@ -78,7 +78,7 @@ def test_an_invited_person_gets_connected_for_31_days_with_3_banks_and_no_card()
     assert "split a bill with a friend" in told.text  # owner, December 2, 2026
 
     ent = tester.post("/api/billing/pass/claim", json={"consent": consent(tester)}).json()
-    assert ent["plan"] == "connected" and ent["bank_links_max"] == 3
+    assert ent["plan"] == "connected" and ent["bank_links_max"] == 5
     acc = ent["access"]
     assert (acc["state"], acc["pass"], acc["days"]) == ("trial", True, 31)
     assert acc["card_from"] == acc["trial_ends_at"]  # never asks for a card

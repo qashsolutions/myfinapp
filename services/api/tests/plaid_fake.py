@@ -31,6 +31,13 @@ class FakePlaid:
         self.error_extra: dict[str, Any] = {}  # more fields for that error body
         self.mutation_once = False  # answer the next sync with a pagination mutation error
         self.liabilities_error: str | None = None  # an error_code for /liabilities/get
+        # December 6, 2026: loan accounts and their details added to /liabilities/get, and what
+        # /investments/holdings/get answers (accounts) or its error_code.
+        self.loan_accounts: list[dict[str, Any]] = []
+        self.mortgages: list[dict[str, Any]] = []
+        self.students: list[dict[str, Any]] = []
+        self.investment_accounts: list[dict[str, Any]] = []
+        self.investments_error: str | None = None
         # /accounts/get answers this error_code for the next `accounts_failures` calls
         self.accounts_error: str | None = None
         self.accounts_failures = 0
@@ -168,7 +175,8 @@ class FakePlaid:
                                 "account_id": "acc-cc",
                                 "balances": {"current": 410, "limit": 2000},
                                 "type": "credit",
-                            }
+                            },
+                            *self.loan_accounts,
                         ],
                         "liabilities": {
                             "credit": [
@@ -187,9 +195,20 @@ class FakePlaid:
                                     "next_payment_due_date": "2026-10-28",
                                 }
                             ],
-                            "mortgage": None,
-                            "student": None,
+                            "mortgage": self.mortgages or None,
+                            "student": self.students or None,
                         },
+                    },
+                )
+            if path == "/investments/holdings/get":
+                if self.investments_error:
+                    return httpx2.Response(400, json={"error_code": self.investments_error})
+                return httpx2.Response(
+                    200,
+                    json={
+                        "accounts": self.investment_accounts,
+                        "holdings": [{"account_id": "x", "security_id": "s", "quantity": 1}],
+                        "securities": [{"security_id": "s", "ticker_symbol": "VTI"}],
                     },
                 )
             if path == "/webhook_verification_key/get":
@@ -229,7 +248,7 @@ def link_body(institution: str | None = None) -> dict:
     text = authorization.text(institution)
     return {
         "consent": {
-            "version": authorization.LINK_CONSENT_VERSION,
+            "version": authorization.version(),
             "lines": text.lines,
             "agreement": text.agreement,
             "accepted": True,

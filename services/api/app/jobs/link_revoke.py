@@ -12,13 +12,15 @@
    `linking.renew_notice_days` gets one "Keep reading?" email per term (renew_noticed_at).
    Past the end the routes refuse reads (renew_required); the bank then goes unused and the
    dormancy rule above revokes it in time.
+4. **Plaid's cap (December 6, 2026):** once live connections reach each of plans.yaml
+   `linking.plaid_item_warn` (150, 180 of the plan's 200), the admins get one email, counts only.
 """
 
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.config import get_settings
@@ -26,7 +28,9 @@ from app.linking import authorization, plaid, token_vault
 from app.models.linking import BankConnection
 from app.models.user import User
 from app.routers.linking import revoke
+from app.rules_server.entitlements import load_plans
 from app.security.audit import AuditAction, record
+from app.services import ops_alerts
 from app.services.security_alerts import SecurityEvent, send_alert
 
 
@@ -103,4 +107,30 @@ def revoke_due(db: DbSession, *, now: datetime | None = None) -> dict[str, int]:
             ends=f"{end:%b} {end.day}, {end.year}",
         )
         counts["renew_noticed"] += 1
+
+    counts["plaid_items"] = _warn_near_cap(db)
     return counts
+
+
+def _warn_near_cap(db: DbSession) -> int:
+    """Live connections against Plaid's cap: past each warning line, one admin email (the job
+    runs daily, and `notice` sends a kind at most once an hour). Counts only."""
+    live = int(
+        db.scalar(
+            select(func.count())
+            .select_from(BankConnection)
+            .where(BankConnection.status != "revoke_pending")
+        )
+        or 0
+    )
+    settings = load_plans().get("linking", {})
+    cap = int(settings.get("plaid_item_cap") or 0)
+    crossed = [n for n in settings.get("plaid_item_warn") or [] if live >= int(n)]
+    if cap and crossed:
+        ops_alerts.notice(
+            f"plaid_items_{max(crossed)}",
+            "jobs.link_revoke",
+            f"Plaid connections: {live} live of the plan's {cap}. Ask Plaid to raise the cap "
+            "before it stops new links.",
+        )
+    return live

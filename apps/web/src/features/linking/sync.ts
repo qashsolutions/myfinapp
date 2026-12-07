@@ -23,6 +23,7 @@ import type {
   BalanceAnchor,
   CardDetail,
   CardDueDate,
+  Debt,
   Direction,
   Entry,
   StackdDb,
@@ -137,14 +138,20 @@ export async function pullCards(
   now: Date = new Date(),
   background = false,
 ) {
-  const cards = (await db.accounts.toArray()).filter(
-    (a) => a.type === "credit_card" && a.linked?.connection_id === connectionId,
+  const mine = (await db.accounts.toArray()).filter(
+    (a) => a.linked?.connection_id === connectionId,
   );
-  if (cards.length === 0) return;
+  // Any account of this bank on the device: its cards, and since December 6, 2026 its loans
+  // and investment values too, come with one call after each sync.
+  if (mine.length === 0) return;
+  const cards = mine.filter((a) => a.type === "credit_card");
   const r = await clientFor(background).POST("/api/linking/{connection_id}/cards", {
     params: { path: { connection_id: connectionId } },
   });
   if (failureOf(r) || !r.data) return;
+  await keepLoans(db, connectionId, r.data.loans ?? [], now);
+  await keepInvestments(db, connectionId, r.data.investments ?? [], now);
+  if (cards.length === 0) return;
   const byProvider = new Map(cards.map((a) => [a.linked?.account_id, a.id]));
   const stamp = now.toISOString();
   const rows: CardDetail[] = [];
@@ -179,6 +186,98 @@ export async function pullCards(
     return due ? [due] : [];
   });
   if (dues.length) await db.card_due_dates.bulkPut(dues);
+}
+
+type LoanIn = NonNullable<components["schemas"]["CardsOut"]["loans"]>[number];
+type InvestmentIn = NonNullable<components["schemas"]["CardsOut"]["investments"]>[number];
+
+/** The id a linked loan or investment keeps on the device, so each update lands on the same row. */
+export const linkedDebtId = (accountId: string) => `lnk-debt-${accountId}`;
+export const linkedHoldingId = (accountId: string) => `lnk-nw-${accountId}`;
+
+async function removedByPerson(db: StackdDb, table: "debts" | "net_worth_items", id: string) {
+  return (await db.tombstones.get([table, id])) !== undefined;
+}
+
+/**
+ * A linked bank's loans as debts (December 6, 2026): balance, rate and payment from the issuer
+ * where it gives them; with no rate the debt waits for the person's own (`rate_missing`), and
+ * one they already typed is kept. A loan the person removed stays removed.
+ */
+export async function keepLoans(db: StackdDb, connectionId: string, loans: LoanIn[], now: Date) {
+  const stamp = now.toISOString();
+  for (const loan of loans) {
+    if (loan.balance_cents === null || loan.balance_cents === undefined) continue;
+    const id = linkedDebtId(loan.account_id);
+    if (await removedByPerson(db, "debts", id)) continue;
+    const had = await db.debts.get(id);
+    const hasRate = typeof loan.apr_bps === "number";
+    const keptRate = had && !had.rate_missing ? had.apr_bps : null;
+    await db.debts.put({
+      ...(had ?? {}),
+      id,
+      label: had?.label ?? `${loan.name}${loan.mask ? ` ••${loan.mask}` : ""}`,
+      balance_cents: Math.max(0, loan.balance_cents),
+      balances: withLatest(had?.balances, dayOfIso(stamp), Math.max(0, loan.balance_cents)),
+      apr_bps: hasRate ? (loan.apr_bps as number) : (keptRate ?? 0),
+      rate_missing: !hasRate && keptRate === null,
+      min_payment_cents: loan.payment_cents ?? had?.min_payment_cents ?? 0,
+      kind: "loan",
+      loan_kind: loan.kind as NonNullable<Debt["loan_kind"]>,
+      linked: { connection_id: connectionId, account_id: loan.account_id },
+      due_date: loan.due_date ?? null,
+      payoff_date: loan.payoff_date ?? null,
+      created_at: had?.created_at ?? stamp,
+      updated_at: stamp,
+    });
+  }
+}
+
+/** A linked bank's investment and retirement accounts as Net worth values (December 6, 2026);
+ * the person's Include choice is kept, and a removed one stays removed. */
+export async function keepInvestments(
+  db: StackdDb,
+  connectionId: string,
+  held: InvestmentIn[],
+  now: Date,
+) {
+  const stamp = now.toISOString();
+  for (const h of held) {
+    if (h.balance_cents === null || h.balance_cents === undefined) continue;
+    const id = linkedHoldingId(h.account_id);
+    if (await removedByPerson(db, "net_worth_items", id)) continue;
+    const had = await db.net_worth_items.get(id);
+    await db.net_worth_items.put({
+      ...(had ?? {}),
+      id,
+      kind: "asset",
+      group: h.kind === "retirement" ? "retirement" : "investments",
+      label: had?.label ?? `${h.name}${h.mask ? ` ••${h.mask}` : ""}`,
+      value_cents: h.balance_cents,
+      source: "manual",
+      ref_id: null,
+      included: had?.included ?? true,
+      as_of: dayOfIso(stamp),
+      origin: "linked",
+      linked: { connection_id: connectionId, account_id: h.account_id },
+      created_at: had?.created_at ?? stamp,
+      updated_at: stamp,
+    });
+  }
+}
+
+function dayOfIso(iso: string): string {
+  return iso.slice(0, 10);
+}
+
+/** The balances kept for "down $X since …": today's replaces today's, oldest first. */
+function withLatest(
+  list: Array<{ date: string; cents: number }> | undefined,
+  date: string,
+  cents: number,
+): Array<{ date: string; cents: number }> {
+  const rest = (list ?? []).filter((b) => b.date !== date);
+  return [...rest, { date, cents }];
 }
 
 /** Credit habits (October 28, 2026): a card's current due date as a row to keep, with what the

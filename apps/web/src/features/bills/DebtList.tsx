@@ -59,6 +59,15 @@ export function DebtList({
     (settings?.unpaired.length ?? 0) > 0 && cards.some((c) => c.status === "in_plan" && !c.paired);
   return (
     <>
+      {(settings?.waiting ?? []).map((d) => (
+        <Card as="div" role="group" aria-label={`${d.label} needs a rate`} key={d.id}>
+          <Word>Review</Word>
+          <p>Your bank didn't send {d.label}'s rate. Add it once to plan it.</p>
+          <Button size="sm" onClick={() => onEdit(d)}>
+            Add the rate
+          </Button>
+        </Card>
+      ))}
       {needs.map((c) => (
         <CardNeedsRate key={c.account.id} card={c} onOpen={() => onCard(c.account.id)} />
       ))}

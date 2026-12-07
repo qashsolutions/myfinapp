@@ -218,7 +218,7 @@ export async function attachAccounts(
  */
 export async function unlinkAccounts(db: StackdDb, connectionId: string): Promise<void> {
   const stamp = new Date().toISOString();
-  await db.transaction("rw", db.accounts, db.entries, async () => {
+  await db.transaction("rw", [db.accounts, db.entries, db.debts, db.net_worth_items], async () => {
     const all = await db.accounts.toArray();
     for (const a of all) {
       if (a.linked?.connection_id !== connectionId) continue;
@@ -228,6 +228,14 @@ export async function unlinkAccounts(db: StackdDb, connectionId: string): Promis
         if (e.provider_txn_id)
           await db.entries.update(e.id, { provider_txn_id: undefined, updated_at: stamp });
     }
+    // Its loans and investment values stay as the person's own, no longer updated
+    // (December 6, 2026), like its accounts and entries.
+    for (const d of await db.debts.toArray())
+      if (d.linked?.connection_id === connectionId)
+        await db.debts.put({ ...d, linked: null, updated_at: stamp });
+    for (const n of await db.net_worth_items.toArray())
+      if (n.linked?.connection_id === connectionId)
+        await db.net_worth_items.put({ ...n, linked: null, origin: null, updated_at: stamp });
   });
 }
 

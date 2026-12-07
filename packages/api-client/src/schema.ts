@@ -2779,10 +2779,24 @@ export interface components {
             /** Statement Date */
             statement_date: string | null;
         };
-        /** CardsOut */
+        /**
+         * CardsOut
+         * @description Everything about the debts and holdings a connection shares, in one call after a sync:
+         *     cards (chunk 3.5), loans and investments (December 6, 2026).
+         */
         CardsOut: {
             /** Cards */
             cards: components["schemas"]["CardDetail"][];
+            /**
+             * Investments
+             * @default []
+             */
+            investments: components["schemas"]["InvestmentDetail"][];
+            /**
+             * Loans
+             * @default []
+             */
+            loans: components["schemas"]["LoanDetail"][];
         };
         /** ChangeIn */
         ChangeIn: {
@@ -3471,6 +3485,22 @@ export interface components {
             available: boolean;
             household: components["schemas"]["HouseholdOut"] | null;
         };
+        /**
+         * InvestmentDetail
+         * @description A linked investment or retirement account's value, for Net worth (December 6, 2026).
+         */
+        InvestmentDetail: {
+            /** Account Id */
+            account_id: string;
+            /** Balance Cents */
+            balance_cents: number | null;
+            /** Kind */
+            kind: string;
+            /** Mask */
+            mask: string | null;
+            /** Name */
+            name: string;
+        };
         /** InviteCardOut */
         InviteCardOut: {
             /**
@@ -3719,6 +3749,31 @@ export interface components {
             connections: components["schemas"]["ConnectionOut"][];
             /** Max Connections */
             max_connections: number | null;
+        };
+        /**
+         * LoanDetail
+         * @description A linked loan (December 6, 2026): what a debt needs. Rate, payment and dates only where
+         *     the issuer gives them (mortgages and student loans); never guessed.
+         */
+        LoanDetail: {
+            /** Account Id */
+            account_id: string;
+            /** Apr Bps */
+            apr_bps: number | null;
+            /** Balance Cents */
+            balance_cents: number | null;
+            /** Due Date */
+            due_date: string | null;
+            /** Kind */
+            kind: string;
+            /** Mask */
+            mask: string | null;
+            /** Name */
+            name: string;
+            /** Payment Cents */
+            payment_cents: number | null;
+            /** Payoff Date */
+            payoff_date: string | null;
         };
         /** LockIn */
         LockIn: {
