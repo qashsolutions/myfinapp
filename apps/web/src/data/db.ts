@@ -523,6 +523,8 @@ export interface PayStubLine {
   label: string;
   group: PayStubGroup;
   cents: number;
+  /** The stub's year to date for this line, when read from a PDF (unindexed). */
+  ytd_cents?: number | null;
 }
 
 export interface PayStub {
@@ -535,6 +537,9 @@ export interface PayStub {
   /** The deposit it was checked against, when there was one. */
   entry_id: string | null;
   source: "typed" | "pdf";
+  /** The stub's year-to-date gross and net, when read from a PDF (unindexed, for P.4). */
+  ytd_gross_cents?: number | null;
+  ytd_net_cents?: number | null;
   created_at: string;
   updated_at: string;
 }

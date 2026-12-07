@@ -4,6 +4,7 @@ import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { StubResult } from "../../engine/bridge.ts";
 import { formatCents, formatCentsTidy, formatDay } from "../../lib/format.ts";
+import { PdfPick } from "./PdfPick.tsx";
 import { GROUP_NAMES } from "./StubForm.tsx";
 import type { Paycheck } from "./usePaycheck.ts";
 import { payIsFine, type StubView, stubAsPay } from "./useStubView.ts";
@@ -31,16 +32,25 @@ export function StubBar({ breakdown }: { breakdown: StubResult }) {
   );
 }
 
-/** "See where the rest went": no stub yet. */
+/** "See where the rest went": no stub yet. A stub PDF, or type it once. */
 export function StartStubCard() {
   const navigate = useNavigate();
   return (
     <Card as="div" role="group" aria-label="Where the rest went">
       <Word>Start</Word>
       <p className="sk-card__hero sk-card__hero--empty">See where the rest went</p>
-      <p>Your pay stub shows what came out.</p>
-      <Button onClick={() => navigate("/paycheck/stub")}>Type my pay stub</Button>
-      <p className="auth__fineprint">About a minute. We do the math.</p>
+      <p>Your bank shows what landed. Your stub shows the rest.</p>
+      <div className="pc-ways">
+        <PdfPick
+          title="Add your pay stub"
+          sub="A PDF from your payroll site."
+          onRead={(stub) => navigate("/paycheck/stub", { state: { prefill: stub } })}
+        />
+        <Button variant="secondary" onClick={() => navigate("/paycheck/stub")}>
+          Type my pay stub
+        </Button>
+      </div>
+      <p className="auth__fineprint">Read on this device. Numbers and names only.</p>
     </Card>
   );
 }
@@ -60,29 +70,28 @@ export function BreakdownCard({ p, view }: { p: Paycheck; view: StubView }) {
         {pct(home?.bps ?? null)} <span className="sk-card__hero-unit">reached you</span>
       </p>
       <p>
-        {formatCentsTidy(b.gross_cents)} earned → {formatCentsTidy(b.net_cents)} take-home.
+        {formatCentsTidy(b.gross_cents)} earned → {formatCentsTidy(b.net_cents)} in your bank.
       </p>
       <StubBar breakdown={b} />
       <ul className="pc-groups">
-        {b.groups.map((g) => (
-          <li key={g.group}>
-            <span className={`pc-dot pc-part--${g.group}`} aria-hidden="true" />
-            <span>{NAMES[g.group]}</span>
-            <strong>{formatCents(g.cents)}</strong>
-          </li>
-        ))}
-      </ul>
-      <details className="pc-details">
-        <summary>Every line</summary>
-        <ul className="pc-list">
-          {stub.lines.map((l) => (
-            <li key={`${l.group}-${l.label}`}>
-              <span>{l.label}</span>
-              <strong>{formatCents(l.cents)}</strong>
+        {b.groups.map((g) => {
+          const parts = stub.lines.filter((l) => l.group === g.group);
+          return (
+            <li key={g.group}>
+              <span className={`pc-dot pc-part--${g.group}`} aria-hidden="true" />
+              <span>
+                {NAMES[g.group]}
+                {parts.length ? (
+                  <span className="pc-sub">
+                    {parts.map((l) => `${l.label} ${formatCentsTidy(l.cents)}`).join(" · ")}
+                  </span>
+                ) : null}
+              </span>
+              <strong>{formatCents(g.cents)}</strong>
             </li>
-          ))}
-        </ul>
-      </details>
+          );
+        })}
+      </ul>
       <p className="pc-line">
         {view.same ? "Same as" : "From"} your {formatDay(stub.pay_date)} stub.
       </p>
@@ -139,9 +148,12 @@ export function MovedCard({ view }: { view: StubView }) {
       <p className="sk-card__hero sk-card__hero--empty">
         {top.label} {word} {formatCentsTidy(Math.abs(top.change_cents))}
       </p>
-      {c.yearly_cents !== null ? (
-        <p>That's {formatCentsTidy(Math.abs(c.yearly_cents))} a year.</p>
-      ) : null}
+      <p>
+        {c.yearly_cents !== null
+          ? `That's ${formatCentsTidy(Math.abs(c.yearly_cents))} a year.`
+          : ""}
+        {c.moved.length === 1 ? " Everything else is the same." : ""}
+      </p>
       <ul className="pc-list">
         {c.moved.slice(0, 3).map((m) => (
           <li key={m.label}>

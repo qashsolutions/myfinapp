@@ -1,12 +1,14 @@
 import "./paycheck.css";
 import { Button, Card } from "@stackd/ui";
 import { useEffect, useId, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, newId, type PayStubGroup, type PayStubLine } from "../../data/db.ts";
 import { parseAmount, paycheckStub } from "../../engine/bridge.ts";
+import type { ParsedStub } from "../../importers/paystub.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
+import { PdfPick } from "./PdfPick.tsx";
 import { usePaycheck } from "./usePaycheck.ts";
 import { newestFirst } from "./useStubView.ts";
 
@@ -36,6 +38,7 @@ interface Row {
   label: string;
   group: PayStubGroup;
   text: string;
+  ytd_cents?: number | null;
 }
 
 const toText = (cents: number) => (cents / 100).toFixed(2);
@@ -61,10 +64,26 @@ export function StubForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const grossBox = useRef<HTMLInputElement>(null);
+  const location = useLocation();
+  const [read, setRead] = useState<ParsedStub | null>(
+    (location.state as { prefill?: ParsedStub } | null)?.prefill ?? null,
+  );
 
-  // Start from the newest stub of this employer, else the usual six lines.
+  /** What a PDF gave: on the form to check, nothing saved yet. */
+  function fill(stub: ParsedStub) {
+    setRead(stub);
+    setGross(grossText(stub));
+    setRows(rowsOf(stub));
+  }
+
+  // Start from a PDF just read, else the newest stub of this employer, else the usual six.
   useEffect(() => {
     if (!p || rows) return;
+    if (read) {
+      setGross(grossText(read));
+      setRows(rowsOf(read));
+      return;
+    }
     let alive = true;
     void (async () => {
       const [last] = (await db.pay_stubs.where("employer").equals(p.employer_key).toArray()).sort(
@@ -88,7 +107,7 @@ export function StubForm() {
     return () => {
       alive = false;
     };
-  }, [db, p, rows]);
+  }, [db, p, rows, read]);
 
   // Take-home as you type, through the engine.
   useEffect(() => {
@@ -173,12 +192,13 @@ export function StubForm() {
     await db.pay_stubs.add({
       id: newId(),
       employer: p.employer_key,
-      pay_date: deposit?.date ?? todayIso(),
+      pay_date: read?.pay_date ?? deposit?.date ?? todayIso(),
       gross_cents: g,
       lines,
       net_cents: result.net_cents,
       entry_id: p.latest_entry_id,
-      source: "typed",
+      source: read ? "pdf" : "typed",
+      ...(read ? { ytd_gross_cents: read.ytd_gross_cents, ytd_net_cents: read.ytd_net_cents } : {}),
       created_at: stamp,
       updated_at: stamp,
     });
@@ -190,6 +210,13 @@ export function StubForm() {
     <>
       <ScreenHeader title={title} actions={null} />
       <div className="pc">
+        {read ? (
+          <p className="pc-line" role="status">
+            Read from your stub. Check, then save.
+          </p>
+        ) : (
+          <PdfPick title="Read it from a PDF" sub="Your stub fills this in." onRead={fill} />
+        )}
         <Card as="div" role="group" aria-label="What you earned">
           <label className="auth__field">
             <span className="auth__label">Earned, before anything comes out</span>
@@ -324,6 +351,17 @@ export function StubForm() {
   );
 }
 
+const grossText = (stub: ParsedStub) => (stub.gross_cents === null ? "" : toText(stub.gross_cents));
+
+const rowsOf = (stub: ParsedStub): Row[] =>
+  stub.lines.map((l) => ({
+    key: newId(),
+    label: l.label,
+    group: l.group,
+    text: toText(l.cents),
+    ytd_cents: l.ytd_cents,
+  }));
+
 /** Every line with an amount, through the engine; blank lines are left out; null if one is bad. */
 async function readLines(rows: Row[]): Promise<PayStubLine[] | null> {
   const out: PayStubLine[] = [];
@@ -331,7 +369,13 @@ async function readLines(rows: Row[]): Promise<PayStubLine[] | null> {
     if (!r.text.trim()) continue;
     const cents = await parseAmount(r.text).catch(() => null);
     if (cents === null || cents < 0) return null;
-    if (cents > 0) out.push({ label: r.label, group: r.group, cents });
+    if (cents > 0)
+      out.push({
+        label: r.label,
+        group: r.group,
+        cents,
+        ...(r.ytd_cents !== undefined ? { ytd_cents: r.ytd_cents } : {}),
+      });
   }
   return out;
 }
