@@ -1,0 +1,33 @@
+{
+  "windows": [
+    {
+      "start_year": 2000,
+      "end_cents": 10600,
+      "reached": false
+    },
+    {
+      "start_year": 2001,
+      "end_cents": 14500,
+      "reached": true
+    },
+    {
+      "start_year": 2002,
+      "end_cents": 17000,
+      "reached": true
+    }
+  ],
+  "count": 3,
+  "reached_count": 2,
+  "short_years": [
+    2000
+  ],
+  "worst": {
+    "start_year": 2000,
+    "end_cents": 10600
+  },
+  "best": {
+    "start_year": 2002,
+    "end_cents": 17000
+  },
+  "median_cents": 14500
+}

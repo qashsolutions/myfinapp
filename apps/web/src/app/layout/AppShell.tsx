@@ -6,6 +6,7 @@ import { UndoToast } from "../../features/entries/UndoToast.tsx";
 import { HouseholdSync } from "../../features/household/useHousehold.ts";
 import { LinkedSync } from "../../features/linking/LinkedSync.tsx";
 import { AlertScheduleSync } from "../../features/notifications/useAlertSchedule.ts";
+import { ExtensionBridge } from "../../features/orders/ExtensionBridge.tsx";
 import { InstallOffer } from "../../features/pwa/InstallOffer.tsx";
 import { OfflineBanner } from "../../features/pwa/OfflineBanner.tsx";
 import { PullToRefresh } from "../../features/pwa/PullToRefresh.tsx";
@@ -77,6 +78,7 @@ export function AppShell() {
       <UndoToast />
       <SearchHost />
       <SpendingWatch />
+      <ExtensionBridge />
     </div>
   );
 }

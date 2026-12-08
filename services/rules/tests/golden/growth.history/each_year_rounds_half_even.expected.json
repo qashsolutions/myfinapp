@@ -1,0 +1,23 @@
+{
+  "windows": [
+    {
+      "start_year": 1990,
+      "end_cents": 4,
+      "reached": false
+    }
+  ],
+  "count": 1,
+  "reached_count": 0,
+  "short_years": [
+    1990
+  ],
+  "worst": {
+    "start_year": 1990,
+    "end_cents": 4
+  },
+  "best": {
+    "start_year": 1990,
+    "end_cents": 4
+  },
+  "median_cents": 4
+}

@@ -46,6 +46,7 @@ import {
 } from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
+import { matchOrders } from "../orders/orders.ts";
 import { attachAccounts, type LinkedConnection, unlinkAccounts } from "./linking.ts";
 
 export type SyncOut = components["schemas"]["SyncOut"];
@@ -653,6 +654,7 @@ async function applyOnce(
     },
   );
   await applySplitRules(db, fresh);
+  if (fresh.length) await matchOrders(db).catch(() => 0);
   return plan.report;
 }
 

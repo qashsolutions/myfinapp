@@ -442,6 +442,16 @@ def _bills_payoff_plan(debts: list, extra_cents: int, as_of: str, order: str | N
     return bills.payoff_plan(debts, extra_cents, as_of, order)
 
 
+def _growth_history(
+    years: object,
+    start_cents: object,
+    yearly_add_cents: object,
+    target_cents: object,
+    returns: object,
+) -> dict:
+    return growth.history(years, start_cents, yearly_add_cents, target_cents, returns)
+
+
 def _growth_projection(
     age_now: int,
     retire_age: int,
@@ -709,6 +719,7 @@ _BARE: dict[str, Rule] = {
     "credit.card_trend": _credit_card_trend,
     "credit.habits": _credit_habits,
     "growth.projection": _growth_projection,
+    "growth.history": _growth_history,
     "growth.goal_plan": _growth_goal_plan,
     "growth.goal_reach": _growth_goal_reach,
     "growth.goal_pace": _growth_goal_pace,

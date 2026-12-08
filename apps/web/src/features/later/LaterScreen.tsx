@@ -14,6 +14,7 @@ import {
 } from "../../engine/bridge.ts";
 import { formatCents } from "../../lib/format.ts";
 import { LaterChart, shortMoney } from "./LaterChart.tsx";
+import { PastMarketsCard } from "./PastMarkets.tsx";
 import { type LaterPlan, useLaterPlan } from "./useLaterPlan.ts";
 
 export function useLaterProjection(plan: LaterPlan | undefined): LaterProjection | null {
@@ -71,6 +72,7 @@ function asText(plan: LaterPlan): Record<Field, string> {
 export const LATER_CARDS = [
   ["status", "Ahead or behind", "One word on your goal"],
   ["chart", "Savings by age", "The band at your rates"],
+  ["past", "In past markets", "Your plan through real years"],
   ["yours", "Your numbers", "Ages, savings and rates"],
 ] as const;
 type LaterCardId = (typeof LATER_CARDS)[number][0];
@@ -167,6 +169,8 @@ export function LaterScreen() {
             ) : null}
           </>
         );
+      case "past":
+        return plan ? <PastMarketsCard plan={plan} /> : null;
       case "yours":
         return (
           <>

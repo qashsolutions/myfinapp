@@ -1,0 +1,23 @@
+{
+  "windows": [
+    {
+      "start_year": 1931,
+      "end_cents": 5616,
+      "reached": false
+    }
+  ],
+  "count": 1,
+  "reached_count": 0,
+  "short_years": [
+    1931
+  ],
+  "worst": {
+    "start_year": 1931,
+    "end_cents": 5616
+  },
+  "best": {
+    "start_year": 1931,
+    "end_cents": 5616
+  },
+  "median_cents": 5616
+}

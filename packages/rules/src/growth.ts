@@ -5,7 +5,7 @@
 
 import { addMonths, daysUntil, parseDate } from "./dates.ts";
 import { RuleError } from "./errors.ts";
-import { assertInt } from "./money.ts";
+import { assertInt, roundDivExact, safeNumber } from "./money.ts";
 
 export const MAX_RATE_BPS = 50000;
 const MONTHS_BPS = 120000n;
@@ -376,4 +376,99 @@ export function goalPace(
   if (deposited >= expected + P) status = "ahead";
   else if (deposited < expected - P) status = "behind";
   return { months_in: monthsIn, expected_cents: expectedCents, status };
+}
+
+export const MAX_HISTORY_YEARS = 100;
+
+export interface HistoryWindow {
+  start_year: number;
+  end_cents: number;
+  reached: boolean;
+}
+
+export interface History {
+  windows: HistoryWindow[];
+  count: number;
+  reached_count: number;
+  short_years: number[];
+  worst: { start_year: number; end_cents: number } | null;
+  best: { start_year: number; end_cents: number } | null;
+  median_cents: number | null;
+}
+
+function historyReturns(raw: unknown): Array<[number, number]> {
+  if (!Array.isArray(raw) || raw.length === 0) throw new RuleError("invalid_returns");
+  const out: Array<[number, number]> = [];
+  for (const item of raw) {
+    if (typeof item !== "object" || item === null || Array.isArray(item))
+      throw new RuleError("invalid_returns");
+    const r = item as Record<string, unknown>;
+    const year = assertInt(r.year, "invalid_returns");
+    const bps = assertInt(r.bps, "invalid_returns");
+    const last = out[out.length - 1];
+    if (bps <= -10000 || (last && year !== last[0] + 1)) throw new RuleError("invalid_returns");
+    out.push([year, bps]);
+  }
+  return out;
+}
+
+/**
+ * Port of growth.history (December 7, 2026): the plan replayed through every run of `years`
+ * consecutive past years, exactly (BigInt, so both engines agree past 2^53; invariant 137).
+ */
+export function history(
+  years: unknown,
+  startCents: unknown,
+  yearlyAddCents: unknown,
+  targetCents: unknown,
+  returns: unknown,
+): History {
+  const n = assertInt(years, "invalid_years");
+  if (n < 1 || n > MAX_HISTORY_YEARS) throw new RuleError("invalid_years");
+  const start = assertInt(startCents, "invalid_integer");
+  const add = assertInt(yearlyAddCents, "invalid_integer");
+  const target = assertInt(targetCents, "invalid_integer");
+  if (start < 0 || add < 0 || target < 0) throw new RuleError("invalid_amount");
+  for (const c of [start, add, target]) fit(BigInt(c));
+  const table = historyReturns(returns);
+  const windows: HistoryWindow[] = [];
+  for (let i = 0; i + n <= table.length; i++) {
+    let balance = BigInt(start);
+    for (const [, bps] of table.slice(i, i + n))
+      balance = roundDivExact(balance * BigInt(10000 + bps), 10000) + BigInt(add);
+    const end = safeNumber(balance);
+    windows.push({
+      start_year: (table[i] as [number, number])[0],
+      end_cents: end,
+      reached: end >= target,
+    });
+  }
+  const ends = windows.map((w) => w.end_cents).sort((a, b) => a - b);
+  let median: number | null = null;
+  if (ends.length) {
+    const mid = Math.floor(ends.length / 2);
+    median =
+      ends.length % 2
+        ? (ends[mid] as number)
+        : safeNumber(
+            roundDivExact(BigInt(ends[mid - 1] as number) + BigInt(ends[mid] as number), 2),
+          );
+  }
+  let worst: HistoryWindow | null = null;
+  let best: HistoryWindow | null = null;
+  for (const w of windows) {
+    if (!worst || w.end_cents < worst.end_cents) worst = w;
+    if (!best || w.end_cents > best.end_cents) best = w;
+  }
+  const pick = (w: HistoryWindow | null) =>
+    w ? { start_year: w.start_year, end_cents: w.end_cents } : null;
+  return {
+    windows,
+    count: windows.length,
+    reached_count: windows.filter((w) => w.reached).length,
+    short_years: windows.filter((w) => !w.reached).map((w) => w.start_year),
+    worst: pick(worst),
+    best: pick(best),
+    median_cents: median,
+  };
 }

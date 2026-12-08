@@ -1,0 +1,12 @@
+{
+  "years": 1,
+  "start_cents": 9007199254740991,
+  "yearly_add_cents": 0,
+  "target_cents": 0,
+  "returns": [
+    {
+      "year": 1990,
+      "bps": 1000
+    }
+  ]
+}

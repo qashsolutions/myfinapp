@@ -50,6 +50,7 @@ export function ItemsScreen() {
   );
   const [rows, setRows] = useState<Row[] | null>(null);
   const [found, setFound] = useState(0);
+  const [fromOrder, setFromOrder] = useState(false);
   const [itemsCents, setItemsCents] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Paste an order (December 5, 2026; Monarch syncs Amazon orders, ours reads pasted text on the
@@ -62,8 +63,16 @@ export function ItemsScreen() {
     if (!entry || rows) return;
     let alive = true;
     void (async () => {
+      // A store order matched to this charge (December 7, 2026) gives the items and their
+      // prices; else the receipt's text, read on the device.
+      const order = (await db.retail_orders.where("entry_id").equals(entry.id).toArray())[0];
       const receipt = entry.receipt_id ? await db.receipts.get(entry.receipt_id) : undefined;
-      const items = parseItems(receipt?.ocr_text);
+      const items = order
+        ? order.items.map((i) => ({
+            name: i.name,
+            price: i.cents === null ? "" : (i.cents / 100).toFixed(2),
+          }))
+        : parseItems(receipt?.ocr_text);
       const fallback = entry.category_id ?? "";
       const categorize = await loadCategorizer(db);
       const out: Row[] = [];
@@ -73,6 +82,7 @@ export function ItemsScreen() {
       }
       if (!alive) return;
       setFound(items.length);
+      setFromOrder(!!order && items.length > 0);
       setRows(out.length ? out : [blank(fallback), blank(fallback)]);
     })().catch(ignoreClosed);
     return () => {
@@ -177,7 +187,9 @@ export function ItemsScreen() {
         <Word>{found ? "Found" : "Items"}</Word>
         <p className="items-line">
           {found
-            ? `${found} items read from the receipt. Check each one.`
+            ? fromOrder
+              ? `${found} items from your Amazon order. Check each one.`
+              : `${found} items read from the receipt. Check each one.`
             : "Type what you bought and its price."}
         </p>
         <p className="items-total">

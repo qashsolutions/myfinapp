@@ -295,3 +295,68 @@ def goal_pace(plan_monthly_cents: int, deposited_cents: int, start_date: str, as
     else:
         status = "on_track"
     return {"months_in": months_in, "expected_cents": expected, "status": status}
+
+
+MAX_HISTORY_YEARS = 100
+
+
+def _history_returns(raw: object) -> list[tuple[int, int]]:
+    if not isinstance(raw, list) or not raw:
+        raise RuleError("invalid_returns")
+    out: list[tuple[int, int]] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise RuleError("invalid_returns")
+        year, bps = (
+            _int(item.get("year"), "invalid_returns"),
+            _int(item.get("bps"), "invalid_returns"),
+        )
+        if bps <= -10000 or (out and year != out[-1][0] + 1):
+            raise RuleError("invalid_returns")
+        out.append((year, bps))
+    return out
+
+
+def history(
+    years: int, start_cents: int, yearly_add_cents: int, target_cents: int, returns: list
+) -> dict:
+    """In past markets (owner decision, December 7, 2026; docs/spec.md row "In past markets"):
+    the plan replayed through every run of `years` consecutive past years. Each year the balance
+    grows by that year's return, rounded half-even to the cent, then the year's adding is added.
+    A run reaches the goal when it ends at or above it. History, not a prediction, not advice."""
+    n = _int(years, "invalid_years")
+    if not 1 <= n <= MAX_HISTORY_YEARS:
+        raise RuleError("invalid_years")
+    start, add, target = (_int(v) for v in (start_cents, yearly_add_cents, target_cents))
+    if start < 0 or add < 0 or target < 0:
+        raise RuleError("invalid_amount")
+    _fits(start, add, target)
+    table = _history_returns(returns)
+    windows = []
+    for i in range(len(table) - n + 1):
+        balance = start
+        for _, bps in table[i : i + n]:
+            balance = round(Fraction(balance * (10000 + bps), 10000)) + add
+        windows.append(
+            {"start_year": table[i][0], "end_cents": balance, "reached": balance >= target}
+        )
+    ends = sorted(w["end_cents"] for w in windows)
+    median = None
+    if ends:
+        mid = len(ends) // 2
+        median = ends[mid] if len(ends) % 2 else round(Fraction(ends[mid - 1] + ends[mid], 2))
+    worst = min(windows, key=lambda w: (w["end_cents"], w["start_year"]), default=None)
+    best = max(windows, key=lambda w: (w["end_cents"], -w["start_year"]), default=None)
+
+    def pick(w: dict | None) -> dict | None:
+        return None if w is None else {"start_year": w["start_year"], "end_cents": w["end_cents"]}
+
+    return {
+        "windows": windows,
+        "count": len(windows),
+        "reached_count": sum(1 for w in windows if w["reached"]),
+        "short_years": [w["start_year"] for w in windows if not w["reached"]],
+        "worst": pick(worst),
+        "best": pick(best),
+        "median_cents": median,
+    }

@@ -35,6 +35,7 @@ export const GOOD_WORDS: ReadonlySet<string> = new Set([
   "Sooner",
   "Extra",
   "Raise",
+  "Held",
 ]);
 
 /** Words that say something is coming, not that anything is wrong: amber (November 29, 2026). */

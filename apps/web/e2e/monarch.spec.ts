@@ -167,3 +167,38 @@ test("@phone Monarch's November: plans, cadence, split rules, views, usual, hide
       word,
     ).toEqual([]);
 });
+
+test("@phone in past markets: the Later plan through real years since 1928, history only", async ({
+  page,
+}) => {
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    const body = r.postData();
+    if (body) sent.push(`${r.url()} ${body}`);
+  });
+  await readyAccount(page, "past");
+  await page.goto("/insights/later");
+  await page.getByLabel("Age now").fill("35");
+  await page.getByLabel("Retire at", { exact: true }).fill("65");
+  await page.getByLabel("Saved now").fill("20000");
+  await page.getByLabel("Each month").fill("500");
+  await page.getByLabel("Goal (optional)").fill("1000000");
+  const card = page.getByRole("group", { name: "In past markets" });
+  await expect(card).toContainText(/Reached your goal in \d+ of 69 runs\./);
+  await expect(card).toContainText(/Lowest: a \d{4} start/);
+  await expect(card).toContainText("In today's money. History, not a promise.");
+  await expect(card).not.toContainText(/%|chance|probab/i);
+  // The longest plan Later takes (16 to 100, 84 years) still has 15 real runs; with no goal
+  // there is nothing to reach, so the word is plain and nothing is called short.
+  await page.getByLabel("Age now").fill("16");
+  await page.getByLabel("Retire at", { exact: true }).fill("100");
+  await page.getByLabel("Goal (optional)").fill("");
+  await expect(card).toContainText("Set a goal to compare 15 runs.");
+  await expect(card.getByRole("img")).toHaveCount(0);
+  // The plan stays on this device.
+  for (const word of ["1000000", "100000000", "20000"])
+    expect(
+      sent.filter((s) => new RegExp(`[^0-9]${word}[^0-9]`).test(s)),
+      word,
+    ).toEqual([]);
+});

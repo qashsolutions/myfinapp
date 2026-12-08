@@ -62,6 +62,7 @@ export const SYNCED_TABLES: Array<{
   { name: "document_imports", key: "id", updatedAt: null },
   // Pay stubs (December 7, 2026): the newer edit wins.
   { name: "pay_stubs", key: "id", updatedAt: "updated_at" },
+  { name: "retail_orders", key: "id", updatedAt: "updated_at" },
 ];
 
 export type SyncedTable =
@@ -90,7 +91,8 @@ export type SyncedTable =
   | "own_subscription_words"
   | "split_payments"
   | "document_imports"
-  | "pay_stubs";
+  | "pay_stubs"
+  | "retail_orders";
 
 /** How long a removal is remembered before it may be pruned (docs/spec.md chunk 1.16). */
 export const TOMBSTONE_HORIZON_DAYS = 180;

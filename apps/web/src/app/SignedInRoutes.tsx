@@ -35,6 +35,7 @@ import { MonthReviewScreen } from "../features/monthreview/MonthReviewScreen.tsx
 import { NetWorthScreen } from "../features/networth/NetWorthScreen.tsx";
 import { NotificationSettings } from "../features/notifications/NotificationSettings.tsx";
 import { SetupHub } from "../features/onboarding/SetupHub.tsx";
+import { OrdersScreen } from "../features/orders/OrdersScreen.tsx";
 import { PaycheckScreen } from "../features/paycheck/PaycheckScreen.tsx";
 import { StubForm } from "../features/paycheck/StubForm.tsx";
 import { WeeklyRecap } from "../features/recap/WeeklyRecap.tsx";
@@ -146,6 +147,7 @@ export function SignedInRoutes() {
             <Route path="security" element={<SecurityScreen />} />
             <Route path="accounts" element={<AccountsManager />} />
             <Route path="documents" element={<YourDocuments />} />
+            <Route path="orders" element={<OrdersScreen />} />
             <Route path="categories" element={<CategoriesScreen />} />
             <Route path="subscription-words" element={<SubscriptionWordsScreen />} />
             <Route path="email" element={<ChangeEmail />} />

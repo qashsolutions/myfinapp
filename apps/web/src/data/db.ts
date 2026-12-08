@@ -540,6 +540,22 @@ export interface PayStubLine {
   ytd_cents?: number | null;
 }
 
+/**
+ * An order from a store, read by the Qash Orders browser extension on this computer and handed
+ * to this tab (December 7, 2026): when, how much, what was bought. Never a name, an address or
+ * the order number (`id` is its hash). `entry_id` is the card charge it was matched to.
+ */
+export interface RetailOrder {
+  id: string;
+  store: "amazon";
+  ordered_on: string;
+  total_cents: number;
+  items: Array<{ name: string; cents: number | null }>;
+  entry_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PayStub {
   id: string;
   employer: string;
@@ -685,6 +701,7 @@ export class StackdDb extends Dexie {
   split_blobs!: EntityTable<SplitBlobCache, "id">;
   document_imports!: EntityTable<DocumentImport, "id">;
   pay_stubs!: EntityTable<PayStub, "id">;
+  retail_orders!: EntityTable<RetailOrder, "id">;
   files!: EntityTable<StoredFile, "id">;
   computed_results!: EntityTable<ComputedResult, "id">;
   budgets!: EntityTable<Budget, "id">;
@@ -800,6 +817,8 @@ export class StackdDb extends Dexie {
     this.version(21).stores({ document_imports: "id, created_at" });
     // Paycheck (December 7, 2026): pay stubs, typed once or read on this device.
     this.version(22).stores({ pay_stubs: "id, employer, pay_date" });
+    // Store orders from the Qash Orders extension (December 7, 2026).
+    this.version(23).stores({ retail_orders: "id, ordered_on, entry_id" });
   }
 }
 

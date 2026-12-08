@@ -1375,6 +1375,27 @@ export interface LaterProjection {
   monthly_needed_cents: number | null;
 }
 
+/** growth.history: the plan replayed through every run of past years (December 7, 2026). */
+export interface PastMarkets {
+  windows: Array<{ start_year: number; end_cents: number; reached: boolean }>;
+  count: number;
+  reached_count: number;
+  short_years: number[];
+  worst: { start_year: number; end_cents: number } | null;
+  best: { start_year: number; end_cents: number } | null;
+  median_cents: number | null;
+}
+
+export async function growthHistory(input: {
+  years: number;
+  start_cents: number;
+  yearly_add_cents: number;
+  target_cents: number;
+  returns: Array<{ year: number; bps: number }>;
+}): Promise<PastMarkets> {
+  return engine.call<PastMarkets>("growth.history", input);
+}
+
 /** growth.projection: savings by age at up to three rates the person sets (October 25, 2026). */
 export async function growthProjection(input: {
   age_now: number;

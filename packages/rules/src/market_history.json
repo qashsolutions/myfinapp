@@ -1,0 +1,594 @@
+{
+ "first": 1928,
+ "last": 2025,
+ "years": [
+  {
+   "year": 1928,
+   "stocks_bps": 4381,
+   "inflation_bps": -116,
+   "real_bps": 4549
+  },
+  {
+   "year": 1929,
+   "stocks_bps": -830,
+   "inflation_bps": 58,
+   "real_bps": -883
+  },
+  {
+   "year": 1930,
+   "stocks_bps": -2512,
+   "inflation_bps": -640,
+   "real_bps": -2001
+  },
+  {
+   "year": 1931,
+   "stocks_bps": -4384,
+   "inflation_bps": -932,
+   "real_bps": -3807
+  },
+  {
+   "year": 1932,
+   "stocks_bps": -864,
+   "inflation_bps": -1027,
+   "real_bps": 182
+  },
+  {
+   "year": 1933,
+   "stocks_bps": 4998,
+   "inflation_bps": 76,
+   "real_bps": 4885
+  },
+  {
+   "year": 1934,
+   "stocks_bps": -119,
+   "inflation_bps": 152,
+   "real_bps": -266
+  },
+  {
+   "year": 1935,
+   "stocks_bps": 4674,
+   "inflation_bps": 299,
+   "real_bps": 4249
+  },
+  {
+   "year": 1936,
+   "stocks_bps": 3194,
+   "inflation_bps": 145,
+   "real_bps": 3006
+  },
+  {
+   "year": 1937,
+   "stocks_bps": -3534,
+   "inflation_bps": 286,
+   "real_bps": -3713
+  },
+  {
+   "year": 1938,
+   "stocks_bps": 2928,
+   "inflation_bps": -278,
+   "real_bps": 3298
+  },
+  {
+   "year": 1939,
+   "stocks_bps": -110,
+   "inflation_bps": 0,
+   "real_bps": -110
+  },
+  {
+   "year": 1940,
+   "stocks_bps": -1067,
+   "inflation_bps": 71,
+   "real_bps": -1131
+  },
+  {
+   "year": 1941,
+   "stocks_bps": -1277,
+   "inflation_bps": 993,
+   "real_bps": -2065
+  },
+  {
+   "year": 1942,
+   "stocks_bps": 1917,
+   "inflation_bps": 903,
+   "real_bps": 930
+  },
+  {
+   "year": 1943,
+   "stocks_bps": 2506,
+   "inflation_bps": 296,
+   "real_bps": 2147
+  },
+  {
+   "year": 1944,
+   "stocks_bps": 1903,
+   "inflation_bps": 230,
+   "real_bps": 1636
+  },
+  {
+   "year": 1945,
+   "stocks_bps": 3582,
+   "inflation_bps": 225,
+   "real_bps": 3284
+  },
+  {
+   "year": 1946,
+   "stocks_bps": -843,
+   "inflation_bps": 1813,
+   "real_bps": -2248
+  },
+  {
+   "year": 1947,
+   "stocks_bps": 520,
+   "inflation_bps": 884,
+   "real_bps": -334
+  },
+  {
+   "year": 1948,
+   "stocks_bps": 570,
+   "inflation_bps": 273,
+   "real_bps": 289
+  },
+  {
+   "year": 1949,
+   "stocks_bps": 1830,
+   "inflation_bps": -183,
+   "real_bps": 2051
+  },
+  {
+   "year": 1950,
+   "stocks_bps": 3081,
+   "inflation_bps": 580,
+   "real_bps": 2363
+  },
+  {
+   "year": 1951,
+   "stocks_bps": 2368,
+   "inflation_bps": 596,
+   "real_bps": 1672
+  },
+  {
+   "year": 1952,
+   "stocks_bps": 1815,
+   "inflation_bps": 91,
+   "real_bps": 1709
+  },
+  {
+   "year": 1953,
+   "stocks_bps": -121,
+   "inflation_bps": 60,
+   "real_bps": -180
+  },
+  {
+   "year": 1954,
+   "stocks_bps": 5256,
+   "inflation_bps": -37,
+   "real_bps": 5313
+  },
+  {
+   "year": 1955,
+   "stocks_bps": 3260,
+   "inflation_bps": 37,
+   "real_bps": 3210
+  },
+  {
+   "year": 1956,
+   "stocks_bps": 744,
+   "inflation_bps": 283,
+   "real_bps": 448
+  },
+  {
+   "year": 1957,
+   "stocks_bps": -1046,
+   "inflation_bps": 304,
+   "real_bps": -1310
+  },
+  {
+   "year": 1958,
+   "stocks_bps": 4372,
+   "inflation_bps": 176,
+   "real_bps": 4124
+  },
+  {
+   "year": 1959,
+   "stocks_bps": 1206,
+   "inflation_bps": 152,
+   "real_bps": 1038
+  },
+  {
+   "year": 1960,
+   "stocks_bps": 34,
+   "inflation_bps": 136,
+   "real_bps": -101
+  },
+  {
+   "year": 1961,
+   "stocks_bps": 2664,
+   "inflation_bps": 67,
+   "real_bps": 2579
+  },
+  {
+   "year": 1962,
+   "stocks_bps": -881,
+   "inflation_bps": 123,
+   "real_bps": -992
+  },
+  {
+   "year": 1963,
+   "stocks_bps": 2261,
+   "inflation_bps": 165,
+   "real_bps": 2063
+  },
+  {
+   "year": 1964,
+   "stocks_bps": 1642,
+   "inflation_bps": 120,
+   "real_bps": 1504
+  },
+  {
+   "year": 1965,
+   "stocks_bps": 1240,
+   "inflation_bps": 192,
+   "real_bps": 1028
+  },
+  {
+   "year": 1966,
+   "stocks_bps": -997,
+   "inflation_bps": 336,
+   "real_bps": -1290
+  },
+  {
+   "year": 1967,
+   "stocks_bps": 2380,
+   "inflation_bps": 328,
+   "real_bps": 1987
+  },
+  {
+   "year": 1968,
+   "stocks_bps": 1081,
+   "inflation_bps": 471,
+   "real_bps": 583
+  },
+  {
+   "year": 1969,
+   "stocks_bps": -824,
+   "inflation_bps": 590,
+   "real_bps": -1335
+  },
+  {
+   "year": 1970,
+   "stocks_bps": 356,
+   "inflation_bps": 557,
+   "real_bps": -190
+  },
+  {
+   "year": 1971,
+   "stocks_bps": 1422,
+   "inflation_bps": 327,
+   "real_bps": 1061
+  },
+  {
+   "year": 1972,
+   "stocks_bps": 1876,
+   "inflation_bps": 341,
+   "real_bps": 1484
+  },
+  {
+   "year": 1973,
+   "stocks_bps": -1431,
+   "inflation_bps": 894,
+   "real_bps": -2134
+  },
+  {
+   "year": 1974,
+   "stocks_bps": -2590,
+   "inflation_bps": 1210,
+   "real_bps": -3390
+  },
+  {
+   "year": 1975,
+   "stocks_bps": 3700,
+   "inflation_bps": 713,
+   "real_bps": 2788
+  },
+  {
+   "year": 1976,
+   "stocks_bps": 2383,
+   "inflation_bps": 504,
+   "real_bps": 1789
+  },
+  {
+   "year": 1977,
+   "stocks_bps": -698,
+   "inflation_bps": 668,
+   "real_bps": -1280
+  },
+  {
+   "year": 1978,
+   "stocks_bps": 651,
+   "inflation_bps": 899,
+   "real_bps": -227
+  },
+  {
+   "year": 1979,
+   "stocks_bps": 1852,
+   "inflation_bps": 1325,
+   "real_bps": 465
+  },
+  {
+   "year": 1980,
+   "stocks_bps": 3174,
+   "inflation_bps": 1235,
+   "real_bps": 1725
+  },
+  {
+   "year": 1981,
+   "stocks_bps": -470,
+   "inflation_bps": 891,
+   "real_bps": -1250
+  },
+  {
+   "year": 1982,
+   "stocks_bps": 2042,
+   "inflation_bps": 383,
+   "real_bps": 1598
+  },
+  {
+   "year": 1983,
+   "stocks_bps": 2234,
+   "inflation_bps": 379,
+   "real_bps": 1787
+  },
+  {
+   "year": 1984,
+   "stocks_bps": 615,
+   "inflation_bps": 404,
+   "real_bps": 202
+  },
+  {
+   "year": 1985,
+   "stocks_bps": 3124,
+   "inflation_bps": 379,
+   "real_bps": 2644
+  },
+  {
+   "year": 1986,
+   "stocks_bps": 1849,
+   "inflation_bps": 119,
+   "real_bps": 1710
+  },
+  {
+   "year": 1987,
+   "stocks_bps": 581,
+   "inflation_bps": 433,
+   "real_bps": 142
+  },
+  {
+   "year": 1988,
+   "stocks_bps": 1654,
+   "inflation_bps": 441,
+   "real_bps": 1161
+  },
+  {
+   "year": 1989,
+   "stocks_bps": 3148,
+   "inflation_bps": 464,
+   "real_bps": 2565
+  },
+  {
+   "year": 1990,
+   "stocks_bps": -306,
+   "inflation_bps": 625,
+   "real_bps": -877
+  },
+  {
+   "year": 1991,
+   "stocks_bps": 3023,
+   "inflation_bps": 298,
+   "real_bps": 2647
+  },
+  {
+   "year": 1992,
+   "stocks_bps": 749,
+   "inflation_bps": 297,
+   "real_bps": 440
+  },
+  {
+   "year": 1993,
+   "stocks_bps": 997,
+   "inflation_bps": 281,
+   "real_bps": 696
+  },
+  {
+   "year": 1994,
+   "stocks_bps": 133,
+   "inflation_bps": 260,
+   "real_bps": -124
+  },
+  {
+   "year": 1995,
+   "stocks_bps": 3720,
+   "inflation_bps": 253,
+   "real_bps": 3381
+  },
+  {
+   "year": 1996,
+   "stocks_bps": 2268,
+   "inflation_bps": 338,
+   "real_bps": 1867
+  },
+  {
+   "year": 1997,
+   "stocks_bps": 3310,
+   "inflation_bps": 170,
+   "real_bps": 3088
+  },
+  {
+   "year": 1998,
+   "stocks_bps": 2834,
+   "inflation_bps": 161,
+   "real_bps": 2631
+  },
+  {
+   "year": 1999,
+   "stocks_bps": 2089,
+   "inflation_bps": 268,
+   "real_bps": 1773
+  },
+  {
+   "year": 2000,
+   "stocks_bps": -903,
+   "inflation_bps": 344,
+   "real_bps": -1205
+  },
+  {
+   "year": 2001,
+   "stocks_bps": -1185,
+   "inflation_bps": 160,
+   "real_bps": -1324
+  },
+  {
+   "year": 2002,
+   "stocks_bps": -2197,
+   "inflation_bps": 248,
+   "real_bps": -2385
+  },
+  {
+   "year": 2003,
+   "stocks_bps": 2836,
+   "inflation_bps": 204,
+   "real_bps": 2580
+  },
+  {
+   "year": 2004,
+   "stocks_bps": 1074,
+   "inflation_bps": 334,
+   "real_bps": 716
+  },
+  {
+   "year": 2005,
+   "stocks_bps": 483,
+   "inflation_bps": 334,
+   "real_bps": 145
+  },
+  {
+   "year": 2006,
+   "stocks_bps": 1561,
+   "inflation_bps": 252,
+   "real_bps": 1277
+  },
+  {
+   "year": 2007,
+   "stocks_bps": 548,
+   "inflation_bps": 411,
+   "real_bps": 132
+  },
+  {
+   "year": 2008,
+   "stocks_bps": -3655,
+   "inflation_bps": -2,
+   "real_bps": -3654
+  },
+  {
+   "year": 2009,
+   "stocks_bps": 2594,
+   "inflation_bps": 281,
+   "real_bps": 2249
+  },
+  {
+   "year": 2010,
+   "stocks_bps": 1482,
+   "inflation_bps": 144,
+   "real_bps": 1319
+  },
+  {
+   "year": 2011,
+   "stocks_bps": 210,
+   "inflation_bps": 306,
+   "real_bps": -94
+  },
+  {
+   "year": 2012,
+   "stocks_bps": 1589,
+   "inflation_bps": 176,
+   "real_bps": 1389
+  },
+  {
+   "year": 2013,
+   "stocks_bps": 3215,
+   "inflation_bps": 151,
+   "real_bps": 3018
+  },
+  {
+   "year": 2014,
+   "stocks_bps": 1352,
+   "inflation_bps": 65,
+   "real_bps": 1279
+  },
+  {
+   "year": 2015,
+   "stocks_bps": 138,
+   "inflation_bps": 64,
+   "real_bps": 74
+  },
+  {
+   "year": 2016,
+   "stocks_bps": 1177,
+   "inflation_bps": 205,
+   "real_bps": 953
+  },
+  {
+   "year": 2017,
+   "stocks_bps": 2161,
+   "inflation_bps": 213,
+   "real_bps": 1907
+  },
+  {
+   "year": 2018,
+   "stocks_bps": -423,
+   "inflation_bps": 200,
+   "real_bps": -611
+  },
+  {
+   "year": 2019,
+   "stocks_bps": 3121,
+   "inflation_bps": 231,
+   "real_bps": 2824
+  },
+  {
+   "year": 2020,
+   "stocks_bps": 1802,
+   "inflation_bps": 132,
+   "real_bps": 1648
+  },
+  {
+   "year": 2021,
+   "stocks_bps": 2847,
+   "inflation_bps": 719,
+   "real_bps": 1985
+  },
+  {
+   "year": 2022,
+   "stocks_bps": -1804,
+   "inflation_bps": 644,
+   "real_bps": -2300
+  },
+  {
+   "year": 2023,
+   "stocks_bps": 2606,
+   "inflation_bps": 312,
+   "real_bps": 2225
+  },
+  {
+   "year": 2024,
+   "stocks_bps": 2488,
+   "inflation_bps": 289,
+   "real_bps": 2137
+  },
+  {
+   "year": 2025,
+   "stocks_bps": 1772,
+   "inflation_bps": 274,
+   "real_bps": 1459
+  }
+ ]
+}
