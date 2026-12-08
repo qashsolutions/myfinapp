@@ -30,10 +30,11 @@ import { MoneySummary } from "./MoneySummary.tsx";
 import { MonthPicker } from "./MonthPicker.tsx";
 import { NextMoney } from "./NextMoney.tsx";
 import { RangeMoney } from "./RangeMoney.tsx";
-import { applyFilter, type Filter, NO_FILTER, TransactionFilters } from "./TransactionFilters.tsx";
+import { TransactionFilters } from "./TransactionFilters.tsx";
 import { TransactionList } from "./TransactionList.tsx";
 import { TransactionSummary } from "./TransactionSummary.tsx";
 import { useMonthTotals } from "./useMonthTotals.ts";
+import { applyFilter, type Filter, NO_FILTER } from "./views.ts";
 
 /** Money in & out (mockup F3Money): the month view, from Home's summary card and the top of Budget. */
 /** The month view's cards; each person arranges their own (October 25, 2026). */

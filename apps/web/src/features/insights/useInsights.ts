@@ -15,6 +15,7 @@ import {
   vsUsual,
 } from "../../engine/bridge.ts";
 import { useLookups } from "../entries/useEntries.ts";
+import { readableInterval } from "../forecast/intervals.ts";
 import { toRuleEntry } from "../money/ruleEntries.ts";
 import { THRESHOLDS } from "./thresholds.ts";
 
@@ -84,7 +85,10 @@ export function useBiggerMonths(asOf: string): {
   const lookups = useLookups();
   const coverage = useCoverageStart();
   const series = useLiveQuery(
-    () => db.recurring_series.where("status").equals("confirmed").toArray(),
+    async () =>
+      (await db.recurring_series.where("status").equals("confirmed").toArray()).filter((s) =>
+        readableInterval(s.interval),
+      ),
     [db],
   );
   const [start, setStart] = useState<string | null>(null);

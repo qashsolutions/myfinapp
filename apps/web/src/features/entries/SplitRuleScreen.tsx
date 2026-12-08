@@ -127,7 +127,8 @@ export function SplitRuleScreen() {
     };
   }, [rowsKey, entry]);
 
-  if (entry === undefined || !categories || !rows) return null;
+  if (entry === undefined || !categories) return null;
+  // A missing entry (a stale link) or money in says so, never a blank screen.
   if (!entry || entry.direction !== "out" || entry.is_transfer || entry.split_parent_id)
     return (
       <>
@@ -138,6 +139,7 @@ export function SplitRuleScreen() {
       </>
     );
 
+  if (!rows) return null;
   const name = (cat: string) => categories.find((c) => c.id === cat)?.name ?? "Uncategorized";
   const set = (key: string, patch: Partial<Row>) => {
     setRows((rs) => (rs ?? []).map((r) => (r.key === key ? { ...r, ...patch } : r)));

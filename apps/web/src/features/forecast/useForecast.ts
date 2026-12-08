@@ -28,6 +28,7 @@ import { compareText } from "../../lib/order.ts";
 import { payDaysOf } from "../budget/payDays.ts";
 import { useBudget } from "../budget/useBudget.ts";
 import { bankRows } from "../entries/splits.ts";
+import { readableInterval } from "./intervals.ts";
 import { PLANNED_SETTING, plannedItems, readPlanned } from "./planned.ts";
 import { backfillSeriesDays, seriesInput, toRecurringEntry } from "./useRecurring.ts";
 
@@ -137,7 +138,10 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
   const anchors = useLiveQuery(() => db.balance_anchors.toArray(), [db]);
   const entries = useLiveQuery(() => db.entries.toArray(), [db]);
   const confirmed = useLiveQuery(
-    () => db.recurring_series.where("status").equals("confirmed").toArray(),
+    async () =>
+      (await db.recurring_series.where("status").equals("confirmed").toArray()).filter((s) =>
+        readableInterval(s.interval),
+      ),
     [db],
   );
   const settings = useLiveQuery(

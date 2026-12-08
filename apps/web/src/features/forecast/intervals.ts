@@ -37,6 +37,19 @@ export function intervalText(interval: string): string {
   return n === 1 ? `Every ${unit.slice(0, -1)}` : `Every ${n} ${unit}`;
 }
 
+/**
+ * Whether this version can read a cadence (December 7, 2026): a row synced from a newer device,
+ * or damaged, is left out of the forecast, costs and checks rather than stopping them. Bills
+ * still lists it, so the person can fix or remove it.
+ */
+export function readableInterval(interval: unknown): boolean {
+  return (
+    typeof interval === "string" &&
+    (interval in STANDARD || ownCadence(interval) !== null) &&
+    interval !== "semimonthly"
+  );
+}
+
 /** A cadence that keeps a day of the month (the rule's month_based). */
 export function monthBased(interval: string): boolean {
   if (interval === "monthly" || interval === "quarterly" || interval === "yearly") return true;

@@ -7,6 +7,8 @@
 import { recordDeletion } from "../../data/backup/snapshot.ts";
 import type { Bucket, Category, StackdDb } from "../../data/db.ts";
 import { compareText } from "../../lib/order.ts";
+import { moveCategoryInRules, readSplitRules, SPLIT_RULES_KEY } from "../entries/splitRules.ts";
+import { VIEWS_KEY } from "../money/views.ts";
 
 export const NAME_MAX = 24;
 /** Owner sign-off, October 27, 2026: enough for anyone's own list, few enough that the pickers stay usable. */
@@ -144,7 +146,15 @@ export async function removeCategory(
   const stamp = now.toISOString();
   await db.transaction(
     "rw",
-    [db.categories, db.entries, db.merchant_rules, db.budget_lines, db.goals, db.tombstones],
+    [
+      db.categories,
+      db.entries,
+      db.merchant_rules,
+      db.budget_lines,
+      db.goals,
+      db.tombstones,
+      db.settings,
+    ],
     async () => {
       const source = await db.categories.get(id);
       const target = await db.categories.get(moveTo);
@@ -154,8 +164,8 @@ export async function removeCategory(
         .where("category_id")
         .equals(id)
         .modify({ category_id: moveTo, updated_at: stamp });
-      const rules = await db.merchant_rules.where("category_id").equals(id).toArray();
-      for (const r of rules) await db.merchant_rules.update(r.id, { category_id: moveTo });
+      const merchantRules = await db.merchant_rules.where("category_id").equals(id).toArray();
+      for (const r of merchantRules) await db.merchant_rules.update(r.id, { category_id: moveTo });
       const lines = await db.budget_lines.toArray();
       const gone: string[] = [];
       for (const line of lines.filter((l) => l.category_id === id)) {
@@ -173,6 +183,21 @@ export async function removeCategory(
       await db.goals
         .filter((g) => g.category_id === id)
         .modify({ category_id: moveTo, label: target.name, updated_at: stamp });
+      // Split rules and saved views name categories too (December 7, 2026).
+      const rules = readSplitRules((await db.settings.get(SPLIT_RULES_KEY))?.value);
+      if (rules.some((r) => [...r.fixed, ...r.percents].some((p) => p.category_id === id)))
+        await db.settings.put({
+          key: SPLIT_RULES_KEY,
+          value: moveCategoryInRules(rules, id, moveTo),
+          updated_at: stamp,
+        });
+      const views = (await db.settings.get(VIEWS_KEY))?.value;
+      if (Array.isArray(views) && views.some((v) => v?.category_id === id))
+        await db.settings.put({
+          key: VIEWS_KEY,
+          value: views.map((v) => (v?.category_id === id ? { ...v, category_id: moveTo } : v)),
+          updated_at: stamp,
+        });
       await db.categories.delete(id);
       await recordDeletion(db, "budget_lines", gone, now);
       await recordDeletion(db, "categories", [id], now);

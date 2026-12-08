@@ -13,6 +13,7 @@ import {
   yearlyCost,
 } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
+import { readableInterval } from "../forecast/intervals.ts";
 import { checkThresholds, KIND_TABLE, OTHER_KIND, useCheckIntervals } from "./kinds.ts";
 import { isKnownKind, useOwnKinds } from "./ownKinds.ts";
 
@@ -99,7 +100,7 @@ export function useSubscriptions(today: string): SubscriptionsView | undefined {
       db.recurring_series
         .where("status")
         .equals("confirmed")
-        .filter((s) => s.kind === "bill")
+        .filter((s) => s.kind === "bill" && readableInterval(s.interval))
         .toArray(),
     [db],
   );

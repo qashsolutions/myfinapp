@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { inviteLink, joinFromInvite, readyAccount, setName } from "./helpers.ts";
+import { inviteLink, isoInDays, joinFromInvite, readyAccount, setName } from "./helpers.ts";
 
 /**
  * A household of two end to end (chunk 1.16; owner decisions October 29, 2026; invariants 54,
@@ -10,6 +10,23 @@ import { inviteLink, joinFromInvite, readyAccount, setName } from "./helpers.ts"
  */
 
 const JAR = "Canoe"; // a jar name nothing else in the app uses
+
+/** A made-up payroll statement: five paychecks two weeks apart (Paycheck Together). */
+async function importPay(page: Page, employer: string, amount: string) {
+  const rows = [58, 44, 30, 16, 2].map((d) => `${isoInDays(-d)},${employer},"${amount}"`);
+  const csv = ["Posting Date,Description,Amount", ...rows, ""].join("\n");
+  await page.goto("/import");
+  await page
+    .getByLabel(/Choose a statement file/)
+    .setInputFiles({ name: "pay.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.getByRole("button", { name: "+ New account" }).click();
+  await page.getByLabel("Account name").fill("Pay checking");
+  await page.getByRole("button", { name: "Add account" }).click();
+  await page.getByRole("button", { name: "Read file" }).click();
+  await page.getByRole("button", { name: "Looks right" }).click();
+  await page.getByRole("button", { name: "Import 5 transactions" }).click();
+  await expect(page.getByText(employer).first()).toBeVisible();
+}
 
 function watch(page: Page, seen: string[]) {
   page.on("request", (r) => {
@@ -77,6 +94,23 @@ test("@phone household: invite by link, one plan covers both, a shared jar shows
   await page.reload();
   await expect(page.getByText("Kept", { exact: true })).toBeVisible({ timeout: 30_000 });
 
+  // Paycheck Together (December 7, 2026): each shares on their own; while both share, Ana sees
+  // Ben's paycheck beside hers, and only ciphertext travels.
+  await importPay(page, "ACME WORKS PAYROLL", "2,140.00");
+  await importPay(ben, "GLOBEX PAYROLL", "1,980.00");
+  for (const p of [page, ben]) {
+    await p.goto("/me/household");
+    await p.getByText("Share my paycheck", { exact: true }).click();
+    await expect(p.getByRole("switch", { name: "Share my paycheck" })).toBeChecked();
+  }
+  await page.goto("/paycheck");
+  await page.reload();
+  await page.getByText("Together", { exact: true }).first().click();
+  const together = page.getByRole("group", { name: "Paychecks together" });
+  await expect(together).toContainText("You and Ben", { timeout: 30_000 });
+  await expect(together).toContainText("$2,140.00");
+  await expect(together).toContainText("$1,980.00");
+
   // Ben leaves. The plan was Ana's, so it stops covering him: 7 days to pick his own or take
   // his data, with the app locked to that meanwhile (invariant 54).
   await ben.goto("/me/household");
@@ -101,5 +135,8 @@ test("@phone household: invite by link, one plan covers both, a shared jar shows
   for (const r of seen) {
     expect(r).not.toContain(key);
     expect(r).not.toContain(JAR);
+    // as a whole word: ciphertext is letters and digits, where "2140" can turn up by chance
+    for (const w of ["GLOBEX", "ACME WORKS", "1980", "2140", "1,980", "2,140"])
+      expect(r).not.toMatch(new RegExp(`(^|[^A-Za-z0-9_-])${w}($|[^A-Za-z0-9_-])`));
   }
 });

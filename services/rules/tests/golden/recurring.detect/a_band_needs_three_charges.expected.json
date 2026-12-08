@@ -1,0 +1,17 @@
+{
+  "series": [
+    {
+      "payee": "STREAMCO",
+      "kind": "bill",
+      "direction": "out",
+      "expected_cents": 1236,
+      "interval": "monthly",
+      "day": 24,
+      "days": null,
+      "last_date": "2026-08-24",
+      "next_date": "2026-09-24",
+      "occurrences": 3,
+      "entry_ids": ["e5", "e6", "e10"]
+    }
+  ]
+}

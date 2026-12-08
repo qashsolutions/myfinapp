@@ -447,19 +447,19 @@ export function detect(rawEntries: unknown, asOf: unknown): { series: Series[] }
     }
     // Nothing as one run: two or more plans from one merchant, each its own price (December 7,
     // 2026). Two or more bands that are runs at once are plans of their own, each marked
-    // `price_band`; one band alone is a plan only on three charges or more.
+    // `price_band`.
+    // Every band's run needs three charges at least, as a new price does (December 7, 2026,
+    // found by the engines' parity fuzz): two charges a band split apart are never a bill.
     const found: Series[] = [];
     for (const band of priceBands(items)) {
-      if (band.length < 2) continue;
+      if (band.length < 3) continue;
       const run = runSeries(band, todayDay);
-      if (run !== null) found.push(run);
+      if (run !== null && run.occurrences >= Math.max(3, MIN_RUN[run.interval as Interval]))
+        found.push(run);
     }
     if (found.length >= 2) {
       for (const run of found) series.push({ ...run, price_band: true });
-    } else if (found.length === 1) {
-      const only = found[0] as Series;
-      if (only.occurrences >= Math.max(3, MIN_RUN[only.interval as Interval])) series.push(only);
-    }
+    } else if (found.length === 1) series.push(found[0] as Series);
   }
   return { series };
 }
