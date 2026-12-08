@@ -46,3 +46,35 @@
 .later__rates .tiles {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+
+/* In past markets (December 7, 2026): one square per start year. */
+.past-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 12px 0 4px;
+}
+.past-strip__year {
+  width: 8px;
+  height: 16px;
+  border-radius: 2px;
+}
+.past-strip__year--ok {
+  background: var(--c-success);
+}
+.past-strip__year--short {
+  background: var(--c-danger);
+}
+.past-strip__ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+}
+.past-facts {
+  margin: 8px 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}

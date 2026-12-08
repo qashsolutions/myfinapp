@@ -23,6 +23,8 @@
       "!services/rules/stackd_rules/config/insights.json",
       "!packages/rules/src/helped.json",
       "!services/rules/stackd_rules/config/helped.json",
+      "!packages/rules/src/market_history.json",
+      "!services/rules/stackd_rules/config/market_history.json",
       "!**/public",
       "!apps/site/**/*.astro",
       "!apps/site/.astro",

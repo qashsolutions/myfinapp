@@ -571,6 +571,16 @@ const BARE: Record<string, Rule> = {
       ),
     };
   },
+  "growth.history": (input) => {
+    const { years, start_cents, yearly_add_cents, target_cents, returns } = args(input, [
+      "years",
+      "start_cents",
+      "yearly_add_cents",
+      "target_cents",
+      "returns",
+    ]);
+    return { ...growth.history(years, start_cents, yearly_add_cents, target_cents, returns) };
+  },
   "growth.goal_plan": (input) => {
     const a = args(
       input,
