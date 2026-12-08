@@ -16,6 +16,7 @@ export const HOME_CARDS = [
   ["worth", "Your money", "What you're worth, and what needs a look"],
   ["kept", "This month", "Kept, with money in and out"],
   ["flow", "Money flow", "Where money in went, in one picture"],
+  ["covered", "Covered until", "How long your money lasts, in days"],
   ["glance", "At a glance", "Overspending risk, till payday, debt-free"],
   ["paycheck", "Paycheck", "What landed and the next payday"],
   ["streak", "Streaks", "Your longest streak and the rest"],
