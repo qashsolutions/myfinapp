@@ -29,10 +29,11 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     // Refunds after Found, December 5, 2026), sixteen moves up
     // Your money leads since December 6, 2026: seventeen moves up, of 23. Paycheck after At a
     // glance since December 7, 2026: eighteen, of 24. Money flow after This month since
-    // December 8, 2026: nineteen, of 25.
-    for (let i = 0; i < 19; i++)
+    // December 8, 2026: nineteen, of 25. Covered until after Money flow, the same day: twenty,
+    // of 26.
+    for (let i = 0; i < 20; i++)
       await user.click(within(sheet).getByRole("button", { name: "Move Next 30 days up" }));
-    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 25");
+    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 26");
 
     // Switch "Make Qash yours" off
     await user.click(within(sheet).getByRole("switch", { name: /Make Qash yours/ }));
@@ -46,7 +47,8 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     };
     expect(saved.order[0]).toBe("next30");
     expect(saved.hidden).toEqual(["setup"]);
-  });
+    // Twenty clicks through the sheet: past 5 s on a busy machine.
+  }, 15000);
 
   it("Recent entries can be switched off, and Reset brings everything back", async () => {
     const user = userEvent.setup();
@@ -84,8 +86,9 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     const before = DEFAULT_ORDER.filter((id) => id !== "glance" && id !== "rainy");
     const mine = ["next30", ...before.filter((id) => id !== "next30")];
     const grown = normalizeLayout({ order: mine, hidden: [] }).order;
-    // (Money flow sits between This month and At a glance since December 8, 2026.)
-    expect(grown.indexOf("glance")).toBe(grown.indexOf("flow") + 1);
+    // (Money flow and Covered until sit between This month and At a glance since December 8,
+    // 2026.)
+    expect(grown.indexOf("glance")).toBe(grown.indexOf("covered") + 1);
     expect(grown.indexOf("rainy")).toBe(grown.indexOf("aside") + 1);
     expect(grown[0]).toBe("next30");
     expect(moveCard(["a", "b", "c"] as never[], 2, 0)).toEqual(["c", "a", "b"]);

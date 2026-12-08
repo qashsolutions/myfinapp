@@ -380,3 +380,39 @@
   font-size: var(--fs-caption);
   color: var(--c-sub);
 }
+/* Covered until (December 8, 2026): how long the money lasts, as a bar or as the days. */
+.covered__switch {
+  max-width: 220px;
+  margin: 12px 0 0;
+  border: 0;
+}
+.covered__picture {
+  margin-top: 12px;
+  overflow: hidden;
+}
+.covered__picture svg {
+  display: block;
+}
+.covered__stop--bad {
+  stop-color: var(--c-danger);
+}
+.covered__stop--good {
+  stop-color: var(--c-success);
+}
+.covered__marker {
+  fill: var(--c-ink);
+}
+.covered__day--ok {
+  fill: var(--c-success);
+}
+.covered__day--short {
+  fill: var(--c-danger);
+}
+.covered__day--today {
+  stroke: var(--c-ink);
+  stroke-width: 2px;
+}
+.covered__label {
+  fill: var(--c-sub);
+  font-size: var(--fs-caption);
+}
