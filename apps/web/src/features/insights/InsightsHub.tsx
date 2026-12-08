@@ -32,6 +32,7 @@ import "../flow/flow.css";
 import { AgeOfMoneyCard } from "../aging/AgeOfMoneyCard.tsx";
 import { FlowChart } from "../flow/FlowChart.tsx";
 import { useFlow } from "../flow/useFlow.ts";
+import { OrdersInsight } from "../orders/OrdersInsight.tsx";
 import { YearReviewInsight } from "../yearreview/YearReviewCards.tsx";
 import { BalanceRunway, BucketBars, InOutBars, InsightCard, Ring } from "./InsightCard.tsx";
 import { useSafeToSpend } from "./useSafeToSpend.ts";
@@ -60,6 +61,7 @@ export const INSIGHT_CARDS = [
   ["month_review", "Your month", "Last month, and one change to try"],
   ["year", "Your year", "This year so far, and one change"],
   ["age", "Age of money", "How long money waits before you spend it"],
+  ["orders", "Store orders", "What your Amazon orders really bought"],
 ] as const;
 type InsightId = (typeof INSIGHT_CARDS)[number][0];
 
@@ -393,6 +395,8 @@ export function InsightsHub() {
         return <YearReviewInsight today={asOf} />;
       case "age":
         return <AgeOfMoneyCard today={asOf} />;
+      case "orders":
+        return <OrdersInsight />;
       case "whatif":
         return (
           <InsightCard

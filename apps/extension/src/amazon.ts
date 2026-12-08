@@ -18,6 +18,8 @@ export interface Order {
   ordered_on: string; // YYYY-MM-DD
   total_cents: number;
   items: OrderItem[];
+  /** Amazon's own words about a return on this order: started, or refunded; null for none. */
+  returned: "started" | "refunded" | null;
 }
 
 const MONTHS = [
@@ -86,6 +88,28 @@ export function readCents(text: string): number | null {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 
+// Checked in this order: a refund outranks the return that led to it. "Return window closed"
+// and "Return or replace items" (a button) are neither.
+const REFUNDED = /\b(refund issued|refunded|return complete(?:d)?)\b/i;
+const STARTED =
+  /\b(return started|return requested|return initiated|return in transit|return received)\b/i;
+
+export function readReturn(text: string): Order["returned"] {
+  if (REFUNDED.test(text)) return "refunded";
+  if (STARTED.test(text)) return "started";
+  return null;
+}
+
+/** A product link's name: its words, else the picture's alt text, its label or title. */
+function nameOf(a: Element): string {
+  const words = wordsOf(a);
+  if (words) return words;
+  const img = a.querySelector("img[alt]");
+  return squash(
+    img?.getAttribute("alt") || a.getAttribute("aria-label") || a.getAttribute("title"),
+  );
+}
+
 const ORDER_NO = /Order\s*#\s*((?:[0-9]{3}|D[0-9]{2})-[0-9]{7}-[0-9]{7})/i;
 const PRODUCT = 'a[href*="/dp/"], a[href*="/gp/product/"]';
 
@@ -108,7 +132,7 @@ function itemsIn(card: Element, prices: boolean): OrderItem[] {
   const seen = new Set<string>();
   const items: OrderItem[] = [];
   for (const a of card.querySelectorAll(PRODUCT)) {
-    const name = wordsOf(a).slice(0, MAX_NAME);
+    const name = nameOf(a).slice(0, MAX_NAME);
     if (!name || seen.has(name)) continue; // an image link and a title link to one product
     seen.add(name);
     // A price near the title, on a details page: its row, a few levels up at most.
@@ -156,6 +180,7 @@ export function readOrders(doc: Document): Order[] {
       ordered_on: date,
       total_cents: total,
       items: itemsIn(card, details),
+      returned: readReturn(text),
     });
   }
   return out;

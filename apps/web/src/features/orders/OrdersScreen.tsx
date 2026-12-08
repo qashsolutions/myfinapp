@@ -11,6 +11,8 @@ import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { formatCents, formatDay } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
+import { OrderCards } from "./OrderCards.tsx";
+import { useOrderInsights } from "./useOrderInsights.ts";
 
 /**
  * Store orders (`/me/orders`, December 7, 2026): what the Qash Orders browser extension read from
@@ -27,6 +29,7 @@ export function OrdersScreen() {
       ),
     [db],
   );
+  const insights = useOrderInsights();
   const [confirming, setConfirming] = useState(false);
   if (!orders) return null;
   const matched = orders.filter((o) => o.entry_id).length;
@@ -49,6 +52,7 @@ export function OrdersScreen() {
               charge.
             </p>
           </Card>
+          {insights ? <OrderCards insights={insights} /> : null}
           <List card aria-label="Orders">
             {orders.map((o) => (
               <ListRow

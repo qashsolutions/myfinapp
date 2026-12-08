@@ -1225,7 +1225,10 @@ written against both.
     devices on different versions (backup, household), so the forecast, the subscription costs and
     checks and lumpy bills read only cadences this version knows (`intervals.readableInterval`);
     Bills still lists the row so the person can fix or remove it.
-    `monarch-hardening.test.tsx` "a bill with a cadence this app doesn't know"
+    `monarch-hardening.test.tsx` "a bill with a cadence this app doesn't know"; store orders
+    (December 8, 2026: found by destructive testing, one order total past 2^53 − 1 emptied every
+    card): each of the four order rules fails alone (`useOrderInsights` `safely`).
+    `orders-value.test.tsx` "orders whose totals together pass what the engine holds"
 139. **What names a category follows it when it is removed** (December 7, 2026; found by
     destructive testing: removing a category left split rules and saved views pointing at it).
     `removeCategory` moves entries, merchant rules, plan lines, spend-less goals, split rules

@@ -50,6 +50,7 @@ def compile_config() -> dict:
             "well_max": int(data["your_money"]["well_max"]),
         },
         "paycheck": {str(k): int(v) for k, v in data["paycheck"].items()},
+        "orders": {str(k): int(v) for k, v in data["orders"].items()},
     }
 
 

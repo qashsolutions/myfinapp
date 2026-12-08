@@ -1,0 +1,11 @@
+{
+  "orders": 1,
+  "total_cents": 1000,
+  "categories": [
+    {
+      "category_id": "b",
+      "cents": 700
+    }
+  ],
+  "unsorted_cents": 300
+}

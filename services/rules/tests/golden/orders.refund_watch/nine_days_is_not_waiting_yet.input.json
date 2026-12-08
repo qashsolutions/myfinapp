@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-12-01",
+  "orders": [
+    {
+      "id": "o1",
+      "ordered_on": "2026-11-01",
+      "total_cents": 2000,
+      "account_id": "A",
+      "return_status": "started",
+      "return_seen_on": "2026-11-22"
+    }
+  ],
+  "refunds": [],
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

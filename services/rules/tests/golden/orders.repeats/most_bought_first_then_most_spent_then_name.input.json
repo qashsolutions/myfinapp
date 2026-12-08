@@ -1,0 +1,77 @@
+{
+  "as_of": "2026-12-01",
+  "items": [
+    {
+      "name": "B",
+      "ordered_on": "2026-01-01",
+      "cents": 100
+    },
+    {
+      "name": "B",
+      "ordered_on": "2026-01-02",
+      "cents": 100
+    },
+    {
+      "name": "B",
+      "ordered_on": "2026-01-03",
+      "cents": 100
+    },
+    {
+      "name": "A",
+      "ordered_on": "2026-01-01",
+      "cents": 900
+    },
+    {
+      "name": "A",
+      "ordered_on": "2026-01-02",
+      "cents": 900
+    },
+    {
+      "name": "A",
+      "ordered_on": "2026-01-03",
+      "cents": 900
+    },
+    {
+      "name": "C",
+      "ordered_on": "2026-01-01",
+      "cents": 100
+    },
+    {
+      "name": "C",
+      "ordered_on": "2026-01-02",
+      "cents": 100
+    },
+    {
+      "name": "C",
+      "ordered_on": "2026-01-03",
+      "cents": 100
+    },
+    {
+      "name": "D",
+      "ordered_on": "2026-02-01",
+      "cents": 50
+    },
+    {
+      "name": "D",
+      "ordered_on": "2026-02-02",
+      "cents": 50
+    },
+    {
+      "name": "D",
+      "ordered_on": "2026-02-03",
+      "cents": 50
+    },
+    {
+      "name": "D",
+      "ordered_on": "2026-02-04",
+      "cents": 50
+    }
+  ],
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

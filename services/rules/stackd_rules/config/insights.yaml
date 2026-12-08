@@ -97,3 +97,13 @@ paycheck:
   late_days: 3
   usual_count: 6
   recent_count: 8
+# Store orders (December 8, 2026; owner sign-off the same day): an order's charge comes within
+# match_days of it (cards charge when it ships); a return with no refund in the bank after
+# refund_days is flagged; an item bought repeat_min times in repeat_days is "bought again"; a
+# price at least price_rise_bps above its first is flagged.
+orders:
+  match_days: 14
+  refund_days: 10
+  repeat_min: 3
+  repeat_days: 365
+  price_rise_bps: 1500

@@ -1,0 +1,19 @@
+{
+  "orders": [],
+  "charges": [
+    {
+      "id": "c1",
+      "date": "2026-11-12",
+      "account_id": "A",
+      "amount_cents": 0
+    }
+  ],
+  "read_through": "2026-12-01",
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

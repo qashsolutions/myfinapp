@@ -101,5 +101,12 @@
     "late_days": 3,
     "usual_count": 6,
     "recent_count": 8
+  },
+  "orders": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
   }
 }

@@ -1,5 +1,7 @@
+import insightsConfig from "@stackd/rules/insights";
 import { bankText, type Entry, type RetailOrder, type StackdDb } from "../../data/db.ts";
-import { addDays } from "../../engine/bridge.ts";
+import { addDays, type OrdersConfig } from "../../engine/bridge.ts";
+import { todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { bankRows } from "../entries/splits.ts";
 import { MAX_ORDERS } from "./protocol.ts";
@@ -11,13 +13,18 @@ import { MAX_ORDERS } from "./protocol.ts";
  */
 export const MAX_ITEMS = 50;
 export const MAX_NAME = 200;
+/** The store-order thresholds (config/insights.yaml `orders`, signed off December 8, 2026). */
+export const ORDERS_CONFIG = (insightsConfig as unknown as { orders: OrdersConfig }).orders;
 /** How long after the order its charge may come: cards charge when an order ships. */
-export const MATCH_DAYS = 14;
+export const MATCH_DAYS = ORDERS_CONFIG.match_days;
 
 const DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const ID = /^amazon:[0-9a-f]{8}$/;
 
-export type IncomingOrder = Omit<RetailOrder, "entry_id" | "created_at" | "updated_at">;
+export type IncomingOrder = Omit<
+  RetailOrder,
+  "entry_id" | "created_at" | "updated_at" | "return_seen_on"
+>;
 
 /** The well-formed orders of a message, at most MAX_ORDERS; anything else is dropped. */
 export function readIncoming(raw: unknown): IncomingOrder[] {
@@ -43,19 +50,27 @@ export function readIncoming(raw: unknown): IncomingOrder[] {
       ordered_on: r.ordered_on,
       total_cents: r.total_cents as number,
       items,
+      returned: r.returned === "started" || r.returned === "refunded" ? r.returned : null,
     });
   }
   return out;
 }
 
-/** Keeps each order once; a newer reading refreshes its items, never its match. */
+/**
+ * Keeps each order once; a newer reading refreshes its items, never its match. A return stays
+ * once seen (a later page may not say it), and the refund watch counts from the first day seen.
+ */
 export async function saveOrders(db: StackdDb, orders: IncomingOrder[]): Promise<string[]> {
   const now = new Date().toISOString();
+  const today = todayIso();
   await db.transaction("rw", db.retail_orders, async () => {
     for (const o of orders) {
       const had = await db.retail_orders.get(o.id);
+      const returned = o.returned ?? had?.returned ?? null;
       await db.retail_orders.put({
         ...o,
+        returned,
+        return_seen_on: had?.return_seen_on ?? (returned ? today : null),
         entry_id: had?.entry_id ?? null,
         created_at: had?.created_at ?? now,
         updated_at: now,
@@ -66,14 +81,15 @@ export async function saveOrders(db: StackdDb, orders: IncomingOrder[]): Promise
 }
 
 const AMAZON = /\b(AMAZON|AMZN)\b/;
+/** Amazon's words that are never a store order: its cloud, and paying a card. */
+const NOT_A_STORE = /\b(WEB SERVICES|AWS|PAYMENT|PMT|AUTOPAY)\b/;
 
-/** Whether a charge reads as Amazon's in the bank's own words. */
+/** Whether a row reads as Amazon's store in the bank's own words. */
 export function isAmazonCharge(e: Pick<Entry, "clean_description" | "merchant">): boolean {
-  return AMAZON.test(
-    bankText(e)
-      .toUpperCase()
-      .replace(/[^A-Z0-9]+/g, " "),
-  );
+  const words = bankText(e)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, " ");
+  return AMAZON.test(words) && !NOT_A_STORE.test(words);
 }
 
 /**

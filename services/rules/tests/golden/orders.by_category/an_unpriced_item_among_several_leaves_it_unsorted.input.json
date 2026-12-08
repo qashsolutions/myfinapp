@@ -1,0 +1,17 @@
+{
+  "orders": [
+    {
+      "total_cents": 500,
+      "items": [
+        {
+          "cents": null,
+          "category_id": "a"
+        },
+        {
+          "cents": 200,
+          "category_id": "b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { hashOrderNumber, MAX_NAME, readCents, readDate, readOrders } from "../src/amazon.ts";
+import {
+  hashOrderNumber,
+  MAX_NAME,
+  readCents,
+  readDate,
+  readOrders,
+  readReturn,
+} from "../src/amazon.ts";
 
 /**
  * Qash Orders reads made-up Amazon pages (December 7, 2026): when, how much and what was bought,
@@ -26,6 +33,7 @@ describe("reading Amazon orders", () => {
           { name: "Made-up Kitchen Sponges, 12 Pack", cents: null },
           { name: "Made-up USB-C Cable, 6 ft", cents: null },
         ],
+        returned: null,
       },
       {
         id: `amazon:${hashOrderNumber("D01-7654321-1234567")}`,
@@ -33,6 +41,23 @@ describe("reading Amazon orders", () => {
         ordered_on: "2026-11-28",
         total_cents: 499,
         items: [{ name: "Made-up Ebook Title", cents: null }],
+        returned: null,
+      },
+      {
+        id: `amazon:${hashOrderNumber("111-2222222-3333333")}`,
+        store: "amazon",
+        ordered_on: "2026-11-20",
+        total_cents: 1022,
+        items: [{ name: "Made-up Phone Case, Blue", cents: null }],
+        returned: "started",
+      },
+      {
+        id: `amazon:${hashOrderNumber("111-4444444-5555555")}`,
+        store: "amazon",
+        ordered_on: "2026-11-10",
+        total_cents: 2000,
+        items: [{ name: "Made-up Desk Mat", cents: null }],
+        returned: "refunded",
       },
     ]);
   });
@@ -48,6 +73,7 @@ describe("reading Amazon orders", () => {
         { name: "Made-up Kitchen Sponges, 12 Pack", cents: 1299 },
         { name: "Made-up USB-C Cable, 6 ft", cents: 103400 },
       ],
+      returned: null,
     });
   });
 
@@ -58,6 +84,14 @@ describe("reading Amazon orders", () => {
     ]);
     for (const w of ["Pat", "Example", "Lane", "Springfield", "62701", "Visa", "0000", "7654321"])
       expect(text, w).not.toContain(w);
+  });
+
+  it("a return: Amazon's own words, a refund first; the return window and button are neither", () => {
+    expect(readReturn("Return started Drop off by Dec 9")).toBe("started");
+    expect(readReturn("Return complete Refund issued")).toBe("refunded");
+    expect(readReturn("Your return is received. Refunded $4.00")).toBe("refunded");
+    expect(readReturn("Return window closed on Jan 4 Return or replace items")).toBeNull();
+    expect(readReturn("Delivered December 5")).toBeNull();
   });
 
   it("dates and amounts: only whole, real ones", () => {

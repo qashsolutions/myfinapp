@@ -1,0 +1,38 @@
+{
+  "orders": [
+    {
+      "id": "o1",
+      "ordered_on": "2026-10-01",
+      "total_cents": 100,
+      "charge_id": "c0"
+    },
+    {
+      "id": "o2",
+      "ordered_on": "2026-11-10",
+      "total_cents": 900,
+      "charge_id": null
+    }
+  ],
+  "charges": [
+    {
+      "id": "c0",
+      "date": "2026-10-01",
+      "account_id": "A",
+      "amount_cents": 100
+    },
+    {
+      "id": "c1",
+      "date": "2026-11-10",
+      "account_id": "A",
+      "amount_cents": 900
+    }
+  ],
+  "read_through": "2026-12-01",
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

@@ -12,6 +12,233 @@
     "VENMO CASHOUT",
     "CREDIT BALANCE REFUND"
   ],
+  "item_keywords": [
+    {
+      "match": "COFFEE",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "TEA",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SNACK",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SNACKS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "CEREAL",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "PROTEIN",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "JUICE",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "NUTS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "CHOCOLATE",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "PASTA",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "RICE",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SPICE",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SPICES",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "OLIVE OIL",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "PAPER TOWELS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "TOILET PAPER",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "TISSUES",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "NAPKINS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "TRASH BAGS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "DETERGENT",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "DISH SOAP",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "DISHWASHER",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "SPONGES",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "WIPES",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "DIAPERS",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "PET FOOD",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "DOG FOOD",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "CAT FOOD",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "CAT LITTER",
+      "category_id": "cat-groceries",
+      "direction": "out"
+    },
+    {
+      "match": "BOOK",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "NOVEL",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "PAPERBACK",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "HARDCOVER",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "KINDLE EDITION",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "TOY",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "TOYS",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "LEGO",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "PUZZLE",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "BOARD GAME",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "VIDEO GAME",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "NINTENDO",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "PLAYSTATION",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "XBOX",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "BLU-RAY",
+      "category_id": "cat-fun",
+      "direction": "out"
+    },
+    {
+      "match": "DVD",
+      "category_id": "cat-fun",
+      "direction": "out"
+    }
+  ],
   "keywords": [
     {
       "match": "FIDELITY",

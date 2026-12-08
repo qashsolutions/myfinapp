@@ -11,6 +11,7 @@ const order = (id: string, day: string): Order => ({
   ordered_on: day,
   total_cents: 100,
   items: [],
+  returned: null,
 });
 
 describe("the bridge to the Qash tab", () => {

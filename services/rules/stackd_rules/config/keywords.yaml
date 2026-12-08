@@ -682,3 +682,57 @@ subscription_kinds:
   - { match: FRONTPOINT, kind: home }
   - { match: BRINKS HOME, kind: home }
   - { match: CANARY CONNECT, kind: home }
+
+# Store order items (December 8, 2026; proposed, awaiting the owner's sign-off): words in an
+# Amazon item's name, matched the same way as the merchant table but only against item names
+# (the merchant table is never used there: "Target heart rate monitor" is not Target). Household
+# supplies count with Groceries, as most budgets do. An item no word or rule of the person's
+# sorts takes the category of the charge it matched.
+item_keywords:
+  # groceries: food, drink and household supplies
+  - { match: COFFEE, category_id: cat-groceries }
+  - { match: TEA, category_id: cat-groceries }
+  - { match: SNACK, category_id: cat-groceries }
+  - { match: SNACKS, category_id: cat-groceries }
+  - { match: CEREAL, category_id: cat-groceries }
+  - { match: PROTEIN, category_id: cat-groceries }
+  - { match: JUICE, category_id: cat-groceries }
+  - { match: NUTS, category_id: cat-groceries }
+  - { match: CHOCOLATE, category_id: cat-groceries }
+  - { match: PASTA, category_id: cat-groceries }
+  - { match: RICE, category_id: cat-groceries }
+  - { match: SPICE, category_id: cat-groceries }
+  - { match: SPICES, category_id: cat-groceries }
+  - { match: OLIVE OIL, category_id: cat-groceries }
+  - { match: PAPER TOWELS, category_id: cat-groceries }
+  - { match: TOILET PAPER, category_id: cat-groceries }
+  - { match: TISSUES, category_id: cat-groceries }
+  - { match: NAPKINS, category_id: cat-groceries }
+  - { match: TRASH BAGS, category_id: cat-groceries }
+  - { match: DETERGENT, category_id: cat-groceries }
+  - { match: DISH SOAP, category_id: cat-groceries }
+  - { match: DISHWASHER, category_id: cat-groceries }
+  - { match: SPONGES, category_id: cat-groceries }
+  - { match: WIPES, category_id: cat-groceries }
+  - { match: DIAPERS, category_id: cat-groceries }
+  - { match: PET FOOD, category_id: cat-groceries }
+  - { match: DOG FOOD, category_id: cat-groceries }
+  - { match: CAT FOOD, category_id: cat-groceries }
+  - { match: CAT LITTER, category_id: cat-groceries }
+  # fun: books, games and toys
+  - { match: BOOK, category_id: cat-fun }
+  - { match: NOVEL, category_id: cat-fun }
+  - { match: PAPERBACK, category_id: cat-fun }
+  - { match: HARDCOVER, category_id: cat-fun }
+  - { match: KINDLE EDITION, category_id: cat-fun }
+  - { match: TOY, category_id: cat-fun }
+  - { match: TOYS, category_id: cat-fun }
+  - { match: LEGO, category_id: cat-fun }
+  - { match: PUZZLE, category_id: cat-fun }
+  - { match: BOARD GAME, category_id: cat-fun }
+  - { match: VIDEO GAME, category_id: cat-fun }
+  - { match: NINTENDO, category_id: cat-fun }
+  - { match: PLAYSTATION, category_id: cat-fun }
+  - { match: XBOX, category_id: cat-fun }
+  - { match: BLU-RAY, category_id: cat-fun }
+  - { match: DVD, category_id: cat-fun }

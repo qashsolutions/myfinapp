@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-12-01",
+  "items": [
+    {
+      "name": "Tea",
+      "ordered_on": "2026-01-01",
+      "cents": 1000
+    },
+    {
+      "name": "Tea",
+      "ordered_on": "2026-02-01",
+      "cents": 1000
+    },
+    {
+      "name": "Tea",
+      "ordered_on": "2026-03-01",
+      "cents": 1149
+    }
+  ],
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

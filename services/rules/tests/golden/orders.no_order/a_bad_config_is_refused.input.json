@@ -1,0 +1,12 @@
+{
+  "orders": [],
+  "charges": [],
+  "read_through": "2026-12-01",
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 0,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "repeats": [
+    {
+      "name": "Tea",
+      "count": 3,
+      "spent_cents": 0,
+      "priced": 0,
+      "first_cents": null,
+      "last_cents": null,
+      "last_on": "2026-03-01",
+      "rise_bps": null,
+      "rose": false
+    }
+  ]
+}

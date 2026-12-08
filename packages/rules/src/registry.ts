@@ -23,6 +23,7 @@ import * as money from "./money.ts";
 import * as networth from "./networth.ts";
 import * as nextMove from "./next_move.ts";
 import * as notify from "./notify.ts";
+import * as orders from "./orders.ts";
 import * as paycheck from "./paycheck.ts";
 import * as recurring from "./recurring.ts";
 import * as splits from "./splits.ts";
@@ -438,6 +439,32 @@ const BARE: Record<string, Rule> = {
       "entries",
     ]);
     return { ...credit.carried(as_of, statement_date, owed_cents, entries) };
+  },
+  "orders.by_category": (input) => {
+    const { orders: rows } = args(input, ["orders"]);
+    return { ...orders.byCategory(rows) };
+  },
+  "orders.no_order": (input) => {
+    const {
+      orders: rows,
+      charges,
+      read_through,
+      config,
+    } = args(input, ["orders", "charges", "read_through", "config"]);
+    return { ...orders.noOrder(rows, charges, read_through, config) };
+  },
+  "orders.refund_watch": (input) => {
+    const {
+      as_of,
+      orders: rows,
+      refunds,
+      config,
+    } = args(input, ["as_of", "orders", "refunds", "config"]);
+    return { ...orders.refundWatch(as_of, rows, refunds, config) };
+  },
+  "orders.repeats": (input) => {
+    const { as_of, items, config } = args(input, ["as_of", "items", "config"]);
+    return { ...orders.repeats(as_of, items, config) };
   },
   "paycheck.summary": (input) => {
     const { as_of, paychecks, next_date, config } = args(input, [
