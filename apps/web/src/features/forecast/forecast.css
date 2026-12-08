@@ -314,6 +314,29 @@
   border-top: 2px dashed var(--c-success);
   vertical-align: 3px;
 }
+.forecast__key--past {
+  border-radius: 0;
+  height: 0;
+  width: 14px;
+  border-top: 3px solid var(--c-a1);
+  vertical-align: 3px;
+}
+.forecast__key--ahead {
+  border-radius: 0;
+  height: 0;
+  width: 14px;
+  border-top: 3px dashed var(--c-a1);
+  vertical-align: 3px;
+}
+/* Ahead or Past and ahead (December 8, 2026). */
+.forecast__views {
+  margin: 8px 0 0;
+  grid-template-columns: repeat(2, 1fr);
+}
+.forecast__eom {
+  margin: 4px 0 0;
+  font-size: var(--fs-small);
+}
 .forecast__status-word {
   font-size: var(--fs-word);
   font-weight: 800;
