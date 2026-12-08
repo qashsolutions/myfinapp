@@ -380,3 +380,51 @@
   font-size: var(--fs-caption);
   color: var(--c-sub);
 }
+/* Money flow (December 8, 2026): money in on the left, where it went on the right. */
+.flow {
+  margin-top: 12px;
+  overflow: hidden;
+}
+.flow svg {
+  display: block;
+}
+.flow__band {
+  fill-opacity: 0.28;
+}
+.flow__band--in,
+.flow__band--left,
+.flow__node--in,
+.flow__node--left {
+  fill: var(--c-success);
+}
+.flow__band--over,
+.flow__node--over {
+  fill: var(--c-danger);
+}
+.flow__band--need,
+.flow__node--need {
+  fill: var(--c-a1);
+}
+.flow__band--want,
+.flow__node--want {
+  fill: var(--c-a3);
+}
+.flow__band--save,
+.flow__node--save {
+  fill: var(--c-a2);
+}
+.flow__band--none,
+.flow__node--none {
+  fill: var(--c-sub);
+}
+.flow__label {
+  fill: var(--c-ink);
+  font-size: var(--fs-caption);
+  paint-order: stroke;
+  stroke: var(--c-card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.flow__amount {
+  fill: var(--c-sub);
+}
