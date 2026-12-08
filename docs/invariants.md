@@ -1219,6 +1219,29 @@ written against both.
     `paycheck.summary/the_two_largest_paychecks_average_exactly` ·
     `paycheck.stub/lines_past_the_limit_are_more_than_earned` ·
     `paycheck.compare/repeated_lines_past_the_limit_are_too_large`
+138. **A row this version can't read is left out, never a stopped screen** (December 7, 2026;
+    found by destructive testing: one bill with a cadence the engine refused (`invalid_interval`)
+    made the forecast, Subscriptions and Insights throw for every bill). Rows travel between
+    devices on different versions (backup, household), so the forecast, the subscription costs and
+    checks and lumpy bills read only cadences this version knows (`intervals.readableInterval`);
+    Bills still lists the row so the person can fix or remove it.
+    `monarch-hardening.test.tsx` "a bill with a cadence this app doesn't know"
+139. **What names a category follows it when it is removed** (December 7, 2026; found by
+    destructive testing: removing a category left split rules and saved views pointing at it).
+    `removeCategory` moves entries, merchant rules, plan lines, spend-less goals, split rules
+    (two percent parts landing in one category become one, still 100%) and saved views, in one
+    transaction. A new setting that stores category ids joins it. Known gaps, harmless (an id
+    that no longer exists never matches): `bills.regular_categories`, `fixed.override`.
+    `monarch-hardening.test.tsx` "removing a category moves it in split rules and saved views"
+140. **A rule acts on the row the bank settles** (December 7, 2026; found by destructive
+    testing: a card charge arrives pending, then posts as a new row that replaces it, and the
+    split rule never split it). Split rules skip pending rows and apply to every new row of an
+    import or a sync, a posted row that replaced a pending one included; a row with parts is
+    never split again. Every band of `recurring.detect` holds three charges at least (found by
+    the engines' parity fuzz: two charges a price band split apart read as a quarterly bill;
+    RULES_VERSION 0.70.0).
+    `monarch-hardening.test.tsx` "a card charge that arrives pending, then posts" ·
+    `recurring.detect/a_band_needs_three_charges`
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

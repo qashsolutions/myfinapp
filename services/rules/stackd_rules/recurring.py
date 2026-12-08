@@ -373,21 +373,23 @@ def detect(entries_in: list, as_of: str) -> dict:
         # Nothing as one run: two or more plans from one merchant, each its own price
         # (December 7, 2026). Each band is judged like a payee of its own. Two or more bands
         # that are runs at once are plans of their own, each marked `price_band` so the device
-        # tells them apart by price; one band alone is a plan only on three charges or more.
+        # tells them apart by price.
+        # Every band's run needs three charges at least, as a new price does: two charges of
+        # a monthly plan that a band split apart are never a quarterly bill (December 7, 2026,
+        # found by the engines' parity fuzz; two look-alike purchases are never a bill).
         found = [
             run
             for band in price_bands(items)
-            if len(band) >= 2
+            if len(band) >= 3
             for run in [_run_series(payee, direction, band, today)]
-            if run is not None
+            if run is not None and run["occurrences"] >= max(3, MIN_RUN[run["interval"]])
         ]
         if len(found) >= 2:
             for run in found:
                 run["price_band"] = True
                 series.append(run)
-        elif found and found[0]["occurrences"] >= max(3, MIN_RUN[found[0]["interval"]]):
-            # One plan with a one-off at another price between its charges: the plan stands,
-            # on three charges at least, as a new price does (two look-alikes are not a bill).
+        elif found:
+            # One plan with a one-off at another price between its charges: the plan stands.
             series.append(found[0])
     return {"series": series}
 

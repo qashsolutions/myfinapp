@@ -608,8 +608,12 @@ async function applyOnce(
     const stored = plan.before.get(e.id);
     if (stored) {
       if (!plan.adopted.has(e.id)) plan.report.updated += 1;
-    } else if (replaces.has(e.id)) plan.report.updated += 1;
-    else {
+    } else if (replaces.has(e.id)) {
+      plan.report.updated += 1;
+      // A card charge usually arrives pending, then posts as a new row: the posted row is the
+      // one a split rule splits (one the person already split has its parts, and is left).
+      fresh.push(e.id);
+    } else {
       plan.report.added += 1;
       fresh.push(e.id);
     }

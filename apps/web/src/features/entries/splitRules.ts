@@ -89,6 +89,27 @@ export async function saveSplitRule(
   return rule;
 }
 
+/**
+ * A category removed into another (`removeCategory`): every rule's parts move with it; two
+ * percent parts that land in one category become one, so they still add up to 100.
+ */
+export function moveCategoryInRules(rules: SplitRule[], from: string, to: string): SplitRule[] {
+  return rules.map((r) => {
+    const percents: SplitRule["percents"] = [];
+    for (const p of r.percents) {
+      const id = p.category_id === from ? to : p.category_id;
+      const same = percents.find((q) => q.category_id === id);
+      if (same) same.bps += p.bps;
+      else percents.push({ category_id: id, bps: p.bps });
+    }
+    return {
+      ...r,
+      fixed: r.fixed.map((f) => (f.category_id === from ? { ...f, category_id: to } : f)),
+      percents,
+    };
+  });
+}
+
 export async function removeSplitRule(db: StackdDb, id: string): Promise<void> {
   await saveAll(
     db,
