@@ -245,6 +245,19 @@ describe("store orders: what they tell you", () => {
     expect(within(card).getByRole("img")).toHaveAccessibleName(/Dec 2026 \$35\.00/);
   });
 
+  it("each month's bar says its amount in whole dollars; an empty month says nothing", async () => {
+    await db.retail_orders.bulkAdd([
+      order({ id: "amazon:00000001", ordered_on: "2026-10-20", total_cents: 4049 }),
+      order({ id: "amazon:00000002", ordered_on: "2026-11-05", total_cents: 10550 }),
+      order({ id: "amazon:00000003", ordered_on: "2026-12-02", total_cents: 3500 }),
+    ]);
+    renderApp("/me/orders");
+    const card = await screen.findByRole("group", { name: "Amazon this month" });
+    const amounts = [...card.querySelectorAll(".usual-bars__value")].map((e) => e.textContent);
+    // Jul, Aug, Sep empty; Oct $40.49, Nov $105.50, Dec $35.00
+    expect(amounts).toEqual(["", "", "", "$40", "$106", "$35"]);
+  });
+
   it("the summary says nothing to compare until last month is covered whole", async () => {
     await db.retail_orders.add(order({ ordered_on: "2026-11-10", total_cents: 1200 }));
     renderApp("/me/orders");

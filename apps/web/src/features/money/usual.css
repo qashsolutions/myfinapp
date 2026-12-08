@@ -50,3 +50,28 @@
   vertical-align: middle;
   border-top: 2px dashed var(--c-ink);
 }
+/* Amounts on the bars instead of a y-axis (Store orders, December 8, 2026). */
+.usual-bars--values {
+  margin-top: 28px;
+}
+.usual-bars--values .usual-bars__col {
+  position: relative;
+}
+.usual-bars__value {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-bottom: 2px;
+  text-align: center;
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+  z-index: 1;
+}
+.usual-bars--values .usual-bars__value {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  padding: 0 2px;
+  background: var(--c-card);
+}
