@@ -228,3 +228,16 @@
   display: grid;
   gap: 6px;
 }
+
+/* Search and Not sorted on Transactions (December 8, 2026). */
+.tx-search {
+  width: 100%;
+}
+.tx-search__sort {
+  align-self: flex-start;
+  color: var(--c-link);
+  font-size: var(--fs-small);
+}
+.tx-search__none {
+  color: var(--c-sub);
+}
