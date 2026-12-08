@@ -38,6 +38,7 @@ import { WatchHomeCard } from "../watch/WatchCards.tsx";
 import { WorthHomeCard } from "../yourmoney/WorthHomeCard.tsx";
 import { CustomizeHome } from "./CustomizeHome.tsx";
 import { DebtFreeCard } from "./DebtFreeCard.tsx";
+import { FlowCard } from "./FlowCard.tsx";
 import { FoundCard } from "./FoundCard.tsx";
 import { GlanceCard } from "./GlanceCard.tsx";
 import { BudgetHomeCard, ChallengeHomeCard, JarsHomeCard } from "./HomeCards.tsx";
@@ -188,6 +189,7 @@ export function HomeScreen() {
         </Card>
       </Link>
     ),
+    flow: hasMoney ? <FlowCard totals={totals} categories={lookups?.categories} /> : null,
     found: <FoundCard asOf={today} />,
     sub_check: <SubCheckHomeCard today={today} />,
     watch: <WatchHomeCard today={today} />,
