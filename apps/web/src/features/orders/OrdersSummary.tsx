@@ -3,13 +3,13 @@ import "../money/usual.css";
 import { Card } from "@stackd/ui";
 import { Word } from "../../app/layout/Word.tsx";
 import type { OrderMonths } from "../../engine/bridge.ts";
-import { formatCents, formatMonthAbbr, formatMonthShort } from "../../lib/format.ts";
+import { formatCents, formatDollars, formatMonthAbbr, formatMonthShort } from "../../lib/format.ts";
 
 /**
  * Store orders at a glance (December 8, 2026; owner: "show how much has been spent in the
  * current month, a summary visual on top"): this month's orders from the orders themselves, so
  * it works with no charge matched. More / Less against the same days of last month only when
- * the orders read cover last month whole; the bars are six months with the usual dashed.
+ * the orders read cover last month whole; the bars are six months with the usual dashed, each with its amount on top (no y-axis).
  */
 export function OrdersSummary({ m }: { m: OrderMonths }) {
   const word =
@@ -40,12 +40,15 @@ export function OrdersSummary({ m }: { m: OrderMonths }) {
             ? " Same as last month so far."
             : ""}
       </p>
-      <div className="usual-bars" role="img" aria-label={label}>
+      <div className="usual-bars usual-bars--values" role="img" aria-label={label}>
         {m.usual_cents !== null ? (
           <span className="usual-bars__line" style={{ bottom: pct(m.usual_cents) }} />
         ) : null}
         {m.steps.map((s) => (
           <span key={s.month} className="usual-bars__col">
+            <span className="usual-bars__value" style={{ bottom: pct(s.cents) }} aria-hidden="true">
+              {s.cents > 0 ? formatDollars(s.cents) : ""}
+            </span>
             <span
               className={`usual-bars__bar${s.month === now ? " usual-bars__bar--now" : ""}`}
               style={{ height: pct(s.cents) }}

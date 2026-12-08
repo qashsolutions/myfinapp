@@ -51,6 +51,17 @@ export function formatMonthAbbr(iso: string): string {
   return SHORT[m - 1] ?? "";
 }
 
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+/** 12950 → "$130" (a chart's label above a bar, where cents are noise). */
+export function formatDollars(cents: number): string {
+  return amountsHidden() ? HIDDEN : dollars.format(cents / 100);
+}
+
 /** "$120" when the cents add nothing, else "$120.50" (short lines that compare two amounts). */
 export function formatCentsTidy(cents: number): string {
   return formatCents(cents).replace(/\.00$/, "");
