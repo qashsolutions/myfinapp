@@ -1,0 +1,13 @@
+{
+  "orders": [
+    {
+      "total_cents": 915,
+      "items": [
+        {
+          "cents": null,
+          "category_id": "groceries"
+        }
+      ]
+    }
+  ]
+}

@@ -92,7 +92,8 @@ test("@phone Qash Orders: read on Amazon, handed to the Qash tab, matched, split
   await amazon.goto("https://www.amazon.com/your-orders/orders");
   await amazon.evaluate(chromeStub);
   await amazon.evaluate(amazonJs);
-  await expect.poll(() => Object.keys((stored.orders as object) ?? {}).length).toBe(2);
+  // Four readable orders (one with a return started, one refunded); the damaged one never.
+  await expect.poll(() => Object.keys((stored.orders as object) ?? {}).length).toBe(4);
   await amazon.close();
 
   // Back on the Qash tab: the bridge hands the orders over; the app keeps them and says which.
@@ -100,7 +101,11 @@ test("@phone Qash Orders: read on Amazon, handed to the Qash tab, matched, split
   await page.evaluate(chromeStub);
   await page.evaluate(bridgeJs);
   const summary = page.getByRole("group", { name: "Your store orders" });
-  await expect(summary).toContainText("2 orders, 1 matched to a charge.");
+  await expect(summary).toContainText("4 orders, 1 matched to a charge.");
+  // Where the Amazon money went: a list page gives no item prices, so two items stay unsorted.
+  const where = page.getByRole("group", { name: "Where your Amazon money went" });
+  await expect(where).toContainText("at Amazon, last 90 days.");
+  await expect(where).toContainText("Not sorted yet");
   await expect.poll(() => Object.keys((stored.orders as object) ?? {}).length).toBe(0);
 
   // The matched charge splits by the order's items.

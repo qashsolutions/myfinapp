@@ -2436,3 +2436,85 @@ export async function paycheckYear(
     config,
   });
 }
+
+/** Store orders against the bank (`orders.*`, December 8, 2026; docs/spec.md "Store orders"). */
+export interface OrdersConfig {
+  match_days: number;
+  refund_days: number;
+  repeat_min: number;
+  repeat_days: number;
+  price_rise_bps: number;
+}
+
+export interface OrdersByCategory {
+  orders: number;
+  total_cents: number;
+  categories: Array<{ category_id: string; cents: number }>;
+  unsorted_cents: number;
+}
+
+export async function ordersByCategory(
+  orders: Array<{
+    total_cents: number;
+    items: Array<{ cents: number | null; category_id: string | null }>;
+  }>,
+): Promise<OrdersByCategory> {
+  return engine.call<OrdersByCategory>("orders.by_category", { orders });
+}
+
+export interface OrderCharge {
+  id: string;
+  date: string;
+  account_id: string;
+  amount_cents: number;
+}
+
+export async function ordersNoOrder(
+  orders: Array<{ id: string; ordered_on: string; total_cents: number; charge_id: string | null }>,
+  charges: OrderCharge[],
+  readThrough: string,
+  config: OrdersConfig,
+): Promise<{ checked: number; unexplained: string[] }> {
+  return engine.call("orders.no_order", { orders, charges, read_through: readThrough, config });
+}
+
+export interface RefundWatch {
+  settled: Array<{ order_id: string; refund_id: string }>;
+  waiting: Array<{ order_id: string; days: number }>;
+}
+
+export async function ordersRefundWatch(
+  asOf: string,
+  orders: Array<{
+    id: string;
+    ordered_on: string;
+    total_cents: number;
+    account_id: string;
+    return_status: "started" | "refunded";
+    return_seen_on: string;
+  }>,
+  refunds: OrderCharge[],
+  config: OrdersConfig,
+): Promise<RefundWatch> {
+  return engine.call<RefundWatch>("orders.refund_watch", { as_of: asOf, orders, refunds, config });
+}
+
+export interface RepeatBuy {
+  name: string;
+  count: number;
+  spent_cents: number;
+  priced: number;
+  first_cents: number | null;
+  last_cents: number | null;
+  last_on: string;
+  rise_bps: number | null;
+  rose: boolean;
+}
+
+export async function ordersRepeats(
+  asOf: string,
+  items: Array<{ name: string; ordered_on: string; cents: number | null }>,
+  config: OrdersConfig,
+): Promise<{ repeats: RepeatBuy[] }> {
+  return engine.call("orders.repeats", { as_of: asOf, items, config });
+}

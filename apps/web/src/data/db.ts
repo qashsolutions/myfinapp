@@ -552,6 +552,10 @@ export interface RetailOrder {
   total_cents: number;
   items: Array<{ name: string; cents: number | null }>;
   entry_id: string | null;
+  /** Amazon's own words about a return (December 8, 2026): started or refunded; absent before. */
+  returned?: "started" | "refunded" | null;
+  /** The day on this device a return was first seen; the refund watch counts from it. */
+  return_seen_on?: string | null;
   created_at: string;
   updated_at: string;
 }

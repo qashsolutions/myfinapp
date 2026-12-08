@@ -36,6 +36,7 @@ from . import (
     streaks,
     whatif,
 )
+from . import orders as orders_mod
 from .errors import RuleError
 
 Rule = Callable[..., dict]
@@ -335,6 +336,22 @@ def _credit_utilization_bps(
     statement_balance_cents: int | None, current_balance_cents: int | None, limit_cents: int | None
 ) -> dict:
     return credit.utilization_bps(statement_balance_cents, current_balance_cents, limit_cents)
+
+
+def _orders_by_category(orders: list) -> dict:
+    return orders_mod.by_category(orders)
+
+
+def _orders_no_order(orders: list, charges: list, read_through: str, config: dict) -> dict:
+    return orders_mod.no_order(orders, charges, read_through, config)
+
+
+def _orders_refund_watch(as_of: str, orders: list, refunds: list, config: dict) -> dict:
+    return orders_mod.refund_watch(as_of, orders, refunds, config)
+
+
+def _orders_repeats(as_of: str, items: list, config: dict) -> dict:
+    return orders_mod.repeats(as_of, items, config)
 
 
 def _paycheck_summary(as_of: str, paychecks: list, next_date: str | None, config: dict) -> dict:
@@ -710,6 +727,10 @@ _BARE: dict[str, Rule] = {
     "bills.payoff_plan": _bills_payoff_plan,
     "credit.utilization_bps": _credit_utilization_bps,
     "credit.carried": _credit_carried,
+    "orders.by_category": _orders_by_category,
+    "orders.no_order": _orders_no_order,
+    "orders.refund_watch": _orders_refund_watch,
+    "orders.repeats": _orders_repeats,
     "paycheck.summary": _paycheck_summary,
     "paycheck.stub": _paycheck_stub,
     "paycheck.compare": _paycheck_compare,

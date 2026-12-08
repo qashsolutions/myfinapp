@@ -158,3 +158,10 @@ fieldset.alert-type__when {
   color: var(--c-sub);
   font-size: var(--fs-small);
 }
+
+/* Store orders' cards (December 8, 2026): one block per charge or return, actions under it. */
+.orders__row {
+  border-top: 1px solid var(--c-line);
+  padding-top: 10px;
+  margin-top: 10px;
+}

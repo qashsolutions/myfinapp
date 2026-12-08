@@ -36,8 +36,13 @@ def compile_keywords() -> dict:
         {"kind": entry["kind"], "label": entry["label"], "many": entry["many"]}
         for entry in data["subscription_kind_names"]
     ]
+    items = [
+        {"match": e["match"], "category_id": e["category_id"], "direction": "out"}
+        for e in data["item_keywords"]
+    ]
     return {
         "transfer": list(data["transfer"]),
+        "item_keywords": items,
         "keywords": keywords,
         "subscription_kind_names": names,
         "subscription_kinds": kinds,

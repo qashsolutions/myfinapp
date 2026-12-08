@@ -1,0 +1,15 @@
+{
+  "repeats": [
+    {
+      "name": "Soap",
+      "count": 3,
+      "spent_cents": 1500,
+      "priced": 3,
+      "first_cents": 500,
+      "last_cents": 500,
+      "last_on": "2026-12-01",
+      "rise_bps": null,
+      "rose": false
+    }
+  ]
+}

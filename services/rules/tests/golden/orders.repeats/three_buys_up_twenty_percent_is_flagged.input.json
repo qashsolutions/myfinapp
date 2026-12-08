@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-12-01",
+  "items": [
+    {
+      "name": "Paper Towels",
+      "ordered_on": "2026-03-01",
+      "cents": 1000
+    },
+    {
+      "name": "paper  towels",
+      "ordered_on": "2026-06-01",
+      "cents": 1100
+    },
+    {
+      "name": " Paper Towels ",
+      "ordered_on": "2026-11-01",
+      "cents": 1200
+    }
+  ],
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

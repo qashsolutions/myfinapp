@@ -1,0 +1,14 @@
+{
+  "settled": [
+    {
+      "order_id": "o2",
+      "refund_id": "r1"
+    }
+  ],
+  "waiting": [
+    {
+      "order_id": "o1",
+      "days": 16
+    }
+  ]
+}

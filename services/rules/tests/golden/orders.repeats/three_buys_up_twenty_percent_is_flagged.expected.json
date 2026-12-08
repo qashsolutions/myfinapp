@@ -1,0 +1,15 @@
+{
+  "repeats": [
+    {
+      "name": "Paper Towels",
+      "count": 3,
+      "spent_cents": 3300,
+      "priced": 3,
+      "first_cents": 1000,
+      "last_cents": 1200,
+      "last_on": "2026-11-01",
+      "rise_bps": 2000,
+      "rose": true
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "orders": [
+    {
+      "id": "o1",
+      "ordered_on": "2026-11-05",
+      "total_cents": 3000,
+      "charge_id": null
+    },
+    {
+      "id": "o2",
+      "ordered_on": "2026-10-20",
+      "total_cents": 1000,
+      "charge_id": "c0"
+    }
+  ],
+  "charges": [
+    {
+      "id": "c0",
+      "date": "2026-10-22",
+      "account_id": "A",
+      "amount_cents": 1000
+    },
+    {
+      "id": "c3",
+      "date": "2026-11-18",
+      "account_id": "A",
+      "amount_cents": 100
+    },
+    {
+      "id": "c2",
+      "date": "2026-11-17",
+      "account_id": "A",
+      "amount_cents": 1200
+    },
+    {
+      "id": "c1",
+      "date": "2026-11-16",
+      "account_id": "A",
+      "amount_cents": 1800
+    }
+  ],
+  "read_through": "2026-12-01",
+  "config": {
+    "match_days": 14,
+    "refund_days": 10,
+    "repeat_min": 3,
+    "repeat_days": 365,
+    "price_rise_bps": 1500
+  }
+}

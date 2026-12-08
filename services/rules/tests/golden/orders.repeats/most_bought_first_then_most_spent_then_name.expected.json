@@ -1,0 +1,48 @@
+{
+  "repeats": [
+    {
+      "name": "D",
+      "count": 4,
+      "spent_cents": 200,
+      "priced": 4,
+      "first_cents": 50,
+      "last_cents": 50,
+      "last_on": "2026-02-04",
+      "rise_bps": null,
+      "rose": false
+    },
+    {
+      "name": "A",
+      "count": 3,
+      "spent_cents": 2700,
+      "priced": 3,
+      "first_cents": 900,
+      "last_cents": 900,
+      "last_on": "2026-01-03",
+      "rise_bps": null,
+      "rose": false
+    },
+    {
+      "name": "B",
+      "count": 3,
+      "spent_cents": 300,
+      "priced": 3,
+      "first_cents": 100,
+      "last_cents": 100,
+      "last_on": "2026-01-03",
+      "rise_bps": null,
+      "rose": false
+    },
+    {
+      "name": "C",
+      "count": 3,
+      "spent_cents": 300,
+      "priced": 3,
+      "first_cents": 100,
+      "last_cents": 100,
+      "last_on": "2026-01-03",
+      "rise_bps": null,
+      "rose": false
+    }
+  ]
+}
