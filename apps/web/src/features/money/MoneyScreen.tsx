@@ -24,6 +24,7 @@ import { Freshness } from "../linking/Freshness.tsx";
 import { useRangeTotals, useSeries } from "../ranges/useSeries.ts";
 import { needsSorting } from "../review/review.ts";
 import { SortNudge } from "../review/SortNudge.tsx";
+import { entryMatches, type MatchSpec, matchSpec } from "../search/dataSearch.ts";
 import { CategoryBreakdown } from "./CategoryBreakdown.tsx";
 import { CheckCard } from "./CheckCard.tsx";
 import { MoneySummary } from "./MoneySummary.tsx";
@@ -82,6 +83,24 @@ export function MoneyScreen() {
   // Filters and saved views on Transactions (December 7, 2026).
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
   const unsorted = (view.entries ?? []).filter(needsSorting).length;
+  // Search and Not sorted on Transactions (December 8, 2026): on this device only, never kept.
+  const [query, setQuery] = useState("");
+  const [spec, setSpec] = useState<MatchSpec | null>(null);
+  const [onlyUnsorted, setOnlyUnsorted] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void matchSpec(query).then((m) => {
+      if (alive) setSpec(m);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [query]);
+  const baseTx = onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? []);
+  const shownTx = applyFilter(
+    onlyUnsorted && unsorted > 0 ? baseTx.filter(needsSorting) : baseTx,
+    filter,
+  ).filter((e) => !spec || entryMatches(e, spec));
   const lookups = useLookups();
   // Time ranges (October 20, 2026): 1M is the month view below; longer ranges add up months.
   const today = todayIso();
@@ -226,22 +245,41 @@ export function MoneyScreen() {
                     Not counted ({notCounted.length})
                   </button>
                 ) : null}
+                {unsorted > 0 ? (
+                  <button
+                    type="button"
+                    className="chip-option not-counted-filter"
+                    aria-pressed={onlyUnsorted}
+                    onClick={() => setOnlyUnsorted(!onlyUnsorted)}
+                  >
+                    Not sorted ({unsorted})
+                  </button>
+                ) : null}
+                {onlyUnsorted && unsorted > 0 ? (
+                  <Link to="/review" className="tx-search__sort">
+                    Sort them one by one
+                  </Link>
+                ) : null}
+                <input
+                  type="search"
+                  className="sk-input tx-search"
+                  placeholder="Search payee, note, tag or amount"
+                  aria-label="Search this month"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
                 <TransactionFilters filter={filter} onChange={setFilter} lookups={lookups} />
                 <TransactionSummary
-                  entries={applyFilter(
-                    onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? []),
-                    filter,
-                  )}
+                  entries={shownTx}
                   lookups={lookups}
                   label={view.bounds?.start.slice(0, 7) ?? "month"}
                 />
-                <TransactionList
-                  entries={applyFilter(
-                    onlyNotCounted && notCounted.length > 0 ? notCounted : (view.entries ?? []),
-                    filter,
-                  )}
-                  lookups={lookups}
-                />
+                {spec && shownTx.length === 0 ? (
+                  <p className="tx-search__none" role="status">
+                    Nothing matches. Try other words.
+                  </p>
+                ) : null}
+                <TransactionList entries={shownTx} lookups={lookups} />
               </>
             ) : null}
           </>

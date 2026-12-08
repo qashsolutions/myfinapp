@@ -2,6 +2,7 @@ import "./forecast.css";
 import { BillsCalendar } from "./BillsCalendar.tsx";
 import "../auth/auth.css";
 
+import { daysInMonthOf } from "@stackd/rules/dates";
 import { Button, buttonClass, Card, Chip, Illustration, Sheet } from "@stackd/ui";
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -20,6 +21,7 @@ import { intervalText } from "./intervals.ts";
 import { PayFirst } from "./PayFirst.tsx";
 import { PlannedCard } from "./PlannedCard.tsx";
 import { type ForecastView, setBalance, setBuffer, useForecast } from "./useForecast.ts";
+import { usePastBalances } from "./usePastBalances.ts";
 import { useRecurringSuggestions } from "./useRecurring.ts";
 import { WhatIf, type WhatIfInput } from "./WhatIf.tsx";
 
@@ -97,6 +99,14 @@ function kindLine(item: UpcomingItem, view: ForecastView): string {
 }
 
 /** Next 30 days (mockup F3Forecast): shortfall, estimated balance, how we calculated it, the list. */
+const CHART_VIEW_KEY = "stackd.forecast.view";
+
+/** The month's last day as an ISO date, through the rules' calendar. */
+function monthEndOf(iso: string): string {
+  const [y, m] = iso.split("-").map(Number) as [number, number];
+  return `${iso.slice(0, 7)}-${String(daysInMonthOf(y, m)).padStart(2, "0")}`;
+}
+
 export function ForecastScreen() {
   const { db } = useDb();
   const today = todayIso();
@@ -125,6 +135,23 @@ export function ForecastScreen() {
       return "list";
     }
   });
+  // Ahead only, or the month so far too (December 8, 2026), remembered on this device.
+  const [chartView, setChartView] = useState<"ahead" | "past">(() => {
+    try {
+      return localStorage.getItem(CHART_VIEW_KEY) === "past" ? "past" : "ahead";
+    } catch {
+      return "ahead";
+    }
+  });
+  const chooseChartView = (v: "ahead" | "past") => {
+    setChartView(v);
+    try {
+      localStorage.setItem(CHART_VIEW_KEY, v);
+    } catch {
+      /* private mode: still switches for this visit */
+    }
+  };
+  const past = usePastBalances(view.account, view.anchor, today, chartView === "past");
   const chooseUpView = (v: "list" | "calendar") => {
     setUpView(v);
     try {
@@ -152,6 +179,8 @@ export function ForecastScreen() {
     [p, view.start, view.daily, view.upcoming, view.bufferCents, today, span.days],
   );
   const status = p ? forecastStatus(p, view.bufferCents) : null;
+  // The estimate's own balance on the month's last day, when the window reaches it.
+  const monthEnd = p?.days.find((d) => d.date === monthEndOf(today)) ?? null;
   const upRow = (item: UpcomingItem) => (
     <div className="up-row" key={`${item.series_id}:${item.date}`}>
       <span className="up-row__date">{formatDay(item.date)}</span>
@@ -252,7 +281,33 @@ export function ForecastScreen() {
                   items={view.upcoming?.items ?? []}
                   // Only a line for these same days: never one drawn for another span.
                   whatIf={whatIfLine?.length === p.days.length ? whatIfLine : null}
+                  past={chartView === "past" ? past : null}
                 />
+                {chartView === "past" && monthEnd ? (
+                  <p className="forecast__eom">
+                    End of month: <strong>{formatCents(monthEnd.balance_cents)}</strong>
+                  </p>
+                ) : null}
+                <fieldset className="segmented forecast__views" style={{ border: 0 }}>
+                  <legend className="sr-only">Chart shows</legend>
+                  {(
+                    [
+                      ["ahead", "Ahead"],
+                      ["past", "Past and ahead"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <label className="segmented__option" key={value}>
+                      <input
+                        className="segmented__input"
+                        type="radio"
+                        name="forecast-view"
+                        checked={chartView === value}
+                        onChange={() => chooseChartView(value)}
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </fieldset>
                 <SafeToSpendLine value={safe} />
                 {/* No cushion yet: safe to spend assumes $0 is fine, so ask once (round 8). The
                     lowest point is said by the status card; the line here only repeated it. */}
