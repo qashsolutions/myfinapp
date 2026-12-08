@@ -519,6 +519,23 @@ describe("accessibility of the Adjust sheets (axe-core)", () => {
     await checkBody("Adjust budget alerts");
   });
 
+  it("Budget as a ring", async () => {
+    localStorage.setItem("stackd.budget.view", "ring");
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.add({
+      ...entry("b1", "2026-10-05", 18500, "Bistro", "out"),
+      category_id: "cat-groceries",
+    });
+    await createBudget(db, "2026-10", "zero_based", 400000, [
+      { category_id: "cat-groceries", planned_cents: 20000 },
+    ]);
+    installFakeApi({ session: readySession() });
+    renderApp("/budget");
+    await screen.findByRole("region", { name: "This month's budget" });
+    await checkBody("Budget");
+  });
+
   it("Search, empty, with results and with nothing found", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     localStorage.setItem("stackd.search.recent.u1", '["budget"]');

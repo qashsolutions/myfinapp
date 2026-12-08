@@ -469,3 +469,66 @@
   font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
+
+/* Bars or a Ring (December 8, 2026): the month as one ring on top of the detail. */
+.budget-look {
+  max-width: 220px;
+}
+.budget-ring__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.budget-ring__rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.budget-ring__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.budget-ring__row dt {
+  color: var(--c-sub);
+}
+.budget-ring__row dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: var(--numeric-data);
+}
+.budget-ring__left {
+  color: var(--c-success);
+}
+.budget-ring__over {
+  color: var(--c-danger);
+}
+.budget-ring__chart {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.budget-ring__pct {
+  position: absolute;
+  font: 700 var(--fs-title) var(--font-display);
+  font-variant-numeric: var(--numeric-data);
+}
+.budget-ring__track {
+  stroke: var(--c-line);
+}
+.budget-ring__track--over {
+  stroke: var(--c-danger);
+}
+.budget-ring__arc--need {
+  stroke: var(--c-a1);
+}
+.budget-ring__arc--want {
+  stroke: var(--c-a3);
+}
+.budget-ring__arc--save {
+  stroke: var(--c-a2);
+}

@@ -16,6 +16,7 @@ import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 import { MonthPicker } from "../money/MonthPicker.tsx";
 import { WatchBudgetCard } from "../watch/WatchCards.tsx";
 import { AdjustBudgetAlerts } from "./BudgetAlertOptions.tsx";
+import { BudgetLookSwitch, BudgetRing, useBudgetLook } from "./BudgetRing.tsx";
 import { BudgetSetup } from "./BudgetSetup.tsx";
 import { BudgetYear } from "./BudgetYear.tsx";
 import { RolloverOffer } from "./CarryOffer.tsx";
@@ -45,6 +46,8 @@ export function BudgetScreen() {
   const alertOff = marks.off;
   const alerting = marks.alerting;
   const [adjusting, setAdjusting] = useState(false);
+  // Bars (as before) or a Ring on top, remembered on this device (December 8, 2026).
+  const [look, setLook] = useBudgetLook();
   // Last month's totals, for zero-based's "Start from last month" (October 23, 2026).
   // "Start from last month" plans from a whole month only, never two days of one (invariant 51).
   const monthView = useMonthTotals(asOf);
@@ -211,6 +214,8 @@ export function BudgetScreen() {
       />
       {spanChips}
       <MonthPicker start={view.bounds.start} onShift={shift} onToday={() => setAsOf(todayIso())} />
+      {summary && lookups ? <BudgetLookSwitch value={look} onPick={setLook} /> : null}
+      {summary && lookups && look === "ring" ? <BudgetRing summary={summary} /> : null}
       {summary && lookups ? (
         budget.method === "50_30_20" ? (
           // Two columns on a computer, one on a phone (round 8, November 30, 2026).
