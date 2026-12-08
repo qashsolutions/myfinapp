@@ -37,7 +37,7 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: >-
           .github/scripts/changed.sh
-          'web=^(apps/web/|apps/site/|packages/|services/rules/|tools/|package\.json|pnpm-|turbo\.json|biome\.json|tsconfig|\.nvmrc|\.github/)'
+          'web=^(apps/web/|apps/site/|apps/extension/|packages/|services/rules/|tools/|package\.json|pnpm-|turbo\.json|biome\.json|tsconfig|\.nvmrc|\.github/)'
           'mobile=^(apps/mobile/|apps/web/scripts/icons\.ts|apps/web/public/icons/|pnpm-lock\.yaml|\.github/)'
           'python=^(services/|tools/network_allowlist\.txt|packages/api-client/openapi\.json|docs/design-handoff/tokens\.json|\.github/)'
           'compose=^(services/api/|docker-compose\.yml|\.github/)'

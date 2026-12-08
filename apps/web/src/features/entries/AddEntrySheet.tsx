@@ -49,6 +49,12 @@ export function AddEntrySheet() {
   );
   const existing = found ?? undefined;
   const accounts = useLiveQuery(() => db.accounts.orderBy("type").toArray(), [db]);
+  // A store order matched to this charge (Qash Orders, December 7, 2026).
+  const order = useLiveQuery(
+    async () =>
+      editId ? ((await db.retail_orders.where("entry_id").equals(editId).first()) ?? null) : null,
+    [db, editId],
+  );
   const categories = useLiveQuery(() => db.categories.orderBy("[kind+sort]").toArray(), [db]);
   const knownTags = useLiveQuery(
     async () => (await db.entries.orderBy("tags").uniqueKeys()).map(String).sort(),
@@ -621,7 +627,9 @@ export function AddEntrySheet() {
                   className={buttonClass({ variant: "secondary", size: "sm" })}
                   to={`/entries/${existing.id}/items`}
                 >
-                  Split by items
+                  {order
+                    ? `Split by your Amazon order · ${order.items.length} items`
+                    : "Split by items"}
                 </Link>
               ) : null}
               {existing && direction === "out" && !isTransfer && !existing.split_parent_id ? (

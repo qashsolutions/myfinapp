@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Qash Orders",
+  "version": "0.1.0",
+  "description": "Reads your Amazon orders in this browser and hands them to the Qash app on this device. Sends nothing anywhere.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.com/gp/css/order-history*",
+        "https://www.amazon.com/gp/your-account/order-history*",
+        "https://www.amazon.com/your-orders/*",
+        "https://www.amazon.com/gp/your-account/order-details*",
+        "https://www.amazon.com/gp/css/summary/edit.html*"
+      ],
+      "js": ["amazon.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://app.qash.solutions/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": { "32": "icons/32.png", "192": "icons/192.png" },
+  "browser_specific_settings": {
+    "gecko": { "id": "orders@qash.solutions", "strict_min_version": "128.0" }
+  }
+}

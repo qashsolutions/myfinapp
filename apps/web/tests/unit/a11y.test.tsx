@@ -137,6 +137,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/me/help", "Help & legal"],
   ["/me/accounts", "Accounts & imports"],
   ["/me/documents", "Your documents"],
+  ["/me/orders", "Store orders"],
   ["/me/categories", "Categories"],
   ["/me/subscription-words", "Subscription words"],
   ["/me/linking", "Linked banks & cards"],

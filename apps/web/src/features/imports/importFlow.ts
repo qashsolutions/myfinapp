@@ -27,6 +27,7 @@ import { compareText } from "../../lib/order.ts";
 import { savedNames } from "../entries/entryActions.ts";
 import { applySplitRules } from "../entries/splitRules.ts";
 import { isTransferCandidate, splitParents } from "../entries/transfers.ts";
+import { matchOrders } from "../orders/orders.ts";
 
 export function detectFormat(name: string, text: string): ImportFormat | null {
   const ext = name.toLowerCase().split(".").pop() ?? "";
@@ -474,6 +475,8 @@ export async function commitImport(db: StackdDb, input: CommitInput): Promise<St
     db,
     entries.map((e) => e.id),
   );
+  // Store orders waiting for their charge (December 7, 2026): never undoing the import.
+  await matchOrders(db).catch(() => 0);
   return record;
 }
 

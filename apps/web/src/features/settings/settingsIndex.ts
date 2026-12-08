@@ -136,6 +136,13 @@ export const ENTRIES: SettingEntry[] = [
       "documents files uploads uploaded statements imported history list pdf csv positions mortgage loan ira 401k",
   },
   {
+    label: "Store orders",
+    group: "data",
+    path: "/me/orders",
+    words: "orders amazon store shopping extension items purchases browser chrome firefox",
+  },
+
+  {
     label: "Card payment due day",
     group: "data",
     path: "/me/accounts",
