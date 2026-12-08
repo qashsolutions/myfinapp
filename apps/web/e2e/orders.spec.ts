@@ -102,6 +102,10 @@ test("@phone Qash Orders: read on Amazon, handed to the Qash tab, matched, split
   await page.evaluate(bridgeJs);
   const summary = page.getByRole("group", { name: "Your store orders" });
   await expect(summary).toContainText("4 orders, 1 matched to a charge.");
+  // This month at a glance, from the orders alone; above the rest.
+  const glance = page.getByRole("group", { name: "Amazon this month" });
+  await expect(glance).toContainText("this month");
+  await expect(glance.getByRole("img")).toBeVisible();
   // Where the Amazon money went: a list page gives no item prices, so two items stay unsorted.
   const where = page.getByRole("group", { name: "Where your Amazon money went" });
   await expect(where).toContainText("at Amazon, last 90 days.");

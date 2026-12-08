@@ -7,7 +7,9 @@ import {
   addDays,
   engine,
   type OrderCharge,
+  type OrderMonths,
   ordersByCategory,
+  ordersMonths,
   ordersNoOrder,
   ordersRefundWatch,
   ordersRepeats,
@@ -25,6 +27,8 @@ export const REFUNDS_OK_KEY = "orders.refunds_ok";
 /** How far back Where it went reads (days, the window shown on the card). */
 export const WHERE_DAYS = 90;
 export const REPEATS_SHOWN = 5;
+/** Months on the summary's bars: this one and the five before. */
+export const SUMMARY_MONTHS = 6;
 /** Item names are matched against the item words only, never the merchant table. */
 const ITEM_WORDS = {
   transfer: [],
@@ -38,6 +42,7 @@ export interface WhereRow {
 }
 
 export interface OrderInsights {
+  months: OrderMonths | null;
   where: { rows: WhereRow[]; unsorted_cents: number; total_cents: number; orders: number };
   noOrder: Entry[];
   notMine: Entry[];
@@ -204,8 +209,20 @@ export function useOrderInsights(): OrderInsights | undefined {
         repeats: [] as RepeatBuy[],
       });
 
+      // This month at a glance, from the orders themselves (no charge needed).
+      const months = await safely<OrderMonths | null>(
+        () =>
+          ordersMonths(
+            asOf,
+            orders.map((o) => ({ ordered_on: o.ordered_on, total_cents: o.total_cents })),
+            SUMMARY_MONTHS,
+          ),
+        null,
+      );
+
       if (!alive) return;
       setOut({
+        months,
         where,
         noOrder: unexplained.filter((e) => !data.checks[e.id]),
         notMine: unexplained.filter((e) => data.checks[e.id] === "not_mine"),

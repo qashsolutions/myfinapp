@@ -12,6 +12,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import { formatCents, formatDay } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { OrderCards } from "./OrderCards.tsx";
+import { OrdersSummary } from "./OrdersSummary.tsx";
 import { useOrderInsights } from "./useOrderInsights.ts";
 
 /**
@@ -45,6 +46,7 @@ export function OrdersScreen() {
         </Card>
       ) : (
         <>
+          {insights?.months ? <OrdersSummary m={insights.months} /> : null}
           <Card as="div" role="group" aria-label="Your store orders">
             <Word>{matched === orders.length ? "Found" : "Orders"}</Word>
             <p>

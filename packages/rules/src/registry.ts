@@ -462,6 +462,10 @@ const BARE: Record<string, Rule> = {
     } = args(input, ["as_of", "orders", "refunds", "config"]);
     return { ...orders.refundWatch(as_of, rows, refunds, config) };
   },
+  "orders.months": (input) => {
+    const { as_of, orders: rows, months } = args(input, ["as_of", "orders", "months"]);
+    return { ...orders.months(as_of, rows, months) };
+  },
   "orders.repeats": (input) => {
     const { as_of, items, config } = args(input, ["as_of", "items", "config"]);
     return { ...orders.repeats(as_of, items, config) };

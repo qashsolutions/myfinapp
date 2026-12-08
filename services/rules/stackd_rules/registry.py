@@ -350,6 +350,10 @@ def _orders_refund_watch(as_of: str, orders: list, refunds: list, config: dict) 
     return orders_mod.refund_watch(as_of, orders, refunds, config)
 
 
+def _orders_months(as_of: str, orders: list, months: int) -> dict:
+    return orders_mod.months(as_of, orders, months)
+
+
 def _orders_repeats(as_of: str, items: list, config: dict) -> dict:
     return orders_mod.repeats(as_of, items, config)
 
@@ -730,6 +734,7 @@ _BARE: dict[str, Rule] = {
     "orders.by_category": _orders_by_category,
     "orders.no_order": _orders_no_order,
     "orders.refund_watch": _orders_refund_watch,
+    "orders.months": _orders_months,
     "orders.repeats": _orders_repeats,
     "paycheck.summary": _paycheck_summary,
     "paycheck.stub": _paycheck_stub,

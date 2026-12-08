@@ -1,0 +1,21 @@
+{
+  "steps": [
+    {
+      "month": "2026-11",
+      "cents": 400,
+      "count": 1
+    },
+    {
+      "month": "2026-12",
+      "cents": 100,
+      "count": 1
+    }
+  ],
+  "this_month_cents": 100,
+  "this_month_count": 1,
+  "usual_cents": null,
+  "whole_months": 0,
+  "same_days_cents": null,
+  "change_cents": null,
+  "covered_from": "2026-11-15"
+}
