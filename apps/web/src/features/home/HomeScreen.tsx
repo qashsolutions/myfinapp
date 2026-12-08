@@ -36,6 +36,7 @@ import { StreakHomeCard } from "../streaks/StreakHomeCard.tsx";
 import { SubCheckHomeCard } from "../subscriptions/SubscriptionCheckCard.tsx";
 import { WatchHomeCard } from "../watch/WatchCards.tsx";
 import { WorthHomeCard } from "../yourmoney/WorthHomeCard.tsx";
+import { CoveredCard } from "./CoveredCard.tsx";
 import { CustomizeHome } from "./CustomizeHome.tsx";
 import { DebtFreeCard } from "./DebtFreeCard.tsx";
 import { FlowCard } from "./FlowCard.tsx";
@@ -190,6 +191,7 @@ export function HomeScreen() {
       </Link>
     ),
     flow: hasMoney ? <FlowCard totals={totals} categories={lookups?.categories} /> : null,
+    covered: <CoveredCard forecast={home.forecast} today={today} />,
     found: <FoundCard asOf={today} />,
     sub_check: <SubCheckHomeCard today={today} />,
     watch: <WatchHomeCard today={today} />,
