@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-08",
+  "months": 2,
+  "orders": [
+    {
+      "ordered_on": "2026-11-15",
+      "total_cents": 400
+    },
+    {
+      "ordered_on": "2026-12-01",
+      "total_cents": 100
+    }
+  ]
+}

@@ -16,6 +16,11 @@ refund_watch  an order with a return started or refunded, matched to a charge: a
               the same account, dated on or after the order, no more than its total, settles it
               (the earliest, each refund once, orders by return_seen_on then id); unsettled and
               seen at least refund_days ago, it is waiting.
+months        the last `months` calendar months through as_of's (oldest first), each order's
+              total by the month it was placed; usual = the mean of the earlier months the
+              orders cover whole (the first order on or before the month's 1st; round_div);
+              same_days = last month's orders through as_of's day (or its last day); change =
+              this month - same_days, only when last month is covered whole, else null.
 repeats       items bought at least repeat_min times in the repeat_days ending as_of, matched by
               name (spaces collapsed, ASCII letters upper-cased); the latest name, the count, what
               the priced ones cost, the first and last price, and rose when the last is at least
@@ -24,9 +29,9 @@ repeats       items bought at least repeat_min times in the repeat_days ending a
 
 from __future__ import annotations
 
-from .dates import add_days, days_until, parse_date
+from .dates import add_days, add_months, days_in_month, days_until, month_bounds, parse_date
 from .errors import RuleError
-from .money import _int, ratio_bps
+from .money import _int, ratio_bps, round_div
 from .text import collapse_spaces, trim_spaces
 
 _CONFIG = ("match_days", "refund_days", "repeat_min", "repeat_days", "price_rise_bps")
@@ -280,3 +285,44 @@ def repeats(as_of: str, items: object, config: object) -> dict:
     for g in out:
         del g["key"]
     return {"repeats": out}
+
+
+def months(as_of: str, orders: object, months: object) -> dict:
+    today = parse_date(as_of)
+    count = _int(months, "invalid_months")
+    if not 1 <= count <= 24:
+        raise RuleError("invalid_months")
+    rows = []
+    for raw in _list(orders, "invalid_orders"):
+        o = _obj(raw, "invalid_orders")
+        day = parse_date(o.get("ordered_on"))
+        cents = _positive(o.get("total_cents"))
+        if day <= today:
+            rows.append((day, cents))
+    first = min((d for d, _ in rows), default=None)
+    this_start = month_bounds(today)[0]
+    starts = [add_months(this_start, k - count + 1) for k in range(count)]
+    steps = []
+    for start in starts:
+        key = start.isoformat()[:7]
+        mine = [c for d, c in rows if d.isoformat()[:7] == key]
+        steps.append({"month": key, "cents": sum(mine), "count": len(mine)})
+    whole = [
+        s for s, start in zip(steps[:-1], starts[:-1], strict=True) if first and first <= start
+    ]
+    usual = round_div(sum(s["cents"] for s in whole), len(whole)) if whole else None
+    last_start = add_months(this_start, -1)
+    last_end = add_days(last_start, min(today.day, days_in_month(last_start)) - 1)
+    same = sum(c for d, c in rows if last_start <= d <= last_end)
+    covered = first is not None and first <= last_start
+    now = steps[-1]
+    return {
+        "steps": steps,
+        "this_month_cents": now["cents"],
+        "this_month_count": now["count"],
+        "usual_cents": usual,
+        "whole_months": len(whole),
+        "same_days_cents": same if covered else None,
+        "change_cents": now["cents"] - same if covered else None,
+        "covered_from": first.isoformat() if first else None,
+    }

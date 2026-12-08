@@ -226,6 +226,35 @@ describe("store orders: what they tell you", () => {
     );
   });
 
+  it("the summary: this month from the orders alone, More against last month's same days", async () => {
+    await db.retail_orders.bulkAdd([
+      order({ id: "amazon:00000001", ordered_on: "2026-10-20", total_cents: 4000 }),
+      order({ id: "amazon:00000002", ordered_on: "2026-11-05", total_cents: 1500 }),
+      order({ id: "amazon:00000003", ordered_on: "2026-11-25", total_cents: 9000 }),
+      order({ id: "amazon:00000004", ordered_on: "2026-12-02", total_cents: 2500 }),
+      order({ id: "amazon:00000005", ordered_on: "2026-12-14", total_cents: 1000 }),
+    ]);
+    renderApp("/me/orders");
+    const card = await screen.findByRole("group", { name: "Amazon this month" });
+    // Dec 1-15: $35.00 against Nov 1-15: $15.00; Nov is covered whole (first order Oct 20)
+    expect(within(card).getByText("More")).toBeInTheDocument();
+    expect(card).toHaveTextContent("$35.00 this month");
+    expect(card).toHaveTextContent("2 orders. $20.00 more than last month so far.");
+    // Usual from whole months only: November ($105.00); October started mid-month
+    expect(card).toHaveTextContent("Usual $105.00 a month");
+    expect(within(card).getByRole("img")).toHaveAccessibleName(/Dec 2026 \$35\.00/);
+  });
+
+  it("the summary says nothing to compare until last month is covered whole", async () => {
+    await db.retail_orders.add(order({ ordered_on: "2026-11-10", total_cents: 1200 }));
+    renderApp("/me/orders");
+    const card = await screen.findByRole("group", { name: "Amazon this month" });
+    expect(within(card).getByText("Spent")).toBeInTheDocument();
+    expect(card).toHaveTextContent("$0.00 this month");
+    expect(card).toHaveTextContent("0 orders.");
+    expect(card).toHaveTextContent("Usual shows after one whole month of orders.");
+  });
+
   it("with no orders, no card and no Insights card", async () => {
     renderApp("/insights");
     await screen.findByRole("heading", { name: "Insights" });

@@ -2518,3 +2518,23 @@ export async function ordersRepeats(
 ): Promise<{ repeats: RepeatBuy[] }> {
   return engine.call("orders.repeats", { as_of: asOf, items, config });
 }
+
+export interface OrderMonths {
+  steps: Array<{ month: string; cents: number; count: number }>;
+  this_month_cents: number;
+  this_month_count: number;
+  usual_cents: number | null;
+  whole_months: number;
+  same_days_cents: number | null;
+  change_cents: number | null;
+  covered_from: string | null;
+}
+
+/** Store orders by the month they were placed (`orders.months`, December 8, 2026). */
+export async function ordersMonths(
+  asOf: string,
+  orders: Array<{ ordered_on: string; total_cents: number }>,
+  months: number,
+): Promise<OrderMonths> {
+  return engine.call<OrderMonths>("orders.months", { as_of: asOf, orders, months });
+}

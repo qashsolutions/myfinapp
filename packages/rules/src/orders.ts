@@ -1,8 +1,17 @@
 /** Port of stackd_rules/orders.py: store orders against the bank (December 8, 2026). */
 
-import { addDays, type Day, daysUntil, iso, parseDate } from "./dates.ts";
+import {
+  addDays,
+  addMonths,
+  type Day,
+  daysInMonth,
+  daysUntil,
+  iso,
+  monthBounds,
+  parseDate,
+} from "./dates.ts";
 import { RuleError } from "./errors.ts";
-import { assertInt, ratioBps, safeNumber } from "./money.ts";
+import { assertInt, ratioBps, roundDiv, safeNumber } from "./money.ts";
 import { collapseSpaces, compareText, trimSpaces } from "./text.ts";
 
 const CONFIG = [
@@ -331,5 +340,72 @@ export function repeats(asOf: unknown, items: unknown, config: unknown): { repea
   );
   return {
     repeats: out.map(({ key: _k, spent, ...g }) => ({ ...g, spent_cents: safeNumber(spent) })),
+  };
+}
+
+export interface OrderMonths {
+  steps: Array<{ month: string; cents: number; count: number }>;
+  this_month_cents: number;
+  this_month_count: number;
+  usual_cents: number | null;
+  whole_months: number;
+  same_days_cents: number | null;
+  change_cents: number | null;
+  covered_from: string | null;
+}
+
+export function months(asOf: unknown, orders: unknown, months: unknown): OrderMonths {
+  const today = parseDate(asOf);
+  const todayIso = iso(today);
+  const count = assertInt(months, "invalid_months");
+  if (count < 1 || count > 24) throw new RuleError("invalid_months");
+  const rows: Array<{ date: string; cents: number }> = [];
+  for (const raw of list(orders, "invalid_orders")) {
+    const o = obj(raw, "invalid_orders");
+    const date = iso(parseDate(o.ordered_on));
+    const cents = positive(o.total_cents);
+    if (compareText(date, todayIso) <= 0) rows.push({ date, cents });
+  }
+  const first = rows.reduce<string | null>(
+    (m, r) => (m === null || compareText(r.date, m) < 0 ? r.date : m),
+    null,
+  );
+  const thisStart = monthBounds(today)[0];
+  const starts = Array.from({ length: count }, (_, k) => iso(addMonths(thisStart, k - count + 1)));
+  const sum = (xs: number[]) => safeNumber(xs.reduce((s, c) => s + BigInt(c), 0n));
+  const steps = starts.map((start) => {
+    const key = start.slice(0, 7);
+    const mine = rows.filter((r) => r.date.slice(0, 7) === key).map((r) => r.cents);
+    return { month: key, cents: sum(mine), count: mine.length };
+  });
+  const whole = steps
+    .slice(0, -1)
+    .filter((_, k) => first !== null && compareText(first, starts[k] as string) <= 0);
+  const usual = whole.length
+    ? roundDiv(
+        whole.reduce((s, w) => s + BigInt(w.cents), 0n),
+        whole.length,
+      )
+    : null;
+  const lastStart = addMonths(thisStart, -1);
+  const day = Number(todayIso.slice(8, 10));
+  const lastEnd = iso(addDays(lastStart, Math.min(day, daysInMonth(lastStart)) - 1));
+  const lastStartIso = iso(lastStart);
+  const same = sum(
+    rows
+      .filter((r) => compareText(r.date, lastStartIso) >= 0 && compareText(r.date, lastEnd) <= 0)
+      .map((r) => r.cents),
+  );
+  const covered = first !== null && compareText(first, lastStartIso) <= 0;
+  const now = steps[steps.length - 1] as { cents: number; count: number };
+  return {
+    steps,
+    this_month_cents: now.cents,
+    this_month_count: now.count,
+    usual_cents: usual,
+    whole_months: whole.length,
+    same_days_cents: covered ? same : null,
+    change_cents: covered ? now.cents - same : null,
+    covered_from: first,
   };
 }

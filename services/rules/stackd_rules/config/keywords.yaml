@@ -683,7 +683,7 @@ subscription_kinds:
   - { match: BRINKS HOME, kind: home }
   - { match: CANARY CONNECT, kind: home }
 
-# Store order items (December 8, 2026; proposed, awaiting the owner's sign-off): words in an
+# Store order items (December 8, 2026; signed off by the owner the same day): words in an
 # Amazon item's name, matched the same way as the merchant table but only against item names
 # (the merchant table is never used there: "Target heart rate monitor" is not Target). Household
 # supplies count with Groceries, as most budgets do. An item no word or rule of the person's
