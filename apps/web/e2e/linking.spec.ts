@@ -59,6 +59,12 @@ test("@phone linking: connect through Hosted Link, transactions and card details
   await expect(page.getByText(BANK)).toBeVisible();
   await expect(page.getByText(/Plaid Checking ••0000/)).toBeVisible();
 
+  // Connections (December 8, 2026) lists the bank with what it reads and sends.
+  await page.goto("/me/connections");
+  await expect(page.getByText(BANK).first()).toBeVisible();
+  await expect(page.getByText(/Reads: transactions and balances/).first()).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("connections.png"), fullPage: true });
+
   // The transactions are entries on this device.
   await page.goto("/money?view=transactions");
   await expect(page.getByText(/PLATYPUS COFFEE/i).first()).toBeVisible();
@@ -77,6 +83,15 @@ test("@phone linking: connect through Hosted Link, transactions and card details
   await page.getByRole("button", { name: "Refresh now" }).click();
   const signInAgain = page.getByRole("button", { name: "Sign in again" });
   await expect(signInAgain).toBeVisible();
+  // Connections says so first, under Needs attention.
+  await page.goto("/me/connections");
+  await expect(page.getByText("Needs attention")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in again" })).toBeVisible();
+  await page.screenshot({
+    path: test.info().outputPath("connections-attention.png"),
+    fullPage: true,
+  });
+  await page.goto("/me/linking");
   await signInAgain.click();
   await page.getByRole("link", { name: "Continue to Qash" }).click();
   await expect(page.getByText(`${BANK} is linked.`)).toBeVisible();
