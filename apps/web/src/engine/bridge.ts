@@ -966,8 +966,10 @@ export interface StartBalance {
 export async function startBalance(
   anchor: { as_of: string; balance_cents: number } | null,
   entries: Array<{ date: string; amount_cents: number; direction: "in" | "out" }>,
+  /** The last day counted (today for a balance now); null counts every entry after the anchor. */
+  through: string | null = null,
 ): Promise<StartBalance> {
-  return engine.call<StartBalance>("forecast.start_balance", { anchor, entries });
+  return engine.call<StartBalance>("forecast.start_balance", { anchor, entries, through });
 }
 
 export interface SeriesInput {

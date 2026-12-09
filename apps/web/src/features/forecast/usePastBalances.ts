@@ -58,7 +58,8 @@ export function usePastBalances(
         const day = d;
         const result = await startBalance(
           { as_of: anchorDate, balance_cents: anchorCents },
-          rows.filter((r) => compareText(r.date, day) <= 0),
+          rows,
+          day,
         );
         if (result.balance_cents !== null)
           out.push({ date: day, balance_cents: result.balance_cents });

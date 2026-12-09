@@ -4,6 +4,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import {
   type Account,
   type BalanceAnchor,
+  type Entry,
   ignoreClosed,
   newId,
   type PaySettings,
@@ -21,6 +22,7 @@ import {
   type TypicalDaily,
   typicalDailySpending,
   type Upcoming,
+  type UpcomingItem,
   upcomingItems,
 } from "../../engine/bridge.ts";
 import { addDaysIso } from "../../lib/dates.ts";
@@ -46,7 +48,10 @@ export interface ForecastView {
   projection: Projection | null;
   bufferCents: number;
   /** Series shown on the list: confirmed bills and income plus the paycheck from Budget's pay settings. */
-  series: Map<string, { label: string; interval: string; source: "confirmed" | "pay" | "planned" }>;
+  series: Map<
+    string,
+    { label: string; interval: string; source: "confirmed" | "pay" | "planned" | "entry" }
+  >;
   needsBalance: boolean;
   /**
    * No pay known yet: no pay set in Budget and no income confirmed (December 1, 2026, found on a
@@ -186,6 +191,9 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
       const start = await startBalance(
         anchor ? { as_of: anchor.as_of, balance_cents: anchor.balance_cents } : null,
         since.map((e) => ({ date: e.date, amount_cents: e.amount_cents, direction: e.direction })),
+        // Today's balance holds what happened through today; an entry dated later comes in on
+        // its own date below (owner decision, December 8, 2026; RULES_VERSION 0.74.0).
+        asOf,
       );
       const fallback = (budgetSummary?.buckets ?? [])
         .filter((b) => b.bucket === "need" || b.bucket === "want")
@@ -222,9 +230,11 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
       const upcoming = {
         ...found,
         // By date only: a stable sort keeps the engine's own order within a day, plans after.
-        items: [...found.items, ...plannedItems(settings.planned, asOf, found.end)].sort((a, b) =>
-          compareText(a.date, b.date),
-        ),
+        items: [
+          ...found.items,
+          ...plannedItems(settings.planned, asOf, found.end),
+          ...laterItems(bankRows(since), asOf, found.end),
+        ].sort((a, b) => compareText(a.date, b.date)),
       };
       const payUnknown = pay.length === 0 && !confirmed.some((s) => s.kind === "income");
       const raw =
@@ -246,12 +256,15 @@ export function useForecast(asOf: string, days = FORECAST_DAYS): ForecastView {
       if (!alive) return;
       const series = new Map<
         string,
-        { label: string; interval: string; source: "confirmed" | "pay" | "planned" }
+        { label: string; interval: string; source: "confirmed" | "pay" | "planned" | "entry" }
       >();
       for (const p of settings.planned)
         series.set(`planned:${p.id}`, { label: p.label, interval: "once", source: "planned" });
       for (const s of confirmed)
         series.set(s.id, { label: s.label, interval: s.interval, source: "confirmed" });
+      for (const e of since)
+        if (compareText(e.date, asOf) > 0)
+          series.set(`entry:${e.id}`, { label: e.merchant, interval: "once", source: "entry" });
       for (const p of pay)
         series.set(p.id, {
           label: "Paycheck",
@@ -356,4 +369,22 @@ export async function setBalance(
     value: accountId,
     updated_at: new Date().toISOString(),
   });
+}
+
+/**
+ * The account's entries dated after today, each on its own date as an expected item (December 8,
+ * 2026): today's balance no longer holds them, so the projection adds them when they happen.
+ */
+export function laterItems(rows: Entry[], today: string, end: string): UpcomingItem[] {
+  return rows
+    .filter((e) => compareText(e.date, today) > 0 && compareText(e.date, end) <= 0)
+    .map((e) => ({
+      date: e.date,
+      series_id: `entry:${e.id}`,
+      payee: e.merchant,
+      kind: e.direction === "in" ? ("income" as const) : ("bill" as const),
+      amount_cents: e.amount_cents,
+      matched: false,
+      entry_id: e.id,
+    }));
 }

@@ -774,8 +774,8 @@ const BARE: Record<string, Rule> = {
     return { ...forecast.typicalDailySpending(entries, as_of, fallback_monthly_cents) };
   },
   "forecast.start_balance": (input) => {
-    const { anchor, entries } = args(input, ["anchor", "entries"]);
-    return { ...forecast.startBalance(anchor, entries) };
+    const { anchor, entries, through } = args(input, ["anchor", "entries"], ["through"]);
+    return { ...forecast.startBalance(anchor, entries, through) };
   },
   "forecast.upcoming": (input) => {
     const { series, entries, as_of, days } = args(input, ["series", "entries", "as_of", "days"]);

@@ -1,0 +1,29 @@
+{
+  "anchor": {
+    "as_of": "2026-10-05",
+    "balance_cents": 210000
+  },
+  "entries": [
+    {
+      "date": "2026-10-07",
+      "amount_cents": 4500,
+      "direction": "out"
+    },
+    {
+      "date": "2026-10-09",
+      "amount_cents": 20000,
+      "direction": "in"
+    },
+    {
+      "date": "2026-10-10",
+      "amount_cents": 1000,
+      "direction": "out"
+    },
+    {
+      "date": "2026-10-20",
+      "amount_cents": 50000,
+      "direction": "out"
+    }
+  ],
+  "through": "2026-02-30"
+}
