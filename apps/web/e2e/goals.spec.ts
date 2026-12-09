@@ -283,6 +283,88 @@ test("@phone Your goals: a word per goal, my order, Adjust, start over with Undo
   await expect(page.getByRole("button", { name: "Start over from today" })).toBeVisible();
 });
 
+test("@phone Goal check-in: due on my schedule, keep, change, pause, done for now, Home's action", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await readyAccount(page, "goals-checkin");
+  await quickJar(page, "Bike");
+  await page.goto("/goals/check-in");
+  await expect(page.getByRole("heading", { level: 1, name: "Goal check-in" })).toBeVisible();
+
+  // The schedule: monthly in the first week is suggested; a 60-day window keeps it due on any
+  // day this runs.
+  await page.getByRole("button", { name: "Adjust" }).click();
+  const sheet = page.getByRole("dialog", { name: "Your check-in" });
+  await expect(sheet.getByRole("radio", { name: "Monthly (suggested)" })).toBeChecked();
+  await expect(sheet.getByRole("radio", { name: "First week (suggested)" })).toBeChecked();
+  const days = sheet.getByRole("textbox", { name: "Your own number of days" });
+  await days.fill("0");
+  await days.press("Enter");
+  await expect(sheet.getByRole("alert")).toHaveText("Within: 1 to 60 days.");
+  await days.fill("60");
+  await days.press("Enter");
+  await expect(days).toHaveValue("60");
+  await sheet.getByRole("button", { name: "Done" }).click();
+
+  const top = page.getByRole("region", { name: "Your check-in" });
+  await expect(top.getByText("Due", { exact: true })).toBeVisible();
+  const bike = page.getByRole("region", { name: "Bike" });
+  await expect(bike).toContainText("This period: nothing new yet");
+  await bike.getByRole("button", { name: "Keep" }).click();
+  await expect(bike).toContainText("Looked at ✓");
+
+  // Keep and Change on the card; the rest is in the Change sheet.
+  const change = page.getByRole("dialog", { name: "Change Bike" });
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await expect(change.getByRole("button", { name: "Change date" })).toBeVisible();
+  await expect(change.getByRole("button", { name: "Done with it" })).toBeVisible();
+
+  // Change amount: refused, then my own amount.
+  await change.getByRole("button", { name: "Change amount" }).click();
+  await expect(change).toBeHidden();
+  const amount = page.getByRole("dialog", { name: "How much?" });
+  await amount.getByLabel("Or any amount").fill("lots");
+  await amount.getByRole("button", { name: "Use this" }).click();
+  await expect(amount.getByRole("alert")).toHaveText("Enter an amount like 1,500.");
+  await amount.getByLabel("Or any amount").fill("2,500");
+  await amount.getByRole("button", { name: "Use this" }).click();
+  await expect(amount).toBeHidden();
+
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await change.getByRole("button", { name: "Pause" }).click();
+  await expect(change).toBeHidden();
+  await expect(bike.getByText("Paused", { exact: true })).toBeVisible();
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await change.getByRole("button", { name: "Resume" }).click();
+  await expect(change).toBeHidden();
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await expect(change.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(change).toBeHidden();
+  await expect(
+    page.getByRole("link", { name: "See Your month: the rest of your month" }),
+  ).toHaveAttribute("href", "/month-review");
+  await page.screenshot({ path: test.info().outputPath("goal-checkin.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Done for now" }).click();
+  await expect(top.getByText("Done", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(top.getByText("Due", { exact: true })).toBeVisible();
+
+  // Home: monthly lives on the Your month card, never a second card; gone once done (with no
+  // month to show, the card is the check-in alone).
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Goal check-in, due/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "Check in on goals" }).click();
+  await expect(page).toHaveURL(/\/goals\/check-in$/);
+  await page.getByRole("button", { name: "Done for now" }).click();
+  await expect(top.getByText("Done", { exact: true })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Kept this month/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Check in on goals" })).toHaveCount(0);
+});
+
 test("a habit checks in once a day, a payoff takes a balance, spend-less asks the usual spend, and the fifth goal meets the plan's cap", async ({
   page,
 }) => {

@@ -161,6 +161,16 @@ const PLACES: SearchEntry[] = [
     kind: "action",
   },
   {
+    id: "goal-checkin",
+    label: "Goal check-in",
+    section: "Goals",
+    line: "Your goals, on your schedule",
+    path: "/goals/check-in",
+    words:
+      "goal check in checkin review look at goals monthly quarterly yearly schedule keep pause change amount date",
+    kind: "place",
+  },
+  {
     id: "emergency",
     label: "Emergency fund",
     section: "Goals",

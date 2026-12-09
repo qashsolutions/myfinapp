@@ -12,16 +12,20 @@ export function StartOverSheet({
   goal,
   today,
   onClose,
+  onDone,
 }: {
   goal: Goal | null;
   today: string;
   onClose: () => void;
+  /** After the restart is saved (the check-in marks the goal looked at). */
+  onDone?: (goal: Goal) => void;
 }) {
   const { db } = useDb();
   async function confirm() {
     if (!goal) return;
     const before = await startOver(db, goal, today);
     onClose();
+    onDone?.(goal);
     showUndo(`${goal.title} starts over today`, () => {
       void undoStartOver(db, goal.id, before);
     });

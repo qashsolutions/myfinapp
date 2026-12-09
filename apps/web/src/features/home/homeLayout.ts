@@ -21,6 +21,7 @@ export const HOME_CARDS = [
   ["paycheck", "Paycheck", "What landed and the next payday"],
   ["streak", "Streaks", "Your longest streak and the rest"],
   ["month_review", "Your month", "Last month at a glance, in week one"],
+  ["checkin", "Goal check-in", "Your goals, on your schedule"],
   ["budget", "Budget", "On track or over, and what's left"],
   ["watch", "Watching", "What you watch against a monthly limit"],
   ["jars", "Jars", "Your top jars and their pace"],
