@@ -8,7 +8,7 @@ import { useDb } from "../../data/DbProvider.tsx";
  * so it reads the same wherever the person did it.
  */
 export interface SetupStep {
-  id: "money" | "pay" | "budget" | "jar" | "split" | "safe" | "home";
+  id: "goals" | "money" | "pay" | "budget" | "split" | "safe" | "home";
   title: string;
   line: string;
   to: string;
@@ -33,6 +33,15 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
     ]);
     const steps: SetupStep[] = [
       {
+        // What matters to you? (owner request, December 9, 2026): the person's own goals lead
+        // setup; it replaced "A jar of your own" and is done the same way, once one goal exists.
+        id: "goals",
+        title: "What matters to you?",
+        line: "Your own goals. Everyone's are different.",
+        to: "/setup/goals",
+        done: goals > 0,
+      },
+      {
         id: "money",
         title: "Add your money",
         line: "From a statement, a bank, or by hand",
@@ -52,13 +61,6 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
         line: "Try 50/30/20, or give every dollar a job",
         to: "/budget",
         done: budgets > 0,
-      },
-      {
-        id: "jar",
-        title: "A jar of your own",
-        line: "Save toward anything, at your pace",
-        to: "/goals/new",
-        done: goals > 0,
       },
       {
         // Owner, December 2, 2026: Splits was buried; friends join free, so it's worth a step.

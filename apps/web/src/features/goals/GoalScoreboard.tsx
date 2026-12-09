@@ -207,11 +207,17 @@ export function GoalScoreboard({
   goals,
   after = [],
   today,
+  orderOnly = false,
 }: {
   goals: Goal[];
   /** Goals not on the board (reached ones), kept after it when the order is saved. */
   after?: string[];
   today: string;
+  /**
+   * Only the person's order (What matters to you?, December 9, 2026): drag and Move up / down,
+   * with no sort views, Adjust or … menu, so nothing on that step reads as a ranking.
+   */
+  orderOnly?: boolean;
 }) {
   const { db } = useDb();
   const ids = useId();
@@ -297,15 +303,17 @@ export function GoalScoreboard({
         <h2 className="sk-card__title" id={`${ids}-h`}>
           Your goals
         </h2>
-        <Button size="sm" variant="secondary" onClick={() => setAdjust(true)}>
-          Adjust
-        </Button>
+        {orderOnly ? null : (
+          <Button size="sm" variant="secondary" onClick={() => setAdjust(true)}>
+            Adjust
+          </Button>
+        )}
       </div>
       <Word>{word}</Word>
       <p className="sk-card__eyebrow" role="status">
         {line}
       </p>
-      {rows.length > 1 ? (
+      {rows.length > 1 && !orderOnly ? (
         <div className="gscore__views">
           <ChoiceChips
             name={`${ids}-view`}
@@ -380,14 +388,16 @@ export function GoalScoreboard({
                   </button>
                 </span>
               ) : null}
-              <button
-                type="button"
-                className="gscore__more"
-                aria-label={`More for ${g.title}`}
-                onClick={() => setMenu(s)}
-              >
-                …
-              </button>
+              {orderOnly ? null : (
+                <button
+                  type="button"
+                  className="gscore__more"
+                  aria-label={`More for ${g.title}`}
+                  onClick={() => setMenu(s)}
+                >
+                  …
+                </button>
+              )}
             </li>
           );
         })}

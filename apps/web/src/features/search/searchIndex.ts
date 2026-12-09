@@ -134,6 +134,16 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "first-goals",
+    label: "What matters to you?",
+    section: "Goals",
+    line: "Pick and shape your own goals",
+    path: "/setup/goals",
+    words:
+      "what matters goals my goals own goals pick goals setup goals get started priorities order",
+    kind: "place",
+  },
+  {
     id: "budget",
     label: "Budget",
     section: "Budget",

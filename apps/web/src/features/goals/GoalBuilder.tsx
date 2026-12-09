@@ -83,12 +83,12 @@ function amountPresets(kind: GoalKind): number[] {
 }
 
 /** Spend-less goals run to the end of the current month (engine month bounds). */
-async function monthEnd(today: string): Promise<string> {
+export async function monthEnd(today: string): Promise<string> {
   return (await monthBounds(today)).end;
 }
 
 /** Plain-language text for the custom-jar rule's error codes. */
-function customMessage(err: unknown): string {
+export function customMessage(err: unknown): string {
   switch (err instanceof EngineError ? err.code : "") {
     case "invalid_name":
       return "Give it a name, up to 10 characters.";
