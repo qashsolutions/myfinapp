@@ -204,6 +204,8 @@ export function CoveredCard({ forecast, today }: { forecast: ForecastView; today
               className="segmented__input"
               type="radio"
               name={`covered-view-${name}`}
+              // Named on the input itself, so the name never waits on the label's text (CI, Dec 9).
+              aria-label={label}
               checked={view === value}
               onChange={() => choose(value)}
             />

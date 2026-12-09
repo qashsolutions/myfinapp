@@ -740,8 +740,11 @@ describe("QA: Covered until under odd forecasts", () => {
     const card = await coveredCard();
     expect(within(card).getByRole("radio", { name: "Bar" })).toBeChecked();
     await user.click(within(card).getByRole("radio", { name: "Days" }));
-    expect(within(card).getByRole("radio", { name: "Days" })).toBeChecked();
-    expect(card.querySelectorAll(".covered__day")).toHaveLength(31);
+    // Read the card again: the forecast may have drawn it anew since.
+    await waitFor(async () =>
+      expect(within(await coveredCard()).getByRole("radio", { name: "Days" })).toBeChecked(),
+    );
+    expect((await coveredCard()).querySelectorAll(".covered__day")).toHaveLength(31);
     await noCrash();
   });
 
