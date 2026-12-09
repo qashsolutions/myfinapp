@@ -112,6 +112,7 @@ export function useMonthTotals(asOf: string): MonthView {
         ? await netChange(keptOf(current), keptOf(prior))
         : null;
       if (!alive) return;
+      setTooLarge(false);
       setTotals(current);
       setPrevious(prior);
       setThrough(through);
@@ -125,7 +126,6 @@ export function useMonthTotals(asOf: string): MonthView {
         payload: current,
         computed_at: new Date().toISOString(),
       });
-      setTooLarge(false);
     })().catch((error: unknown) => {
       // Past the engine's limit the month can't be added up: say so, never "adding up" forever
       // (QA, December 8, 2026).
