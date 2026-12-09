@@ -46,11 +46,15 @@ test("@phone a budget line past 90% says Close, and the alert leaves as a tag an
   const planned = page.getByRole("region", { name: "Planned by category" });
   await planned.getByRole("textbox", { name: "Groceries planned" }).fill("45");
   await planned.getByRole("textbox", { name: "Groceries planned" }).press("Enter");
+  // The table (December 8, 2026): the line's row has the word, spent and left; its bar sits in
+  // the detail row just under it.
   const groceries = planned
-    .locator(".zb-line")
+    .locator("tr")
     .filter({ has: page.getByRole("button", { name: "Move money to or from Groceries" }) });
+  const groceriesBar = groceries.locator("xpath=following-sibling::tr[1]");
   await expect(groceries).toContainText("Close");
-  await expect(groceries).toContainText("$42.17 of $45.00 · $2.83 left");
+  await expect(groceries).toContainText("$42.17");
+  await expect(groceries).toContainText("$2.83");
 
   // The schedule the server gets: a budget_pace item whose key names a month, a tag, a level.
   await expect
@@ -65,7 +69,7 @@ test("@phone a budget line past 90% says Close, and the alert leaves as a tag an
   expect(items[0]?.dedupe_key).toMatch(/^budget:\d{4}-\d{2}:[a-p]{16}:9000$/);
   expect(body).not.toMatch(/Groceries|groceries|CORNER|4217|42\.17|4500/);
   // The bar marks "Tell me at" and the plan's end (October 29, 2026).
-  await expect(groceries.getByRole("progressbar")).toHaveAttribute(
+  await expect(groceriesBar.getByRole("progressbar")).toHaveAttribute(
     "aria-valuetext",
     /· (Tell me|Close) at 90% · Plan$/,
   );
