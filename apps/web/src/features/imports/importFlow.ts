@@ -369,7 +369,20 @@ export interface CommitInput {
   fileSha?: string | null;
   keepFile?: boolean;
   period?: { start: string | null; end: string | null };
+  /**
+   * Switch to Qash (December 8, 2026): what another app already knew about a row, by its
+   * fingerprint: the name the person saw there, the category they picked, their note and tags.
+   * A `category_id` of null means "Not sorted" on purpose; left out, the categoriser's pick stays.
+   */
+  extras?: Map<string, RowExtras>;
   now?: Date;
+}
+
+export interface RowExtras {
+  merchant?: string;
+  category_id?: string | null;
+  note?: string | null;
+  tags?: string[];
 }
 
 /** One transaction: entries, the import record, the balance anchor, the mapping and the file copy. */
@@ -379,29 +392,39 @@ export async function commitImport(db: StackdDb, input: CommitInput): Promise<St
   const importId = newId();
   const fresh = input.prepared.rows.filter((r) => !r.duplicate);
   const names = await savedNames(db);
-  const entries: Entry[] = fresh.map((r) => ({
-    id: newId(),
-    date: r.date,
-    amount_cents: r.abs_cents,
-    direction: r.direction,
-    merchant:
-      names.get(r.merchant_key ?? r.clean_description) ??
-      (r.description || (r.direction === "in" ? "Money in" : "Money out")),
-    clean_description: r.clean_description,
-    raw_description: r.description,
-    category_id: input.transfers.has(r.fingerprint) ? null : r.category_id,
-    account_id: input.account.id,
-    source: "import",
-    receipt_id: null,
-    import_id: importId,
-    fingerprint: r.fingerprint,
-    is_transfer: input.transfers.has(r.fingerprint),
-    transfer_pair_id: input.transfers.has(r.fingerprint) ? (r.match?.entry_id ?? null) : null,
-    split_parent_id: null,
-    is_recurring: false,
-    created_at: stamp,
-    updated_at: stamp,
-  }));
+  const entries: Entry[] = fresh.map((r) => {
+    const x = input.extras?.get(r.fingerprint);
+    const entry: Entry = {
+      id: newId(),
+      date: r.date,
+      amount_cents: r.abs_cents,
+      direction: r.direction,
+      merchant:
+        names.get(r.merchant_key ?? r.clean_description) ??
+        (x?.merchant || r.description || (r.direction === "in" ? "Money in" : "Money out")),
+      clean_description: r.clean_description,
+      raw_description: r.description,
+      category_id: input.transfers.has(r.fingerprint)
+        ? null
+        : x && x.category_id !== undefined
+          ? x.category_id
+          : r.category_id,
+      account_id: input.account.id,
+      source: "import",
+      receipt_id: null,
+      import_id: importId,
+      fingerprint: r.fingerprint,
+      is_transfer: input.transfers.has(r.fingerprint),
+      transfer_pair_id: input.transfers.has(r.fingerprint) ? (r.match?.entry_id ?? null) : null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: stamp,
+      updated_at: stamp,
+    };
+    if (x?.note) entry.note = x.note;
+    if (x?.tags?.length) entry.tags = x.tags;
+    return entry;
+  });
   const dates = fresh.map((r) => r.date).sort();
   const record: StatementImport = {
     id: importId,

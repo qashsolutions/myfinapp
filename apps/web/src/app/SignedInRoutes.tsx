@@ -67,6 +67,7 @@ import { MilestonesScreen } from "../features/streaks/MilestonesScreen.tsx";
 import { PathScreen } from "../features/streaks/PathScreen.tsx";
 import { SubscriptionsScreen } from "../features/subscriptions/SubscriptionsScreen.tsx";
 import { SubscriptionWordsScreen } from "../features/subscriptions/SubscriptionWordsScreen.tsx";
+import { SwitchFlow } from "../features/switch/SwitchFlow.tsx";
 import { WatchEditor } from "../features/watch/WatchEditor.tsx";
 import { WatchScreen } from "../features/watch/WatchScreen.tsx";
 import { BuildYourOwn } from "../features/whatif/BuildYourOwn.tsx";
@@ -171,6 +172,7 @@ export function SignedInRoutes() {
           <Route path="path" element={<PathScreen />} />
           <Route path="milestones" element={<MilestonesScreen />} />
           <Route path="import" element={<ImportFlow />} />
+          <Route path="import/switch" element={<SwitchFlow />} />
           <Route path="entries/:id" element={<AddEntrySheet />} />
           <Route path="entries/:id/items" element={<ItemsScreen />} />
           <Route path="entries/:id/split-rule" element={<SplitRuleScreen />} />

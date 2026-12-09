@@ -1,0 +1,69 @@
+/* Switch to Qash (December 8, 2026): the app chips, the steps to get a file, and the step cards. */
+
+.switch-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.switch-apps legend {
+  margin-bottom: 8px;
+}
+.switch-steps {
+  margin: 0;
+  padding-left: 22px;
+  font-size: var(--fs-small);
+  color: var(--c-ink);
+  line-height: 1.5;
+}
+.switch-fields .map-row select {
+  min-width: 0;
+  width: 100%;
+}
+.switch-fields .map-row label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.switch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.switch-card .auth__input {
+  width: 100%;
+  min-width: 0;
+}
+.switch-card__title {
+  margin: 0;
+  font: 700 var(--fs-body) var(--font-display);
+  color: var(--c-ink);
+}
+.switch-card__sub {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+/* Names come from another app's file: any length, any script, never wider than the screen. */
+.switch-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  unicode-bidi: plaintext;
+}
+.switch-report {
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--fs-small);
+  color: var(--c-ink);
+  line-height: 1.6;
+}
+.switch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.switch-mismatch p {
+  margin: 0;
+}
