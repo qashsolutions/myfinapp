@@ -117,6 +117,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/add", "Add entry"],
   ["/money?view=transactions", "Money in & out"],
   ["/import", "Import a statement"],
+  ["/import/switch", "Switch to Qash"],
   ["/me", "Me"],
   ["/me/security", "Sign-in & security"],
   ["/link", "Link a device"],

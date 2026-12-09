@@ -9,6 +9,7 @@ import { PdfError } from "../../importers/pdf/index.ts";
 import type { DocumentTotal } from "../../importers/totals.ts";
 import { useEntitlements } from "../billing/entitlements.ts";
 import { ENTRIES_PATH } from "../entries/paths.ts";
+import { SWITCH_PATH } from "../switch/sources.ts";
 import { AccountPicker, type AccountSuggestion } from "./AccountPicker.tsx";
 import { AddedBefore } from "./AddedBefore.tsx";
 import { AlreadyAdded } from "./AlreadyAdded.tsx";
@@ -293,6 +294,12 @@ export function UploadStatement({
       <p className="auth__fineprint">
         PDFs: text statements work, scans don't. If yours won't read, use CSV or OFX.
       </p>
+      {!chosen && !found ? (
+        <p className="auth__fineprint">
+          <Link to={SWITCH_PATH}>Coming from another app?</Link> Bring your YNAB, Monarch or Mint
+          history.
+        </p>
+      ) : null}
       {!chosen && !found && history ? <AddedBefore rows={history} /> : null}
     </>
   );
