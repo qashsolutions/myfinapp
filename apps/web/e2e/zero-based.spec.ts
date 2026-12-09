@@ -29,14 +29,18 @@ test("@phone zero-based: every dollar gets a job, money moves between lines, Hom
   const left = page.getByRole("region", { name: "Left to assign" });
   await expect(left).toContainText("$2,000.00");
   const planned = page.getByRole("region", { name: "Planned by category" });
-  await expect(planned).toContainText("$42.17 spent · nothing planned yet");
+  const row = (name: string) => planned.locator("tr", { hasText: name }).first();
+  // The table (December 8, 2026): spent with nothing planned reads as a dash in Left.
+  await expect(row("Groceries")).toContainText("$42.17");
+  await expect(row("Groceries")).toContainText("Nothing planned");
+  await page.screenshot({ path: test.info().outputPath("table-start.png"), fullPage: true });
 
   // Plan Groceries too low, then cover it from Transport.
   await planned.getByRole("textbox", { name: "Groceries planned" }).fill("30");
   await planned.getByRole("textbox", { name: "Groceries planned" }).press("Enter");
   await planned.getByRole("textbox", { name: "Transport planned" }).fill("100");
   await planned.getByRole("textbox", { name: "Transport planned" }).press("Enter");
-  await expect(planned).toContainText("$42.17 of $30.00 · $12.17 over");
+  await expect(row("Groceries")).toContainText("−$12.17");
   await planned.getByRole("button", { name: "Cover it" }).click();
   const move = page.getByRole("dialog", { name: "Move money" });
   await move
@@ -44,7 +48,15 @@ test("@phone zero-based: every dollar gets a job, money moves between lines, Hom
     .getByText(/^Transport/)
     .click();
   await move.getByRole("button", { name: "Move" }).click();
-  await expect(planned).toContainText("$42.17 of $42.17 · $0.00 left");
+  await expect(row("Groceries")).toContainText("$0.00");
+  await expect(row("Groceries")).not.toContainText("−$12.17");
+
+  // Sort by Spent (a view only), then back to the person's order.
+  await planned.getByRole("button", { name: "Spent" }).click();
+  await expect(page.getByText("Sorted by Spent, high to low.")).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("table-sorted.png"), fullPage: true });
+  await page.getByRole("button", { name: "Use my order" }).click();
+  await expect(page.getByText(/^Sorted by/)).toHaveCount(0);
   await expect(left).toContainText("$1,870.00");
 
   // Home says what still needs a job.
