@@ -123,6 +123,13 @@ export const ENTRIES: SettingEntry[] = [
     words: "backup sync restore recovery key encrypted devices",
   },
   {
+    label: "Connections",
+    group: "data",
+    path: "/me/connections",
+    words:
+      "connections connected plugins integrations sources extension extensions linked bank banks cards imports statements orders apps data in",
+  },
+  {
     label: "Accounts & imports",
     group: "data",
     path: "/me/accounts",

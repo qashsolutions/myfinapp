@@ -73,7 +73,11 @@ describe("Budget rollover", () => {
     // Turned on from September, so September's 40.00 joins October: 100.00 of 340.00.
     const lines = await screen.findByRole("region", { name: "Planned by category" });
     await waitFor(() => expect(lines).toHaveTextContent("Plan $300.00 + $40.00 carried"));
-    expect(lines).toHaveTextContent("$100.00 of $340.00 · $240.00 left");
+    // Spent $100.00, and $240.00 left of 300 + 40 (a table since December 8, 2026).
+    const dining = within(lines)
+      .getByRole("button", { name: "Move money to or from Dining" })
+      .closest("tr") as HTMLElement;
+    expect(dining).toHaveTextContent("$100.00$240.00");
     expect(
       within(lines).getByRole("switch", { name: /Carry what's left of Dining/ }),
     ).toBeChecked();

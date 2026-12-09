@@ -133,6 +133,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/me/notifications", "Alerts"],
   ["/me/account", "Account & plan"],
   ["/me/data", "Money & data"],
+  ["/me/connections", "Connections"],
   ["/me/groups", "Groups & household"],
   ["/me/look", "Look & feel"],
   ["/me/help", "Help & legal"],
@@ -535,6 +536,31 @@ describe("accessibility of the Adjust sheets (axe-core)", () => {
     renderApp("/budget");
     await screen.findByRole("region", { name: "This month's budget" });
     await checkBody("Budget");
+  });
+
+  it("Budget as a table: sorted, filtered and its Columns sheet", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.add({
+      ...entry("b1", "2026-10-05", 18500, "Bistro", "out"),
+      category_id: "cat-groceries",
+    });
+    await createBudget(db, "2026-10", "zero_based", 400000, [
+      { category_id: "cat-groceries", planned_cents: 20000 },
+      { category_id: "cat-dining", planned_cents: 5000 },
+    ]);
+    installFakeApi({ session: readySession() });
+    renderApp("/budget");
+    const card = await screen.findByRole("region", { name: "Planned by category" });
+    const table = await within(card).findByRole("table");
+    await checkBody("Budget table");
+    await user.click(within(table).getByRole("button", { name: "Spent" }));
+    await user.click(within(card).getByRole("radio", { name: "Money left" }));
+    await checkBody("Budget table, sorted and filtered");
+    await user.click(within(card).getByRole("button", { name: "⚙ Columns" }));
+    await screen.findByRole("dialog", { name: "Columns" });
+    await checkBody("Budget table, Columns");
   });
 
   it("Search, empty, with results and with nothing found", async () => {
