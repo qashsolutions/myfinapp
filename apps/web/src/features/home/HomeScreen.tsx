@@ -427,11 +427,17 @@ export function HomeScreen() {
         <div className="pane pane--main">
           <TrialCard />
           <RestoreOffer />
-          {homeCards.slice(0, 3)}
-          {/* The backup tip waits under the money and the next move, never above them
-              (November 29 and December 2, 2026). */}
-          <StorageCard />
-          {homeCards.slice(3)}
+          {/* One keyed list: the backup tip waits under the money and the next move, never above
+              them (November 29 and December 2, 2026), as an item of the same list, so a card that
+              comes into view above never moves another between lists and rebuilds it (December 9,
+              2026: Covered until blinked and forgot Days when Money flow appeared). */}
+          {[
+            ...homeCards.slice(0, 3),
+            <Fragment key="storage-tip">
+              <StorageCard />
+            </Fragment>,
+            ...homeCards.slice(3),
+          ]}
           <Button
             variant="ghost"
             size="sm"
