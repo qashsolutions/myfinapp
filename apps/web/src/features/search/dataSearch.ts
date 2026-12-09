@@ -42,15 +42,21 @@ export interface DataResults {
 /** Results shown per section; the rest are counted, and entries have See all. */
 export const PER_SECTION = 4;
 
-export const normWords = (s: string): string[] =>
+/** Lower case with accents folded, so "crème", "Crème" and "creme" are one word (QA, Dec 8). */
+const fold = (s: string) =>
   s
-    .toLowerCase()
-    .replace(/[^a-z0-9#&'.-]+/g, " ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+export const normWords = (s: string): string[] =>
+  fold(s)
+    .replace(/[^\p{L}\p{N}#&'.-]+/gu, " ")
     .trim()
     .split(" ")
     .filter((w) => w.length > 0);
 
-const plain = (s: string) => s.toLowerCase();
+const plain = fold;
 
 function hasAll(text: string, words: string[]): boolean {
   const t = plain(text);
@@ -94,7 +100,10 @@ export async function matchSpec(query: string): Promise<MatchSpec | null> {
   const words = normWords(query);
   const cents = await typedAmount(query);
   if (cents === null && (words.length === 0 || words.join("").length < 2)) return null;
-  return { words: cents === null ? words : [], cents };
+  // A bare number ("711", "1099") is also looked for as a word in names and notes; "$84.20" is
+  // an amount only (QA, December 8, 2026).
+  const bare = /^[0-9]+$/.test(query.trim());
+  return { words: cents === null || bare ? words : [], cents };
 }
 
 export async function searchData(

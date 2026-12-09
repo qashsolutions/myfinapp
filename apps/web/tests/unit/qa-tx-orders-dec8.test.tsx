@@ -166,7 +166,7 @@ describe("QA Dec 8: matchSpec and entryMatches over hostile input", () => {
     expect(await matchSpec("🍕")).toBeNull();
   });
 
-  it.fails("DEFECT: an accented search word never matches unrelated rows", async () => {
+  it("FIXED: an accented search word never matches unrelated rows", async () => {
     // normWords keeps only a-z, so "crème" becomes the two words "cr" and "me", and the
     // search lists "Cream Merchant" as a match.
     const cream = entry("2026-10-05", "Cream Merchant", 500);
@@ -174,7 +174,7 @@ describe("QA Dec 8: matchSpec and entryMatches over hostile input", () => {
     expect(spec && entryMatches(cream, spec)).toBe(false);
   });
 
-  it.fails("DEFECT: a number typed also finds it in a name or note (the doc says 'also')", async () => {
+  it("FIXED: a number typed also finds it in a name or note (the doc says 'also')", async () => {
     // dataSearch.ts: "A typed amount ... also finds entries of exactly that amount."
     // matchSpec drops the words when the query reads as an amount, so "1099" never finds
     // a note "1099 form" and "711" never finds "711 Market".
@@ -468,11 +468,11 @@ describe("QA Dec 8: readIncoming with hostile payloads", () => {
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 
-  it.fails("DEFECT: an impossible date (Feb 30) is refused", () => {
+  it("FIXED: an impossible date (Feb 30) is refused", () => {
     expect(readIncoming([incoming({ ordered_on: "2026-02-30" })])).toEqual([]);
   });
 
-  it.fails("DEFECT: month 13 and day 00 are refused", () => {
+  it("FIXED: month 13 and day 00 are refused", () => {
     expect(readIncoming([incoming({ ordered_on: "2026-13-01" })])).toEqual([]);
     expect(readIncoming([incoming({ ordered_on: "2026-12-00" })])).toEqual([]);
   });
@@ -556,7 +556,7 @@ describe("QA Dec 8: saveOrders and matchOrders", () => {
     await expect(addDays("2026-02-30", 14)).rejects.toBeTruthy();
   });
 
-  it.fails("DEFECT: one bad date in the message never stops the other orders matching", async () => {
+  it("FIXED: one bad date in the message never stops the other orders matching", async () => {
     const good = amz("2026-12-02", 1500);
     await db.entries.add(good);
     // readIncoming lets Feb 30 through; it sorts first and its addDays throws
@@ -571,7 +571,7 @@ describe("QA Dec 8: saveOrders and matchOrders", () => {
     expect((await db.retail_orders.get("amazon:000000bb"))?.entry_id).toBe(good.id);
   });
 
-  it.fails("DEFECT: an order dated 0000-01-01 never stops the other orders matching", async () => {
+  it("FIXED: an order dated 0000-01-01 never stops the other orders matching", async () => {
     const good = amz("2026-12-02", 1500);
     await db.entries.add(good);
     await saveOrders(
@@ -586,7 +586,7 @@ describe("QA Dec 8: saveOrders and matchOrders", () => {
     expect((await db.retail_orders.get("amazon:000000bb"))?.entry_id).toBe(good.id);
   });
 
-  it.fails("DEFECT: matchOrders never rejects on a stored order the engine can't date", async () => {
+  it("FIXED: matchOrders never rejects on a stored order the engine can't date", async () => {
     // ExtensionBridge awaits matchOrders before posting qash:orders-saved, and its
     // .catch(ignoreClosed) rethrows anything else: one such order means no acknowledgement
     // (the extension resends forever) and an unhandled rejection on every message.
@@ -701,13 +701,13 @@ describe("QA Dec 8: Store orders summary bars", () => {
     ]);
     renderApp("/me/orders");
     const card = await screen.findByRole("group", { name: "Amazon this month" });
-    expect(values(card).slice(3)).toEqual(["$0", "$1,000,000", ""]);
+    expect(values(card).slice(3)).toEqual(["<$1", "$1,000,000", ""]);
     for (const el of card.querySelectorAll<HTMLElement>("[style]"))
       expect(el.getAttribute("style")).not.toMatch(/NaN|Infinity/);
     scanDom();
   });
 
-  it.fails("DEFECT: a month with $0.49 of orders never reads $0 above its bar", async () => {
+  it("FIXED: a month with $0.49 of orders never reads $0 above its bar", async () => {
     await db.retail_orders.bulkAdd([
       order({ id: "amazon:00000001", ordered_on: "2026-11-03", total_cents: 49 }),
       order({ id: "amazon:00000002", ordered_on: "2026-12-03", total_cents: 5000 }),
@@ -761,7 +761,7 @@ describe("QA Dec 8: Store orders summary bars", () => {
     for (const v of shown) expect(v).not.toMatch(/[0-9]/);
   });
 
-  it.fails("DEFECT: one stored order with an impossible date never hides the summary", async () => {
+  it("FIXED: one stored order with an impossible date never hides the summary", async () => {
     // readIncoming lets 2026-02-30 in; orders.months then refuses the whole list
     await db.retail_orders.bulkAdd([
       order({ id: "amazon:00000001", ordered_on: "2026-02-30", total_cents: 100 }),

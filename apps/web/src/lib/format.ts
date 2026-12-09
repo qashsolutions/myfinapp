@@ -59,7 +59,10 @@ const dollars = new Intl.NumberFormat("en-US", {
 
 /** 12950 → "$130" (a chart's label above a bar, where cents are noise). */
 export function formatDollars(cents: number): string {
-  return amountsHidden() ? HIDDEN : dollars.format(cents / 100);
+  if (amountsHidden()) return HIDDEN;
+  // Under a dollar but not nothing: "<$1", never "$0" over a bar that has orders (QA, Dec 8).
+  if (cents !== 0 && Math.abs(cents) < 100) return cents < 0 ? "−<$1" : "<$1";
+  return dollars.format(cents / 100);
 }
 
 /** "$120" when the cents add nothing, else "$120.50" (short lines that compare two amounts). */
