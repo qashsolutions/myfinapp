@@ -1,0 +1,32 @@
+/* Connections (/me/connections, December 8, 2026): every way data gets in. */
+.conn-intro {
+  margin: 0 4px 4px;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.conn-section {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.conn-name {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* What it reads and sends: one short line each under the row's name. */
+.conn-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.conn-line {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.conn-error {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
