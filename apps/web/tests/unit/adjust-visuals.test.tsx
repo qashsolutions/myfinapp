@@ -103,10 +103,9 @@ describe("visual and adjustable debt, credit and budget (October 29, 2026)", () 
       .parentElement as HTMLElement;
     expect(line).toHaveTextContent(/^Close/);
     // Off: its tick reads "Close at", not "Tell me at".
-    expect(within(line).getByRole("progressbar")).toHaveAttribute(
-      "aria-valuetext",
-      "$185.00 of $200.00 · Close at 90% · Plan",
-    );
+    expect(
+      within(planned).getByRole("progressbar", { name: "Dining spent of planned" }),
+    ).toHaveAttribute("aria-valuetext", "$185.00 of $200.00 · Close at 90% · Plan");
   });
 
   it("the alert schedule leaves out a line the person turned off", async () => {

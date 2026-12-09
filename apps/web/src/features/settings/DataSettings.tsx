@@ -19,6 +19,12 @@ export function DataSettings() {
       <ScreenHeader title="Money & data" actions={null} back="/me" />
       <List card aria-label="Accounts">
         <ListRow
+          label="Connections"
+          sublabel="Banks, extensions and imports"
+          href="/me/connections"
+          onClick={go("/me/connections")}
+        />
+        <ListRow
           label="Accounts & imports"
           sublabel="Balances and statements"
           href="/me/accounts"
