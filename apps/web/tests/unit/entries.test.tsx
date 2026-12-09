@@ -95,8 +95,9 @@ describe("manual entries live only on the device", () => {
     await user.type(screen.getByLabelText("Amount"), "2400");
     await user.click(within(chips).getByRole("radio", { name: "Paycheck" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("+$2,400.00")).toBeInTheDocument();
-    expect(screen.getByText("Money in")).toBeInTheDocument();
+    const amount = await screen.findByText("+$2,400.00");
+    // The entry's own row says Money in (the month summary's "Money in" may also be on screen).
+    expect(amount.closest("li")).toHaveTextContent("Money in");
   });
 
   it("rejects an amount the engine cannot parse", async () => {

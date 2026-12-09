@@ -124,4 +124,47 @@ describe("Covered until on Home (December 8, 2026)", () => {
     expect(within(card).getByRole("radio", { name: "Days" })).toBeChecked();
     expect(card.querySelectorAll(".covered__day")).toHaveLength(31);
   });
+
+  it("a card that appears above it never draws it anew (one list on Home, December 9, 2026)", async () => {
+    // Home drew its first three cards and the rest as two lists around the backup tip, so a
+    // card that came into view above moved Covered from one list to the other and React made it
+    // from scratch: it blinked and forgot Days. Money flow appears once the month has money.
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const db = await seed();
+    await db.settings.put({
+      key: "home.layout",
+      value: { order: ["worth", "flow", "covered", "kept"], hidden: [] },
+      updated_at: "2026-10-09T00:00:00Z",
+    });
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    const before = await findCard();
+    await user.click(within(before).getByRole("radio", { name: "Days" }));
+    await db.entries.bulkAdd(
+      (["in", "out"] as const).map((direction, n) => ({
+        id: `e${n}`,
+        date: "2026-10-05",
+        amount_cents: direction === "in" ? 300000 : 20000,
+        direction,
+        merchant: direction === "in" ? "ACME PAYROLL" : "CORNER CAFE",
+        clean_description: direction === "in" ? "ACME PAYROLL" : "CORNER CAFE",
+        raw_description: null,
+        category_id: direction === "in" ? "cat-paycheck" : "cat-dining",
+        account_id: "acct-cash",
+        source: "manual",
+        receipt_id: null,
+        import_id: null,
+        is_transfer: false,
+        transfer_pair_id: null,
+        split_parent_id: null,
+        is_recurring: false,
+        created_at: "2026-10-05T00:00:00Z",
+        updated_at: "2026-10-05T00:00:00Z",
+      })),
+    );
+    await screen.findByRole("region", { name: "Money flow" });
+    const after = await findCard();
+    expect(after).toBe(before);
+    expect(within(after).getByRole("radio", { name: "Days" })).toBeChecked();
+  });
 });

@@ -1256,6 +1256,12 @@ written against both.
     when a refund beats its category (a Refunds source), an engine limit (`too_large`) on Home
     says so instead of "Adding up" forever, and an order with an impossible date is refused at
     the door and passed over by every reader (`qa-home-dec8`, `qa-tx-orders-dec8`).
+142. **A card keeps its place in one list, so it is never made anew** (December 9, 2026; found by
+    CI failing on the Covered card twice: Home drew its first three cards and the rest as two
+    lists around the backup tip, so a card that came into view above moved another across the
+    boundary and React built it from scratch: it blinked and forgot its own choices, like Days).
+    A screen draws its cards as one keyed list; anything placed between them is an item of that
+    list. `home-covered.test.tsx` "a card that appears above it never draws it anew".
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".
