@@ -59,8 +59,9 @@ function useCovered(forecast: ForecastView, today: string): Covered | null {
         horizon,
         short: Boolean(first),
         date: first ?? last,
-        // The window's days, today's first; one cell each, the last day closes it.
-        window: dayList.split(",").slice(0, Math.max(1, horizon)),
+        // The window's days, today through its last day, one cell each: the picture's last day is
+        // the one the line names, and a short last day is drawn red (QA, December 8, 2026).
+        window: dayList.split(",").slice(0, Math.max(1, horizon + 1)),
       });
     })();
     return () => {

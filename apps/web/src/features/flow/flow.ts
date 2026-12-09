@@ -59,6 +59,11 @@ export function buildFlow(
   const savedCents = saving.reduce((s, r) => s + r.out_cents, 0);
   const leftCents = Math.max(0, totals.in_cents - totals.out_cents);
   const overCents = Math.max(0, totals.out_cents - totals.in_cents);
+  // A category whose refunds beat its spending this month (a return from last month) pays for
+  // the rest like money in, so both sides still add up (QA, December 8, 2026).
+  const refundCents = -totals.by_category
+    .filter((r) => r.out_cents < 0)
+    .reduce((s, r) => s + r.out_cents, 0);
   const uses: FlowNode[] = [
     ...shown.map((r, i) => ({
       key: `cat:${r.category_id ?? "none"}`,
@@ -80,6 +85,9 @@ export function buildFlow(
   ];
   const sources: FlowNode[] = [
     { key: "in", label: "Came in", cents: totals.in_cents, tone: "in" },
+    ...(refundCents > 0
+      ? [{ key: "refunds", label: "Refunds", cents: refundCents, tone: "in" as const }]
+      : []),
     ...(overCents > 0
       ? [{ key: "over", label: "More than came in", cents: overCents, tone: "danger" as const }]
       : []),
@@ -99,7 +107,7 @@ export function buildFlow(
     uncategorizedCents: spending.find((r) => r.category_id === null)?.out_cents ?? 0,
     sources,
     uses,
-    total: totals.in_cents + overCents,
+    total: totals.in_cents + refundCents + overCents,
     inCents: totals.in_cents,
     overCents,
     leftCents,

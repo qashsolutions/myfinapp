@@ -6,6 +6,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import { counted, countedBetween, type Entry, ignoreClosed } from "../../data/db.ts";
 import {
   addMonths,
+  EngineError,
   engine,
   type MonthTotals,
   monthBounds,
@@ -36,6 +37,8 @@ export interface MonthView {
    */
   previousThrough: string | null;
   rulesVersion: string | null;
+  /** The month's amounts are past what the engine can add (too_large): say so, never "adding up". */
+  tooLarge: boolean;
 }
 
 /**
@@ -52,6 +55,7 @@ export function useMonthTotals(asOf: string): MonthView {
   const [previous, setPrevious] = useState<MonthTotals | null>(null);
   const [delta, setDelta] = useState<number | null>(null);
   const [through, setThrough] = useState<string | null>(null);
+  const [tooLarge, setTooLarge] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -108,6 +112,7 @@ export function useMonthTotals(asOf: string): MonthView {
         ? await netChange(keptOf(current), keptOf(prior))
         : null;
       if (!alive) return;
+      setTooLarge(false);
       setTotals(current);
       setPrevious(prior);
       setThrough(through);
@@ -121,7 +126,15 @@ export function useMonthTotals(asOf: string): MonthView {
         payload: current,
         computed_at: new Date().toISOString(),
       });
-    })().catch(ignoreClosed);
+    })().catch((error: unknown) => {
+      // Past the engine's limit the month can't be added up: say so, never "adding up" forever
+      // (QA, December 8, 2026).
+      if (error instanceof EngineError && error.code === "too_large") {
+        if (alive) setTooLarge(true);
+        return;
+      }
+      ignoreClosed(error);
+    });
     return () => {
       alive = false;
     };
@@ -143,5 +156,6 @@ export function useMonthTotals(asOf: string): MonthView {
     previousPartial,
     previousThrough: through,
     rulesVersion: engine.rulesVersion,
+    tooLarge,
   };
 }

@@ -93,10 +93,17 @@ export function useBudget(asOf: string, carryForward: boolean): BudgetView {
     async () => (await db.budgets.where("month").equals(month).first()) ?? null,
     [db, month],
   );
-  const lines = useLiveQuery<BudgetLine[]>(
-    async () => (budget ? db.budget_lines.where("budget_id").equals(budget.id).toArray() : []),
+  // Tagged with the budget they belong to: when the budget row arrives, Dexie keeps the previous
+  // answer for a render, and a summary over those (no lines) flashed Over with Planned $0.00
+  // (QA, December 8, 2026). Lines count only once they are this budget's.
+  const linesFor = useLiveQuery<{ budgetId: string | null; rows: BudgetLine[] }>(
+    async () => ({
+      budgetId: budget?.id ?? null,
+      rows: budget ? await db.budget_lines.where("budget_id").equals(budget.id).toArray() : [],
+    }),
     [db, budget?.id],
   );
+  const lines = linesFor && linesFor.budgetId === (budget?.id ?? null) ? linesFor.rows : undefined;
   const entries = useLiveQuery(
     () => (bounds ? entriesBetween(db, bounds.start, bounds.end) : Promise.resolve(undefined)),
     [db, bounds],

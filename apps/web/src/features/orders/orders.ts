@@ -1,3 +1,4 @@
+import { parseDate } from "@stackd/rules/dates";
 import insightsConfig from "@stackd/rules/insights";
 import { bankText, type Entry, type RetailOrder, type StackdDb } from "../../data/db.ts";
 import { addDays, type OrdersConfig } from "../../engine/bridge.ts";
@@ -18,7 +19,15 @@ export const ORDERS_CONFIG = (insightsConfig as unknown as { orders: OrdersConfi
 /** How long after the order its charge may come: cards charge when an order ships. */
 export const MATCH_DAYS = ORDERS_CONFIG.match_days;
 
-const DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+/** A real calendar day ("2026-02-30" and "2026-13-01" are not; QA, December 8, 2026). */
+export function isRealDay(value: unknown): value is string {
+  try {
+    parseDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 const ID = /^amazon:[0-9a-f]{8}$/;
 
 export type IncomingOrder = Omit<
@@ -34,7 +43,7 @@ export function readIncoming(raw: unknown): IncomingOrder[] {
     if (!o || typeof o !== "object") continue;
     const r = o as Record<string, unknown>;
     if (typeof r.id !== "string" || !ID.test(r.id) || r.store !== "amazon") continue;
-    if (typeof r.ordered_on !== "string" || !DAY.test(r.ordered_on)) continue;
+    if (!isRealDay(r.ordered_on)) continue;
     if (!Number.isSafeInteger(r.total_cents) || (r.total_cents as number) <= 0) continue;
     if (!Array.isArray(r.items)) continue;
     const items = r.items.slice(0, MAX_ITEMS).flatMap((i: unknown) => {
@@ -110,7 +119,11 @@ export async function matchOrders(db: StackdDb): Promise<number> {
   );
   let n = 0;
   for (const o of open) {
-    const last = await addDays(o.ordered_on, MATCH_DAYS);
+    // An order the engine can't date (stored before dates were checked) is passed over, never
+    // stopping the others (QA, December 8, 2026).
+    if (!isRealDay(o.ordered_on)) continue;
+    const last = await addDays(o.ordered_on, MATCH_DAYS).catch(() => null);
+    if (last === null) continue;
     const fit = charges
       .filter(
         (e) =>

@@ -18,7 +18,7 @@ import {
 import { dayOf, todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 import { bankRows } from "../entries/splits.ts";
-import { isAmazonCharge, ORDERS_CONFIG } from "./orders.ts";
+import { isAmazonCharge, isRealDay, ORDERS_CONFIG } from "./orders.ts";
 
 /** What the person said about a charge no order explains: theirs, or not. */
 export const CHARGE_CHECKS_KEY = "orders.charge_checks";
@@ -99,9 +99,10 @@ export function useOrderInsights(): OrderInsights | undefined {
     let alive = true;
     void (async () => {
       const asOf = todayIso();
-      const orders = [...data.orders].sort(
-        (a, b) => compareText(a.ordered_on, b.ordered_on) || compareText(a.id, b.id),
-      );
+      // Only orders with a real day: one the engine can't date would empty every card.
+      const orders = data.orders
+        .filter((o) => isRealDay(o.ordered_on))
+        .sort((a, b) => compareText(a.ordered_on, b.ordered_on) || compareText(a.id, b.id));
       const rows = bankRows(data.entries).filter((e) => !e.is_transfer && isAmazonCharge(e));
       const byId = new Map(rows.map((e) => [e.id, e]));
       const out = rows.filter((e) => e.direction === "out");

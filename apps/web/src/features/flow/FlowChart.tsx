@@ -2,6 +2,7 @@ import { formatCents } from "../../lib/format.ts";
 import { useBoxWidth } from "../../lib/useBoxWidth.ts";
 import { type Flow, labelSpots, layoutFlow } from "./flow.ts";
 import { LevelsChart } from "./LevelsChart.tsx";
+import { shortLabel } from "./label.ts";
 import type { Levels } from "./levels.ts";
 
 const LABEL_LEFT = 76;
@@ -108,7 +109,7 @@ export function FlowChart({
                     <path className="flow__lead" d={`M${x1 + NODE + 1},${mid} L${lx - 3},${at}`} />
                   ) : null}
                   <text className="flow__label" x={lx} y={at - 2}>
-                    {node.label.length > 16 ? `${node.label.slice(0, 15)}…` : node.label}
+                    {shortLabel(node.label, 16)}
                   </text>
                   <text className="flow__amount" x={lx} y={at + 12}>
                     {formatCents(node.cents)}

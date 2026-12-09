@@ -49,10 +49,11 @@ export function useFlow(
       const out = new Map<string, number>();
       if (levels)
         for (const n of levels.columns.flat()) {
-          const bps = await ratioBps(n.cents, levels.total);
+          const bps = await ratioBps(n.cents, levels.total).catch(() => null);
           if (bps !== null) out.set(n.key, bps);
         }
-      const r = inCents > 0 ? await ratioBps(keptCents, inCents) : null;
+      // A share the engine can't work out (amounts past its limit) is left off, never thrown.
+      const r = inCents > 0 ? await ratioBps(keptCents, inCents).catch(() => null) : null;
       if (alive) {
         setShares(out);
         setRate(r);
@@ -71,9 +72,11 @@ export function useFlow(
       setBps(null);
       return;
     }
-    void ratioBps(topCents, inCents).then((v) => {
-      if (alive) setBps(v);
-    });
+    void ratioBps(topCents, inCents)
+      .catch(() => null)
+      .then((v) => {
+        if (alive) setBps(v);
+      });
     return () => {
       alive = false;
     };

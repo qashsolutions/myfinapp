@@ -22,10 +22,19 @@ export function usePastBalances(
 ): PastDay[] | null {
   const { db } = useDb();
   const accountId = account?.id ?? null;
-  const entries = useLiveQuery(
-    () => (accountId && enabled ? db.entries.where("account_id").equals(accountId).toArray() : []),
+  // Tagged with the account and switch they were read for: Dexie keeps the previous answer for a
+  // render, and a past drawn from it was flat at the anchor and ran twice (QA, December 8, 2026).
+  const read = useLiveQuery(
+    async () => ({
+      key: `${accountId}:${enabled}`,
+      rows:
+        accountId && enabled
+          ? await db.entries.where("account_id").equals(accountId).toArray()
+          : [],
+    }),
     [db, accountId, enabled],
   );
+  const entries = read && read.key === `${accountId}:${enabled}` ? read.rows : undefined;
   const [days, setDays] = useState<PastDay[] | null>(null);
   const anchorDate = anchor?.as_of ?? null;
   const anchorCents = anchor?.balance_cents ?? null;
@@ -45,7 +54,7 @@ export function usePastBalances(
         direction: e.direction,
       }));
       const out: PastDay[] = [];
-      for (let d = first; compareText(d, today) < 0; d = addDaysIso(d, 1)) {
+      for (let d = first; alive && compareText(d, today) < 0; d = addDaysIso(d, 1)) {
         const day = d;
         const result = await startBalance(
           { as_of: anchorDate, balance_cents: anchorCents },
