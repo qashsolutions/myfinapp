@@ -1,17 +1,17 @@
 import "../entries/entries.css";
 
-import { Button, Card, ProgressBar, Sheet, Toggle } from "@stackd/ui";
+import { Button, Card, Sheet } from "@stackd/ui";
 import { useId, useState } from "react";
-import { Word, wordTone } from "../../app/layout/Word.tsx";
+import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { BudgetLine, Category } from "../../data/db.ts";
 import type { BudgetSummary, MonthTotals } from "../../engine/bridge.ts";
 import { parseAmount } from "../../engine/bridge.ts";
 import { formatCents } from "../../lib/format.ts";
 import { showUndo } from "../entries/undoToast.ts";
-import { PaceBar } from "./PaceBar.tsx";
+import { BudgetTable } from "./BudgetTable.tsx";
 import { CLOSE_BPS, type PaceWord } from "./pace.ts";
-import { setRollover } from "./rollover.ts";
+import { useBudgetTable } from "./tableSettings.ts";
 import {
   assignRest,
   fillFromLastMonth,
@@ -33,7 +33,8 @@ const MOVE_PROBLEM: Record<MoveProblem, string> = {
  * Zero-based budgeting (chunk 1.4; made complete October 23, 2026): every dollar of take-home
  * gets a job. Left to assign with "Assign what's left" and, on a fresh plan, "Start from last
  * month"; each line with what's spent and left, a bar, and "Cover it" when it's over; "Move
- * money" between lines; lines with nothing planned or spent folded away.
+ * money" between lines; lines with nothing planned or spent folded away. Since December 8, 2026
+ * the lines are a table (`BudgetTable`): groups, the person's own order, sort, columns, filters.
  */
 export function ZeroBasedView({
   summary,
@@ -65,21 +66,24 @@ export function ZeroBasedView({
   const month = summary.start.slice(0, 7);
   const { db } = useDb();
   const ids = useId();
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [assigning, setAssigning] = useState(false);
   const [move, setMove] = useState<Move | null>(null);
   const [problem, setProblem] = useState("");
   const left = summary.left_to_assign_cents ?? 0;
   const spentFor = new Map(summary.categories.map((c) => [c.category_id, c.spent_cents]));
   const name = (line: BudgetLine) => categories.get(line.category_id)?.name ?? "Unknown";
-  const ordered = [...lines].sort(
+  const byCategorySort = [...lines].sort(
     (a, b) =>
       (categories.get(a.category_id)?.sort ?? 0) - (categories.get(b.category_id)?.sort ?? 0),
   );
-  const active = ordered.filter(
-    (l) => l.planned_cents > 0 || (spentFor.get(l.category_id) ?? 0) > 0,
-  );
-  const quiet = ordered.filter((l) => !active.includes(l));
+  // The person's own order (Budget as a table, December 8, 2026): their priority, used by the
+  // table and by the pickers below. Assign what's left fills the one line they pick.
+  const table = useBudgetTable(byCategorySort.map((l) => l.category_id));
+  const lineOf = new Map(lines.map((l) => [l.category_id, l]));
+  const ordered = table.settings.order.flatMap((id) => {
+    const line = lineOf.get(id);
+    return line ? [line] : [];
+  });
   const lastSpent = new Map(
     (lastMonth?.by_category ?? []).map((c) => [c.category_id, c.out_cents] as const),
   );
@@ -87,23 +91,6 @@ export function ZeroBasedView({
     lines.length > 0 &&
     lines.every((l) => l.planned_cents === 0) &&
     lines.some((l) => (lastSpent.get(l.category_id) ?? 0) > 0);
-
-  async function commit(line: BudgetLine) {
-    const text = drafts[line.id];
-    if (text === undefined) return;
-    try {
-      const cents = text.trim() === "" ? 0 : await parseAmount(text);
-      if (cents >= 0 && cents !== line.planned_cents)
-        await db.budget_lines.update(line.id, { planned_cents: cents });
-    } catch {
-      /* keep the previous planned amount */
-    }
-    setDrafts((d) => {
-      const next = { ...d };
-      delete next[line.id];
-      return next;
-    });
-  }
 
   async function doMove() {
     if (!move) return;
@@ -124,107 +111,7 @@ export function ZeroBasedView({
     });
   }
 
-  function lineRow(line: BudgetLine) {
-    const spent = spentFor.get(line.category_id) ?? 0;
-    const carry = carried?.get(line.category_id) ?? 0;
-    // A rolling line's plan this month is its plan plus what it carried in.
-    const available = line.planned_cents + carry;
-    const remaining = available - spent;
-    // Nothing planned isn't "over": it's a line still waiting for its job.
-    const unplanned = available === 0;
-    const over = !unplanned && spent > available;
-    const rolling = rollStarts[line.category_id] !== undefined;
-    const label = name(line);
-    const word = pace?.get(line.category_id) ?? null;
-    return (
-      <div className="zb-line" key={line.id}>
-        <div className="zb-line__main">
-          {word ? (
-            <span className={`zb-line__word zb-line__word--${wordTone(word)}`}>{word}</span>
-          ) : null}
-          <button
-            type="button"
-            className="zb-line__name"
-            aria-label={`Move money to or from ${label}`}
-            onClick={() => {
-              setProblem("");
-              setMove({ from: null, to: line.id, amount: "" });
-            }}
-          >
-            {label}
-          </button>
-          <div className={`zb-line__spent${over ? " zb-line__spent--over" : ""}`}>
-            {unplanned
-              ? `${formatCents(spent)} spent · nothing planned yet`
-              : `${formatCents(spent)} of ${formatCents(available)} · ${
-                  over ? `${formatCents(-remaining)} over` : `${formatCents(remaining)} left`
-                }`}
-          </div>
-          {carry > 0 ? (
-            <div className="zb-line__carry">
-              Plan {formatCents(line.planned_cents)} + {formatCents(carry)} carried
-            </div>
-          ) : null}
-          {available > 0 ? (
-            categories.get(line.category_id)?.bucket === "save" ? (
-              <ProgressBar
-                fraction={spent / available}
-                label={`${label} spent of planned`}
-                valueText={`${formatCents(spent)} of ${formatCents(available)}`}
-              />
-            ) : (
-              <PaceBar
-                spentCents={spent}
-                plannedCents={available}
-                levelBps={levelBps}
-                alerts={alerting(line.category_id)}
-                label={`${label} spent of planned`}
-                valueText={`${formatCents(spent)} of ${formatCents(available)}`}
-                tone={over ? "warning" : undefined}
-              />
-            )
-          ) : null}
-          {over ? (
-            <button
-              type="button"
-              className="auth__link zb-line__cover"
-              onClick={() => {
-                setProblem("");
-                setMove({ from: null, to: line.id, amount: (-remaining / 100).toFixed(2) });
-              }}
-            >
-              Cover it
-            </button>
-          ) : null}
-        </div>
-        <input
-          aria-label={`${label} planned`}
-          inputMode="decimal"
-          value={
-            drafts[line.id] ??
-            (line.planned_cents === 0 ? "" : (line.planned_cents / 100).toFixed(2))
-          }
-          placeholder="0.00"
-          onChange={(e) => setDrafts((d) => ({ ...d, [line.id]: e.target.value }))}
-          onBlur={() => commit(line)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-          }}
-        />
-        {line.planned_cents > 0 && categories.get(line.category_id)?.bucket !== "save" ? (
-          <Toggle
-            className="zb-line__roll"
-            checked={rolling}
-            label={`Carry what's left of ${label}`}
-            description="Leftover joins next month's plan."
-            onChange={(on) => void setRollover(db, line.category_id, on ? month : null)}
-          />
-        ) : null}
-      </div>
-    );
-  }
-
-  const fromChoices = lines.filter((l) => l.planned_cents > 0 && l.id !== move?.to);
+  const fromChoices = ordered.filter((l) => l.planned_cents > 0 && l.id !== move?.to);
   return (
     <>
       <Card tone="accent" as="section" aria-label="Left to assign">
@@ -275,16 +162,28 @@ export function ZeroBasedView({
           ) : null}
         </div>
       </Card>
-      <Card as="section" aria-label="Planned by category">
-        {active.length ? active.map(lineRow) : <p>Nothing planned yet. Type an amount below.</p>}
-        {quiet.length ? (
-          <details className="zb-quiet" open={active.length === 0}>
-            <summary>
-              {quiet.length} {quiet.length === 1 ? "category" : "categories"} with nothing planned
-            </summary>
-            {quiet.map(lineRow)}
-          </details>
-        ) : null}
+      <Card as="section" aria-label="Planned by category" className="btable-card">
+        <BudgetTable
+          lines={lines}
+          categories={categories}
+          spentFor={spentFor}
+          table={table}
+          lastMonth={lastMonth}
+          pace={pace}
+          levelBps={levelBps}
+          alerting={alerting}
+          carried={carried}
+          rollStarts={rollStarts}
+          month={month}
+          onMove={(line) => {
+            setProblem("");
+            setMove({ from: null, to: line.id, amount: "" });
+          }}
+          onCover={(line, cents) => {
+            setProblem("");
+            setMove({ from: null, to: line.id, amount: (cents / 100).toFixed(2) });
+          }}
+        />
       </Card>
 
       <Sheet open={assigning} onClose={() => setAssigning(false)} title="Assign what's left">

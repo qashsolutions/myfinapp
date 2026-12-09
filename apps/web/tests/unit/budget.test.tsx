@@ -231,7 +231,11 @@ describe("Budget", () => {
     await waitFor(() => expect(left).toHaveTextContent("$5,200.00"));
     const planned = screen.getByRole("region", { name: "Planned by category" });
     expect(within(planned).getAllByRole("textbox")).toHaveLength(17);
-    expect(planned).toHaveTextContent("$1,650.00 spent");
+    // A table since December 8, 2026: the Spent column says it.
+    const rentRow = within(planned)
+      .getByRole("button", { name: "Move money to or from Rent / mortgage" })
+      .closest("tr") as HTMLElement;
+    expect(rentRow).toHaveTextContent("$1,650.00");
     await user.type(
       within(planned).getByRole("textbox", { name: "Rent / mortgage planned" }),
       "1650{Enter}",
@@ -270,15 +274,26 @@ describe("Budget", () => {
     await renderSignedIn("/budget");
     const left = await screen.findByRole("region", { name: "Left to assign" });
     const planned = screen.getByRole("region", { name: "Planned by category" });
+    const diningRow = () =>
+      within(planned)
+        .getByRole("button", { name: "Move money to or from Dining" })
+        .closest("tr") as HTMLElement;
     // A fresh plan: nothing planned is not "over".
-    await waitFor(() => expect(planned).toHaveTextContent("$450.00 spent · nothing planned yet"));
+    await waitFor(() => expect(diningRow()).toHaveTextContent("$450.00"));
+    expect(diningRow()).toHaveTextContent("Nothing planned");
+    expect(planned).toHaveTextContent("Nothing planned yet.");
     expect(within(planned).queryByRole("button", { name: "Cover it" })).toBeNull();
 
     // Start from last month: Dining 300, Rent 1,200. The button shows once last month's totals
     // are read, so wait for it (it failed about one run in two when tapped straight away).
     await user.click(await within(left).findByRole("button", { name: "Start from last month" }));
     await waitFor(() => expect(left).toHaveTextContent("$500.00"));
-    expect(planned).toHaveTextContent("$450.00 of $300.00 · $150.00 over");
+    await waitFor(() =>
+      expect(within(planned).getByRole("textbox", { name: "Dining planned" })).toHaveValue(
+        "300.00",
+      ),
+    );
+    expect(diningRow()).toHaveTextContent("$450.00−$150.00");
 
     // Dining is over: Cover it moves the gap from another line.
     await user.click(within(planned).getByRole("button", { name: "Cover it" }));
@@ -290,7 +305,12 @@ describe("Budget", () => {
       }),
     );
     await user.click(within(move).getByRole("button", { name: "Move" }));
-    await waitFor(() => expect(planned).toHaveTextContent("$450.00 of $450.00 · $0.00 left"));
+    await waitFor(() =>
+      expect(within(planned).getByRole("textbox", { name: "Dining planned" })).toHaveValue(
+        "450.00",
+      ),
+    );
+    expect(diningRow()).toHaveTextContent("$450.00$0.00");
     expect(left).toHaveTextContent("$500.00"); // moving never changes what's left to assign
 
     // Assign what's left: the $500 goes to Savings.

@@ -89,7 +89,7 @@ test("@phone the month review shows last month over plan and opens What if with 
   const planned = page.getByRole("region", { name: "Planned by category" });
   await planned.getByRole("textbox", { name: "Dining planned" }).fill("20");
   await planned.getByRole("textbox", { name: "Dining planned" }).press("Enter");
-  await expect(planned).toContainText("$120.00 of $20.00 · $100.00 over");
+  await expect(planned.locator("tr", { hasText: "Dining" }).first()).toContainText("−$100.00");
 
   // Early the next month: Insights has the month just ended. Leave the app first, so its idle
   // timer never sees the jump as weeks without activity and locks the session.
