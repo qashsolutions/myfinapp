@@ -345,7 +345,7 @@ export function ConnectionsScreen() {
                 key={s.id}
                 label={s.label}
                 sublabel={<Lines lines={[s.line(local.facts, day), s.reads, s.sends]} />}
-                value={<StatusChip word={s.used(local.facts) ? "Active" : "Off"} />}
+                value={s.used(local.facts) ? <StatusChip word="Active" /> : null}
                 href={s.path}
                 onClick={go(s.path)}
               />
