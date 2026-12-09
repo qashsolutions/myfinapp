@@ -80,9 +80,9 @@ export function GoalsList() {
     ) : (
       <>
         {usage}
-        <RainyDayCard />
         {/* Your goals (December 9, 2026): every goal in progress or paused, in the person's
-            order, with Ahead / On track / Behind; drag or Move up / down to reorder. */}
+            order, with Ahead / On track / Behind; drag or Move up / down to reorder. First, so
+            the person's own goals lead the tab. */}
         {going.length + paused.length > 0 ? (
           <GoalScoreboard
             goals={mine.filter((g) => g.status !== "reached")}
@@ -90,6 +90,7 @@ export function GoalsList() {
             today={asOf}
           />
         ) : null}
+        <RainyDayCard />
         {going.length === 0 && !caps.full ? (
           <p className="sk-card__eyebrow">Nothing in progress. Tap + New to start a jar.</p>
         ) : null}

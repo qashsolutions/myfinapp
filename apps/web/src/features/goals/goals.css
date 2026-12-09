@@ -248,7 +248,9 @@
   flex: 1 1 auto;
   min-width: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  /* Name and its word on one line, the pace line and bar under them (Dec 9 phone check: a
+     word column squeezed the name). */
+  grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 10px;
   row-gap: 2px;
   color: inherit;
@@ -257,15 +259,19 @@
   align-items: center;
 }
 .gscore__word {
-  grid-row: span 2;
-  font: 800 var(--fs-body) var(--font-display);
-  min-width: 72px;
+  grid-column: 2;
+  grid-row: 1;
+  font: 800 var(--fs-small) var(--font-display);
+  text-align: right;
 }
 .gscore__name {
+  grid-column: 1;
+  grid-row: 1;
   font-weight: 700;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .gscore__line {
+  grid-column: 1 / -1;
   font-size: var(--fs-small);
   color: var(--c-sub);
   font-variant-numeric: var(--numeric-data);
