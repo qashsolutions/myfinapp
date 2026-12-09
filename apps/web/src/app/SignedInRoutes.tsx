@@ -15,6 +15,7 @@ import { FeeCheckScreen } from "../features/fees/FeeCheckScreen.tsx";
 import { FirstLook } from "../features/firstlook/FirstLook.tsx";
 import { FixedFlexibleScreen } from "../features/fixed/FixedFlexibleScreen.tsx";
 import { ForecastScreen } from "../features/forecast/ForecastScreen.tsx";
+import { CheckinScreen } from "../features/goals/CheckinScreen.tsx";
 import { GoalBuilder } from "../features/goals/GoalBuilder.tsx";
 import { GoalDetail } from "../features/goals/GoalDetail.tsx";
 import { GoalsList } from "../features/goals/GoalsList.tsx";
@@ -100,6 +101,7 @@ export function SignedInRoutes() {
           <Route path="budget" element={<BudgetScreen />} />
           <Route path="goals" element={<GoalsList />} />
           <Route path="goals/new" element={<GoalBuilder />} />
+          <Route path="goals/check-in" element={<CheckinScreen />} />
           <Route path="goals/:id" element={<GoalDetail />} />
           <Route path="groups/new" element={<CreateGroup />} />
           <Route path="groups/join" element={<JoinGroup />} />

@@ -6,10 +6,11 @@ import { useId, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import type { Goal } from "../../data/db.ts";
-import { todayIso } from "../../lib/format.ts";
+import { formatDay, todayIso } from "../../lib/format.ts";
 import { DESKTOP_QUERY, useMediaQuery } from "../../lib/useMediaQuery.ts";
 import { ChallengesTab } from "../groups/ChallengesTab.tsx";
 import { StreaksTab } from "../streaks/StreaksTab.tsx";
+import { CHECKIN_PATH, useCheckin } from "./checkin.ts";
 import { GoalRow } from "./GoalCard.tsx";
 import { GoalScoreboard } from "./GoalScoreboard.tsx";
 import { RainyDayCard } from "./RainyDay.tsx";
@@ -39,6 +40,9 @@ export function GoalsList() {
   const going = mine.filter((g) => g.status !== "reached" && !g.paused_at);
   const paused = mine.filter((g) => g.status !== "reached" && g.paused_at);
   const reached = mine.filter((g) => g.status === "reached");
+  // Goal check-in (December 9, 2026): a small link while it's due; a quiet one otherwise.
+  const checkin = useCheckin(asOf);
+  const checkinDue = Boolean(checkin?.period?.in_window && !checkin.done && checkin.goalCount > 0);
   const usage =
     caps.max === null ? null : (
       <p className="jar-usage" role="status">
@@ -80,6 +84,14 @@ export function GoalsList() {
     ) : (
       <>
         {usage}
+        {checkinDue && checkin?.period ? (
+          <p className="gcheck__due">
+            <Link to={CHECKIN_PATH} className="auth__link">
+              Check in
+            </Link>{" "}
+            · due by {formatDay(checkin.period.due_until)}
+          </p>
+        ) : null}
         {/* Your goals (December 9, 2026): every goal in progress or paused, in the person's
             order, with Ahead / On track / Behind; drag or Move up / down to reorder. First, so
             the person's own goals lead the tab. */}
@@ -94,6 +106,13 @@ export function GoalsList() {
         {going.length === 0 && !caps.full ? (
           <p className="sk-card__eyebrow">Nothing in progress. Tap + New to start a jar.</p>
         ) : null}
+        {checkinDue ? null : (
+          <p className="auth__fineprint">
+            <Link to={CHECKIN_PATH} className="auth__link">
+              Goal check-in
+            </Link>
+          </p>
+        )}
         {folded(
           "Reached",
           reached,

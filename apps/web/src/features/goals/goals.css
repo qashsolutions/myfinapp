@@ -328,3 +328,36 @@
   flex: none;
   white-space: nowrap;
 }
+
+/* Goal check-in (December 9, 2026): one card per goal, its actions in a grid of equal widths. */
+.gcheck__name {
+  color: inherit;
+  text-decoration: none;
+}
+.gcheck__name:hover {
+  text-decoration: underline;
+}
+.gcheck__change {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-variant-numeric: var(--numeric-data);
+}
+.gcheck__looked {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.gcheck__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.gcheck__actions > * {
+  min-width: 0;
+}
+.gcheck__due,
+.gcheck__order {
+  margin: 4px 0 8px;
+  font-size: var(--fs-small);
+}
