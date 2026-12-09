@@ -4,6 +4,7 @@ import { PlanScreen } from "../features/billing/PlanScreen.tsx";
 import { BillsScreen } from "../features/bills/BillsScreen.tsx";
 import { BudgetScreen } from "../features/budget/BudgetScreen.tsx";
 import { CategoriesScreen } from "../features/categories/CategoriesScreen.tsx";
+import { ConnectionsScreen } from "../features/connections/ConnectionsScreen.tsx";
 import { CreditHabitsScreen } from "../features/credit/CreditHabits.tsx";
 import { EmergencyScreen } from "../features/emergency/EmergencyScreen.tsx";
 import { AddEntrySheet } from "../features/entries/AddEntrySheet.tsx";
@@ -141,6 +142,7 @@ export function SignedInRoutes() {
             <Route index element={<SettingsScreen />} />
             <Route path="account" element={<AccountSettings />} />
             <Route path="data" element={<DataSettings />} />
+            <Route path="connections" element={<ConnectionsScreen />} />
             <Route path="groups" element={<GroupsSettings />} />
             <Route path="look" element={<LookSettings />} />
             <Route path="help" element={<HelpSettings />} />
