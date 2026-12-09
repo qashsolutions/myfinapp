@@ -11,6 +11,7 @@ import { useDb } from "../../data/DbProvider.tsx";
 import { type Goal, type GoalStatus, ignoreClosed } from "../../data/db.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { parseWholeNumber } from "../../lib/ownValues.ts";
+import { AccountsCheckCard } from "../accountscheck/AccountsCheckScreen.tsx";
 import { showUndo } from "../entries/undoToast.ts";
 import { ChipsOrOwn } from "./CustomValueSheet.tsx";
 import {
@@ -397,11 +398,11 @@ function RestOf({ schedule }: { schedule: CheckinSchedule }) {
 }
 
 /**
- * The next step's "Anything missing?" accounts check goes here (owner, December 9, 2026). It
- * draws nothing yet.
+ * "Anything missing?" (owner, December 9, 2026): the kinds of account not yet answered, or a
+ * "Not now" from an earlier check-in period. Hidden when there are none.
  */
 export function CheckinExtras(_: { period: CheckinPeriod | null }) {
-  return null;
+  return <AccountsCheckCard />;
 }
 
 function everyValue(s: CheckinSchedule): string {

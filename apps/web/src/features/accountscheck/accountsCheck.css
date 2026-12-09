@@ -1,0 +1,47 @@
+/* Anything missing? (December 9, 2026): one row per kind, its status, its answers. */
+.acheck__list {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.acheck__row {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-line);
+  min-width: 0;
+}
+.acheck__row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.acheck__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.acheck__status {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.acheck__status--added {
+  color: var(--c-success);
+}
+.acheck__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+.acheck__actions > * {
+  min-width: 0;
+}
+.acheck__ways {
+  display: grid;
+  gap: 8px;
+}
+.acheck__card .auth__link {
+  display: inline-block;
+  margin-top: 12px;
+}
