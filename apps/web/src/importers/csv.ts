@@ -157,7 +157,12 @@ function firstNumericColumn(table: CsvTable, taken: Set<number>): number | null 
 export function parseDateCell(cell: string, format: DateFormat): string | null {
   const trimmed = cell.trim();
   const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  if (iso) {
+    // A real calendar day only: "2026-13-01" and "2026-02-30" are not dates (December 8, 2026).
+    const [y, m, d] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+    if (m < 1 || m > 12 || d < 1 || y < 1 || d > daysInMonthOf(y, m)) return null;
+    return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  }
   const parts = trimmed.split(/[/\-.]/).map((p) => p.trim());
   if (parts.length !== 3 || parts.some((p) => !/^\d+$/.test(p))) return null;
   let y: number;

@@ -1,0 +1,13 @@
+﻿Date,Merchant,Category,Account,Original Statement,Notes,Amount,Tags,Owner
+2026-10-01,Acme Payroll,Paychecks,Joint Checking,ACME PAYROLL DIRECT DEP 000123456789,,2400.00,,Shared
+2026-10-02,Maple Grocer,Groceries,Cashback Card,MAPLE GROCER #42,"family, weekly",-76.43,"Home,Food",Alex
+2026-10-03,Corner Coffee,Coffee Shops,Cashback Card,CORNER COFFEE 12,,-5.25,,Alex
+2026-10-04,Credit Card Payment,Credit Card Payment,Joint Checking,CASHBACK CARD PAYMENT,,-300.00,,Shared
+2026-10-04,Credit Card Payment,Credit Card Payment,Cashback Card,PAYMENT THANK YOU,,300.00,,Shared
+2026-10-06,Streamly,Streaming,Cashback Card,STREAMLY.COM,,-15.99,Subscriptions,Alex
+2026-10-08,Maple Grocer,Groceries,Cashback Card,MAPLE GROCER #42,returned milk,4.10,Food,Alex
+2026-10-10,City Water,Water,Joint Checking,CITY WATER UTIL,,-45.00,,Shared
+2026-10-12,Bright Gym,Fitness,Joint Checking,BRIGHT GYM MEMBERSHIP,,-29.00,Health,Shared
+2026-10-15,Acme Payroll,Paychecks,Joint Checking,ACME PAYROLL DIRECT DEP 000123456789,,2400.00,,Shared
+2026-10-18,Pine Hardware,Home Improvement,Cashback Card,PINE HARDWARE,"=SUM(A1:A9)",-62.80,,Alex
+2026-10-20,Transfer,Transfer,Joint Checking,ONLINE TRANSFER TO SAV,,-500.00,,Shared

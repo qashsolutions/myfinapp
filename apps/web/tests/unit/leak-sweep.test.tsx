@@ -27,7 +27,9 @@ import {
 } from "../../src/features/linking/linking.ts";
 import { syncConnection } from "../../src/features/linking/sync.ts";
 import { addBill, createSplitGroup } from "../../src/features/splits/useSplits.ts";
-import { applyMapping, guessMapping } from "../../src/importers/csv.ts";
+import { runSwitch } from "../../src/features/switch/switchImport.ts";
+import { guessSwitchMapping, readRows } from "../../src/features/switch/switchRead.ts";
+import { applyMapping, guessMapping, parseCsv } from "../../src/importers/csv.ts";
 import { type FakeApi, fakeMember, installFakeApi, mayasGroup, readySession } from "../fakeApi.ts";
 import { readableIn } from "../leaks.ts";
 import { renderApp } from "../render.tsx";
@@ -52,6 +54,12 @@ const SENTINELS = [
   "Yacht 7Z", // a hand-added net worth item
   "Puzzles 7Z", // an own subscription kind (October 29, 2026)
   "ZEBRAWORD7Z", // an own subscription word
+  "Okapi Deli 7Z", // Switch to Qash (December 8, 2026): a row from another app's export
+  "OKAPI BANKTEXT 7Z",
+  "Okapi note 7Z",
+  "Okapi tag 7Z",
+  "Okapi Wallet 7Z", // the export's account name
+  "Okapi Kind 7Z", // the export's own category, made here
 ];
 
 function entry(id: string, merchant: string, cents: number): Entry {
@@ -283,6 +291,28 @@ describe("nothing about money leaves the device unencrypted", () => {
       file: new File([csv], "statement.csv", { type: "text/csv" }),
       keepFile: true,
     });
+
+    // 2b. Switch to Qash (December 8, 2026): another app's export, read and kept on the device
+    {
+      const text = [
+        "Date,Merchant,Category,Account,Original Statement,Notes,Amount,Tags",
+        "2026-10-04,Okapi Deli 7Z,Okapi Kind 7Z,Okapi Wallet 7Z,OKAPI BANKTEXT 7Z,Okapi note 7Z,-1234.57,Okapi tag 7Z",
+      ].join("\n");
+      const table = parseCsv(text);
+      const read = await readRows(table, guessSwitchMapping(table), "monarch", parseAmount);
+      const report = await runSwitch(db, {
+        source: "monarch",
+        read,
+        accounts: new Map([
+          ["Okapi Wallet 7Z", { kind: "new", label: "Okapi Wallet 7Z", type: "checking" }],
+        ]),
+        categories: new Map([["Okapi Kind 7Z", "new"]]),
+        file: new File([text], "monarch.csv", { type: "text/csv" }),
+        fileSha: null,
+        keepFile: true,
+      });
+      expect(report.added).toBe(1);
+    }
 
     // 3. A receipt photo, stored on the device
     await storeReceiptPhoto(

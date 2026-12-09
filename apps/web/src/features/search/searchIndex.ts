@@ -89,6 +89,15 @@ const PLACES: SearchEntry[] = [
     kind: "action",
   },
   {
+    id: "switch",
+    label: "Switch to Qash",
+    section: "Add",
+    line: "Bring your history from YNAB, Monarch or Mint",
+    path: "/import/switch",
+    words: "switch ynab monarch mint move from another app export history migrate bring over",
+    kind: "action",
+  },
+  {
     id: "review",
     label: "Sort your spending",
     section: "Money in & out",
