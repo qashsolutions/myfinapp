@@ -166,6 +166,7 @@ export function useNetWorth(asOf: string): NetWorthView {
             amount_cents: e.amount_cents,
             direction: e.direction,
           })),
+          asOf, // an entry dated later is not in today's balance (December 8, 2026)
         );
         out.set(account.id, start.balance_cents);
       }
@@ -174,7 +175,7 @@ export function useNetWorth(asOf: string): NetWorthView {
     return () => {
       alive = false;
     };
-  }, [accounts, anchors, entries]);
+  }, [accounts, anchors, entries, asOf]);
 
   const rows = useMemo<WorthRow[] | null>(() => {
     if (!accounts || !debts || !items || !balances) return null;

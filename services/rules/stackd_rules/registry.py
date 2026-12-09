@@ -606,8 +606,8 @@ def _forecast_typical_daily_spending(
     return forecast.typical_daily_spending(entries, as_of, fallback_monthly_cents)
 
 
-def _forecast_start_balance(anchor: dict | None, entries: list) -> dict:
-    return forecast.start_balance(anchor, entries)
+def _forecast_start_balance(anchor: dict | None, entries: list, through: str | None = None) -> dict:
+    return forecast.start_balance(anchor, entries, through)
 
 
 def _forecast_upcoming(series: list, entries: list, as_of: str, days: int) -> dict:

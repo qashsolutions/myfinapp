@@ -94,6 +94,7 @@ function kindLine(item: UpcomingItem, view: ForecastView): string {
   const interval = s ? intervalText(s.interval) : "";
   const what = item.kind === "income" ? "Income" : "Bill";
   if (s?.source === "planned") return "Planned · set aside ahead";
+  if (s?.source === "entry") return "Entered ahead · counts on its date";
   if (s?.source === "pay") return `${what} · ${interval.toLowerCase()} · from your pay settings`;
   return `${what} · ${interval.toLowerCase()}`;
 }

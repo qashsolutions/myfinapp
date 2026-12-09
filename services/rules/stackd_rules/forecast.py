@@ -79,7 +79,10 @@ def typical_daily_spending(entries: list, as_of: str, fallback_monthly_cents: in
     }
 
 
-def start_balance(anchor: object, entries: list) -> dict:
+def start_balance(anchor: object, entries: list, through: object = None) -> dict:
+    """The anchor's balance plus the entries after its day and, with `through`, on or before it
+    (December 8, 2026: an entry dated later than today is never in today's balance)."""
+    last = None if through is None else dates.parse_date(through)
     if anchor is None:
         return {"balance_cents": None, "as_of": None, "entries_since": 0}
     if not isinstance(anchor, dict):
@@ -98,7 +101,7 @@ def start_balance(anchor: object, entries: list) -> dict:
             raise RuleError("invalid_amount")
         if raw.get("direction") not in recurring.DIRECTIONS:
             raise RuleError("invalid_direction")
-        if day <= anchored:
+        if day <= anchored or (last is not None and day > last):
             continue
         balance += cents if raw["direction"] == "in" else -cents
         counted += 1

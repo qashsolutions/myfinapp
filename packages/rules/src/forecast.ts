@@ -98,7 +98,14 @@ export interface StartBalance {
   entries_since: number;
 }
 
-export function startBalance(anchor: unknown, rawEntries: unknown): StartBalance {
+/** The anchor's balance plus the entries after its day and, with `through`, on or before it
+ * (December 8, 2026: an entry dated later than today is never in today's balance). */
+export function startBalance(
+  anchor: unknown,
+  rawEntries: unknown,
+  through: unknown = null,
+): StartBalance {
+  const last = through === null || through === undefined ? null : iso(parseDate(through));
   if (anchor === null || anchor === undefined)
     return { balance_cents: null, as_of: null, entries_since: 0 };
   if (typeof anchor !== "object" || Array.isArray(anchor)) throw new RuleError("invalid_anchor");
@@ -116,6 +123,7 @@ export function startBalance(anchor: unknown, rawEntries: unknown): StartBalance
     if (cents < 0) throw new RuleError("invalid_amount");
     if (r.direction !== "in" && r.direction !== "out") throw new RuleError("invalid_direction");
     if (iso(day) <= iso(anchored)) continue;
+    if (last !== null && compareText(iso(day), last) > 0) continue;
     balance += r.direction === "in" ? cents : -cents;
     counted += 1;
   }

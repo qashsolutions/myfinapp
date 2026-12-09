@@ -44,6 +44,9 @@ function useCovered(forecast: ForecastView, today: string): Covered | null {
     .join(",");
   const [covered, setCovered] = useState<Covered | null>(null);
   useEffect(() => {
+    // While the forecast is only working out again, the last answer stays: the card never
+    // blinks out and back (QA, December 8, 2026: a tap in that moment was lost).
+    if (forecast.loading) return;
     if (!usable || !last) {
       setCovered(null);
       return;
@@ -67,7 +70,7 @@ function useCovered(forecast: ForecastView, today: string): Covered | null {
     return () => {
       alive = false;
     };
-  }, [usable, first, last, today, dayList]);
+  }, [usable, first, last, today, dayList, forecast.loading]);
   return covered;
 }
 
