@@ -532,3 +532,191 @@
 .budget-ring__arc--save {
   stroke: var(--c-a2);
 }
+
+/* Budget as a table (December 8, 2026): groups, the person's order, sort, columns, filters. */
+.btable-card {
+  gap: 8px;
+}
+.btable__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.btable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--fs-small);
+}
+.btable__corner {
+  width: auto;
+}
+.btable__head {
+  width: 25%;
+  text-align: right;
+  padding: 0 0 6px;
+}
+.btable__sort {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--c-sub);
+  font: 700 var(--fs-caption) var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: right;
+  cursor: pointer;
+  min-height: 32px;
+}
+.btable__sort:hover {
+  color: var(--c-ink);
+}
+.btable__grouphead {
+  border-top: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+.btable__fold {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font: 700 var(--fs-body) var(--font-display);
+  cursor: pointer;
+  text-align: left;
+}
+.btable__name {
+  text-align: left;
+  font-weight: inherit;
+  padding: 6px 4px 6px 0;
+  vertical-align: middle;
+}
+.btable__namebox {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.btable__label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.btable__link {
+  overflow-wrap: anywhere;
+}
+.btable__num {
+  text-align: right;
+  vertical-align: middle;
+  padding: 6px 0 6px 6px;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
+}
+.btable__total {
+  font-weight: 700;
+}
+.btable__num--good {
+  color: var(--c-success);
+}
+.btable__num--bad {
+  color: var(--c-danger);
+}
+.btable__tick {
+  color: var(--c-success);
+}
+.btable__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--c-line);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  text-align: right;
+  font: 600 var(--fs-small) var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+.btable__input:focus-visible {
+  border-color: var(--c-a1);
+  outline: none;
+}
+.btable__handle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--c-sub);
+  cursor: grab;
+  touch-action: none;
+}
+.btable__handle:active {
+  cursor: grabbing;
+}
+.btable__row--dragging {
+  background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
+}
+.btable__more td {
+  padding: 0 0 10px;
+}
+.btable__more {
+  border-bottom: 1px solid var(--c-line);
+}
+.btable__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.btable__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btable__actions:empty {
+  display: none;
+}
+.btable__note {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.btable__moves {
+  display: inline-flex;
+  margin-left: auto;
+}
+.btable__plan {
+  display: grid;
+  grid-template-columns: auto 120px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
+.btable__quiet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.btable__quiet + .btable__quiet {
+  border-top: 1px solid var(--c-line);
+}
+.btable__sorted,
+.btable__key {
+  margin: 0;
+}
