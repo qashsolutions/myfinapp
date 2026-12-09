@@ -314,3 +314,17 @@
   font: 700 var(--fs-title) var(--font-display);
   cursor: pointer;
 }
+
+/* The sort views on one row that slides sideways on a phone (Dec 9 phone check). */
+.gscore__views .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gscore__views .chips::-webkit-scrollbar {
+  display: none;
+}
+.gscore__views .chip-option {
+  flex: none;
+  white-space: nowrap;
+}

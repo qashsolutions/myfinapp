@@ -28,7 +28,7 @@ export type ScoreView = "mine" | "behind" | "done";
 
 /** The sort chips: a view only, never the person's order (December 9, 2026). */
 export const SCORE_VIEWS: Array<[ScoreView, string]> = [
-  ["mine", "Your order (suggested)"],
+  ["mine", "Your order"],
   ["behind", "Behind first"],
   ["done", "Closest to done"],
 ];
@@ -306,12 +306,14 @@ export function GoalScoreboard({
         {line}
       </p>
       {rows.length > 1 ? (
-        <ChoiceChips
-          name={`${ids}-view`}
-          options={SCORE_VIEWS}
-          value={view}
-          onPick={(v) => setView(v as ScoreView)}
-        />
+        <div className="gscore__views">
+          <ChoiceChips
+            name={`${ids}-view`}
+            options={SCORE_VIEWS}
+            value={view}
+            onPick={(v) => setView(v as ScoreView)}
+          />
+        </div>
       ) : null}
       <ol ref={list} className="gscore__list" aria-label="Your goals">
         {rows.map((s, i) => {

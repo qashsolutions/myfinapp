@@ -192,7 +192,7 @@ describe("Your goals", () => {
     await openGoals();
     const list = await board();
     await waitFor(() => expect(rowTexts(list)[1]).toContain("$90.00 behind"));
-    expect(screen.getByRole("radio", { name: "Your order (suggested)" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Your order" })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: "Behind first" }));
     expect(rowTexts(list).map((t) => t.slice(0, 12))).toEqual([
       "BehindBehind",
