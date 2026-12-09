@@ -15,6 +15,7 @@ test("@phone Anything missing? asks once and remembers the answer", async ({ pag
   const summary = page.getByRole("region", { name: "Your accounts" });
   await expect(summary).toContainText("Missing");
   await expect(summary).toContainText("8 to look at");
+  await page.screenshot({ path: test.info().outputPath("accounts-check.png"), fullPage: true });
 
   const list = page.getByRole("list", { name: "Every kind" });
   const row = (name: string) => list.getByRole("listitem").filter({ hasText: name });
@@ -34,5 +35,9 @@ test("@phone Anything missing? asks once and remembers the answer", async ({ pag
   await expect(row("Retirement")).toContainText("You said you don't have one.");
   await expect(row("Investments")).toContainText("Added ✓");
   await expect(summary).toContainText("6 to look at");
+  await page.screenshot({
+    path: test.info().outputPath("accounts-check-answered.png"),
+    fullPage: true,
+  });
   expect(sent.join("\n")).not.toMatch(/432100|4321|Made-up brokerage/);
 });
