@@ -1,5 +1,6 @@
 import { formatCents } from "../../lib/format.ts";
 import { labelSpots } from "./flow.ts";
+import { shortLabel } from "./label.ts";
 import { type Levels, layoutColumns } from "./levels.ts";
 
 const NODE = 10;
@@ -87,7 +88,7 @@ export function LevelsChart({
               y={labelY - 2}
               textAnchor={leftSide ? "end" : "start"}
             >
-              {node.label.length > 18 ? `${node.label.slice(0, 17)}…` : node.label}
+              {shortLabel(node.label, 18)}
             </text>
             <text
               className="flow__amount"

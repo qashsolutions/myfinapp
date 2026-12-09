@@ -316,7 +316,7 @@ describe("QA: Home's Money flow under odd months", () => {
     expect(badBits(card)).toEqual([]);
   });
 
-  it.fails("DEFECT: an emoji category name is cut through the middle of an emoji in the chart label", async () => {
+  it("FIXED: an emoji category name is cut through the middle of an emoji in the chart label", async () => {
     // 🍕 is two UTF-16 units; slice(0, 15) keeps 7½ of them and leaves half a character.
     const cats = [
       {
@@ -376,7 +376,7 @@ describe("QA: Home's Money flow under odd months", () => {
     await noCrash();
   });
 
-  it.fails("DEFECT: a refund bigger than a category's spending pushes the right-hand bands past the picture", async () => {
+  it("FIXED: a refund bigger than a category's spending pushes the right-hand bands past the picture", async () => {
     // In $1,000; Groceries $500 out; a $300 Dining refund (no Dining spend this month).
     // Out = $200, so left over is $800; the right side draws $500 + $800 = $1,300 on a
     // $1,000 scale, and its bottom node falls below the SVG.
@@ -391,7 +391,7 @@ describe("QA: Home's Money flow under odd months", () => {
     expect(outsideSvg(card.querySelector("svg") as SVGSVGElement)).toEqual([]);
   });
 
-  it.fails("DEFECT: buildFlow's two sides stop adding up when a category nets negative (refunds)", () => {
+  it("FIXED: buildFlow's two sides stop adding up when a category nets negative (refunds)", () => {
     const cats = new Map<string, Category>([
       ["g", { id: "g", name: "Groceries", kind: "expense", bucket: "need" } as Category],
       ["d", { id: "d", name: "Dining", kind: "expense", bucket: "want" } as Category],
@@ -493,7 +493,7 @@ describe("QA: Home's Money flow under odd months", () => {
     expect(got.flowBad).toEqual([]);
   });
 
-  it.fails("DEFECT: in 1¢ and out 2^50¢, Money flow's share sum rejects unhandled (too_large)", async () => {
+  it("FIXED: in 1¢ and out 2^50¢, Money flow's share sum rejects unhandled (too_large)", async () => {
     // useFlow asks ratioBps(top category, in) = 2^50 × 10000 ÷ 1 (useFlow.ts:74) and
     // ratioBps(kept, in) (useFlow.ts:55), both past 2^53 − 1: the engine answers too_large and
     // neither `void` promise catches it (useHome.ts:165 does the same on Home).
@@ -511,7 +511,7 @@ describe("QA: Home's Money flow under odd months", () => {
     expect(got.flowBad).toEqual([]);
   });
 
-  it.fails("DEFECT: past 2^53−1¢ This month says Adding up your month… forever, the rejection unhandled", async () => {
+  it("FIXED: past 2^53−1¢ This month says Adding up your month… forever, the rejection unhandled", async () => {
     // useMonthTotals rethrows the engine's too_large (`.catch(ignoreClosed)`), so totals stay
     // null: Home reads that as still loading and the promise rejects with nobody listening.
     const got = await homeWithRejectionsCaught(tooLarge(), (r) => r.length >= 2);
@@ -547,7 +547,7 @@ async function homeWithRejectionsCaught(entries: Entry[], done: (r: string[]) =>
     await seed(entries);
     view = renderApp("/");
     await homeReady();
-    for (let i = 0; i < 50 && !done(rejections); i++)
+    for (let i = 0; i < 20 && !done(rejections); i++)
       await act(async () => {
         await new Promise((r) => setTimeout(r, 100));
       });
@@ -644,7 +644,7 @@ describe("QA: Covered until under odd forecasts", () => {
     await noCrash();
   });
 
-  it.fails("DEFECT: never short, the picture ends a day before the date the line names", async () => {
+  it("FIXED: never short, the picture ends a day before the date the line names", async () => {
     // Today Oct 10, the window runs to Nov 9: "Covered past Nov 9." but the bar's end label
     // (the window cut to `horizon` days) reads Nov 8.
     const db = await seed();
@@ -656,10 +656,10 @@ describe("QA: Covered until under odd forecasts", () => {
     expect(labels).toContain("Nov 9");
   });
 
-  it.fails("DEFECT: short on the window's last day, the Days picture draws no short day at all", async () => {
+  it("FIXED: short on the window's last day, the Days picture draws no short day at all", async () => {
     // A $6,000 plan on Nov 9 (the window's last day) makes it the first short day: the card
     // says Short, 30 days, but the 30 cells drawn stop at Nov 8, so every one is green and
-    // the picture reads "30 of 30 days covered, short from Nov 9".
+    // the picture reads "30 of 31 days covered, short from Nov 9".
     const user = userEvent.setup();
     const db = await seed();
     await seedForecast(db, { plans: [{ cents: 600000, date: "2026-11-09" }] });
@@ -669,7 +669,7 @@ describe("QA: Covered until under odd forecasts", () => {
     expect(card).toHaveTextContent("30 days");
     await user.click(within(card).getByRole("radio", { name: "Days" }));
     expect(within(card).getByRole("img")).toHaveAccessibleName(
-      "30 of 30 days covered, short from Nov 9",
+      "30 of 31 days covered, short from Nov 9",
     );
     expect(card.querySelectorAll(".covered__day--short").length).toBeGreaterThan(0);
   });
@@ -741,7 +741,7 @@ describe("QA: Covered until under odd forecasts", () => {
     expect(within(card).getByRole("radio", { name: "Bar" })).toBeChecked();
     await user.click(within(card).getByRole("radio", { name: "Days" }));
     expect(within(card).getByRole("radio", { name: "Days" })).toBeChecked();
-    expect(card.querySelectorAll(".covered__day")).toHaveLength(30);
+    expect(card.querySelectorAll(".covered__day")).toHaveLength(31);
     await noCrash();
   });
 

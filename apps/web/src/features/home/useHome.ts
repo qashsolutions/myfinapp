@@ -162,7 +162,9 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     void (async () => {
       const share = CONFIG.thresholds.set_aside_share_bps ?? 1000;
       const meterBps =
-        totals.in_cents > 0 ? await ratioBps(spentOf(totals), totals.in_cents) : null;
+        totals.in_cents > 0
+          ? await ratioBps(spentOf(totals), totals.in_cents).catch(() => null)
+          : null;
       const verdict: HomeView["verdict"] =
         totals.in_cents > 0 ? (keptOf(totals) >= 0 ? "under" : "over") : null;
       // The month's save target: the budget's save bucket, else a share of take-home.

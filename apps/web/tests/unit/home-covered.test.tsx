@@ -109,11 +109,11 @@ describe("Covered until on Home (December 8, 2026)", () => {
     expect(within(card).getByRole("radio", { name: "Bar" })).toBeChecked();
     await user.click(within(card).getByRole("radio", { name: "Days" }));
     expect(within(card).getByRole("img")).toHaveAccessibleName(
-      "12 of 30 days covered, short from Oct 22",
+      "12 of 31 days covered, short from Oct 22",
     );
     // One cell a day: 12 green, then red from Oct 22.
     const cells = card.querySelectorAll(".covered__day");
-    expect(cells).toHaveLength(30);
+    expect(cells).toHaveLength(31);
     expect(card.querySelectorAll(".covered__day--ok")).toHaveLength(12);
     expect(cells[0]).toHaveClass("covered__day--today");
     expect(localStorage.getItem(COVERED_VIEW_KEY)).toBe("days");
@@ -122,6 +122,6 @@ describe("Covered until on Home (December 8, 2026)", () => {
     renderApp("/");
     card = await findCard();
     expect(within(card).getByRole("radio", { name: "Days" })).toBeChecked();
-    expect(card.querySelectorAll(".covered__day")).toHaveLength(30);
+    expect(card.querySelectorAll(".covered__day")).toHaveLength(31);
   });
 });

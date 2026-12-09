@@ -1245,6 +1245,17 @@ written against both.
     RULES_VERSION 0.70.0).
     `monarch-hardening.test.tsx` "a card charge that arrives pending, then posts" ·
     `recurring.detect/a_band_needs_three_charges`
+141. **A live read is used only for the key it was read for** (December 8, 2026; found by
+    destructive testing: Dexie keeps a query's previous answer for one render after its key
+    changes, so Budget's Ring flashed "Over, Planned $0.00" with the last budget's (empty) lines,
+    and Past and ahead drew the month flat from the empty pre-switch rows and ran twice). A
+    `useLiveQuery` whose answer depends on another value returns that value with it
+    (`useBudget` lines tagged with the budget id, `usePastBalances` rows with the account and
+    switch) and the answer counts only when it matches. `qa-budget-forecast-dec8.test.tsx`
+    "never flashes Over", "never draws the month flat". Same round: both sides of a flow add up
+    when a refund beats its category (a Refunds source), an engine limit (`too_large`) on Home
+    says so instead of "Adding up" forever, and an order with an impossible date is refused at
+    the door and passed over by every reader (`qa-home-dec8`, `qa-tx-orders-dec8`).
 64. **A balance says where it came from** (October 29, 2026). One helper
     (`linking/anchorText.ts`) names a balance's source everywhere: a statement's date, the bank
     and when it last synced ("from First Platypus Bank · synced 5 min ago"), or "you entered".

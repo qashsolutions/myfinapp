@@ -51,8 +51,15 @@ export function buildLevels(
   const none = rows.filter((r) => bucketOf(r.category_id) === null);
   const over = Math.max(0, totals.out_cents - totals.in_cents);
   const left = Math.max(0, totals.in_cents - totals.out_cents);
+  // Refunds beyond a category's spending pay like money in, so every column adds up (QA, Dec 8).
+  const refunds = -totals.by_category
+    .filter((r) => r.out_cents < 0)
+    .reduce((s, r) => s + r.out_cents, 0);
   const sources: LevelNode[] = [
     { key: "in", label: "In", cents: totals.in_cents, tone: "in" },
+    ...(refunds > 0
+      ? [{ key: "refunds", label: "Refunds", cents: refunds, tone: "in" as const }]
+      : []),
     ...(over > 0 ? [{ key: "over", label: "Over", cents: over, tone: "danger" as const }] : []),
   ];
   const groups: Array<[string, string, FlowTone, typeof rows, string]> = [
@@ -107,7 +114,7 @@ export function buildLevels(
       }
     }
   }
-  return { columns: [sources, buckets, cats], links, total: totals.in_cents + over };
+  return { columns: [sources, buckets, cats], links, total: totals.in_cents + refunds + over };
 }
 
 export interface PlacedNode {
