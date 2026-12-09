@@ -39,12 +39,14 @@ test("@phone switch to Qash: a Monarch export comes over, read on this device", 
   await expect(page.getByLabel("Bank text")).toHaveValue(/\d+/);
   const preview = page.getByRole("list", { name: "The first rows as they'll be saved" });
   await expect(preview.getByText("Acme Payroll")).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("switch-columns.png"), fullPage: true });
   await page.getByRole("button", { name: "Looks right" }).click();
 
   await expect(page.getByRole("heading", { name: "Which accounts?" })).toBeVisible();
   await page.getByRole("button", { name: "Next: categories" }).click();
 
   await expect(page.getByRole("heading", { name: "Sort the categories" })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("switch-categories.png"), fullPage: true });
   await page
     .locator(".switch-card", { hasText: "Coffee Shops" })
     .getByRole("combobox")
@@ -56,6 +58,7 @@ test("@phone switch to Qash: a Monarch export comes over, read on this device", 
   const card = page.locator(".switch-card", { hasText: "Cashback Card" });
   await expect(card.getByText("6 added")).toBeVisible();
   await expect(card.getByText("1 marked as transfers")).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("switch-report.png"), fullPage: true });
   // Nothing on the page is wider than the screen.
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
