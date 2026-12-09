@@ -361,3 +361,8 @@
   margin: 4px 0 8px;
   font-size: var(--fs-small);
 }
+
+.gcheck__sheet {
+  display: grid;
+  gap: 8px;
+}

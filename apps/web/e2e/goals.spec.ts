@@ -314,8 +314,15 @@ test("@phone Goal check-in: due on my schedule, keep, change, pause, done for no
   await bike.getByRole("button", { name: "Keep" }).click();
   await expect(bike).toContainText("Looked at ✓");
 
+  // Keep and Change on the card; the rest is in the Change sheet.
+  const change = page.getByRole("dialog", { name: "Change Bike" });
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await expect(change.getByRole("button", { name: "Change date" })).toBeVisible();
+  await expect(change.getByRole("button", { name: "Done with it" })).toBeVisible();
+
   // Change amount: refused, then my own amount.
-  await bike.getByRole("button", { name: "Change amount" }).click();
+  await change.getByRole("button", { name: "Change amount" }).click();
+  await expect(change).toBeHidden();
   const amount = page.getByRole("dialog", { name: "How much?" });
   await amount.getByLabel("Or any amount").fill("lots");
   await amount.getByRole("button", { name: "Use this" }).click();
@@ -324,10 +331,20 @@ test("@phone Goal check-in: due on my schedule, keep, change, pause, done for no
   await amount.getByRole("button", { name: "Use this" }).click();
   await expect(amount).toBeHidden();
 
-  await bike.getByRole("button", { name: "Pause" }).click();
-  await expect(bike.getByRole("button", { name: "Resume" })).toBeVisible();
-  await bike.getByRole("button", { name: "Resume" }).click();
-  await expect(bike.getByRole("button", { name: "Pause" })).toBeVisible();
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await change.getByRole("button", { name: "Pause" }).click();
+  await expect(change).toBeHidden();
+  await expect(bike.getByText("Paused", { exact: true })).toBeVisible();
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await change.getByRole("button", { name: "Resume" }).click();
+  await expect(change).toBeHidden();
+  await bike.getByRole("button", { name: "Change", exact: true }).click();
+  await expect(change.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(change).toBeHidden();
+  await expect(
+    page.getByRole("link", { name: "See Your month: the rest of your month" }),
+  ).toHaveAttribute("href", "/month-review");
   await page.screenshot({ path: test.info().outputPath("goal-checkin.png"), fullPage: true });
 
   await page.getByRole("button", { name: "Done for now" }).click();

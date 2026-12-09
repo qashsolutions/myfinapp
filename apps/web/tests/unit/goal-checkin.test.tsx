@@ -84,6 +84,21 @@ async function open(path = "/goals/check-in") {
   return view;
 }
 
+type User = ReturnType<typeof userEvent.setup>;
+
+/** A goal's Change sheet: everything but Keep lives there. */
+async function changeSheet(user: User, row: HTMLElement, title: string) {
+  await user.click(within(row).getByRole("button", { name: "Change" }));
+  return screen.findByRole("dialog", { name: `Change ${title}` });
+}
+
+/** Change, then one of its actions (the sheet closes, then the action runs). */
+async function choose(user: User, row: HTMLElement, title: string, action: string) {
+  const sheet = await changeSheet(user, row, title);
+  await user.click(within(sheet).getByRole("button", { name: action }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: `Change ${title}` })).toBeNull());
+}
+
 async function summary() {
   return screen.findByRole("region", { name: "Your check-in" });
 }
@@ -295,20 +310,39 @@ describe("Goal check-in", () => {
       ),
     );
     // A habit has no amount or date to change; a payoff has a date, never an amount.
+    // Each card has Keep and Change only; the Change sheet holds the rest.
+    const user = userEvent.setup();
     const walkCard = screen.getByRole("region", { name: "Walk" });
-    expect(within(walkCard).queryByRole("button", { name: "Change amount" })).toBeNull();
-    expect(within(walkCard).queryByRole("button", { name: "Change date" })).toBeNull();
+    expect(
+      within(walkCard)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Keep", "Change"]);
+    let sheet = await changeSheet(user, walkCard, "Walk");
+    expect(within(sheet).queryByRole("button", { name: "Change amount" })).toBeNull();
+    expect(within(sheet).queryByRole("button", { name: "Change date" })).toBeNull();
+    expect(within(sheet).getByRole("button", { name: "Pause" })).toBeVisible();
+    expect(within(sheet).getByRole("button", { name: "Done with it" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Change Walk" })).toBeNull());
     const cardCard = screen.getByRole("region", { name: "Card" });
-    expect(within(cardCard).queryByRole("button", { name: "Change amount" })).toBeNull();
-    expect(within(cardCard).getByRole("button", { name: "Change date" })).toBeVisible();
+    sheet = await changeSheet(user, cardCard, "Card");
+    expect(within(sheet).queryByRole("button", { name: "Change amount" })).toBeNull();
+    expect(within(sheet).getByRole("button", { name: "Change date" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Change Card" })).toBeNull());
+    const travelSheet = await changeSheet(user, travelCard, "Travel");
+    expect(within(travelSheet).getByRole("button", { name: "Change amount" })).toBeVisible();
+    expect(within(travelSheet).getByRole("button", { name: "Change date" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Change Travel" })).toBeNull());
     expect(screen.getByRole("link", { name: "Change your order" })).toHaveAttribute(
       "href",
       "/goals",
     );
-    expect(screen.getByRole("link", { name: "See Your month" })).toHaveAttribute(
-      "href",
-      "/month-review",
-    );
+    expect(
+      screen.getByRole("link", { name: "See Your month: the rest of your month" }),
+    ).toHaveAttribute("href", "/month-review");
     noBadNumbers();
   });
 
@@ -357,7 +391,7 @@ describe("Goal check-in", () => {
     const user = userEvent.setup();
     await open();
     const row = await screen.findByRole("region", { name: "Travel" });
-    await user.click(within(row).getByRole("button", { name: "Change amount" }));
+    await choose(user, row, "Travel", "Change amount");
     const sheet = await screen.findByRole("dialog", { name: "How much?" });
     const box = within(sheet).getByRole("textbox", { name: "Or any amount" });
     await user.type(box, "lots");
@@ -386,7 +420,7 @@ describe("Goal check-in", () => {
     const user = userEvent.setup();
     await open();
     const row = await screen.findByRole("region", { name: "Travel" });
-    await user.click(within(row).getByRole("button", { name: "Change date" }));
+    await choose(user, row, "Travel", "Change date");
     let sheet = await screen.findByRole("dialog", { name: "By when?" });
     fireEvent.change(within(sheet).getByLabelText("Or pick a date"), {
       target: { value: "2026-11-01" },
@@ -401,7 +435,7 @@ describe("Goal check-in", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "By when?" })).toBeNull());
     // A goal that starts later: a date before its start is refused.
     const laterRow = screen.getByRole("region", { name: "Later" });
-    await user.click(within(laterRow).getByRole("button", { name: "Change date" }));
+    await choose(user, laterRow, "Later", "Change date");
     sheet = await screen.findByRole("dialog", { name: "By when?" });
     fireEvent.change(within(sheet).getByLabelText("Or pick a date"), {
       target: { value: "2027-01-15" },
@@ -418,10 +452,10 @@ describe("Goal check-in", () => {
     const user = userEvent.setup();
     await open();
     const row = await screen.findByRole("region", { name: "Travel" });
-    await user.click(within(row).getByRole("button", { name: "Pause" }));
+    await choose(user, row, "Travel", "Pause");
     await waitFor(() => expect(within(row).getByText("Paused")).toBeVisible());
     expect((await openDb("u1").goals.get(travel.id))?.paused_at).toBe("2026-12-03");
-    await user.click(within(row).getByRole("button", { name: "Resume" }));
+    await choose(user, row, "Travel", "Resume");
     await waitFor(async () =>
       expect((await openDb("u1").goals.get(travel.id))?.paused_at).toBeNull(),
     );
@@ -432,7 +466,8 @@ describe("Goal check-in", () => {
     const user = userEvent.setup();
     await open();
     const row = await screen.findByRole("region", { name: "Travel" });
-    await user.click(await within(row).findByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(within(row).getByText("Behind")).toBeVisible());
+    await choose(user, row, "Travel", "Start over");
     const sheet = await screen.findByRole("dialog", { name: "Start over from today?" });
     await user.click(within(sheet).getByRole("button", { name: "Start over" }));
     await waitFor(async () =>
@@ -451,12 +486,12 @@ describe("Goal check-in", () => {
     const user = userEvent.setup();
     await open();
     const row = await screen.findByRole("region", { name: "Travel" });
-    await user.click(within(row).getByRole("button", { name: "Done with it" }));
+    await choose(user, row, "Travel", "Done with it");
     const sheet = await screen.findByRole("dialog", { name: "Done with this goal?" });
     expect(sheet).toHaveTextContent("It leaves your list. Its history stays.");
     await user.click(within(sheet).getByRole("button", { name: "Keep it" }));
     expect((await openDb("u1").goals.get(travel.id))?.status).toBe("active");
-    await user.click(within(row).getByRole("button", { name: "Done with it" }));
+    await choose(user, row, "Travel", "Done with it");
     await user.click(
       within(await screen.findByRole("dialog", { name: "Done with this goal?" })).getByRole(
         "button",
@@ -614,8 +649,11 @@ describe("Goal check-in", () => {
     await setting(CHECKIN_SETTING, { every: "quarter", n: 1, window_days: 7, anchor: null });
     const user = userEvent.setup();
     await open();
-    const rest = await screen.findByRole("region", { name: "The rest of your quarter" });
-    await user.click(within(rest).getByRole("link", { name: "See the last 3 months" }));
+    await user.click(
+      await screen.findByRole("link", {
+        name: "See the last 3 months: the rest of your quarter",
+      }),
+    );
     expect(await screen.findByRole("radio", { name: "the last 3 months" })).toBeChecked();
   });
 
@@ -643,7 +681,10 @@ describe("Goal check-in", () => {
       name: /^(Paused|Fresh|Reached|Gone|Group)$/,
     });
     expect(rows.map((r) => r.querySelector("h2")?.textContent)).toEqual(["Paused", "Fresh"]);
-    expect(within(rows[0] as HTMLElement).getByRole("button", { name: "Resume" })).toBeVisible();
+    const user = userEvent.setup();
+    const sheet = await changeSheet(user, rows[0] as HTMLElement, "Paused");
+    expect(within(sheet).getByRole("button", { name: "Resume" })).toBeVisible();
+    await user.keyboard("{Escape}");
     await waitFor(() => expect(rows[1]).toHaveTextContent("This period: +$25.00 saved"));
   });
 

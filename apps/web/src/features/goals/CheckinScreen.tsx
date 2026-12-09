@@ -274,6 +274,11 @@ function CheckinGoal({
 }) {
   const g = score.goal;
   const id = `gcheck-goal-${g.id}`;
+  const [changing, setChanging] = useState(false);
+  const pick = (run: () => void) => {
+    setChanging(false);
+    run();
+  };
   return (
     <Card as="section" aria-labelledby={id} className="gcheck__goal">
       <h2 className="sk-card__title" id={id}>
@@ -289,28 +294,36 @@ function CheckinGoal({
         <Button size="sm" onClick={onKeep}>
           Keep
         </Button>
-        {canChangeAmount(g) ? (
-          <Button size="sm" variant="secondary" onClick={onAmount}>
-            Change amount
-          </Button>
-        ) : null}
-        {canChangeDate(g) ? (
-          <Button size="sm" variant="secondary" onClick={onDate}>
-            Change date
-          </Button>
-        ) : null}
-        <Button size="sm" variant="secondary" onClick={() => onPause(!g.paused_at)}>
-          {g.paused_at ? "Resume" : "Pause"}
-        </Button>
-        {canStartOver(g, score.pace, today) ? (
-          <Button size="sm" variant="secondary" onClick={onStartOver}>
-            Start over
-          </Button>
-        ) : null}
-        <Button size="sm" variant="secondary" onClick={onFinish}>
-          Done with it
+        {/* The rest behind one button, so a long list of goals stays short (Dec 9 phone check). */}
+        <Button size="sm" variant="secondary" onClick={() => setChanging(true)}>
+          Change
         </Button>
       </div>
+      <Sheet open={changing} onClose={() => setChanging(false)} title={`Change ${g.title}`}>
+        <div className="gcheck__sheet">
+          {canChangeAmount(g) ? (
+            <Button variant="secondary" block onClick={() => pick(onAmount)}>
+              Change amount
+            </Button>
+          ) : null}
+          {canChangeDate(g) ? (
+            <Button variant="secondary" block onClick={() => pick(onDate)}>
+              Change date
+            </Button>
+          ) : null}
+          <Button variant="secondary" block onClick={() => pick(() => onPause(!g.paused_at))}>
+            {g.paused_at ? "Resume" : "Pause"}
+          </Button>
+          {canStartOver(g, score.pace, today) ? (
+            <Button variant="secondary" block onClick={() => pick(onStartOver)}>
+              Start over
+            </Button>
+          ) : null}
+          <Button variant="secondary" block onClick={() => pick(onFinish)}>
+            Done with it
+          </Button>
+        </div>
+      </Sheet>
     </Card>
   );
 }
@@ -371,16 +384,15 @@ function RestOf({ schedule }: { schedule: CheckinSchedule }) {
         : schedule.every === "quarter"
           ? ["The rest of your quarter", "/money?range=Quarter", "See the last 3 months"]
           : ["The rest of your money", "/money", "See Money in & out"];
+  // A plain link, not a card with a word: "More" read as a warning in amber (Dec 9 check).
   return (
-    <Card as="section" aria-labelledby="gcheck-rest">
-      <h2 className="sk-card__title" id="gcheck-rest">
-        {title}
-      </h2>
-      <Word>More</Word>
-      <Link to={to} className={buttonClass({ variant: "secondary", block: true })}>
-        {label}
-      </Link>
-    </Card>
+    <Link
+      to={to}
+      className={buttonClass({ variant: "secondary", block: true })}
+      aria-label={`${label}: ${title.toLowerCase()}`}
+    >
+      {label}
+    </Link>
   );
 }
 
