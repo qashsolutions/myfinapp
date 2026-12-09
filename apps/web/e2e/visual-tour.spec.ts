@@ -54,14 +54,17 @@ test("@phone the visual screens: Bills, the weekly recap, Goals and the Plan scr
   await expect(page.getByText("Rent")).toBeVisible(); // coming up
   await shot("recap");
 
-  // A second jar, so the list has a row under the top jar's card.
+  // A second jar, so the scoreboard has two rows.
   await page.goto("/goals/new");
   await page.getByRole("button", { name: "Create jar" }).click();
   await page.getByLabel("Other amount").fill("40");
   await page.getByRole("button", { name: "Log" }).click();
   await expect(page.getByRole("img", { name: /^[1-9]\d* percent$/ })).toBeVisible();
   await page.goto("/goals");
-  await expect(page.locator(".goal-row__fill").first()).toBeVisible();
+  // The scoreboard (December 9, 2026): each jar a row with its word and bar.
+  const board = page.getByRole("list", { name: "Your goals" });
+  await expect(board.locator(".gscore__bar").first()).toBeVisible();
+  await expect(board.getByRole("listitem")).toHaveCount(2);
   await shot("goals");
 
   await page.goto("/me/plan");
