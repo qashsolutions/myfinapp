@@ -188,7 +188,7 @@ describe("Goals that grow and What if (October 28, 2026)", () => {
     expect(within(grows).queryByRole("link", { name: /What if/ })).toBeNull();
   });
 
-  it("the goals list shows a grows jar's monthly amount, not a weekly pace", async () => {
+  it("the goals list reads a grows jar on its own monthly plan, not a weekly pace", async () => {
     await openDb("u1").goals.add(
       jar({
         id: "g-home",
@@ -201,9 +201,11 @@ describe("Goals that grow and What if (October 28, 2026)", () => {
     );
     installFakeApi({ session: readySession() });
     renderApp("/goals");
-    const card = await screen.findByRole("link", { name: "A home" });
-    await waitFor(() => expect(card).toHaveTextContent("$500.00/month"));
-    expect(card).not.toHaveTextContent("/week");
+    // Priced Aug 28 for Feb 28: $2,000 over 6 months is $333.33 a month (growth.goal_pace);
+    // by October 3 months are due, 3 × $333.33 = $999.99, and nothing is in: Behind by that.
+    const row = await screen.findByRole("link", { name: /A home/ });
+    await waitFor(() => expect(row).toHaveTextContent("BehindA home$999.99 behind its pace"));
+    expect(row).not.toHaveTextContent("/week");
   });
 
   it("a grows jar never feeds the flat behind-pace alert", async () => {

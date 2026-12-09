@@ -268,21 +268,21 @@ describe("Custom-goal extras (fast-follow 3)", () => {
     installFakeApi({ session: readySession() });
     renderApp("/goals");
     await screen.findByRole("navigation", { name: "Primary" });
-    await user.click(await screen.findByRole("button", { name: "Reorder" }));
-    await user.click(screen.getByRole("button", { name: "Move On track up" }));
+    // Your goals (December 9, 2026): Move up / down right on the board, saved as priority;
+    // a full jar is folded under Reached and no longer counts toward the plan.
+    const reached = await screen.findByRole("list", { name: "Reached" });
+    const board = await screen.findByRole("list", { name: "Your goals" });
+    await waitFor(() => expect(within(board).getAllByRole("listitem")).toHaveLength(2));
+    await user.click(within(board).getByRole("button", { name: "Move On track up" }));
     await waitFor(async () => expect((await db.goals.get(ok.id))?.priority).toBe(0));
     expect((await db.goals.get(behind.id))?.priority).toBe(1);
-    await user.click(screen.getByRole("button", { name: "Done" }));
-    // The top jar is the full card; the rest in progress are one line each; a full jar is
-    // folded under Reached and no longer counts toward the plan.
-    expect(screen.getAllByRole("link", { name: "On track" })).toHaveLength(1);
-    const reached = await screen.findByRole("list", { name: "Reached" });
-    const more = screen.getByRole("list", { name: "More jars in progress" });
-    expect(
-      within(more)
-        .getAllByRole("link")
-        .map((l) => l.textContent),
-    ).toEqual([expect.stringContaining("Behind")]);
+    await waitFor(() =>
+      expect(
+        within(board)
+          .getAllByRole("link")
+          .map((l) => l.textContent),
+      ).toEqual([expect.stringContaining("On track"), expect.stringContaining("Behind")]),
+    );
     const fundRow = within(reached).getByRole("link", { name: /Emergency fund/ });
     await waitFor(() => expect(fundRow).toHaveTextContent("Reached"));
     expect(screen.getByText(/^Using 3 of \d+ on your plan$/)).toBeInTheDocument();

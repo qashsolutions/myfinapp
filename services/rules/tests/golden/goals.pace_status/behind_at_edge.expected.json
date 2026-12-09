@@ -1,0 +1,8 @@
+{
+  "status": "behind",
+  "expected": 50000,
+  "actual": 43333,
+  "gap": -6667,
+  "band": 6667,
+  "finish_date": "2026-04-10"
+}

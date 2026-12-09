@@ -243,8 +243,24 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
           schedule,
         );
         if (!planned.per_period_cents || planned.remaining_cents === 0) continue;
-        const elapsed = await periodsUntil(g.start_date, asOf, g.cadence, schedule);
-        const saved = g.target_cents - planned.remaining_cents;
+        // Started over (December 9, 2026): the periods and the money count from that day.
+        const from = g.restarted_at ?? g.start_date;
+        const elapsed = await periodsUntil(from, asOf, g.cadence, schedule);
+        const before = g.restarted_at
+          ? events
+              .filter((e) => compareText(e.date, from) < 0)
+              .reduce(
+                (sum, e) =>
+                  sum +
+                  (e.type === "deposit"
+                    ? (e.amount_cents ?? 0)
+                    : e.type === "withdrawal"
+                      ? -(e.amount_cents ?? 0)
+                      : 0),
+                0,
+              )
+          : 0;
+        const saved = g.target_cents - planned.remaining_cents - Math.max(0, before);
         const behind = elapsed * planned.per_period_cents - saved;
         if (behind >= planned.per_period_cents) {
           behindGoal = {

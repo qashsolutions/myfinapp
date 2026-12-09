@@ -218,6 +218,71 @@ test("@phone a jar of my own: wrong values said in the sheet, deposits, pause, m
   await expect(page.getByText("Using 1 of 4 on your plan")).toBeVisible();
 });
 
+test("@phone Your goals: a word per goal, my order, Adjust, start over with Undo", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await readyAccount(page, "goals-board");
+  const trip = await quickJar(page, "Trip");
+  await page.getByRole("button", { name: "+$100.00" }).click();
+  await expect(
+    page.getByRole("region", { name: "Progress" }).getByRole("img", { name: "5 percent" }),
+  ).toBeVisible();
+  await quickJar(page, "Car");
+
+  // The board: one row each, in the order made; a new jar with nothing in reads Start.
+  await page.goto("/goals");
+  const board = page.getByRole("list", { name: "Your goals" });
+  const rows = board.getByRole("link");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("Trip");
+  await expect(rows.nth(0)).toContainText(/Ahead|On track/);
+  await expect(rows.nth(1)).toContainText("StartCarNothing in yet");
+
+  // Move up saves the order; a sort view never changes it.
+  await board.getByRole("button", { name: "Move Car up" }).click();
+  await expect(rows.nth(0)).toContainText("Car");
+  await page
+    .getByRole("radio", { name: "Closest to done" })
+    .locator("xpath=ancestor::label")
+    .click();
+  await expect(rows.nth(0)).toContainText("Trip");
+  await page.reload();
+  await expect(
+    page.getByRole("list", { name: "Your goals" }).getByRole("link").nth(0),
+  ).toContainText("Car");
+
+  // Adjust: the suggested band first, a wrong own amount said, then back to suggested.
+  await page.getByRole("button", { name: "Adjust" }).click();
+  const adjust = page.getByRole("dialog", { name: "On track means" });
+  await expect(adjust.getByRole("radio", { name: "One period (suggested)" })).toBeChecked();
+  await adjust.getByLabel("Or your own amount").fill("0");
+  await adjust.getByRole("button", { name: "Use" }).click();
+  await expect(adjust.getByRole("alert")).toHaveText("Enter an amount over $0.");
+  await adjust.getByRole("radio", { name: "Two periods" }).locator("xpath=ancestor::label").click();
+  await expect(adjust.getByRole("radio", { name: "Two periods" })).toBeChecked();
+  await adjust.getByRole("button", { name: "Back to suggested" }).click();
+  await expect(adjust.getByRole("radio", { name: "One period (suggested)" })).toBeChecked();
+  await adjust.getByRole("button", { name: "Done" }).click();
+
+  // Start over from today, then Undo: the goal screen offers it too.
+  await page
+    .getByRole("list", { name: "Your goals" })
+    .getByRole("button", { name: "More for Trip" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Trip" })
+    .getByRole("button", { name: "Start over from today" })
+    .click();
+  const sheet = page.getByRole("dialog", { name: "Start over from today?" });
+  await expect(sheet).toContainText("Your history stays.");
+  await sheet.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByText("Trip starts over today")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.goto(trip);
+  await expect(page.getByRole("button", { name: "Start over from today" })).toBeVisible();
+});
+
 test("a habit checks in once a day, a payoff takes a balance, spend-less asks the usual spend, and the fifth goal meets the plan's cap", async ({
   page,
 }) => {

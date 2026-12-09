@@ -228,6 +228,10 @@ def _goals_progress(goal: dict, events: list, as_of: str) -> dict:
     return goals.progress(goal, events, as_of)
 
 
+def _goals_pace_status(goal: dict, as_of: str, band: dict) -> dict:
+    return goals.pace_status(goal, as_of, band)
+
+
 def _goals_spend_less_baseline(estimate_cents: int, previous_months_cents: list) -> dict:
     return {"baseline_cents": goals.spend_less_baseline(estimate_cents, previous_months_cents)}
 
@@ -707,6 +711,7 @@ _BARE: dict[str, Rule] = {
     "insights.age_of_money": _insights_age_of_money,
     "goals.progress": _goals_progress,
     "goals.spend_less_baseline": _goals_spend_less_baseline,
+    "goals.pace_status": _goals_pace_status,
     "goals_custom.jar": _goals_custom_jar,
     "goals_custom.plan": _goals_custom_plan,
     "goals_custom.streak": _goals_custom_streak,

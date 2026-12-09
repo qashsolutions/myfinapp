@@ -338,6 +338,9 @@ export interface Goal {
   milestones_bps?: number[]; // checkpoints as basis points of the target (2500 = 25%)
   // October 28, 2026: a save jar that grows over time; target_cents is then its future cost
   grow?: GoalGrow | null;
+  // December 9, 2026: "Start over from today": the pace counts from this day (unindexed, no
+  // Dexie version). Events before it stay in history and still count toward the amount.
+  restarted_at?: string | null;
   status: GoalStatus;
   created_at: string;
   updated_at: string;

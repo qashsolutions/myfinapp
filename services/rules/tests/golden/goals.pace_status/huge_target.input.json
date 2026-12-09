@@ -1,0 +1,13 @@
+{
+  "goal": {
+    "kind": "save",
+    "target": 9007199254740991,
+    "current": 0,
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-31"
+  },
+  "as_of": "2026-07-02",
+  "band": {
+    "kind": "two_periods"
+  }
+}

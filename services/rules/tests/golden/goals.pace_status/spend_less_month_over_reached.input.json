@@ -1,0 +1,14 @@
+{
+  "goal": {
+    "kind": "spend_less",
+    "target": 10000,
+    "current": 15000,
+    "baseline_cents": 60000,
+    "start_date": "2026-03-01",
+    "end_date": "2026-03-31"
+  },
+  "as_of": "2026-04-01",
+  "band": {
+    "kind": "period"
+  }
+}

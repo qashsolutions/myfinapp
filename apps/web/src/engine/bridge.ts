@@ -610,6 +610,47 @@ export async function goalProgress(
   return engine.call<GoalProgress>("goals.progress", { goal, events, as_of: asOf });
 }
 
+/** How wide "on track" is (`settings` `goals.pace_band`; December 9, 2026). */
+export type PaceBand =
+  | { kind: "period" }
+  | { kind: "two_periods" }
+  | { kind: "cents"; cents: number };
+
+export interface PaceGoalInput {
+  kind: string;
+  /** Cents, or days for a habit; null for an ongoing jar with no target. */
+  target: number | null;
+  /** `goals.progress` `current` (saved, paid off, baseline − spent, or days). */
+  current: number;
+  start_date: string;
+  end_date: string | null;
+  per_period?: number | null;
+  periods_elapsed?: number | null;
+  baseline_cents?: number | null;
+  restarted_at?: string | null;
+  restart_base?: number | null;
+  paused?: boolean;
+}
+
+export interface PaceStatus {
+  status: "paused" | "ongoing" | "reached" | "overdue" | "start" | "behind" | "on_track" | "ahead";
+  expected: number | null;
+  actual: number | null;
+  /** Ahead (+) or behind (−) the plan, in cents (days for a habit). */
+  gap: number | null;
+  band: number | null;
+  finish_date: string | null;
+}
+
+/** Ahead / On track / Behind on the goal's own plan (`goals.pace_status`). */
+export async function paceStatus(
+  goal: PaceGoalInput,
+  asOf: string,
+  band: PaceBand,
+): Promise<PaceStatus> {
+  return engine.call<PaceStatus>("goals.pace_status", { goal, as_of: asOf, band });
+}
+
 // fast-follow 3: cadence plan, ongoing streak, milestones
 
 export interface GoalPlanInput {
