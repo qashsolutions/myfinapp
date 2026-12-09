@@ -750,7 +750,7 @@ describe("QA Next 30 days: past and ahead", () => {
     expectNoJunk();
   });
 
-  it.fails("DEFECT: a future-dated entry is already in today's balance, so the line jumps at today", async () => {
+  it("FIXED: a future-dated entry counts on its own date, never in today's balance", async () => {
     // Anchor Oct 5 at 2,100.00; −45.00 on Oct 7, +200.00 on Oct 9; a −500.00 entry dated Oct 20.
     // Yesterday closed at 2,255.00 and nothing happens today, so today's point should be 2,255.00.
     at("2026-10-10");
@@ -763,6 +763,11 @@ describe("QA Next 30 days: past and ahead", () => {
     await waitFor(() => expect(pastPoints()).toBe(6));
     const p = await storedProjection(db, "2026-10-10");
     expect(p.days[0]?.balance_cents).toBe(225500);
+    // It comes in on Oct 20: that day drops by the typical day's spending plus the 500.00.
+    const day = (d: string) => p.days.find((x) => x.date === d)?.balance_cents ?? 0;
+    const daily = day("2026-10-18") - day("2026-10-19");
+    expect(day("2026-10-19") - day("2026-10-20")).toBe(daily + 50000);
+    expect(await screen.findByText("Entered ahead · counts on its date")).toBeInTheDocument();
   });
 
   it("Quarter and Year spans keep the past line and stay clean", async () => {
