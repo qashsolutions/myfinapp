@@ -825,7 +825,13 @@ function ReportStep({ report }: { report: SwitchReport }) {
             <li>{a.added} added</li>
             {a.already > 0 ? <li>{a.already} already in Qash, skipped</li> : null}
             {a.linked > 0 ? <li>{a.linked} come from your bank link, skipped</li> : null}
-            {a.transfers > 0 ? <li>{a.transfers} marked as transfers</li> : null}
+            {a.transfers > 0 ? (
+              <li>
+                {a.transfers === 1
+                  ? "1 marked as a transfer"
+                  : `${a.transfers} marked as transfers`}
+              </li>
+            ) : null}
             {a.splits > 0 ? <li>{a.splits} split parts, each its own entry</li> : null}
             {a.balance ? <li>Starting balance saved</li> : null}
           </ul>
@@ -834,8 +840,14 @@ function ReportStep({ report }: { report: SwitchReport }) {
       <Card as="div" className="switch-card">
         <p className="switch-card__title">Categories</p>
         <ul className="switch-report">
-          <li>{report.categoriesMapped} matched to ours</li>
-          <li>{report.categoriesCreated} new ones made</li>
+          {report.categoriesMapped > 0 ? <li>{report.categoriesMapped} matched to ours</li> : null}
+          {report.categoriesCreated > 0 ? (
+            <li>
+              {report.categoriesCreated === 1
+                ? "1 new one made"
+                : `${report.categoriesCreated} new ones made`}
+            </li>
+          ) : null}
         </ul>
       </Card>
       {skips.length > 0 ? (

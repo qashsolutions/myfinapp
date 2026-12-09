@@ -57,7 +57,7 @@ test("@phone switch to Qash: a Monarch export comes over, read on this device", 
   await expect(page.getByText("12 entries added. The file wasn't kept.")).toBeVisible();
   const card = page.locator(".switch-card", { hasText: "Cashback Card" });
   await expect(card.getByText("6 added")).toBeVisible();
-  await expect(card.getByText("1 marked as transfers")).toBeVisible();
+  await expect(card.getByText("1 marked as a transfer")).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("switch-report.png"), fullPage: true });
   // Nothing on the page is wider than the screen.
   const wide = await page.evaluate(

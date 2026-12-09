@@ -179,12 +179,12 @@ describe("Switch to Qash: YNAB, Monarch and Mint, read on the device", () => {
     const travelReport = within(cardOf("Travel Visa"));
     expect(travelReport.getByText("5 added")).toBeInTheDocument();
     expect(travelReport.getByText("2 split parts, each its own entry")).toBeInTheDocument();
-    expect(travelReport.getByText("1 marked as transfers")).toBeInTheDocument();
+    expect(travelReport.getByText("1 marked as a transfer")).toBeInTheDocument();
     expect(
       within(cardOf("Everyday Checking")).getByText("2 marked as transfers"),
     ).toBeInTheDocument();
     expect(screen.getByText("4 matched to ours")).toBeInTheDocument();
-    expect(screen.getByText("1 new ones made")).toBeInTheDocument();
+    expect(screen.getByText("1 new one made")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open Money in & out" })).toHaveAttribute(
       "href",
       "/money?view=transactions&month=2026-09",
