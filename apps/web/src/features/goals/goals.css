@@ -215,3 +215,96 @@
   margin: 4px 0 0;
   font-weight: 600;
 }
+
+/* Your goals (December 9, 2026): one row per goal with its word, line and bar. */
+.gscore__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.gscore__list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gscore__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  min-width: 0;
+}
+.gscore__row + .gscore__row {
+  border-top: 1px solid var(--c-line);
+}
+.gscore__row--dragging {
+  background: color-mix(in srgb, var(--c-a1) 10%, var(--c-card));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 1;
+}
+.gscore__link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 2px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  align-items: center;
+}
+.gscore__word {
+  grid-row: span 2;
+  font: 800 var(--fs-body) var(--font-display);
+  min-width: 72px;
+}
+.gscore__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.gscore__line {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+  font-variant-numeric: var(--numeric-data);
+  overflow-wrap: anywhere;
+}
+.gscore__bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-ink) 8%, var(--c-card));
+  overflow: hidden;
+}
+.gscore__amount {
+  grid-column: 1 / -1;
+  font-size: var(--fs-caption);
+  color: var(--c-sub);
+  font-variant-numeric: var(--numeric-data);
+}
+.gscore__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--c-a1);
+}
+.gscore__fill--good {
+  background: var(--c-success);
+}
+.gscore__fill--bad {
+  background: var(--c-danger);
+}
+.gscore__more {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--c-link);
+  font: 700 var(--fs-title) var(--font-display);
+  cursor: pointer;
+}

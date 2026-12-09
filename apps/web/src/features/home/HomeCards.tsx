@@ -10,6 +10,7 @@ import { formatCents } from "../../lib/format.ts";
 import { BUCKET_LABELS } from "../budget/RuleView.tsx";
 import { splitLabel } from "../budget/split.ts";
 import { GoalRow } from "../goals/GoalCard.tsx";
+import { firstBehind, useGoalScores } from "../goals/useGoalScores.ts";
 import { percentText } from "../groups/ChallengesTab.tsx";
 import { BucketBars } from "../insights/InsightCard.tsx";
 
@@ -114,16 +115,27 @@ export function JarsHomeCard({
   const shown = jars.slice(0, 3);
   // A word of progress only once money is in a jar (owner, November 17, 2026).
   const started = jars.some((g) => (saved.get(g.id) ?? 0) > 0);
+  // The first goal behind on Your goals, in the person's order (December 9, 2026); Home's
+  // own behind-pace fact only until the scores are in.
+  const scores = useGoalScores(jars, today);
+  const late = firstBehind(scores);
+  const behindLine = late
+    ? late.goal.kind === "habit"
+      ? `${late.goal.title} is ${-(late.pace?.gap ?? 0)} days behind`
+      : `${late.goal.title} is ${formatCents(-(late.pace?.gap ?? 0))} behind its pace`
+    : scores === undefined && behind
+      ? `${behind.title} is ${formatCents(behind.behind_cents)} behind its pace`
+      : null;
   return (
     <Card as="section" aria-labelledby="home-jars">
       <h2 className="sk-card__title" id="home-jars">
         Jars · {jars.length}
       </h2>
       {/* Each empty card says its own state, never the same "Start" (round 8). */}
-      <Word>{behind ? "Behind" : started ? "Saving" : "Empty"}</Word>
+      <Word>{behindLine ? "Behind" : started ? "Saving" : "Empty"}</Word>
       <p className="sk-card__eyebrow">
-        {behind
-          ? `${behind.title} is ${formatCents(behind.behind_cents)} behind its pace`
+        {behindLine
+          ? behindLine
           : started
             ? `${shown[0]?.title ?? "Your jar"} leads · tap one to add`
             : "Nothing in yet · tap a jar to add"}

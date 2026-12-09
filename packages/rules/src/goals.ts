@@ -2,7 +2,7 @@
 
 import { addDays, type Day, daysUntil, iso, parseDate } from "./dates.ts";
 import { RuleError } from "./errors.ts";
-import { assertInt, ratioBps, roundDiv } from "./money.ts";
+import { assertInt, mul, ratioBps, roundDiv, safeNumber } from "./money.ts";
 
 const KINDS = ["save", "payoff", "spend_less", "habit"];
 const EVENT_TYPES = ["deposit", "withdrawal", "balance_update", "checkin"];
@@ -156,4 +156,141 @@ export function spendLessBaseline(estimateCents: unknown, previousMonthsCents: u
     recent.reduce((s, v) => s + v, 0),
     recent.length,
   );
+}
+
+// Your goals: Ahead / On track / Behind (December 9, 2026; port of goals.pace_status).
+const BAND_KINDS = ["period", "two_periods", "cents"];
+
+export interface PaceStatus {
+  status: "paused" | "ongoing" | "reached" | "overdue" | "start" | "behind" | "on_track" | "ahead";
+  expected: number | null;
+  actual: number | null;
+  gap: number | null;
+  band: number | null;
+  finish_date: string | null;
+}
+
+function paceOut(
+  status: PaceStatus["status"],
+  end: Day | null,
+  expected: number | null = null,
+  actual: number | null = null,
+  gap: number | null = null,
+  band: number | null = null,
+): PaceStatus {
+  return { status, expected, actual, gap, band, finish_date: end ? iso(end) : null };
+}
+
+function paceBand(raw: unknown): [string, number | null] {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw))
+    throw new RuleError("invalid_band");
+  const r = raw as Record<string, unknown>;
+  if (typeof r.kind !== "string" || !BAND_KINDS.includes(r.kind))
+    throw new RuleError("invalid_band");
+  if (r.kind !== "cents") return [r.kind, null];
+  const cents = assertInt(r.cents, "invalid_band");
+  if (cents <= 0) throw new RuleError("invalid_band");
+  return ["cents", cents];
+}
+
+const present = (v: unknown) => v !== null && v !== undefined;
+const bigMin = (a: bigint, b: bigint) => (a < b ? a : b);
+
+/** Port of goals.pace_status: expected by now on the goal's own plan, then the band. */
+export function paceStatus(goal: unknown, asOf: unknown, band: unknown): PaceStatus {
+  if (
+    typeof goal !== "object" ||
+    goal === null ||
+    Array.isArray(goal) ||
+    !KINDS.includes((goal as { kind: string }).kind)
+  )
+    throw new RuleError("invalid_goal");
+  const g = goal as Record<string, unknown>;
+  const kind = g.kind as string;
+  const today = parseDate(asOf);
+  const start = parseDate(g.start_date);
+  let end: Day | null = present(g.end_date) ? parseDate(g.end_date) : null;
+  if (end !== null && daysUntil(start, end) < 0) throw new RuleError("invalid_goal");
+  const [bandKind, bandCents] = paceBand(band);
+  const paused = present(g.paused) ? g.paused : false;
+  if (typeof paused !== "boolean") throw new RuleError("invalid_goal");
+  const current = assertInt(g.current);
+  const restarted = present(g.restarted_at) ? parseDate(g.restarted_at) : null;
+  let base = 0;
+  if (restarted !== null) {
+    if (daysUntil(start, restarted) < 0 || daysUntil(today, restarted) > 0)
+      throw new RuleError("invalid_goal");
+    base = assertInt(g.restart_base, "invalid_goal");
+    if (base < 0) throw new RuleError("invalid_goal");
+  }
+  const perPeriod = present(g.per_period) ? assertInt(g.per_period, "invalid_amount") : null;
+  if (perPeriod !== null && perPeriod < 0) throw new RuleError("invalid_amount");
+  const elapsedPeriods = present(g.periods_elapsed)
+    ? assertInt(g.periods_elapsed, "invalid_goal")
+    : null;
+  if (elapsedPeriods !== null && elapsedPeriods < 0) throw new RuleError("invalid_goal");
+  let baseline = 0;
+  if (kind === "spend_less") {
+    baseline = assertInt(g.baseline_cents, "invalid_amount");
+    if (baseline < 0) throw new RuleError("invalid_amount");
+  }
+
+  const target = present(g.target) ? assertInt(g.target) : null;
+  if (target !== null && target <= 0) throw new RuleError("invalid_goal");
+  if (kind === "habit" && end === null && target !== null) end = addDays(start, target - 1);
+  if (paused) return paceOut("paused", end);
+  if (target === null) return paceOut("ongoing", end);
+  if (kind === "spend_less") {
+    if (end === null) return paceOut("ongoing", end);
+    if (daysUntil(end, today) > 0) return paceOut(current >= target ? "reached" : "overdue", end);
+  } else {
+    if (current >= target) return paceOut("reached", end);
+    if (end !== null && daysUntil(end, today) > 0) return paceOut("overdue", end);
+  }
+  const begin = restarted ?? start;
+  const passed = daysUntil(begin, today);
+  if (passed < 0) return paceOut("start", end);
+  if (kind !== "spend_less" && current <= 0 && passed === 0) return paceOut("start", end);
+
+  let expected: number;
+  let actual: number;
+  let gap: bigint;
+  let period: number;
+  if (end !== null) {
+    const total = daysUntil(begin, end) + 1;
+    const e = Math.min(passed, total);
+    const weeks = Math.max(1, Math.ceil(total / 7));
+    if (kind === "spend_less") {
+      const allowance = Math.max(0, baseline - target);
+      expected = roundDiv(mul(allowance, e), total);
+      actual = safeNumber(BigInt(baseline) - BigInt(current));
+      gap = BigInt(expected) - BigInt(actual);
+      period = roundDiv(target, weeks);
+    } else {
+      const left = Math.max(0, target - base);
+      expected = safeNumber(BigInt(base) + BigInt(roundDiv(mul(left, e), total)));
+      actual = current;
+      gap = BigInt(current) - BigInt(expected);
+      period = roundDiv(left, weeks);
+    }
+  } else if (perPeriod && elapsedPeriods !== null) {
+    expected = safeNumber(bigMin(BigInt(target), BigInt(base) + mul(perPeriod, elapsedPeriods)));
+    actual = current;
+    gap = BigInt(current) - BigInt(expected);
+    period = perPeriod;
+  } else {
+    return paceOut("ongoing", end);
+  }
+  if (perPeriod) period = perPeriod;
+  if (kind === "habit") period = 1;
+  let width: bigint;
+  if (bandKind === "two_periods") width = BigInt(period) * 2n;
+  else if (bandKind === "cents" && kind !== "habit" && bandCents !== null)
+    width = BigInt(bandCents);
+  else width = BigInt(period);
+  width = bigMin(width, BigInt(target));
+  if (width < 1n) width = 1n;
+  const status: PaceStatus["status"] =
+    gap <= -width ? "behind" : gap >= width && kind !== "habit" ? "ahead" : "on_track";
+  return paceOut(status, end, expected, actual, safeNumber(gap), Number(width));
 }

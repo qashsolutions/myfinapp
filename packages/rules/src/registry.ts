@@ -268,6 +268,10 @@ const BARE: Record<string, Rule> = {
     const { goal, events, as_of } = args(input, ["goal", "events", "as_of"]);
     return { ...goals.progress(goal, events, as_of) };
   },
+  "goals.pace_status": (input) => {
+    const { goal, as_of, band } = args(input, ["goal", "as_of", "band"]);
+    return { ...goals.paceStatus(goal, as_of, band) };
+  },
   "goals.spend_less_baseline": (input) => {
     const { estimate_cents, previous_months_cents } = args(input, [
       "estimate_cents",

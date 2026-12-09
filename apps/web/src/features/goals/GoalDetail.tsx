@@ -21,7 +21,9 @@ import { useHouseholdCloseSync, useHouseholdStatus } from "../household/useHouse
 import { goalSentence } from "./GoalCard.tsx";
 import { GoalExtras } from "./GoalExtras.tsx";
 import { GrowCard, useGrowMonthly } from "./GrowCard.tsx";
+import { StartOverSheet } from "./StartOverSheet.tsx";
 import { challengeEnded, challengeNotStarted, challengeOpen, useGoalCaps } from "./useGoalCaps.ts";
+import { canStartOver, useGoalScores } from "./useGoalScores.ts";
 import {
   addGoalEvent,
   moveMoney,
@@ -56,6 +58,8 @@ export function GoalDetail() {
   const [custom, setCustom] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [restart, setRestart] = useState<Goal | null>(null);
+  const score = useGoalScores(goal ? [goal] : undefined, today)?.[0] ?? null;
   const growMonthly = useGrowMonthly(
     goal ?? NO_GOAL,
     goal?.grow && view?.progress ? view.progress.current : null,
@@ -373,6 +377,12 @@ export function GoalDetail() {
         </Card>
       ) : null}
 
+      {!readOnly && score && canStartOver(goal, score.pace, today) ? (
+        <Button variant="ghost" block onClick={() => setRestart(goal)}>
+          Start over from today
+        </Button>
+      ) : null}
+      <StartOverSheet goal={restart} today={today} onClose={() => setRestart(null)} />
       <Button variant="ghost" block onClick={remove}>
         <span style={{ color: "var(--c-danger)" }}>
           {confirmDelete ? "Really remove this goal" : "Remove goal"}

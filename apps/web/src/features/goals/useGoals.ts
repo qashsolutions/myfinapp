@@ -14,7 +14,9 @@ import {
 import { enqueueGroupProgress, flushServerQueue } from "../../data/serverQueue.ts";
 import {
   engine,
+  type GoalEventInput,
   type GoalProgress,
+  type GoalRuleInput,
   goalMilestones,
   goalProgress,
   monthBounds,
@@ -70,7 +72,7 @@ export async function addGoalEvent(
  * month view); a challenge's goal against its own period, its first day to its last, never the
  * month the device happens to open it in (invariant 71).
  */
-async function periodSpend(db: StackdDb, goal: Goal, asOf: string): Promise<number> {
+export async function periodSpend(db: StackdDb, goal: Goal, asOf: string): Promise<number> {
   if (goal.kind !== "spend_less" || !goal.category_id) return 0;
   const bounds = challengePeriod(goal) ?? (await monthBounds(asOf));
   const rows = await entriesBetween(db, bounds.start, bounds.end);
@@ -95,6 +97,51 @@ function countedEvents(goal: Goal, events: GoalEvent[]): GoalEvent[] {
   return events.filter(
     (e) => compareText(e.date, period.start) >= 0 && compareText(e.date, period.end) <= 0,
   );
+}
+
+/** What `goals.progress` takes for a goal: its fields, its counted events in order, its spend. */
+export function progressRuleInput(
+  goal: Goal,
+  events: GoalEvent[],
+  spend: number,
+): [GoalRuleInput, GoalEventInput[]] {
+  return [
+    {
+      kind: goal.kind,
+      target_cents: goal.target_cents,
+      target_days: goal.target_days,
+      start_date: goal.start_date,
+      end_date: goal.end_date,
+      baseline_cents: goal.baseline_cents,
+      period_spend_cents: spend,
+    },
+    [...countedEvents(goal, events)]
+      .sort((a, b) => compareText(a.date, b.date) || compareText(a.created_at, b.created_at))
+      .map((e) =>
+        e.type === "checkin"
+          ? { type: e.type, date: e.date }
+          : { type: e.type, date: e.date, amount_cents: e.amount_cents },
+      ),
+  ];
+}
+
+/**
+ * A reached goal stops counting toward the plan's cap (owner decision, October 18, 2026); it goes
+ * back to active if it drops below its target again.
+ */
+export async function syncReachedStatus(db: StackdDb, goal: Goal, p: GoalProgress): Promise<void> {
+  const reached = p.status === "reached";
+  // Read the row as it is now: a goal archived (or flipped) since `goal` was read is left alone,
+  // so a late answer never brings back a removed goal (December 9, 2026).
+  await db.transaction("rw", db.goals, async () => {
+    const now = await db.goals.get(goal.id);
+    if (!now) return;
+    if ((now.status === "active" && reached) || (now.status === "reached" && !reached))
+      await db.goals.update(goal.id, {
+        status: reached ? "reached" : "active",
+        updated_at: new Date().toISOString(),
+      });
+  });
 }
 
 export interface GoalWithProgress {
@@ -122,35 +169,10 @@ export function useGoalProgress(
     if (goal.is_ongoing) return; // no target: the streak card covers it (fast-follow 3)
     let alive = true;
     void (async () => {
-      const p = await goalProgress(
-        {
-          kind: goal.kind,
-          target_cents: goal.target_cents,
-          target_days: goal.target_days,
-          start_date: goal.start_date,
-          end_date: goal.end_date,
-          baseline_cents: goal.baseline_cents,
-          period_spend_cents: spend,
-        },
-        [...countedEvents(goal, events)]
-          .sort((a, b) => compareText(a.date, b.date) || compareText(a.created_at, b.created_at))
-          .map((e) =>
-            e.type === "checkin"
-              ? { type: e.type, date: e.date }
-              : { type: e.type, date: e.date, amount_cents: e.amount_cents },
-          ),
-        asOf,
-      );
+      const p = await goalProgress(...progressRuleInput(goal, events, spend), asOf);
       if (!alive) return;
       setProgress(p);
-      // A reached goal stops counting toward the plan's cap (owner decision, October 18, 2026);
-      // it goes back to active if it drops below its target again.
-      const reached = p.status === "reached";
-      if ((goal.status === "active" && reached) || (goal.status === "reached" && !reached))
-        await db.goals.update(goal.id, {
-          status: reached ? "reached" : "active",
-          updated_at: new Date().toISOString(),
-        });
+      await syncReachedStatus(db, goal, p);
       // A challenge member appears on the board after their first deposit, never at 0% by default.
       // Habits and savings appear on the board after their first event; a dining diet as soon
       // as there is spending to measure. A percentage is never negative on the board.

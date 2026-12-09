@@ -1,0 +1,14 @@
+{
+  "goal": {
+    "kind": "habit",
+    "target": 30,
+    "current": 9,
+    "start_date": "2026-01-01",
+    "end_date": null
+  },
+  "as_of": "2026-01-11",
+  "band": {
+    "kind": "cents",
+    "cents": 5000
+  }
+}

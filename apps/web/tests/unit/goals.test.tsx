@@ -114,8 +114,9 @@ describe("Goals", () => {
     expect((await db.goal_templates.toArray()).map((t) => t.name)).toEqual(["Emergency fund"]);
   });
 
-  it("the top jar's card says only what its title and amount don't: the date", async () => {
-    // November 30, 2026: "Save $2,000.00 for Travel by Apr 1, 2027" repeated the card itself.
+  it("a jar's row on Your goals says how far behind its pace it is", async () => {
+    // December 9, 2026: the list is Your goals. Oct 1 → Apr 1 is 183 days, 9 have passed:
+    // expected $2,000 × 9 ÷ 183 = $98.36; one period = $2,000 ÷ 27 weeks = $74.07, so Behind.
     const db = openDb("u1");
     await seedDefaults(db);
     await createGoal(db, {
@@ -131,10 +132,10 @@ describe("Goals", () => {
       group_id: null,
     });
     await renderSignedIn("/goals");
-    const card = await screen.findByRole("link", { name: "Travel" });
-    await waitFor(() => expect(card).toHaveTextContent("$0.00 of $2,000.00"));
-    expect(card).toHaveTextContent(/By Apr 1, 2027/);
-    expect(card).not.toHaveTextContent("Save $2,000.00 for Travel");
+    const board = await screen.findByRole("list", { name: "Your goals" });
+    const row = await within(board).findByRole("link", { name: /Travel/ });
+    await waitFor(() => expect(row).toHaveTextContent("BehindTravel$98.36 behind its pace"));
+    expect(row).not.toHaveTextContent("Save $2,000.00 for Travel");
   });
 
   it("pay off: the latest balance drives progress", async () => {

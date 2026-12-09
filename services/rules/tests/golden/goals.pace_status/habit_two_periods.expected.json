@@ -1,0 +1,8 @@
+{
+  "status": "on_track",
+  "expected": 10,
+  "actual": 9,
+  "gap": -1,
+  "band": 2,
+  "finish_date": "2026-01-30"
+}
