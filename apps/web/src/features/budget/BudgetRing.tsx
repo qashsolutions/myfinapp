@@ -104,12 +104,16 @@ export function BudgetRing({ summary }: { summary: BudgetSummary }) {
           .filter((c): c is typeof c & { bucket: Bucket } => c.bucket !== null && c.spent_cents > 0)
           .map((c) => ({ key: c.category_id, bucket: c.bucket, cents: c.spent_cents }));
 
-  // Arc lengths are drawing only; the numbers on screen come from the engine above.
+  // Arc lengths are drawing only; the numbers on screen come from the engine above. Together the
+  // arcs cover spent ÷ planned of the circle, each slice its share of the spending, so a refund
+  // elsewhere never lets one arc run past the ring (QA, December 8, 2026).
+  const sliced = slices.reduce((t, s) => t + s.cents, 0);
+  const filled = planned > 0 ? (CIRC * Math.min(Math.max(spent, 0), planned)) / planned : 0;
   let at = 0;
   const arcs = over
     ? []
     : slices.map((s) => {
-        const len = planned > 0 ? (CIRC * s.cents) / planned : 0;
+        const len = sliced > 0 ? (filled * s.cents) / sliced : 0;
         const arc = { ...s, start: at, len: slices.length > 1 && len > 4 ? len - 2 : len };
         at += len;
         return arc;

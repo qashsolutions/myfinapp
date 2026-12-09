@@ -193,7 +193,7 @@ describe("QA Budget ring", () => {
     expectNoJunk();
   });
 
-  it.fails("DEFECT: a zero-based month on plan flashes Over with Planned $0.00 while its lines load", async () => {
+  it("FIXED: a zero-based month on plan never flashes Over with Planned $0.00 while its lines load", async () => {
     // useBudget's lines live query answers [] before the budget row loads; when the budget's id
     // arrives Dexie keeps that [] until the real lines come, so budget.summary runs once with no
     // lines: planned 0, every dollar spent "over". The Ring shows that as a red Over.
@@ -232,7 +232,7 @@ describe("QA Budget ring", () => {
     expectNoJunk();
   });
 
-  it.fails("DEFECT: a refund in one category lets another's arc run past a full ring while under plan", async () => {
+  it("FIXED: a refund in one category never lets another arc run past the ring", async () => {
     // Zero-based: rent planned 1,000, dining 300 → 1,300 planned. Rent spent 1,500; a 300
     // dining refund nets dining to −300, so 1,200 spent, 100 left, 92%. Not over, so arcs are
     // drawn, and rent's arc is CIRC × 1,500 ÷ 1,300: more than the whole circle.
@@ -680,7 +680,7 @@ describe("QA Next 30 days: past and ahead", () => {
     expectNoJunk();
   });
 
-  it.fails("DEFECT: turning on Past and ahead runs the month's start balances twice (first over no entries)", async () => {
+  it("FIXED: turning on Past and ahead runs the month once, over its entries", async () => {
     // usePastBalances' entries query answers [] while disabled; when it turns on, Dexie's live
     // query can keep that [] for a render, so the effect runs the whole month over no entries,
     // then again over the real ones: 18 start-balance runs where 9 are needed. A race, so the
@@ -689,7 +689,7 @@ describe("QA Next 30 days: past and ahead", () => {
     expect(most).toBeLessThanOrEqual(10);
   });
 
-  it.fails("DEFECT: Past and ahead first draws the month so far flat at the anchor, ignoring entries", async () => {
+  it("FIXED: Past and ahead never draws the month flat at the anchor first", async () => {
     // The same race: the run over no entries can finish and draw before the real run does.
     const { flat } = await toggleRounds(5);
     expect(flat).toEqual([]);
