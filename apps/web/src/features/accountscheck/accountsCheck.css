@@ -8,7 +8,8 @@
 }
 .acheck__row {
   display: grid;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
   padding-top: 12px;
   border-top: 1px solid var(--c-line);
   min-width: 0;
@@ -44,4 +45,19 @@
 .acheck__card .auth__link {
   display: inline-block;
   margin-top: 12px;
+}
+
+.acheck__name,
+.acheck__status,
+.acheck__quiet {
+  grid-column: 1;
+}
+.acheck__add {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.acheck__quiet {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
 }

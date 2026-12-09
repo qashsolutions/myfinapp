@@ -157,25 +157,38 @@ function KindLine({
       </span>
       <span className={`acheck__status acheck__status--${status}`}>{STATUS_LINE[status]}</span>
       {status === "added" ? null : status === "none" ? (
-        <span className="acheck__actions">
-          <Button size="sm" variant="secondary" onClick={onChange} aria-describedby={nameId}>
+        <span className="acheck__quiet">
+          <button type="button" className="auth__link" onClick={onChange} aria-describedby={nameId}>
             Change an answer
-          </Button>
+          </button>
         </span>
       ) : (
-        <span className="acheck__actions">
-          <Button size="sm" onClick={onAdd} aria-describedby={nameId}>
-            Add it
-          </Button>
-          <Button size="sm" variant="secondary" onClick={onNone} aria-describedby={nameId}>
-            I don't have one
-          </Button>
-          {status === "ask" ? (
-            <Button size="sm" variant="secondary" onClick={onLater} aria-describedby={nameId}>
-              Not now
+        <>
+          {/* One small button and quiet links, so eight kinds stay short (Dec 9 phone check). */}
+          <span className="acheck__add">
+            <Button size="sm" onClick={onAdd} aria-describedby={nameId}>
+              Add it
             </Button>
-          ) : null}
-        </span>
+          </span>
+          <span className="acheck__quiet">
+            <button type="button" className="auth__link" onClick={onNone} aria-describedby={nameId}>
+              I don't have one
+            </button>
+            {status === "ask" ? (
+              <>
+                {" · "}
+                <button
+                  type="button"
+                  className="auth__link"
+                  onClick={onLater}
+                  aria-describedby={nameId}
+                >
+                  Not now
+                </button>
+              </>
+            ) : null}
+          </span>
+        </>
       )}
     </li>
   );
