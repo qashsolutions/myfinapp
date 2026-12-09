@@ -230,7 +230,8 @@ describe("Budget", () => {
     const left = await screen.findByRole("region", { name: "Left to assign" });
     await waitFor(() => expect(left).toHaveTextContent("$5,200.00"));
     const planned = screen.getByRole("region", { name: "Planned by category" });
-    expect(within(planned).getAllByRole("textbox")).toHaveLength(17);
+    // The table waits for its saved order before drawing (no flash), so wait for it too.
+    await waitFor(() => expect(within(planned).getAllByRole("textbox")).toHaveLength(17));
     // A table since December 8, 2026: the Spent column says it.
     const rentRow = within(planned)
       .getByRole("button", { name: "Move money to or from Rent / mortgage" })
