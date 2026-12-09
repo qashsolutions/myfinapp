@@ -539,10 +539,28 @@
 }
 .btable__bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+/* One row on a phone: the filter chips slide sideways, Columns stays beside them (Dec 8 check:
+   wrapped, the chips and Columns took three lines before the first category). */
+.btable__bar .chips {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.btable__bar .chips::-webkit-scrollbar {
+  display: none;
+}
+.btable__bar .chip-option {
+  flex: none;
+  white-space: nowrap;
+}
+.btable__bar > .sk-btn {
+  flex: none;
 }
 .btable {
   width: 100%;
@@ -554,7 +572,8 @@
   width: auto;
 }
 .btable__head {
-  width: 25%;
+  /* Numbers take what they need; the name gets the rest, so "Transport" never breaks mid-word. */
+  width: 21%;
   text-align: right;
   padding: 0 0 6px;
 }
@@ -608,7 +627,7 @@
   min-width: 0;
 }
 .btable__link {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .btable__num {
   text-align: right;
