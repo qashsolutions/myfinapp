@@ -116,4 +116,10 @@ test("@phone a new person sets their priorities on Home and makes jars from them
     "No jar",
   );
   await expect(card(page).getByRole("list", { name: "Not linked yet" })).toHaveCount(0);
+  // How it sits on a laptop and a desktop (owner: every screen fits its device).
+  for (const width of [1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(card(page)).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath(`prio-home-${width}.png`) });
+  }
 });
