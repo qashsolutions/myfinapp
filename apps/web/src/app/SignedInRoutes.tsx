@@ -136,6 +136,8 @@ export function SignedInRoutes() {
           <Route path="paycheck/stub" element={<StubForm />} />
           <Route path="fee-check" element={<FeeCheckScreen />} />
           <Route path="setup" element={<SetupHub />} />
+          {/* What matters to you lives on Home since December 9, 2026. */}
+          <Route path="setup/goals" element={<Navigate to="/?focus=priorities" replace />} />
           <Route path="first-look" element={<FirstLook />} />
           <Route path="tags" element={<TagsScreen />} />
           <Route path="tags/:tag" element={<TagDetail />} />

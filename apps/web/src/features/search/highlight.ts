@@ -4,11 +4,14 @@ import { useLocation } from "react-router";
 /**
  * A search result arrives with `state.highlight`, the id of the row to scroll to and flash once
  * the screen has rendered (any screen, not only Me's). The same result picked twice still flashes:
- * each navigation has its own key.
+ * each navigation has its own key. A plain link can ask the same with `?focus=<id>`.
  */
 export function useHighlightTarget() {
   const location = useLocation();
-  const highlight = (location.state as { highlight?: string | null } | null)?.highlight ?? null;
+  // `?focus=<id>` does the same from a plain link (Make Qash yours → What matters to you).
+  const highlight =
+    (location.state as { highlight?: string | null } | null)?.highlight ??
+    new URLSearchParams(location.search).get("focus");
   const request = highlight ? `${location.key} ${highlight}` : null;
 
   useEffect(() => {

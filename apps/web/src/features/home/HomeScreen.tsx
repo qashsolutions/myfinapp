@@ -31,6 +31,7 @@ import { SavedLine } from "../money/SavedLine.tsx";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
 import { PaycheckHomeCard } from "../paycheck/PaycheckHomeCard.tsx";
+import { PrioritiesCard } from "../priorities/PrioritiesCard.tsx";
 import { StorageCard } from "../pwa/StorageCard.tsx";
 import { RefundsCard } from "../refunds/RefundsCard.tsx";
 import { RestoreOffer } from "../security/RestoreOffer.tsx";
@@ -136,6 +137,7 @@ export function HomeScreen() {
 
   // Each card by id; Home draws them in the person's order (owner decision, October 19, 2026).
   const cards: Record<Exclude<HomeCardId, "recent">, ReactNode> = {
+    priorities: <PrioritiesCard today={today} />,
     worth: <WorthHomeCard />,
     paycheck: <PaycheckHomeCard />,
     rainy: <RainyDayCard />,
@@ -395,7 +397,10 @@ export function HomeScreen() {
       ) : null,
     challenge: home.challenge ? <ChallengeHomeCard group={home.challenge} today={today} /> : null,
   };
-  const hidden = new Set(layout.hidden);
+  // Make Qash yours and search open What matters to you here (`?focus=priorities`): shown for
+  // this visit even when switched off, in its saved place.
+  const focusPriorities = params.get("focus") === "priorities";
+  const hidden = new Set(layout.hidden.filter((id) => !(focusPriorities && id === "priorities")));
   const shown = layout.order.filter(
     (id): id is Exclude<HomeCardId, "recent"> => id !== "recent" && !hidden.has(id),
   );
@@ -407,7 +412,9 @@ export function HomeScreen() {
     shown.splice(shown.indexOf("move"), 1);
     // Your money leads (December 6, 2026): the move still comes right after the money itself,
     // so under This month when both lead.
-    const under = shown[0] === "worth" && shown[1] === "kept" ? 2 : 1;
+    // What matters to you at the top keeps the move under the money, not between the two.
+    const lead = shown[0] === "priorities" ? 1 : 0;
+    const under = lead + (shown[lead] === "worth" && shown[lead + 1] === "kept" ? 2 : 1);
     shown.splice(Math.min(under, shown.length), 0, "move");
   }
   // On a computer the side pane carries Next 30 days and the Budget tile above Recent entries,
@@ -418,6 +425,8 @@ export function HomeScreen() {
   const homeCards = visible
     .filter((id) => !sideIds.has(id))
     .map((id) => <Fragment key={id}>{cards[id]}</Fragment>);
+  // The backup tip waits under the money and the move; What matters to you on top adds one.
+  const tipAt = visible[0] === "priorities" ? 4 : 3;
   const sideCards = visible
     .filter((id) => sideIds.has(id))
     .map((id) => <Fragment key={id}>{cards[id]}</Fragment>);
@@ -437,11 +446,11 @@ export function HomeScreen() {
               comes into view above never moves another between lists and rebuilds it (December 9,
               2026: Covered until blinked and forgot Days when Money flow appeared). */}
           {[
-            ...homeCards.slice(0, 3),
+            ...homeCards.slice(0, tipAt),
             <div key="storage-tip" className="pane__full">
               <StorageCard />
             </div>,
-            ...homeCards.slice(3),
+            ...homeCards.slice(tipAt),
           ]}
           <Button
             variant="ghost"

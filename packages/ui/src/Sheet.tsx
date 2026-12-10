@@ -31,7 +31,12 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
     const first = panel.current?.querySelector<HTMLElement>("button, [href], input, [tabindex]");
     (first ?? panel.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close.current();
+      if (e.key !== "Escape") return;
+      // A sheet opened over another (a value picked inside a sheet) closes alone: only the
+      // one on top answers Escape.
+      const sheets = document.querySelectorAll(".sk-sheet");
+      if (sheets.length > 1 && sheets[sheets.length - 1] !== panel.current) return;
+      close.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {

@@ -5,6 +5,7 @@ import { buttonClass, Card, Chip, Illustration, List } from "@stackd/ui";
 import { useId, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
+import { Word } from "../../app/layout/Word.tsx";
 import type { Goal } from "../../data/db.ts";
 import { formatDay, todayIso } from "../../lib/format.ts";
 import { DESKTOP_QUERY, useMediaQuery } from "../../lib/useMediaQuery.ts";
@@ -77,9 +78,16 @@ export function GoalsList() {
     );
   const jars =
     mine.length === 0 && goals ? (
-      <Card>
+      <Card as="section" aria-labelledby={`${ids}-empty`}>
         <Illustration name="jar" tone="a2" />
-        <p>No goals yet. Tap + New to start one. Save, pay off, spend less or build habits.</p>
+        <h2 className="sk-card__title" id={`${ids}-empty`}>
+          What matters to you?
+        </h2>
+        <Word>Start</Word>
+        <p>Pick yours on Home. Or tap + New.</p>
+        <Link to="/?focus=priorities" className={buttonClass({ block: true })}>
+          Pick my priorities
+        </Link>
       </Card>
     ) : (
       <>

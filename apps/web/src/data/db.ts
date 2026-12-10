@@ -341,6 +341,11 @@ export interface Goal {
   // December 9, 2026: "Start over from today": the pace counts from this day (unindexed, no
   // Dexie version). Events before it stay in history and still count toward the amount.
   restarted_at?: string | null;
+  // December 9, 2026: What matters to you on Home. The person's priority this jar belongs to
+  // (`settings` `priorities`, by id), and "Leave as is" for a jar the person keeps out of them.
+  // Both unindexed, no Dexie version; they travel with the row in backups and the export.
+  priority_id?: string | null;
+  priority_left_as_is?: boolean;
   status: GoalStatus;
   created_at: string;
   updated_at: string;

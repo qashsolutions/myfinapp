@@ -84,7 +84,7 @@ function amountPresets(kind: GoalKind): number[] {
 }
 
 /** Spend-less goals run to the end of the current month (engine month bounds). */
-async function monthEnd(today: string): Promise<string> {
+export async function monthEnd(today: string): Promise<string> {
   return (await monthBounds(today)).end;
 }
 

@@ -1,9 +1,7 @@
-import "../../app/layout/customize.css";
-
 import { Button, buttonClass, Card, Sheet } from "@stackd/ui";
-import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router";
-import { moveCard } from "../../app/layout/cardLayout.ts";
+import { DragHandle, MoveButtons, useDragOrder } from "../../app/layout/useDragOrder.tsx";
 import { Word, wordTone } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { Goal } from "../../data/db.ts";
@@ -220,61 +218,18 @@ export function GoalScoreboard({
   const [adjust, setAdjust] = useState(false);
   const [menu, setMenu] = useState<GoalScore | null>(null);
   const [restart, setRestart] = useState<Goal | null>(null);
-  const [said, setSaid] = useState("");
-  const [dragging, setDragging] = useState<string | null>(null);
-  const [order, setOrder] = useState<string[]>(goals.map((g) => g.id));
-  const latest = useRef(order);
-  const list = useRef<HTMLOListElement>(null);
-  const goalKey = goals.map((g) => g.id).join(",");
-  // Follow the saved order, except mid-drag (the row under the finger stays put).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: goalKey stands for the order
-  useEffect(() => {
-    if (dragging) return;
-    const next = goals.map((g) => g.id);
-    latest.current = next;
-    setOrder(next);
-  }, [goalKey, dragging]);
+  const titleOf = (id: string) => goals.find((g) => g.id === id)?.title ?? "";
+  // One drag for every list the person orders (shared with What matters to you).
+  const drag = useDragOrder(
+    goals.map((g) => g.id),
+    (next) => setPriorities(db, [...next, ...after]),
+    titleOf,
+  );
 
   const byId = new Map((scores ?? []).map((s) => [s.goal.id, s]));
-  const titleOf = (id: string) => goals.find((g) => g.id === id)?.title ?? "";
-  const mineRows = order.map((id) => byId.get(id)).filter((s): s is GoalScore => !!s);
+  const mineRows = drag.order.map((id) => byId.get(id)).filter((s): s is GoalScore => !!s);
   const rows = view === "mine" ? mineRows : sortScores(scores ?? [], view);
   const canMove = view === "mine" && rows.length > 1;
-
-  async function save(next: string[]) {
-    latest.current = next;
-    setOrder(next);
-    await setPriorities(db, [...next, ...after]);
-  }
-  function move(id: string, by: number) {
-    const now = latest.current;
-    const from = now.indexOf(id);
-    const to = from + by;
-    if (from < 0 || to < 0 || to >= now.length) return;
-    void save(moveCard(now, from, to));
-    setSaid(`${titleOf(id)} moved to ${to + 1} of ${now.length}`);
-  }
-  function startDrag(e: PointerEvent<HTMLButtonElement>, id: string) {
-    e.preventDefault();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    setDragging(id);
-  }
-  function dragOver(e: PointerEvent<HTMLButtonElement>, id: string) {
-    if (dragging !== id || !list.current) return;
-    const items = [...list.current.querySelectorAll<HTMLElement>("[data-goal]")];
-    const over = items.findIndex((r) => {
-      const box = r.getBoundingClientRect();
-      return e.clientY >= box.top && e.clientY <= box.bottom;
-    });
-    const now = latest.current;
-    const from = now.indexOf(id);
-    if (over >= 0 && over !== from) void save(moveCard(now, from, over));
-  }
-  function endDrag(id: string) {
-    if (dragging !== id) return;
-    setSaid(`${titleOf(id)} is now ${latest.current.indexOf(id) + 1} of ${latest.current.length}`);
-    setDragging(null);
-  }
 
   const behind = (scores ?? []).filter(
     (s) => s.pace?.status === "behind" || s.pace?.status === "overdue",
@@ -315,7 +270,7 @@ export function GoalScoreboard({
           />
         </div>
       ) : null}
-      <ol ref={list} className="gscore__list" aria-label="Your goals">
+      <ol ref={drag.listRef} className="gscore__list" aria-label="Your goals">
         {rows.map((s, i) => {
           const g = s.goal;
           const w = scoreWord(s);
@@ -323,29 +278,10 @@ export function GoalScoreboard({
           return (
             <li
               key={g.id}
-              data-goal={g.id}
-              className={`gscore__row${dragging === g.id ? " gscore__row--dragging" : ""}`}
+              data-drag-row
+              className={`gscore__row${drag.dragging === g.id ? " gscore__row--dragging" : ""}`}
             >
-              {canMove ? (
-                <button
-                  type="button"
-                  className="customize__handle"
-                  aria-label={`Drag ${g.title}`}
-                  onPointerDown={(e) => startDrag(e, g.id)}
-                  onPointerMove={(e) => dragOver(e, g.id)}
-                  onPointerUp={() => endDrag(g.id)}
-                  onPointerCancel={() => endDrag(g.id)}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"
-                      stroke="currentColor"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </button>
-              ) : null}
+              {canMove ? <DragHandle drag={drag} id={g.id} name={g.title} /> : null}
               <Link to={`/goals/${g.id}`} className="gscore__link">
                 <span className={`gscore__word word--${wordTone(w)}`}>{w}</span>
                 <span className="gscore__name">{g.title}</span>
@@ -359,26 +295,7 @@ export function GoalScoreboard({
                 {s.progress ? <span className="gscore__amount">{scoreAmount(s)}</span> : null}
               </Link>
               {canMove ? (
-                <span className="customize__moves">
-                  <button
-                    type="button"
-                    className="customize__move"
-                    aria-label={`Move ${g.title} up`}
-                    disabled={i === 0}
-                    onClick={() => move(g.id, -1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className="customize__move"
-                    aria-label={`Move ${g.title} down`}
-                    disabled={i === rows.length - 1}
-                    onClick={() => move(g.id, 1)}
-                  >
-                    ↓
-                  </button>
-                </span>
+                <MoveButtons drag={drag} id={g.id} name={g.title} index={i} count={rows.length} />
               ) : null}
               <button
                 type="button"
@@ -393,7 +310,7 @@ export function GoalScoreboard({
         })}
       </ol>
       <p className="sr-only" role="status">
-        {said}
+        {drag.said}
       </p>
       {view === "mine" ? null : <p className="auth__fineprint">A view only. Your order stays.</p>}
       <PaceBandSheet open={adjust} onClose={() => setAdjust(false)} />

@@ -8,9 +8,10 @@ import { APP_NAME } from "../../lib/brand.ts";
 import { finishSetup, useSetup } from "./useSetup.ts";
 
 /**
- * /setup, "Make Qash yours": six things worth doing, each optional, in any order. Shown right
- * after the trial is picked and from Home's card until the person is done; nothing is forced,
- * nothing is counted or sent anywhere.
+ * /setup, "Make Qash yours": seven things worth doing, each optional, in any order. What
+ * matters to you? (the person's own goals, December 9, 2026) leads the list. Shown right after
+ * the trial is picked and from Home's card until the person is done; nothing is forced, nothing
+ * is counted or sent anywhere.
  */
 export function SetupHub() {
   const setup = useSetup();
@@ -26,7 +27,7 @@ export function SetupHub() {
       <div
         className="setup-hub__progress"
         role="img"
-        aria-label={`${done} of ${setup?.steps.length ?? 6} done`}
+        aria-label={`${done} of ${setup?.steps.length ?? 7} done`}
       >
         {(setup?.steps ?? []).map((s) => (
           <span key={s.id} className={`setup-hub__dot${s.done ? " setup-hub__dot--done" : ""}`} />

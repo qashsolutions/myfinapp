@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { KEY_SETTING } from "../../data/backup/sync.ts";
 import { useDb } from "../../data/DbProvider.tsx";
+import { healStructure, PRIORITIES_SETTING } from "../priorities/priorities.ts";
 
 /**
  * "Make Qash yours" (owner, October 20, 2026: onboarding as choices, not a wizard; every step is
@@ -8,7 +9,7 @@ import { useDb } from "../../data/DbProvider.tsx";
  * so it reads the same wherever the person did it.
  */
 export interface SetupStep {
-  id: "money" | "pay" | "budget" | "jar" | "split" | "safe" | "home";
+  id: "goals" | "money" | "pay" | "budget" | "split" | "safe" | "home";
   title: string;
   line: string;
   to: string;
@@ -20,11 +21,11 @@ const DISMISSED = "onboarding.done";
 export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boolean } | undefined {
   const { db } = useDb();
   return useLiveQuery(async () => {
-    const [entries, pay, budgets, goals, splits, key, layout, dismissed] = await Promise.all([
+    const [entries, pay, budgets, priorities, splits, key, layout, dismissed] = await Promise.all([
       db.entries.count(),
       db.settings.get("pay"),
       db.budgets.count(),
-      db.goals.filter((g) => g.status !== "archived" && !g.group_id).count(),
+      db.settings.get(PRIORITIES_SETTING),
       // A split group's key is on this device once the person is in one (splitSync.ts).
       db.settings.where("key").startsWith("split.key.").count(),
       db.settings.get(KEY_SETTING),
@@ -32,6 +33,15 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
       db.settings.get(DISMISSED),
     ]);
     const steps: SetupStep[] = [
+      {
+        // What matters to you (owner, December 9, 2026): opens Home's card of the same name; done
+        // once the person has one priority of their own.
+        id: "goals",
+        title: "What matters to you?",
+        line: "Your priorities, in your order",
+        to: "/?focus=priorities",
+        done: healStructure(priorities?.value).length > 0,
+      },
       {
         id: "money",
         title: "Add your money",
@@ -52,13 +62,6 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
         line: "Try 50/30/20, or give every dollar a job",
         to: "/budget",
         done: budgets > 0,
-      },
-      {
-        id: "jar",
-        title: "A jar of your own",
-        line: "Save toward anything, at your pace",
-        to: "/goals/new",
-        done: goals > 0,
       },
       {
         // Owner, December 2, 2026: Splits was buried; friends join free, so it's worth a step.

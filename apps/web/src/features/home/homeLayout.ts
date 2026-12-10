@@ -11,8 +11,10 @@ import type { StackdDb } from "../../data/db.ts";
  * about into your own order and hide the rest). What the person set up (Budget, Jars, Split bills,
  * the challenge) comes right after This month, each a full card (owner, November 17, 2026); each
  * stays hidden until there's something to show. Streaks sits second, right after the money
- * (owner decision, November 19, 2026). */
+ * (owner decision, November 19, 2026). What matters to you leads, the person's priorities in
+ * their own order (owner, December 9, 2026); a layout saved before it gets it at the top too. */
 export const HOME_CARDS = [
+  ["priorities", "What matters to you", "Your priorities, in your order"],
   ["worth", "Your money", "What you're worth, and what needs a look"],
   ["kept", "This month", "Kept, with money in and out"],
   ["flow", "Money flow", "Where money in went, in one picture"],

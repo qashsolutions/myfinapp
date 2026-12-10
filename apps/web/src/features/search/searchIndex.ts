@@ -134,6 +134,17 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "priorities",
+    label: "What matters to you",
+    section: "Home",
+    line: "Your priorities, in your order",
+    path: "/?focus=priorities",
+    target: "priorities",
+    words:
+      "what matters goals my goals own goals pick goals setup goals get started priorities order",
+    kind: "place",
+  },
+  {
     id: "budget",
     label: "Budget",
     section: "Budget",
@@ -599,6 +610,7 @@ export const NOT_SEARCHABLE: Readonly<Record<string, string>> = {
   "/entries/:id/split-rule": "one merchant's split rule: opened from one of its entries",
   "/entries": "old link; Your entries is the way",
   "/learn": "old link; Insights is the way",
+  "/setup/goals": "old link; What matters to you on Home is the way",
   "/learn/:slug": "old link; Insights is the way",
   "/search/entries": "the full list behind a search's See all, and a merchant's entries",
   "/me/linking/done": "where the bank returns after linking",
