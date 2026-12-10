@@ -91,7 +91,13 @@ describe("Your goals", () => {
 
   it("no goals: no board, the empty card says how to start", async () => {
     await openGoals();
-    expect(await screen.findByText(/No goals yet/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "What matters to you?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Pick my priorities" })).toHaveAttribute(
+      "href",
+      "/?focus=priorities",
+    );
     expect(screen.queryByRole("list", { name: "Your goals" })).toBeNull();
   });
 

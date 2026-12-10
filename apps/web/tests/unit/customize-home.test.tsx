@@ -30,10 +30,11 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     // Your money leads since December 6, 2026: seventeen moves up, of 23. Paycheck after At a
     // glance since December 7, 2026: eighteen, of 24. Money flow after This month since
     // December 8, 2026: nineteen, of 25. Covered until after Money flow, the same day: twenty,
-    // of 26. Goal check-in after Your month, December 9, 2026: twenty-one, of 27.
-    for (let i = 0; i < 21; i++)
+    // of 26. Goal check-in after Your month, December 9, 2026: twenty-one, of 27. What matters
+    // to you leads since the same day: twenty-two, of 28.
+    for (let i = 0; i < 22; i++)
       await user.click(within(sheet).getByRole("button", { name: "Move Next 30 days up" }));
-    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 27");
+    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 28");
 
     // Switch "Make Qash yours" off
     await user.click(within(sheet).getByRole("switch", { name: /Make Qash yours/ }));
@@ -75,9 +76,11 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
       hidden: ["x", "kept"],
     });
     // The person's own order holds (jars before kept); missing cards fill in around it, and a
-    // card that leads by default (Your money, December 6, 2026) still leads.
-    expect(healed.order[0]).toBe("worth");
-    expect(healed.order[1]).toBe("jars");
+    // card that leads by default still leads: What matters to you (December 9, 2026), then
+    // Your money (December 6, 2026).
+    expect(healed.order[0]).toBe("priorities");
+    expect(healed.order[1]).toBe("worth");
+    expect(healed.order[2]).toBe("jars");
     expect(healed.order.indexOf("jars")).toBeLessThan(healed.order.indexOf("kept"));
     expect(healed.order).toHaveLength(DEFAULT_ORDER.length);
     expect(healed.hidden).toEqual(["kept"]);

@@ -26,7 +26,7 @@ describe("Goals", () => {
   it("builds a jar from the sentence, shows the weekly pace, logs deposits, reaches it", async () => {
     const user = userEvent.setup();
     await renderSignedIn("/goals");
-    expect(await screen.findByText(/No goals yet/)).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Pick my priorities" })).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "+ New" }));
     expect(await screen.findByRole("heading", { level: 1, name: "New goal" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Save (jar)" })).toBeChecked();

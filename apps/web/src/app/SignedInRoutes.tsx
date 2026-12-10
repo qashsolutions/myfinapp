@@ -37,7 +37,6 @@ import { MoneyScreen } from "../features/money/MoneyScreen.tsx";
 import { MonthReviewScreen } from "../features/monthreview/MonthReviewScreen.tsx";
 import { NetWorthScreen } from "../features/networth/NetWorthScreen.tsx";
 import { NotificationSettings } from "../features/notifications/NotificationSettings.tsx";
-import { FirstGoals } from "../features/onboarding/FirstGoals.tsx";
 import { SetupHub } from "../features/onboarding/SetupHub.tsx";
 import { OrdersScreen } from "../features/orders/OrdersScreen.tsx";
 import { PaycheckScreen } from "../features/paycheck/PaycheckScreen.tsx";
@@ -137,7 +136,8 @@ export function SignedInRoutes() {
           <Route path="paycheck/stub" element={<StubForm />} />
           <Route path="fee-check" element={<FeeCheckScreen />} />
           <Route path="setup" element={<SetupHub />} />
-          <Route path="setup/goals" element={<FirstGoals />} />
+          {/* What matters to you lives on Home since December 9, 2026. */}
+          <Route path="setup/goals" element={<Navigate to="/?focus=priorities" replace />} />
           <Route path="first-look" element={<FirstLook />} />
           <Route path="tags" element={<TagsScreen />} />
           <Route path="tags/:tag" element={<TagDetail />} />
