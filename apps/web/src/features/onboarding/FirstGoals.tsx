@@ -24,8 +24,9 @@ import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { parseWholeNumber } from "../../lib/ownValues.ts";
 import { PlanLimit } from "../billing/PlanLimit.tsx";
 import { ChoiceChips, CustomValueSheet } from "../goals/CustomValueSheet.tsx";
-import { customMessage, monthEnd } from "../goals/GoalBuilder.tsx";
+import { monthEnd } from "../goals/GoalBuilder.tsx";
 import { GoalScoreboard } from "../goals/GoalScoreboard.tsx";
+import { customMessage } from "../goals/goalMessages.ts";
 import { growMessage } from "../goals/grow.ts";
 import {
   AMOUNTS,

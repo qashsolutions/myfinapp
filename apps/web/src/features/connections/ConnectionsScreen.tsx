@@ -10,7 +10,10 @@ import { Word, wordTone } from "../../app/layout/Word.tsx";
 import { failureText } from "../../data/api.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { shortDate } from "../../lib/dates.ts";
+import { todayIso } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
+import { toLookAt } from "../accountscheck/AccountsCheckScreen.tsx";
+import { ACCOUNTS_CHECK_PATH, useAccountsCheck } from "../accountscheck/accountsCheck.ts";
 import { useEntitlements } from "../billing/entitlements.ts";
 import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 import {
@@ -105,6 +108,8 @@ export function ConnectionsScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  // "Anything missing?" (December 9, 2026): one row while a kind waits for an answer.
+  const missing = useAccountsCheck(todayIso())?.toAsk ?? 0;
 
   const local = useLiveQuery(async () => {
     const [orders, statements, accounts] = await Promise.all([
@@ -198,12 +203,12 @@ export function ConnectionsScreen() {
         />
       )}
 
-      {!empty && show("banks") && attention.length > 0 ? (
+      {show("banks") && ((!empty && attention.length > 0) || missing > 0) ? (
         <section aria-labelledby="conn-attention-h" className="conn-section">
           <h2 className="section-title" id="conn-attention-h">
             Needs attention
           </h2>
-          {attention.map(({ c, word, line }) => (
+          {(empty ? [] : attention).map(({ c, word, line }) => (
             <Card as="div" key={c.id} role="group" aria-label={`${c.institution_name}: ${word}`}>
               <Word>{word}</Word>
               <p className="conn-name">{c.institution_name}</p>
@@ -225,6 +230,18 @@ export function ConnectionsScreen() {
               </span>
             </Card>
           ))}
+          {missing > 0 ? (
+            <Card as="div" role="group" aria-label="Anything missing?">
+              <Word>Missing</Word>
+              <p className="conn-name">Anything missing?</p>
+              <p>{toLookAt(missing)}</p>
+              <span className="link-actions">
+                <Button size="sm" onClick={() => navigate(ACCOUNTS_CHECK_PATH)}>
+                  Open
+                </Button>
+              </span>
+            </Card>
+          ) : null}
         </section>
       ) : null}
       {note ? (

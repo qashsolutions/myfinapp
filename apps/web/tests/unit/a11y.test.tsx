@@ -87,6 +87,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/budget", "Budget"],
   ["/goals", "Goals"],
   ["/goals/new", "New goal"],
+  ["/goals/check-in", "Goal check-in"],
   ["/splits", "Splits"],
   ["/splits/new", "New group"],
   ["/splits/one", "Split with one person"],
@@ -122,6 +123,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/me/security", "Sign-in & security"],
   ["/link", "Link a device"],
   ["/net-worth", "Net worth"],
+  ["/accounts-check", "Anything missing?"],
   ["/your-money", "Your money"],
   ["/paycheck", "Paycheck"],
   ["/paycheck/stub", "Your pay stub"],
@@ -186,6 +188,7 @@ describe("accessibility (axe-core)", () => {
   // Adjust sheets (October 29, 2026): `?adjust=1` opens them; the sheet is a portal on the body.
   it.each([
     ["/month-review?adjust=1", "Adjust Your month"],
+    ["/goals/check-in?adjust=1", "Your check-in"],
     ["/insights/fixed-flexible?adjust=1", "Adjust fixed vs flexible"],
   ])("%s (the Adjust sheet) has no axe violations", async (path, title) => {
     await seed();

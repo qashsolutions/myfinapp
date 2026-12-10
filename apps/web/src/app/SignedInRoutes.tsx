@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router";
+import { AccountsCheckScreen } from "../features/accountscheck/AccountsCheckScreen.tsx";
 import { ChooseTrial } from "../features/billing/ChooseTrial.tsx";
 import { PlanScreen } from "../features/billing/PlanScreen.tsx";
 import { BillsScreen } from "../features/bills/BillsScreen.tsx";
@@ -15,6 +16,7 @@ import { FeeCheckScreen } from "../features/fees/FeeCheckScreen.tsx";
 import { FirstLook } from "../features/firstlook/FirstLook.tsx";
 import { FixedFlexibleScreen } from "../features/fixed/FixedFlexibleScreen.tsx";
 import { ForecastScreen } from "../features/forecast/ForecastScreen.tsx";
+import { CheckinScreen } from "../features/goals/CheckinScreen.tsx";
 import { GoalBuilder } from "../features/goals/GoalBuilder.tsx";
 import { GoalDetail } from "../features/goals/GoalDetail.tsx";
 import { GoalsList } from "../features/goals/GoalsList.tsx";
@@ -101,6 +103,7 @@ export function SignedInRoutes() {
           <Route path="budget" element={<BudgetScreen />} />
           <Route path="goals" element={<GoalsList />} />
           <Route path="goals/new" element={<GoalBuilder />} />
+          <Route path="goals/check-in" element={<CheckinScreen />} />
           <Route path="goals/:id" element={<GoalDetail />} />
           <Route path="groups/new" element={<CreateGroup />} />
           <Route path="groups/join" element={<JoinGroup />} />
@@ -128,6 +131,7 @@ export function SignedInRoutes() {
           <Route path="year-review" element={<YearReviewScreen />} />
           <Route path="review" element={<ReviewScreen />} />
           <Route path="net-worth" element={<NetWorthScreen />} />
+          <Route path="accounts-check" element={<AccountsCheckScreen />} />
           <Route path="your-money" element={<YourMoneyScreen />} />
           <Route path="paycheck" element={<PaycheckScreen />} />
           <Route path="paycheck/stub" element={<StubForm />} />

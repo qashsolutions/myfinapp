@@ -117,6 +117,15 @@ export function MoneyScreen() {
   useEffect(() => {
     if (tab === "transactions") setEntriesVisit(true);
   }, [tab]);
+  // `range=Quarter` (the goal check-in's "See this quarter", December 9, 2026) picks a range once.
+  const askedRange = params.get("range");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per asked range
+  useEffect(() => {
+    if (!askedRange || !(RANGES as readonly string[]).includes(askedRange)) return;
+    setEntriesVisit(false);
+    saveRange(askedRange as RangeChoice);
+    setParams({}, { replace: true });
+  }, [askedRange]);
   const range: RangeChoice = entriesVisit ? "Month" : savedRange;
   const setRange = (r: RangeChoice) => {
     setEntriesVisit(false);

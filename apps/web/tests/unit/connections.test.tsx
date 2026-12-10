@@ -7,6 +7,10 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { openDb, type RetailOrder, type StatementImport } from "../../src/data/db.ts";
+import {
+  ACCOUNTS_CHECK_SETTING,
+  CHECK_KINDS,
+} from "../../src/features/accountscheck/accountsCheck.ts";
 import { billingState } from "../../src/features/billing/billing.ts";
 import { FREE_ENTITLEMENTS, resetEntitlements } from "../../src/features/billing/entitlements.ts";
 import {
@@ -122,6 +126,14 @@ describe("Connections", () => {
       statement("s1", "2026-11-02T10:00:00"),
       statement("s2", "2026-12-03T10:00:00"),
     ]);
+    // Every kind answered, so "Anything missing?" asks nothing (accounts-check.test.tsx)
+    await db.settings.put({
+      key: ACCOUNTS_CHECK_SETTING,
+      value: Object.fromEntries(
+        CHECK_KINDS.map((k) => [k.id, { value: "none", at: "2026-12-01" }]),
+      ),
+      updated_at: "2026-12-01T00:00:00Z",
+    });
     await open(api);
 
     const banks = await screen.findByRole("list", { name: "Banks & cards" });

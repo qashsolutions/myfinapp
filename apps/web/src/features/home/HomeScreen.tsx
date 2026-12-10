@@ -21,6 +21,7 @@ import { EntryRow } from "../entries/EntryList.tsx";
 import { useLookups, useRecentEntries } from "../entries/useEntries.ts";
 import { FlowCard } from "../flow/FlowCard.tsx";
 import { shortfallLine } from "../forecast/ForecastScreen.tsx";
+import { CheckinHomeCard } from "../goals/CheckinCards.tsx";
 import { RainyDayCard } from "../goals/RainyDay.tsx";
 import { InboxHomeCard } from "../inbox/InboxHomeCard.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
@@ -204,6 +205,7 @@ export function HomeScreen() {
     refunds: <RefundsCard today={today} home />,
     owed: <OwedHomeCard />,
     month_review: <MonthReviewHomeCard today={today} />,
+    checkin: <CheckinHomeCard today={today} />,
     where:
       hasMoney && totals?.by_category.some((c) => c.out_cents > 0) ? (
         <Link to="/money" className="card-link" aria-label="Where it went, open Money in & out">
