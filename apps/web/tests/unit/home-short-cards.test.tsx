@@ -65,7 +65,9 @@ describe("Short cards on Home", () => {
 
     await user.click(within(card).getByRole("button", { name: "Show less of Next 30 days" }));
     expect(card).toHaveClass("short-card--short");
-    expect(await screen.findByRole("button", { name: "Show more of Next 30 days" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Show more of Next 30 days" }),
+    ).toBeInTheDocument();
   });
 
   it("Customize Home: Short / Full per card, All full, All short, and Reset", async () => {
