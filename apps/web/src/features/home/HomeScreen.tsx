@@ -426,24 +426,27 @@ export function HomeScreen() {
     <>
       <ScreenHeader eyebrow={dateLine} title={greeting} />
       <div className="two-pane">
-        <div className="pane pane--main">
-          <TrialCard />
-          <RestoreOffer />
+        <div className="pane pane--main pane--grid">
+          {/* Banners span the whole row on a wide screen (empty ones draw nothing). */}
+          <div className="pane__full">
+            <TrialCard />
+            <RestoreOffer />
+          </div>
           {/* One keyed list: the backup tip waits under the money and the next move, never above
               them (November 29 and December 2, 2026), as an item of the same list, so a card that
               comes into view above never moves another between lists and rebuilds it (December 9,
               2026: Covered until blinked and forgot Days when Money flow appeared). */}
           {[
             ...homeCards.slice(0, 3),
-            <Fragment key="storage-tip">
+            <div key="storage-tip" className="pane__full">
               <StorageCard />
-            </Fragment>,
+            </div>,
             ...homeCards.slice(3),
           ]}
           <Button
             variant="ghost"
             size="sm"
-            className="home__customize"
+            className="home__customize pane__full"
             onClick={() => setCustomizing(true)}
           >
             Customize Home
