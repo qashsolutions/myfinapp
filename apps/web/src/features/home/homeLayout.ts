@@ -47,18 +47,24 @@ export const HOME_CARDS = [
 export type HomeCardId = (typeof HOME_CARDS)[number][0];
 export const DEFAULT_ORDER: HomeCardId[] = HOME_CARDS.map(([id]) => id);
 
+/** Drawn in full for someone who hasn't chosen (owner, December 10, 2026: Your money and This
+ * month stay full and visual; every other card starts short and opens in place with one tap). */
+export const DEFAULT_FULL: HomeCardId[] = ["worth", "kept"];
+/** Never short: Recent entries is a list in the side pane, not a card. */
+export const NEVER_SHORT: HomeCardId[] = ["recent"];
+
 export type HomeLayout = CardLayout<HomeCardId>;
 
 const SCREEN = "home"; // settings key "home.layout", as since October 19, 2026
 
 /** A saved layout made whole: unknown ids dropped, cards added since it was saved appended. */
 export function normalizeLayout(raw: unknown): HomeLayout {
-  return normalizeCards(raw, DEFAULT_ORDER);
+  return normalizeCards(raw, DEFAULT_ORDER, DEFAULT_FULL);
 }
 
 /** The saved layout (synced with the backup like other settings), or the default. */
 export function useHomeLayout(): HomeLayout {
-  return useCardLayout(SCREEN, HOME_CARDS);
+  return useCardLayout(SCREEN, HOME_CARDS, DEFAULT_FULL);
 }
 
 export async function saveHomeLayout(db: StackdDb, layout: HomeLayout): Promise<void> {

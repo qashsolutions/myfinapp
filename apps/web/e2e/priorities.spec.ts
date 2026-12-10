@@ -76,7 +76,9 @@ test("@phone a new person sets their priorities on Home and makes jars from them
   await what.getByRole("button", { name: "Use this" }).click();
   await page.getByRole("button", { name: "Create jar" }).click();
   await expect(page).toHaveURL(/\/goals\/[0-9a-f-]{36}$/);
+  // Back on Home the card is short again (December 10, 2026); one tap opens it.
   await page.goto("/");
+  await page.getByRole("button", { name: "Show more of What matters to you" }).click();
   await expect(card(page).getByRole("list", { name: "Not linked yet" })).toContainText("Kayak");
   await card(page)
     .getByRole("listitem", { name: "Pay off a card or loan" })

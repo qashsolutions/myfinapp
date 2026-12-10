@@ -1,7 +1,11 @@
+import "../networth/networth.css";
+
 import { Card } from "@stackd/ui";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { formatCents, todayIso } from "../../lib/format.ts";
+import { Sparkline } from "../networth/accountTrends.tsx";
+import { WorthBars } from "../networth/NetWorthScreen.tsx";
 import { useNetWorth } from "../networth/useNetWorth.ts";
 
 /**
@@ -28,11 +32,23 @@ export function WorthHomeCard() {
             <p className="sk-card__hero">
               {formatCents(net)} <span className="sk-card__hero-unit">you're worth</span>
             </p>
-            <p>
-              {change === null
-                ? "In, out, and what needs a look."
-                : `${change >= 0 ? "▲" : "▼"} ${formatCents(Math.abs(change))} since last month.`}
-            </p>
+            {/* Pictures, not sentences (owner, December 10, 2026: "full BUT completely visual"). */}
+            <WorthBars
+              assets={worth.summary?.assets_cents ?? 0}
+              debts={worth.summary?.debts_cents ?? 0}
+            />
+            {change !== null ? (
+              <p className="worth-home__change">
+                <span className={change >= 0 ? "worth-home__up" : "worth-home__down"}>
+                  {change >= 0 ? "▲" : "▼"} {formatCents(Math.abs(change))}
+                </span>
+                <span className="worth-home__since">since last month</span>
+                <Sparkline
+                  points={worth.history.map((h) => h.net_cents)}
+                  label={`Net worth over the last ${worth.history.length} months`}
+                />
+              </p>
+            ) : null}
           </>
         ) : (
           <>

@@ -1,3 +1,4 @@
+import { resetOpenedCards } from "../src/app/layout/ShortCard.tsx";
 import "fake-indexeddb/auto";
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
@@ -81,6 +82,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  resetOpenedCards();
   if (typeof window === "undefined") return;
   localStorage.clear();
   sessionStorage.clear();

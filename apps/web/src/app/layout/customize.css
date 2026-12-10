@@ -65,3 +65,31 @@
   margin: 4px auto;
   display: block;
 }
+/* Short or full per card (Home, December 10, 2026). */
+.customize__row:has(.customize__size) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.customize__size {
+  min-width: 56px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-card);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+.customize__size[aria-pressed="true"] {
+  border-color: var(--c-a1);
+  color: var(--c-link);
+}
+.customize__all {
+  display: flex;
+  gap: 8px;
+}
+.customize__all > * {
+  flex: 1;
+}

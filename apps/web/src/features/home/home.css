@@ -416,3 +416,24 @@
   fill: var(--c-sub);
   font-size: var(--fs-caption);
 }
+
+/* Your money on Home (December 10, 2026): own vs owe, the change and the year's line. */
+.worth-home__change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: var(--fs-small);
+}
+.worth-home__up {
+  color: var(--c-success);
+  font-weight: 700;
+}
+.worth-home__down {
+  color: var(--c-danger);
+  font-weight: 700;
+}
+.worth-home__since {
+  flex: 1;
+  color: var(--c-sub);
+}

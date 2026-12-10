@@ -1,5 +1,5 @@
 import { CustomizeCards } from "../../app/layout/CustomizeCards.tsx";
-import { HOME_CARDS, type HomeLayout } from "./homeLayout.ts";
+import { DEFAULT_FULL, HOME_CARDS, type HomeLayout, NEVER_SHORT } from "./homeLayout.ts";
 
 /**
  * Customize Home (owner decision, October 19, 2026), through the shared sheet every screen uses
@@ -23,6 +23,8 @@ export function CustomizeHome({
       open={open}
       onClose={onClose}
       layout={layout}
+      defaultFull={DEFAULT_FULL}
+      neverShort={NEVER_SHORT}
       note="Low-balance warnings show even with Next move off."
     />
   );

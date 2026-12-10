@@ -19,6 +19,8 @@ export function CustomizeCards<Id extends string>({
   onClose,
   layout,
   note,
+  defaultFull,
+  neverShort = [],
 }: {
   screen: string;
   title: string;
@@ -28,6 +30,9 @@ export function CustomizeCards<Id extends string>({
   onClose: () => void;
   layout: CardLayout<Id>;
   note?: ReactNode;
+  /** A screen with short cards (Home): each row gets Short / Full, and Reset restores these. */
+  defaultFull?: readonly Id[];
+  neverShort?: readonly Id[];
 }) {
   const { db } = useDb();
   const infoOf = new Map(cards.map(([id, t, line]) => [id, { title: t, line }]));
@@ -51,6 +56,15 @@ export function CustomizeCards<Id extends string>({
     setLocal(next);
     await saveCardLayout(db, screen, next);
   }
+
+  // Short or full, per card (December 10, 2026), saved at once like the rest.
+  function setFull(ids: readonly Id[], full: boolean) {
+    const now = latest.current;
+    const kept = (now.full ?? []).filter((f) => !ids.includes(f));
+    void save({ ...now, full: full ? [...kept, ...ids] : kept });
+  }
+  const shortable = local.full !== undefined;
+  const canShort = local.order.filter((id) => !neverShort.includes(id));
 
   function move(id: Id, by: number) {
     const now = latest.current;
@@ -89,7 +103,35 @@ export function CustomizeCards<Id extends string>({
 
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      <p className="auth__hint">Drag cards into place, or switch them off. Saved as you go.</p>
+      <p className="auth__hint">
+        {shortable
+          ? "Drag, switch off or shorten cards. Saved as you go."
+          : "Drag cards into place, or switch them off. Saved as you go."}
+      </p>
+      {shortable ? (
+        <div className="customize__all">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setFull(canShort, false);
+              setSaid("Every card is short");
+            }}
+          >
+            All short
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setFull(canShort, true);
+              setSaid("Every card is full");
+            }}
+          >
+            All full
+          </Button>
+        </div>
+      ) : null}
       <ol ref={list} className="customize" aria-label={listLabel}>
         {local.order.map((id, i) => {
           const info = infoOf.get(id);
@@ -131,6 +173,22 @@ export function CustomizeCards<Id extends string>({
                   });
                 }}
               />
+              {shortable && !neverShort.includes(id) ? (
+                <button
+                  type="button"
+                  className="customize__size"
+                  aria-label={`Short ${info?.title}`}
+                  aria-pressed={!(local.full ?? []).includes(id)}
+                  title="Short cards open with one tap"
+                  onClick={() => {
+                    const full = (latest.current.full ?? []).includes(id);
+                    setFull([id], !full);
+                    setSaid(`${info?.title} is ${full ? "short" : "full"}`);
+                  }}
+                >
+                  {(local.full ?? []).includes(id) ? "Full" : "Short"}
+                </button>
+              ) : null}
               <span className="customize__moves">
                 <button
                   type="button"
@@ -163,7 +221,11 @@ export function CustomizeCards<Id extends string>({
         variant="secondary"
         block
         onClick={() => {
-          void save({ order: [...defaults], hidden: [] });
+          void save(
+            defaultFull
+              ? { order: [...defaults], hidden: [], full: [...defaultFull] }
+              : { order: [...defaults], hidden: [] },
+          );
           setSaid("Back to the usual order");
         }}
       >

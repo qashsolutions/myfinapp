@@ -4,9 +4,11 @@ import { ENTRIES_PATH } from "../entries/paths.ts";
 import "../forecast/forecast.css";
 
 import { Button, Card, Illustration, List, ProgressBar } from "@stackd/ui";
-import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { isShort } from "../../app/layout/cardLayout.ts";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
+import { ShortCard } from "../../app/layout/ShortCard.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import type { NextMove } from "../../engine/bridge.ts";
 import { APP_NAME } from "../../lib/brand.ts";
@@ -46,8 +48,10 @@ import { FoundCard } from "./FoundCard.tsx";
 import { GlanceCard } from "./GlanceCard.tsx";
 import { BudgetHomeCard, ChallengeHomeCard, JarsHomeCard } from "./HomeCards.tsx";
 import { BucketKey, CategoryBars, HeroBars } from "./HomeVisuals.tsx";
-import { type HomeCardId, useHomeLayout } from "./homeLayout.ts";
+import { HOME_CARDS, type HomeCardId, useHomeLayout } from "./homeLayout.ts";
 import { useHome } from "./useHome.ts";
+
+const CARD_INFO = new Map(HOME_CARDS.map(([id, title, line]) => [id, { title, line }]));
 
 /**
  * Card copy for each next move. The rule returns an id and numbers; the words live in the one
@@ -157,7 +161,8 @@ export function HomeScreen() {
                   : `${formatCents(keptOf(totals))} kept`}
               </p>
               <SavedLine totals={totals} className="home__saved" />
-              <p className="home__verdict" role="status">
+              {/* The word and the bars say it; the sentence is read aloud only (December 10, 2026). */}
+              <p className="home__verdict sr-only" role="status">
                 {home.verdict === "under"
                   ? "You spent less than you earned"
                   : home.verdict
@@ -422,14 +427,26 @@ export function HomeScreen() {
   // order; below 900px everything stays in one column in that order.
   const sideIds: ReadonlySet<string> = desktop ? new Set(["next30", "budget"]) : new Set();
   const visible = (layout.ready ? shown : []).filter((id) => cards[id]);
-  const homeCards = visible
-    .filter((id) => !sideIds.has(id))
-    .map((id) => <Fragment key={id}>{cards[id]}</Fragment>);
+  // Each card short or full by the person's choice (December 10, 2026); one tap opens a short one.
+  const drawn = (id: Exclude<HomeCardId, "recent">) => {
+    const info = CARD_INFO.get(id);
+    return (
+      <ShortCard
+        key={id}
+        openKey={`home:${id}`}
+        title={info?.title ?? id}
+        line={info?.line ?? ""}
+        short={isShort(layout, id)}
+        startOpen={focusPriorities && id === "priorities"}
+      >
+        {cards[id]}
+      </ShortCard>
+    );
+  };
+  const homeCards = visible.filter((id) => !sideIds.has(id)).map(drawn);
   // The backup tip waits under the money and the move; What matters to you on top adds one.
   const tipAt = visible[0] === "priorities" ? 4 : 3;
-  const sideCards = visible
-    .filter((id) => sideIds.has(id))
-    .map((id) => <Fragment key={id}>{cards[id]}</Fragment>);
+  const sideCards = visible.filter((id) => sideIds.has(id)).map(drawn);
 
   return (
     <>
