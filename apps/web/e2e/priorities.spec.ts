@@ -33,7 +33,7 @@ test("@phone a new person sets their priorities on Home and makes jars from them
   await picks.getByRole("button", { name: /Pay off a card or loan/ }).click();
   await picks.getByRole("button", { name: /Retire someday/ }).click();
   await page.screenshot({ path: test.info().outputPath("prio-menu.png"), fullPage: true });
-  await card(page).getByRole("button", { name: "Save" }).click();
+  await card(page).getByRole("button", { name: "Save", exact: true }).click();
   await expect(labels(page)).toHaveText([
     "Save for something",
     "Pay off a card or loan",
