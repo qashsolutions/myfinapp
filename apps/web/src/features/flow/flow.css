@@ -74,19 +74,17 @@
   }
 }
 /* The month's tiles (December 5, 2026): two by two on a phone, four across from 600px. */
+/* As many tiles a row as the card's own width holds (Dec 9: in a narrow wide-screen column four
+   fixed tiles spilled past the card). */
 .flow-tiles {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: 8px;
   margin: 4px 0 12px;
 }
-@media (min-width: 600px) {
-  .flow-tiles {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
 .flow-tile {
   display: grid;
+  min-width: 0;
   gap: 2px;
   margin: 0;
   padding: 10px 12px;

@@ -42,6 +42,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Wide screens (December 9, 2026): the hub grows with the window, 3 columns from 1440px and 4
+   from 1920px. */
+@media (min-width: 1440px) {
+  .shell__main:has(.insight-grid) {
+    max-width: 1560px;
+  }
+  .insight-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1920px) {
+  .shell__main:has(.insight-grid) {
+    max-width: 1960px;
+  }
+  .insight-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 [data-simple="1"] .insight-grid {
   grid-template-columns: 1fr;
 }
