@@ -287,3 +287,17 @@ export function statementThisMonth(name = "statement.csv") {
   ].join("\n");
   return { name, mimeType: "text/csv", buffer: Buffer.from(csv) };
 }
+
+/**
+ * Every Home card full (December 10, 2026: cards start short and open with one tap). For a
+ * journey about what a card says rather than about short cards; saved like any layout.
+ */
+export async function fullHome(page: Page): Promise<void> {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize Home" }).click();
+  const sheet = page.getByRole("dialog", { name: "Customize Home" });
+  await sheet.getByRole("button", { name: "All full" }).click();
+  await expect(sheet.getByRole("button", { name: "Short Next 30 days" })).toHaveText("Full");
+  await sheet.getByRole("button", { name: "Done" }).click();
+  await expect(sheet).toBeHidden();
+}

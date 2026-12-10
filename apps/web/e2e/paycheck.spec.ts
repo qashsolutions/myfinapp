@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { STUB_A, stubPdf } from "../tests/fixtures/paystubs.ts";
-import { isoInDays, readyAccount } from "./helpers.ts";
+import { fullHome, isoInDays, readyAccount } from "./helpers.ts";
 
 /**
  * Paycheck end to end (owner, December 7, 2026: flows, features and data, negative and
@@ -41,7 +41,7 @@ test("@phone paycheck: found, a stub PDF read, the breakdown, a newer stub, noth
   await expect(page.getByText("EXAMPLE WORKS PAYROLL").first()).toBeVisible();
 
   // Home: the paycheck, found in the bank, with nothing to set up.
-  await page.goto("/");
+  await fullHome(page);
   const card = page.getByRole("link", { name: "Paycheck, open it" });
   await expect(card).toContainText("$2,140.00");
   await expect(card).toContainText("found in your bank");

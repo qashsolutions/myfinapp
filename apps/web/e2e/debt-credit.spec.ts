@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { isoInDays, readyAccount } from "./helpers.ts";
+import { fullHome, isoInDays, readyAccount } from "./helpers.ts";
 
 async function addDebt(page: Page, name: string, balance: string, apr: string, minimum: string) {
   await page.getByRole("button", { name: "+ Add", exact: true }).click();
@@ -52,7 +52,7 @@ test("@phone debt payoff: smallest balance first beside highest rate first, and 
   await expect(plan).toContainText("$1.31 interest");
   await expect(page.getByRole("list", { name: "Debts, smallest balance first" })).toBeVisible();
 
-  await page.goto("/");
+  await fullHome(page);
   const card = page.getByRole("link", { name: "Open Debt payoff" });
   await expect(card).toContainText("Debt-free at this pace");
   await expect(card).toContainText(/[A-Z][a-z]{2} \d{4}/);

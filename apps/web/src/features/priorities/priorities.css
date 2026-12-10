@@ -191,7 +191,8 @@
 }
 /* Laptop and desktop (Home's grid): the card spans the whole row, at the top. */
 @media (min-width: 1280px) {
-  .pane--grid > .prio {
+  .pane--grid > .prio,
+  .pane--grid > .short-card:has(> .short-card__body > .prio) {
     grid-column: 1 / -1;
   }
 }

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { readyAccount } from "./helpers.ts";
+import { fullHome, readyAccount } from "./helpers.ts";
 
 const MONTHS = [
   "January",
@@ -146,7 +146,7 @@ test("@phone the month review shows last month over plan and opens What if with 
   await expect(spend).toContainText("Put $100.00 a month toward jars or debts.");
 
   // Home has the card during the first week, until Done.
-  await page.goto("/");
+  await fullHome(page);
   const homeCard = page.getByRole("link", { name: /Your month: .*\$2,237\.83 kept/ });
   await expect(homeCard).toBeVisible();
   await homeCard.click();

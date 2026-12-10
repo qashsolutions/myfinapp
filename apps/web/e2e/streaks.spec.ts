@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { addPasskeyDevice, readyAccount, signInHere, syncPasskeys } from "./helpers.ts";
+import { addPasskeyDevice, fullHome, readyAccount, signInHere, syncPasskeys } from "./helpers.ts";
 
 /**
  * Streaks, Your path and milestones end to end (November 20, 2026; invariant 94). The browser's
@@ -89,6 +89,7 @@ test("@phone streaks build a week at a time: celebrated once, Home leads, path a
   test.setTimeout(180_000);
   const sent = bodies(page);
   await readyAccount(page, "sx-up");
+  await fullHome(page);
 
   await setDay(page, tuesday(2));
   const jar = await newJar(page);

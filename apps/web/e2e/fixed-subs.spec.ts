@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { isoInDays, readyAccount } from "./helpers.ts";
+import { fullHome, isoInDays, readyAccount } from "./helpers.ts";
 
 /** With SHOTS_PREFIX set (a local run only), full-page shots in light and dark for review. */
 async function shots(page: Page, name: string) {
@@ -106,7 +106,7 @@ test("@phone the subscription check asks, shows the price rise and two video ser
   await expect(page.getByText("ACME PAYROLL").first()).toBeVisible();
 
   // Home finds the four bills; confirming them makes three subscriptions and the rent.
-  await page.goto("/");
+  await fullHome(page);
   await page.getByRole("button", { name: "Confirm all 4" }).click();
   // Nothing has been answered yet, so Home asks about the costliest: 17.99 × 12.
   const homeCheck = page.getByRole("link", { name: /Subscription check: Still using Hulu\?/ });

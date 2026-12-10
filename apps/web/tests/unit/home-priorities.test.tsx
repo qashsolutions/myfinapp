@@ -751,8 +751,9 @@ describe("What matters to you, on Home", () => {
       await setPriorities([prio("save"), prio("own", "🐶🐱🐭 Fund!")]);
       const { card } = await openHome();
       expect(card.closest(".pane--main")).not.toBeNull();
-      // A direct item of Home's grid, so it spans the whole row from 1280px (priorities.css).
-      expect(card.parentElement).toHaveClass("pane--grid");
+      // An item of Home's grid in its short-card wrapper, so it spans the whole row from 1280px
+      // (priorities.css).
+      expect(card.closest(".short-card")?.parentElement).toHaveClass("pane--grid");
       expect(card).toHaveClass("prio");
       expect(card.querySelectorAll(".prio__list")).toHaveLength(1);
       noBadNumbers();

@@ -12,6 +12,11 @@ export type CardSpec<Id extends string = string> = readonly [id: Id, title: stri
 export interface CardLayout<Id extends string = string> {
   order: Id[];
   hidden: Id[];
+  /**
+   * Cards drawn in full on a screen with short cards (Home, December 10, 2026: "short versions
+   * and one tap"); every other card there is short. Undefined on screens without short cards.
+   */
+  full?: Id[];
   /** False for the moment the saved layout is being read, so a screen never flashes the default. */
   ready?: boolean;
 }
@@ -20,9 +25,10 @@ export interface CardLayout<Id extends string = string> {
 export function normalizeCards<Id extends string>(
   raw: unknown,
   defaults: readonly Id[],
+  defaultFull?: readonly Id[],
 ): CardLayout<Id> {
   const known = new Set<string>(defaults);
-  const value = (raw ?? {}) as { order?: unknown; hidden?: unknown };
+  const value = (raw ?? {}) as { order?: unknown; hidden?: unknown; full?: unknown };
   const order = (Array.isArray(value.order) ? value.order : []).filter(
     (id, i, all): id is Id => known.has(id as string) && all.indexOf(id) === i,
   );
@@ -39,7 +45,18 @@ export function normalizeCards<Id extends string>(
   const hidden = (Array.isArray(value.hidden) ? value.hidden : []).filter(
     (id, i, all): id is Id => known.has(id as string) && all.indexOf(id) === i,
   );
-  return { order, hidden };
+  if (!defaultFull) return { order, hidden };
+  // Saved before short cards, or never chosen: the screen's own default. A card added later is
+  // short until the person makes it full.
+  const full = Array.isArray(value.full)
+    ? value.full.filter((id, i, all): id is Id => known.has(id as string) && all.indexOf(id) === i)
+    : [...defaultFull];
+  return { order, hidden, full };
+}
+
+/** Whether a card is drawn short: only on a screen with short cards, and not one made full. */
+export function isShort<Id extends string>(layout: CardLayout<Id>, id: Id): boolean {
+  return layout.full !== undefined && !layout.full.includes(id);
 }
 
 export function layoutKey(screen: string): string {
@@ -49,6 +66,7 @@ export function layoutKey(screen: string): string {
 export function useCardLayout<Id extends string>(
   screen: string,
   cards: readonly CardSpec<Id>[],
+  defaultFull?: readonly Id[],
 ): CardLayout<Id> {
   const { db } = useDb();
   // null: nothing saved; undefined: still reading.
@@ -57,6 +75,7 @@ export function useCardLayout<Id extends string>(
     ...normalizeCards(
       row?.value,
       cards.map(([id]) => id),
+      defaultFull,
     ),
     ready: row !== undefined,
   };
@@ -67,10 +86,10 @@ export async function saveCardLayout<Id extends string>(
   screen: string,
   layout: CardLayout<Id>,
 ): Promise<void> {
-  const { order, hidden } = layout;
+  const { order, hidden, full } = layout;
   await db.settings.put({
     key: layoutKey(screen),
-    value: { order, hidden },
+    value: full === undefined ? { order, hidden } : { order, hidden, full },
     updated_at: new Date().toISOString(),
   });
 }
