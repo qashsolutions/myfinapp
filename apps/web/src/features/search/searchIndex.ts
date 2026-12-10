@@ -374,6 +374,16 @@ const PLACES: SearchEntry[] = [
     kind: "action",
   },
   {
+    id: "accounts-check",
+    label: "Anything missing?",
+    section: "Insights",
+    line: "Accounts and cards you haven't added",
+    path: "/accounts-check",
+    words:
+      "anything missing accounts cards add checking debit savings credit card investments retirement loan mortgage car home house own forgot",
+    kind: "place",
+  },
+  {
     id: "net-worth",
     label: "Net worth",
     section: "Insights",

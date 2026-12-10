@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router";
+import { AccountsCheckScreen } from "../features/accountscheck/AccountsCheckScreen.tsx";
 import { ChooseTrial } from "../features/billing/ChooseTrial.tsx";
 import { PlanScreen } from "../features/billing/PlanScreen.tsx";
 import { BillsScreen } from "../features/bills/BillsScreen.tsx";
@@ -129,6 +130,7 @@ export function SignedInRoutes() {
           <Route path="year-review" element={<YearReviewScreen />} />
           <Route path="review" element={<ReviewScreen />} />
           <Route path="net-worth" element={<NetWorthScreen />} />
+          <Route path="accounts-check" element={<AccountsCheckScreen />} />
           <Route path="your-money" element={<YourMoneyScreen />} />
           <Route path="paycheck" element={<PaycheckScreen />} />
           <Route path="paycheck/stub" element={<StubForm />} />

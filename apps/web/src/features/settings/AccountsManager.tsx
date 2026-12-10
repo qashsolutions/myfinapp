@@ -5,8 +5,8 @@ import "../entries/entries.css";
 
 import { Button, buttonClass, Card, Chip, List, ListRow, Sheet, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useId, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useId, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
@@ -59,6 +59,20 @@ export function AccountsManager() {
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const categoryName = new Map((categories ?? []).map((c) => [c.id, c.name]));
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // "Anything missing?" (December 9, 2026) opens the add form with the type picked:
+  // `?add=checking`, and `state.back` returns there once the account is added.
+  const addType = params.get("add");
+  const backTo = (location.state as { back?: unknown } | null)?.back;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: opened once per `?add=`
+  useEffect(() => {
+    if (addType !== "checking" && addType !== "savings" && addType !== "credit_card") return;
+    openEditor("new");
+    setType(addType);
+    setParams({}, { replace: true, state: location.state });
+  }, [addType]);
 
   function openEditor(target: Account | "new") {
     setEditing(target);
@@ -92,6 +106,11 @@ export function AccountsManager() {
         due_day,
         pays_in_full,
       });
+      if (typeof backTo === "string" && backTo.startsWith("/") && !backTo.startsWith("//")) {
+        setEditing(null);
+        navigate(backTo);
+        return;
+      }
     } else if (editing) {
       await db.accounts.update(editing.id, {
         label: label.trim(),

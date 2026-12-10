@@ -123,6 +123,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/me/security", "Sign-in & security"],
   ["/link", "Link a device"],
   ["/net-worth", "Net worth"],
+  ["/accounts-check", "Anything missing?"],
   ["/your-money", "Your money"],
   ["/paycheck", "Paycheck"],
   ["/paycheck/stub", "Your pay stub"],

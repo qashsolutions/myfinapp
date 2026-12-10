@@ -116,6 +116,12 @@ export function debtGroupFor(label: string): string {
   return "other_debt";
 }
 
+/** A Debt payoff debt's Net worth group: the person's pick, else a linked loan's kind, else
+ * words in its name. One rule for Net worth and "Anything missing?" (December 9, 2026). */
+export function debtGroupOf(d: Debt, picked?: NetWorthItem | null): string {
+  return picked?.group ?? (d.loan_kind ? LOAN_GROUP[d.loan_kind] : debtGroupFor(d.label));
+}
+
 function accountGroup(account: Account, cents: number): { kind: "asset" | "debt"; group: string } {
   // A balance below zero is owed: a credit card (stored negative), or an overdrawn account.
   if (cents < 0)
@@ -212,7 +218,7 @@ export function useNetWorth(asOf: string): NetWorthView {
         refId: d.id,
         itemId: picked?.id ?? null,
         kind: "debt",
-        group: picked?.group ?? (d.loan_kind ? LOAN_GROUP[d.loan_kind] : debtGroupFor(d.label)),
+        group: debtGroupOf(d, picked),
         label: d.label,
         valueCents: d.balance_cents,
         included: picked?.included ?? true,
