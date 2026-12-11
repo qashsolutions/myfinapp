@@ -3,7 +3,7 @@
  * subscriptions against the rest, split by bucket, and the kept rate against the same days of
  * last month. Every number comes from `cashflow.fixed_flexible` through the engine.
  */
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import type { FixedFlexible } from "../../src/engine/bridge.ts";
@@ -78,6 +78,8 @@ describe("Fixed vs flexible", () => {
     const db = await seed();
     installFakeApi({ session: readySession() });
     renderApp("/insights");
+    // One of three pictures on Your money this month (December 10, 2026).
+    fireEvent.click(await screen.findByRole("button", { name: "Fixed" }));
     const card = await screen.findByRole("link", { name: "Fixed vs flexible" });
     await waitFor(() =>
       expect(card).toHaveTextContent("33% kept · fixed $1,515.99 · flexible $500.00"),
@@ -101,6 +103,8 @@ describe("Fixed vs flexible", () => {
     ]);
     installFakeApi({ session: readySession() });
     renderApp("/insights");
+    // One of three pictures on Your money this month (December 10, 2026).
+    fireEvent.click(await screen.findByRole("button", { name: "Fixed" }));
     const card = await screen.findByRole("link", { name: "Fixed vs flexible" });
     await waitFor(() =>
       expect(card).toHaveTextContent("$500.00 over · confirm bills to see what's fixed"),

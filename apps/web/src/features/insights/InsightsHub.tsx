@@ -35,6 +35,7 @@ import { useFlow } from "../flow/useFlow.ts";
 import { OrdersInsight } from "../orders/OrdersInsight.tsx";
 import { YearReviewInsight } from "../yearreview/YearReviewCards.tsx";
 import { BalanceRunway, BucketBars, InOutBars, InsightCard, Ring } from "./InsightCard.tsx";
+import { MergedInsight } from "./MergedInsight.tsx";
 import { useSafeToSpend } from "./useSafeToSpend.ts";
 import { useTopSpending } from "./useTopSpending.ts";
 
@@ -46,22 +47,32 @@ import { useTopSpending } from "./useTopSpending.ts";
  * the person's own order (`Arranged`).
  */
 export const INSIGHT_CARDS = [
-  ["money", "Money in & out", "This month in and out"],
-  ["flow", "Money flow", "Where every dollar went"],
+  ["money", "Your money this month", "In and out, the flow, fixed or flexible"],
   ["sorted", "Auto-sorted spending", "How much is sorted"],
   ["spending", "Biggest & most often", "Top amounts and merchants"],
-  ["fixed", "Fixed vs flexible", "Bills against the rest, and what you keep"],
-  ["bills", "Bills & subscriptions", "What's coming up"],
-  ["safe", "Safe to spend", "Room this pay period"],
+  ["bills", "Bills & safe to spend", "What's coming, and what's left after it"],
   ["budget", "Budget & jars", "Your plan and jars"],
-  ["worth", "Net worth", "Own minus owe"],
-  ["later", "Later", "Savings by the age you choose"],
+  ["worth", "Net worth, now and later", "Own minus owe, and where it heads"],
   ["credit", "Credit habits", "On-time payments and limit used"],
   ["whatif", "What if", "Move one thing, see what changes"],
-  ["month_review", "Your month", "Last month, and one change to try"],
-  ["year", "Your year", "This year so far, and one change"],
+  ["month_review", "Your month & year", "Last month or this year, and one change"],
   ["age", "Age of money", "How long money waits before you spend it"],
   ["orders", "Store orders", "What your Amazon orders really bought"],
+] as const;
+/**
+ * Merged on December 10, 2026 (owner: "merge some cards while not losing any info"): Money in &
+ * out, Money flow and Fixed vs flexible; Your month and Your year; Bills and Safe to spend; Net
+ * worth and Later. The two the person opens most stay full; the rest start short.
+ */
+export const INSIGHTS_FULL: InsightId[] = ["money", "worth"];
+const MONEY_VIEWS = [
+  ["money", "In & out"],
+  ["flow", "Flow"],
+  ["fixed", "Fixed"],
+] as const;
+const REVIEW_VIEWS = [
+  ["month_review", "Month"],
+  ["year", "Year"],
 ] as const;
 type InsightId = (typeof INSIGHT_CARDS)[number][0];
 
@@ -120,7 +131,7 @@ export function InsightsHub() {
   const jars = (goals ?? []).filter((g) => g.kind === "save" && g.group_id === null);
   const reachedJars = jars.filter((g) => g.status === "reached").length;
 
-  const card = (id: InsightId) => {
+  const part = (id: "money" | "flow" | "fixed" | "month_review" | "year") => {
     switch (id) {
       case "flow":
         return flow ? (
@@ -194,6 +205,30 @@ export function InsightsHub() {
             ) : null}
           </InsightCard>
         );
+      case "fixed":
+        return <FixedFlexibleInsight today={asOf} />;
+      case "month_review":
+        return <MonthReviewInsight today={asOf} />;
+      case "year":
+        return <YearReviewInsight today={asOf} />;
+    }
+  };
+
+  const card = (id: InsightId) => {
+    switch (id) {
+      case "money":
+        return (
+          <MergedInsight
+            id="money"
+            title="Your money this month"
+            views={MONEY_VIEWS.filter(([k]) => k !== "flow" || flow)}
+            render={part}
+          />
+        );
+      case "month_review":
+        return (
+          <MergedInsight id="review" title="Your month & year" views={REVIEW_VIEWS} render={part} />
+        );
       case "sorted":
         return (
           <InsightCard
@@ -237,39 +272,22 @@ export function InsightsHub() {
           </InsightCard>
         );
       case "bills":
+        // One timeline (December 10, 2026): room to spend until payday, then the bills ahead.
         return (
           <InsightCard
-            title="Bills & subscriptions"
-            to="/bills"
+            title="Bills & safe to spend"
+            to="/forecast"
             next={
               subQuestion
                 ? { lead: "Check", text: questionText(subQuestion), to: "/subscriptions" }
-                : null
+                : upcomingBills.length > 0
+                  ? {
+                      lead: "Bills",
+                      text: `${upcomingBills.length} regular ${upcomingBills.length === 1 ? "bill" : "bills"}`,
+                      to: "/bills",
+                    }
+                  : null
             }
-            word={upcomingBills.length > 0 ? "Upcoming" : "None"}
-            line={
-              upcomingBills.length === 0
-                ? "No bills tracked yet"
-                : `${upcomingBills.length} regular ${upcomingBills.length === 1 ? "bill" : "bills"}`
-            }
-          >
-            {upcomingBills.length > 0 ? (
-              <ul className="bill-chips" aria-hidden="true">
-                {upcomingBills.slice(0, 3).map((b) => (
-                  <li key={b.id} className="bill-chips__item">
-                    <span className="bill-chips__date">{formatDay(b.next_date)}</span>
-                    <span className="bill-chips__name">{b.label}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </InsightCard>
-        );
-      case "safe":
-        return (
-          <InsightCard
-            title="Safe to spend"
-            to="/forecast"
             word={
               forecast.needsBalance
                 ? "Start"
@@ -303,6 +321,18 @@ export function InsightsHub() {
                 endLabel={safe.payday ? `Payday ${formatDay(safe.payday)}` : formatDay(safe.until)}
               />
             ) : null}
+            {upcomingBills.length > 0 ? (
+              <ul className="bill-chips" aria-hidden="true">
+                {upcomingBills.slice(0, 3).map((b) => (
+                  <li key={b.id} className="bill-chips__item">
+                    <span className="bill-chips__date">{formatDay(b.next_date)}</span>
+                    <span className="bill-chips__name">{b.label}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <span className="insight-later__line">No bills tracked yet</span>
+            )}
           </InsightCard>
         );
       case "budget":
@@ -344,13 +374,26 @@ export function InsightsHub() {
             ) : null}
           </InsightCard>
         );
-      case "worth":
+      case "worth": {
+        // Now and later on one card (December 10, 2026): today's net worth, then savings by
+        // the age the person chose.
+        const hasWorth =
+          !!worth.summary && worth.rows.some((r) => r.included && r.valueCents !== null);
         return (
           <InsightCard
-            title="Net worth"
+            title="Net worth, now and later"
             to="/net-worth"
+            next={
+              later && laterPlan
+                ? {
+                    lead: "Later",
+                    text: `${laterStatus(laterPlan, later).word} · ${shortMoney(later.at_retirement_cents[later.middle_index] ?? 0)} at ${laterPlan.retire_age}`,
+                    to: "/insights/later",
+                  }
+                : { lead: "Later", text: "Your savings by the age you pick", to: "/insights/later" }
+            }
             word={
-              !worth.summary || !worth.rows.some((r) => r.included && r.valueCents !== null)
+              !hasWorth || !worth.summary
                 ? "Start"
                 : (worth.summary.change_cents ?? 0) > 0
                   ? "Up"
@@ -359,7 +402,7 @@ export function InsightsHub() {
                     : "Steady"
             }
             line={
-              worth.summary && worth.rows.some((r) => r.included && r.valueCents !== null)
+              hasWorth && worth.summary
                 ? `${formatCents(worth.summary.net_cents)}${worth.summary.change_cents ? `, ${worth.summary.change_cents > 0 ? "up" : "down"} ${formatCents(Math.abs(worth.summary.change_cents))} since last month` : ""}`
                 : "See what you own minus what you owe"
             }
@@ -367,32 +410,17 @@ export function InsightsHub() {
             {worth.summary && (worth.summary.assets_cents > 0 || worth.summary.debts_cents > 0) ? (
               <WorthBars assets={worth.summary.assets_cents} debts={worth.summary.debts_cents} />
             ) : null}
+            {later && laterPlan ? (
+              <div className="insight-later">
+                <LaterChart p={later} />
+              </div>
+            ) : null}
           </InsightCard>
         );
-      case "fixed":
-        return <FixedFlexibleInsight today={asOf} />;
-      case "later":
-        return (
-          <InsightCard
-            title="Later"
-            to="/insights/later"
-            word={later && laterPlan ? laterStatus(laterPlan, later).word : "Start"}
-            line={
-              later && laterPlan
-                ? `${shortMoney(later.at_retirement_cents[later.middle_index] ?? 0)} at ${laterPlan.retire_age}`
-                : "Your savings later"
-            }
-          >
-            {later ? <LaterChart p={later} /> : null}
-          </InsightCard>
-        );
+      }
       case "credit":
         // Only once there is a credit card account (October 28, 2026).
         return <CreditHabitsInsight asOf={asOf} title="Credit habits" />;
-      case "month_review":
-        return <MonthReviewInsight today={asOf} />;
-      case "year":
-        return <YearReviewInsight today={asOf} />;
       case "age":
         return <AgeOfMoneyCard today={asOf} />;
       case "orders":
@@ -413,7 +441,13 @@ export function InsightsHub() {
     <>
       <ScreenHeader title="Insights" actions={null} />
       <div className="insight-grid">
-        <Arranged screen="insights" name="Insights" cards={INSIGHT_CARDS} render={card} />
+        <Arranged
+          screen="insights"
+          name="Insights"
+          cards={INSIGHT_CARDS}
+          render={card}
+          defaultFull={INSIGHTS_FULL}
+        />
       </div>
     </>
   );

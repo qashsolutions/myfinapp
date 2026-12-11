@@ -96,6 +96,8 @@ test("@phone the month review shows last month over plan and opens What if with 
   await page.goto("about:blank");
   await page.clock.setFixedTime(REVIEW_DAY);
   await page.goto("/insights");
+  // Your month & year starts short since December 10, 2026: one tap opens it.
+  await page.getByRole("button", { name: "Show more of Your month & year" }).click();
   const card = page.getByRole("link", { name: "Your month" });
   // 2,400 − 42.17 − 120 = 2,237.83 kept
   await expect(card).toContainText(`${MONTH_NAME}: $2,237.83 kept`);

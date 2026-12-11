@@ -128,8 +128,10 @@ test("@phone Later: savings by the age you choose, at your own rates", async ({ 
   await expect(page.getByRole("region", { name: "Behind" })).toContainText("at 62");
   await page.screenshot({ path: test.info().outputPath("later.png"), fullPage: true });
   await page.goto("/insights");
-  await expect(page.getByRole("link", { name: "Later" })).toContainText("at 62");
-  await page.getByRole("link", { name: "Later" }).scrollIntoViewIfNeeded();
+  // On Net worth's card since December 10, 2026.
+  const worth = page.getByRole("link", { name: "Net worth, now and later" });
+  await expect(page.getByRole("link", { name: /^Later:/ })).toContainText("at 62");
+  await worth.scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath("later-card.png") });
 });
 
@@ -148,6 +150,6 @@ test("@phone views: Month · Quarter · Year · YTD · Next, and Earlier", async
   await expect(page.getByText("Kept", { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("words-home.png"), fullPage: true });
   await page.goto("/insights");
-  await expect(page.getByRole("link", { name: "Later" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Net worth, now and later" })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("words-insights.png"), fullPage: true });
 });

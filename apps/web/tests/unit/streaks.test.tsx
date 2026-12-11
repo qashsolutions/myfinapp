@@ -76,7 +76,7 @@ describe("Streaks, Your path and milestones (invariant 94)", () => {
     await seedJar(db, "2026-11-16", []); // a jar, nothing in it yet
     installFakeApi({ session: readySession() });
     renderApp("/");
-    await screen.findByRole("region", { name: /^Jars/ });
+    await screen.findByRole("button", { name: "Customize Home" });
     // The card draws once the streaks are read: give it that time, then expect none.
     await expect(
       screen.findByRole("link", { name: "Streaks, open Streaks" }, { timeout: 2000 }),

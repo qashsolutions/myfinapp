@@ -196,3 +196,28 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Every jar on Home (December 10, 2026): name and word, then saved of target and a bar. */
+.prio__jar--bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 0;
+}
+.prio__jar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.prio__amount {
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.prio__behind {
+  margin: 0 0 8px;
+  color: var(--c-warning);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}

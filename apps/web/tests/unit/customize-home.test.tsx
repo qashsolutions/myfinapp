@@ -31,10 +31,11 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     // glance since December 7, 2026: eighteen, of 24. Money flow after This month since
     // December 8, 2026: nineteen, of 25. Covered until after Money flow, the same day: twenty,
     // of 26. Goal check-in after Your month, December 9, 2026: twenty-one, of 27. What matters
-    // to you leads since the same day: twenty-two, of 28.
-    for (let i = 0; i < 22; i++)
+    // to you leads since the same day: twenty-two, of 28. Jars and Rainy day funds folded into
+    // What matters to you on December 10, 2026: twenty, of 26.
+    for (let i = 0; i < 20; i++)
       await user.click(within(sheet).getByRole("button", { name: "Move Next 30 days up" }));
-    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 28");
+    expect(within(sheet).getByRole("status")).toHaveTextContent("Next 30 days moved to 1 of 26");
 
     // Switch "Make Qash yours" off
     await user.click(within(sheet).getByRole("switch", { name: /Make Qash yours/ }));
@@ -72,27 +73,31 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
   it("the layout heals: unknown cards dropped, new ones in their default place, no repeats", () => {
     expect(normalizeLayout(undefined).order).toEqual(DEFAULT_ORDER);
     const healed = normalizeLayout({
-      order: ["jars", "bogus", "jars", "kept"],
+      order: ["budget", "bogus", "budget", "kept"],
       hidden: ["x", "kept"],
     });
-    // The person's own order holds (jars before kept); missing cards fill in around it, and a
+    // The person's own order holds (budget before kept); missing cards fill in around it, and a
     // card that leads by default still leads: What matters to you (December 9, 2026), then
     // Your money (December 6, 2026).
     expect(healed.order[0]).toBe("priorities");
     expect(healed.order[1]).toBe("worth");
-    expect(healed.order[2]).toBe("jars");
-    expect(healed.order.indexOf("jars")).toBeLessThan(healed.order.indexOf("kept"));
+    expect(healed.order[2]).toBe("budget");
+    expect(healed.order.indexOf("budget")).toBeLessThan(healed.order.indexOf("kept"));
     expect(healed.order).toHaveLength(DEFAULT_ORDER.length);
     expect(healed.hidden).toEqual(["kept"]);
-    // A layout saved before At a glance and Rainy day funds existed, rearranged by the person:
+    // A layout saved before At a glance and Watching existed, rearranged by the person:
     // each new card lands right after the card before it by default, never at the bottom.
-    const before = DEFAULT_ORDER.filter((id) => id !== "glance" && id !== "rainy");
+    const before = DEFAULT_ORDER.filter((id) => id !== "glance" && id !== "watch");
     const mine = ["next30", ...before.filter((id) => id !== "next30")];
     const grown = normalizeLayout({ order: mine, hidden: [] }).order;
     // (Money flow and Covered until sit between This month and At a glance since December 8,
     // 2026.)
     expect(grown.indexOf("glance")).toBe(grown.indexOf("covered") + 1);
-    expect(grown.indexOf("rainy")).toBe(grown.indexOf("aside") + 1);
+    expect(grown.indexOf("watch")).toBe(grown.indexOf("budget") + 1);
+    // A saved layout that still names the old Jars and Rainy day funds cards drops them.
+    expect(
+      normalizeLayout({ order: ["jars", "rainy", "kept"], hidden: ["jars"] }).order,
+    ).not.toContain("jars");
     expect(grown[0]).toBe("next30");
     expect(moveCard(["a", "b", "c"] as never[], 2, 0)).toEqual(["c", "a", "b"]);
   });
