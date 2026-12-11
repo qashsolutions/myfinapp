@@ -47,7 +47,7 @@ export function goalCardLine(goal: Goal): string | null {
  * jar's pace is its monthly amount from `growth.goal_plan` (`growMonthly`), never the flat
  * weekly pace of the future cost.
  */
-function progressText(
+export function progressText(
   goal: Goal,
   p: GoalProgress | null,
   growMonthly: number | null,

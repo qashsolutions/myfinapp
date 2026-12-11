@@ -14,6 +14,7 @@ import axe from "axe-core";
 import { type Goal, openDb, seedDefaults } from "../../src/data/db.ts";
 import { readBand } from "../../src/features/goals/useGoalScores.ts";
 import { addGoalEvent, createGoal } from "../../src/features/goals/useGoals.ts";
+import { PRIORITIES_SETTING } from "../../src/features/priorities/priorities.ts";
 import { setAmountsHidden } from "../../src/lib/hideAmounts.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
@@ -374,14 +375,19 @@ describe("Your goals", () => {
     expect((await openDb("u1").goals.get(g.id))?.restarted_at ?? null).toBeNull();
   });
 
-  it("Home's Jars card leads with the first goal behind, from Your goals", async () => {
+  it("What matters to you on Home leads with the first goal behind, from Your goals", async () => {
+    // The old Jars card folded into What matters to you (December 10, 2026).
+    await openDb("u1").settings.put({
+      key: PRIORITIES_SETTING,
+      value: [{ id: "p-1", kind: "save", label: "", created_at: "2026-10-01T00:00:00Z" }],
+      updated_at: "2026-10-01",
+    });
     await jar("Ahead", {}, 20000);
     await jar("Travel", {}, 0);
     installFakeApi({ session: readySession() });
     renderApp("/");
-    const card = await screen.findByRole("region", { name: "Jars · 2" });
+    const card = await screen.findByRole("region", { name: "What matters to you" });
     await waitFor(() => expect(card).toHaveTextContent("Travel is $90.00 behind its pace"));
-    expect(within(card).getByText("Behind")).toHaveClass("word--bad");
   });
 
   it("Hide amounts: every amount on the board reads $•••", async () => {

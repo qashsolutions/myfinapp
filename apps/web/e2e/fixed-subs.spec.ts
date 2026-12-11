@@ -240,6 +240,11 @@ test("@phone the subscription check asks, shows the price rise and two video ser
 
   // Fixed vs flexible on Insights: bills and subscriptions are fixed, groceries and cafe flexible.
   await page.goto("/insights");
+  // One of Your money this month's pictures since December 10, 2026.
+  await page
+    .getByRole("region", { name: "Your money this month" })
+    .getByRole("button", { name: "Fixed" })
+    .click();
   const card = page.getByRole("link", { name: "Fixed vs flexible" });
   await expect(card).toContainText(/% kept · fixed \$[\d,]+\.\d\d · flexible \$50\.67/);
   await expect(card).toContainText("Most room: Dining $8.50");

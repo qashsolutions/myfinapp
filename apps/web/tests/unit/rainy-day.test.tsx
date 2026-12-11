@@ -7,14 +7,15 @@ import { renderApp } from "../render.tsx";
 /**
  * Rainy day funds (owner, December 1, 2026: "we only guide and coach, finally they decide"):
  * Qash suggests three small jars with a starting amount; the person changes either before
- * anything is made, and Not now hides the card for 30 days.
+ * anything is made, and Not now hides the card for 30 days. It lives on Goals; Home folds it
+ * into What matters to you (December 10, 2026).
  */
 it("starts a jar with the person's own amount, then shows it as started", async () => {
   const db = openDb("u1");
   await seedDefaults(db);
   installFakeApi({ session: readySession() });
   const user = userEvent.setup();
-  renderApp("/");
+  renderApp("/goals");
   const card = await screen.findByRole("region", { name: "Rainy day funds" });
   const row = within(within(card).getByRole("list", { name: "Rainy day funds" }))
     .getAllByRole("listitem")
@@ -38,9 +39,13 @@ it("starts a jar with the person's own amount, then shows it as started", async 
     cadence: "monthly",
     status: "active",
   });
-  await waitFor(() =>
-    expect(within(row).getByRole("link", { name: "Started" })).toBeInTheDocument(),
-  );
+  // The first jar turns the Goals tab into its list, which draws the card again.
+  await waitFor(() => {
+    const again = within(screen.getByRole("list", { name: "Rainy day funds" }))
+      .getAllByRole("listitem")
+      .find((li) => li.textContent?.includes("Car repair")) as HTMLElement;
+    expect(within(again).getByRole("link", { name: "Started" })).toBeInTheDocument();
+  });
 });
 
 it("Not now hides the card for 30 days", async () => {
@@ -48,7 +53,7 @@ it("Not now hides the card for 30 days", async () => {
   await seedDefaults(db);
   installFakeApi({ session: readySession() });
   const user = userEvent.setup();
-  renderApp("/");
+  renderApp("/goals");
   const card = await screen.findByRole("region", { name: "Rainy day funds" });
   await user.click(within(card).getByRole("button", { name: "Not now" }));
   await waitFor(() =>

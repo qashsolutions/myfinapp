@@ -209,7 +209,7 @@ describe("Home", () => {
     expect(budget.closest(".pane--main")).not.toBeNull();
   });
 
-  it("what the person set up leads Home: Budget and Jars each with a word, a line and a picture", async () => {
+  it("what the person set up leads Home: Budget with a word, a line and a picture", async () => {
     const db = await seedPayAndBudget();
     await db.entries.bulkAdd([entry("e1", "2026-10-03", 20000, "Shoes")]);
     await addGoalEvent(db, "jar-ef", "deposit", "2026-10-05", 25000);
@@ -222,14 +222,8 @@ describe("Home", () => {
     expect(budget).toHaveTextContent("On track");
     expect(budget.querySelector(".bucket-bars")).not.toBeNull();
 
-    const jars = screen.getByRole("region", { name: "Jars · 1" });
-    // The word follows the jar's progress, which loads a moment after the card.
-    await waitFor(() => expect(jars).toHaveTextContent(/^Jars · 1Saving/));
-    expect(within(jars).getByRole("list", { name: "Your top jars" })).toHaveTextContent(
-      "Emergency fund",
-    );
-    await waitFor(() => expect(jars).toHaveTextContent("25%"));
-    expect(within(jars).getByRole("link", { name: "Open Goals" })).toBeInTheDocument();
+    // The old Jars card folded into What matters to you (December 10, 2026): no card of its own.
+    expect(screen.queryByRole("region", { name: /^Jars · / })).toBeNull();
 
     // Right after This month, before Where it went and the rest (which draws a moment later).
     const at = (prefix: string) =>
@@ -237,18 +231,14 @@ describe("Home", () => {
         .map((h) => h.textContent ?? "")
         .findIndex((t) => t.startsWith(prefix));
     await waitFor(() => expect(at("Where it went")).toBeGreaterThan(-1));
-    expect(at("Budget")).toBeLessThan(at("Jars"));
-    expect(at("Jars")).toBeLessThan(at("Where it went"));
+    expect(at("Budget")).toBeLessThan(at("Where it went"));
   });
 
   it("never shows a green word before there is progress: each card says its own plain state", async () => {
     await seedPayAndBudget();
     installFakeApi({ session: readySession() });
     renderApp("/");
-    const jars = await screen.findByRole("region", { name: "Jars · 1" });
-    expect(within(jars).getByText("Empty")).toHaveClass("word--plain");
-    expect(jars).toHaveTextContent("Nothing in yet · tap a jar to add");
-    expect(within(jars).queryByText("Saving")).toBeNull();
+    await screen.findByRole("button", { name: "Customize Home" });
 
     const group = {
       id: "g1",

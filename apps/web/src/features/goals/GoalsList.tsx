@@ -78,17 +78,21 @@ export function GoalsList() {
     );
   const jars =
     mine.length === 0 && goals ? (
-      <Card as="section" aria-labelledby={`${ids}-empty`}>
-        <Illustration name="jar" tone="a2" />
-        <h2 className="sk-card__title" id={`${ids}-empty`}>
-          What matters to you?
-        </h2>
-        <Word>Start</Word>
-        <p>Pick yours on Home. Or tap + New.</p>
-        <Link to="/?focus=priorities" className={buttonClass({ block: true })}>
-          Pick my priorities
-        </Link>
-      </Card>
+      <>
+        <Card as="section" aria-labelledby={`${ids}-empty`}>
+          <Illustration name="jar" tone="a2" />
+          <h2 className="sk-card__title" id={`${ids}-empty`}>
+            What matters to you?
+          </h2>
+          <Word>Start</Word>
+          <p>Pick yours on Home. Or tap + New.</p>
+          <Link to="/?focus=priorities" className={buttonClass({ block: true })}>
+            Pick my priorities
+          </Link>
+        </Card>
+        {/* Rainy day funds live on Goals, also before the first jar (December 10, 2026). */}
+        <RainyDayCard />
+      </>
     ) : (
       <>
         {usage}

@@ -101,57 +101,6 @@ export function BudgetHomeCard({
   );
 }
 
-export function JarsHomeCard({
-  jars,
-  saved,
-  behind,
-  today,
-}: {
-  jars: Goal[];
-  saved: ReadonlyMap<string, number>;
-  behind: NextMoveFacts["behind_goal"];
-  today: string;
-}) {
-  const shown = jars.slice(0, 3);
-  // A word of progress only once money is in a jar (owner, November 17, 2026).
-  const started = jars.some((g) => (saved.get(g.id) ?? 0) > 0);
-  // The first goal behind on Your goals, in the person's order (December 9, 2026); Home's
-  // own behind-pace fact only until the scores are in.
-  const scores = useGoalScores(jars, today);
-  const late = firstBehind(scores);
-  const behindLine = late
-    ? late.goal.kind === "habit"
-      ? `${late.goal.title} is ${-(late.pace?.gap ?? 0)} days behind`
-      : `${late.goal.title} is ${formatCents(-(late.pace?.gap ?? 0))} behind its pace`
-    : scores === undefined && behind
-      ? `${behind.title} is ${formatCents(behind.behind_cents)} behind its pace`
-      : null;
-  return (
-    <Card as="section" aria-labelledby="home-jars">
-      <h2 className="sk-card__title" id="home-jars">
-        Jars · {jars.length}
-      </h2>
-      {/* Each empty card says its own state, never the same "Start" (round 8). */}
-      <Word>{behindLine ? "Behind" : started ? "Saving" : "Empty"}</Word>
-      <p className="sk-card__eyebrow">
-        {behindLine
-          ? behindLine
-          : started
-            ? `${shown[0]?.title ?? "Your jar"} leads · tap one to add`
-            : "Nothing in yet · tap a jar to add"}
-      </p>
-      <List aria-label="Your top jars">
-        {shown.map((g) => (
-          <GoalRow key={g.id} goal={g} asOf={today} />
-        ))}
-      </List>
-      <Link to="/goals" className="setup__all">
-        {jars.length > shown.length ? `See all ${jars.length} jars` : "Open Goals"}
-      </Link>
-    </Card>
-  );
-}
-
 export function ChallengeHomeCard({ group, today }: { group: GroupSummary; today: string }) {
   const reached = group.my_progress_bps >= 10000;
   const started = group.my_progress_bps > 0;

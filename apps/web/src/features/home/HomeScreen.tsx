@@ -24,7 +24,6 @@ import { useLookups, useRecentEntries } from "../entries/useEntries.ts";
 import { FlowCard } from "../flow/FlowCard.tsx";
 import { shortfallLine } from "../forecast/ForecastScreen.tsx";
 import { CheckinHomeCard } from "../goals/CheckinCards.tsx";
-import { RainyDayCard } from "../goals/RainyDay.tsx";
 import { InboxHomeCard } from "../inbox/InboxHomeCard.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
@@ -46,7 +45,7 @@ import { CustomizeHome } from "./CustomizeHome.tsx";
 import { DebtFreeCard } from "./DebtFreeCard.tsx";
 import { FoundCard } from "./FoundCard.tsx";
 import { GlanceCard } from "./GlanceCard.tsx";
-import { BudgetHomeCard, ChallengeHomeCard, JarsHomeCard } from "./HomeCards.tsx";
+import { BudgetHomeCard, ChallengeHomeCard } from "./HomeCards.tsx";
 import { BucketKey, CategoryBars, HeroBars } from "./HomeVisuals.tsx";
 import { HOME_CARDS, type HomeCardId, useHomeLayout } from "./homeLayout.ts";
 import { useHome } from "./useHome.ts";
@@ -114,7 +113,6 @@ export function HomeScreen() {
   // Still adding up: never "Nothing yet" to someone whose bank is linked (R5-2, November 29, 2026).
   const monthLoading =
     !home.month.tooLarge && (home.month.entries === undefined || (monthHasEntries && !totals));
-  const myJars = home.jars.filter((g) => g.group_id === null);
   // Set aside only means something once there's a target or a jar to put money in.
   const showSetAside = Boolean(aside && (aside.target_cents !== null || home.jars.length > 0));
   // "Make Qash yours" (October 20, 2026): the same steps as /setup, the next three shown here.
@@ -144,7 +142,6 @@ export function HomeScreen() {
     priorities: <PrioritiesCard today={today} />,
     worth: <WorthHomeCard />,
     paycheck: <PaycheckHomeCard />,
-    rainy: <RainyDayCard />,
     glance: <GlanceCard forecast={home.forecast} />,
     kept: (
       <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
@@ -396,10 +393,6 @@ export function HomeScreen() {
     budget: home.budget.budget ? (
       <BudgetHomeCard budget={home.budget.budget} summary={home.budget.summary} today={today} />
     ) : null,
-    jars:
-      myJars.length > 0 ? (
-        <JarsHomeCard jars={myJars} saved={home.savedByJar} behind={home.behindJar} today={today} />
-      ) : null,
     challenge: home.challenge ? <ChallengeHomeCard group={home.challenge} today={today} /> : null,
   };
   // Make Qash yours and search open What matters to you here (`?focus=priorities`): shown for

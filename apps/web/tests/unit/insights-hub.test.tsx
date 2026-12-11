@@ -59,21 +59,19 @@ describe("Insights (owner decision, October 18, 2026: replaces Learn's articles)
     renderApp("/insights");
     expect(await screen.findByRole("heading", { level: 1, name: "Insights" })).toBeInTheDocument();
 
-    const money = await screen.findByRole("link", { name: "Money in & out" });
-    await waitFor(() => expect(money).toHaveTextContent("$1,475.00 kept"));
+    const inOut = await screen.findByRole("link", { name: "Money in & out" });
+    await waitFor(() => expect(inOut).toHaveTextContent("$1,475.00 kept"));
     // One word of value first (owner, October 25, 2026), then the short line
-    expect(within(money).getByText("Kept")).toHaveClass("insight-card__word--good");
+    expect(within(inOut).getByText("Kept")).toHaveClass("insight-card__word--good");
 
     const sorted = screen.getByRole("link", { name: "Auto-sorted spending" });
     await waitFor(() => expect(sorted).toHaveTextContent("67% sorted"));
     expect(within(sorted).getByText("1 to review")).toBeInTheDocument();
 
-    expect(screen.getByRole("link", { name: "Bills & subscriptions" })).toHaveTextContent(
-      "No bills tracked yet",
-    );
-    expect(screen.getByRole("link", { name: "Safe to spend" })).toHaveTextContent(
-      /Add your balance|Working it out/,
-    );
+    // Bills and Safe to spend on one timeline (December 10, 2026).
+    const ahead = screen.getByRole("link", { name: "Bills & safe to spend" });
+    expect(ahead).toHaveTextContent("No bills tracked yet");
+    expect(ahead).toHaveTextContent(/Add your balance|Working it out/);
     expect(screen.getByRole("link", { name: "Budget & jars" })).toHaveTextContent(
       "Set your budget",
     );
@@ -85,8 +83,24 @@ describe("Insights (owner decision, October 18, 2026: replaces Learn's articles)
 
     // The growth illustration became Later: savings by the age you choose ($200 a month from
     // 35 to 67 at the middle 5% is $188,956.58)
-    const later = screen.getByRole("link", { name: "Later" });
-    await waitFor(() => expect(later).toHaveTextContent("$189k at 67"));
+    // On Net worth's card since December 10, 2026, and still a link of its own.
+    const worth = screen.getByRole("link", { name: "Net worth, now and later" });
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: /^Later:/ })).toHaveTextContent("$189k at 67"),
+    );
+    expect(worth.querySelector(".insight-later")).not.toBeNull();
+    expect(screen.getByRole("link", { name: /^Later:/ })).toHaveAttribute(
+      "href",
+      "/insights/later",
+    );
+    // Money flow and Fixed vs flexible are the same card's other pictures: nothing lost.
+    const views = screen.getByRole("region", { name: "Your money this month" });
+    for (const name of ["In & out", "Fixed"])
+      expect(within(views).getByRole("button", { name })).toBeInTheDocument();
+    await user.click(within(views).getByRole("button", { name: "Fixed" }));
+    expect(await within(views).findByRole("link", { name: "Fixed vs flexible" })).toBeVisible();
+    await user.click(within(views).getByRole("button", { name: "In & out" }));
+    const money = within(views).getByRole("link", { name: "Money in & out" });
     // No articles
     expect(screen.queryByRole("list", { name: "Articles" })).toBeNull();
 
@@ -109,20 +123,23 @@ describe("arranging any screen (October 25, 2026)", () => {
     await seedDefaults(openDb("u1"));
     installFakeApi({ session: readySession() });
     renderApp("/insights");
-    await screen.findByRole("link", { name: "Later" });
+    await screen.findByRole("link", { name: "What if" });
     await user.click(screen.getByRole("button", { name: "Customize Insights" }));
     const sheet = await screen.findByRole("dialog", { name: "Customize Insights" });
-    await user.click(within(sheet).getByRole("button", { name: "Move Net worth up" }));
-    expect(within(sheet).getByRole("status")).toHaveTextContent("Net worth moved to 8 of 16");
-    await user.click(within(sheet).getByRole("switch", { name: /Later/ }));
+    await user.click(
+      within(sheet).getByRole("button", { name: "Move Net worth, now and later up" }),
+    );
+    expect(within(sheet).getByRole("status")).toHaveTextContent(
+      "Net worth, now and later moved to 5 of 11",
+    );
+    await user.click(within(sheet).getByRole("switch", { name: /What if/ }));
     await user.click(within(sheet).getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(screen.queryByRole("link", { name: "Later" })).toBeNull());
-    const titles = screen
-      .getAllByRole("link")
-      .map((l) => l.getAttribute("aria-label"))
-      .filter((t) => t === "Net worth" || t === "Budget & jars");
-    expect(titles).toEqual(["Net worth", "Budget & jars"]);
+    await waitFor(() => expect(screen.queryByRole("link", { name: "What if" })).toBeNull());
+    const order = [...document.querySelectorAll(".insight-grid .short-card")].map(
+      (c) => c.querySelector("[aria-label]")?.getAttribute("aria-label") ?? "",
+    );
+    expect(order.indexOf("Net worth, now and later")).toBeLessThan(order.indexOf("Budget & jars"));
     const saved = (await openDb("u1").settings.get("insights.layout"))?.value;
-    expect(saved).toMatchObject({ hidden: ["later"] });
+    expect(saved).toMatchObject({ hidden: ["whatif"] });
   });
 });

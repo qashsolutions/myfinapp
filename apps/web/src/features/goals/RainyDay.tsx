@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import { ignoreClosed } from "../../data/db.ts";
+import { type Goal, ignoreClosed } from "../../data/db.ts";
 import { parseAmount } from "../../engine/bridge.ts";
 import { formatCents, todayIso } from "../../lib/format.ts";
 import { PlanLimit } from "../billing/PlanLimit.tsx";
@@ -28,7 +28,45 @@ const HIDDEN_UNTIL = "rainy_day.hidden_until";
 const AMOUNT_TEXT = /^\$?\d[\d,]*(\.\d{1,2})?$/;
 const asText = (cents: number) => (cents / 100).toFixed(2);
 
-type Rainy = (typeof RAINY)[number];
+export type Rainy = (typeof RAINY)[number];
+
+const RAINY_TITLES = new Set<string>(RAINY.map((r) => r.title.toLowerCase()));
+/** A jar made from one of the three (by its name), grouped at the end of What matters to you. */
+export function isRainyJar(goal: Goal): boolean {
+  return RAINY_TITLES.has(goal.title.toLowerCase());
+}
+
+/**
+ * The three still to start, unless Not now hid them (30 days) or all exist; null while loading.
+ * Shared by this card on Goals and What matters to you on Home (December 10, 2026).
+ */
+export function useRainyOffer(): { missing: Rainy[]; capped: boolean; notNow: () => void } | null {
+  const { db } = useDb();
+  const goals = useGoals();
+  const caps = useGoalCaps();
+  const today = todayIso();
+  const hiddenUntil = useLiveQuery(
+    async () => ((await db.settings.get(HIDDEN_UNTIL))?.value as string | undefined) ?? null,
+    [db],
+  );
+  if (goals === undefined || hiddenUntil === undefined) return null;
+  const has = (title: string) =>
+    goals.some((g) => g.status !== "archived" && g.title.toLowerCase() === title.toLowerCase());
+  const missing = hiddenUntil && hiddenUntil > today ? [] : RAINY.filter((r) => !has(r.title));
+  return {
+    missing,
+    capped: caps.left === 0,
+    notNow: () => {
+      void db.settings
+        .put({
+          key: HIDDEN_UNTIL,
+          value: iso(addDays(parseDate(today), 30)),
+          updated_at: new Date().toISOString(),
+        })
+        .catch(ignoreClosed);
+    },
+  };
+}
 
 export function RainyDayCard() {
   const { db } = useDb();
@@ -95,7 +133,7 @@ export function RainyDayCard() {
   );
 }
 
-function StartSheet({
+export function StartSheet({
   rainy,
   capped,
   onClose,

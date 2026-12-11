@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { type Goal, openDb, seedDefaults } from "../../src/data/db.ts";
 import { FREE_ENTITLEMENTS } from "../../src/features/billing/entitlements.ts";
-import { createGoal } from "../../src/features/goals/useGoals.ts";
+import { addGoalEvent, createGoal } from "../../src/features/goals/useGoals.ts";
 import { DEFAULT_ORDER, normalizeLayout } from "../../src/features/home/homeLayout.ts";
 import {
   changePriorities,
@@ -433,15 +433,20 @@ describe("What matters to you, on Home", () => {
         expect(within(card).queryByRole("list", { name: "Not linked yet" })).toBeNull(),
       );
       expect((await goalById(boat.id))?.priority_left_as_is).toBe(true);
-      expect(card).toHaveTextContent("Other jars · 1");
-      expect(within(card).getByRole("link", { name: "See them in Goals" })).toHaveAttribute(
+      // Every jar shows here now (December 10, 2026): Boat under Other jars, opening its jar.
+      const other = within(card).getByRole("list", { name: "Other jars" });
+      expect(within(other).getByRole("link", { name: /Boat/ })).toHaveAttribute(
+        "href",
+        `/goals/${boat.id}`,
+      );
+      expect(within(card).getByRole("link", { name: "Open Goals" })).toHaveAttribute(
         "href",
         "/goals",
       );
       view.unmount();
       const again = (await openHome()).card;
       expect(within(again).queryByRole("list", { name: "Not linked yet" })).toBeNull();
-      expect(again).toHaveTextContent("Other jars · 1");
+      expect(within(again).getByRole("list", { name: "Other jars" })).toHaveTextContent("Boat");
       // Still offered under Use a jar I have.
       await user.click(
         within(row(again, "Save for something")).getByRole("button", { name: "Use a jar I have" }),
@@ -874,5 +879,55 @@ describe("What matters to you, on Home", () => {
       expect(await db().goals.count()).toBe(0);
       expect(rowLabels(card)).toEqual(["A habit to build"]);
     });
+  });
+});
+
+// The old Jars and Rainy day funds cards folded in (owner, December 10, 2026: "fold both in").
+describe("every jar on Home lives in What matters to you", () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(TODAY);
+    await seedDefaults(db());
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("a linked jar shows saved of target with a bar; no Jars or Rainy day cards of their own", async () => {
+    const save = prio("save");
+    await setPriorities([save]);
+    const car = await jar("Car", { priority_id: save.id });
+    await addGoalEvent(db(), car.id, "deposit", "2026-10-02", 25000);
+    const { card } = await openHome();
+    const line = within(row(card, "Save for something")).getByRole("link", { name: /Car/ });
+    await waitFor(() => expect(line).toHaveTextContent("$250.00 of $1,000.00"));
+    expect(line.querySelector(".goal-row__fill")).toHaveStyle({ width: "25%" });
+    expect(screen.queryByRole("region", { name: /^Jars · / })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Rainy day funds" })).toBeNull();
+    expect(within(card).getByRole("link", { name: "Open Goals" })).toHaveAttribute(
+      "href",
+      "/goals",
+    );
+  });
+
+  it("rainy day funds group at the end: a started one with its bar, the rest to start, Not now", async () => {
+    const user = userEvent.setup();
+    await setPriorities([prio("save")]);
+    await jar("Car repair");
+    const { card } = await openHome();
+    const rainy = within(card).getByRole("list", { name: "Rainy day funds" });
+    // Started: a jar line, never under Not linked yet.
+    expect(within(rainy).getByRole("link", { name: /Car repair/ })).toBeInTheDocument();
+    expect(within(card).queryByRole("list", { name: "Not linked yet" })).toBeNull();
+    // Still to start: Home fix and Medical, each opening the same sheet as on Goals.
+    await user.click(within(rainy).getByRole("button", { name: "Start Home fix" }));
+    expect(await screen.findByRole("dialog", { name: "Start Home fix" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(within(card).getByRole("button", { name: "Not now" }));
+    await waitFor(() =>
+      expect(within(rainy).queryByRole("button", { name: "Start Medical" })).toBeNull(),
+    );
+    // The started jar stays.
+    expect(within(card).getByRole("link", { name: /Car repair/ })).toBeInTheDocument();
   });
 });

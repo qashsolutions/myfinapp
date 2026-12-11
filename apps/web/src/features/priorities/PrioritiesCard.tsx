@@ -10,12 +10,15 @@ import { Word, wordTone } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { Goal } from "../../data/db.ts";
 import { customJar } from "../../engine/bridge.ts";
+import { formatCents } from "../../lib/format.ts";
 import { PlanLimit } from "../billing/PlanLimit.tsx";
 import { showUndo } from "../entries/undoToast.ts";
+import { progressText } from "../goals/GoalCard.tsx";
 import { scoreWord } from "../goals/GoalScoreboard.tsx";
 import { customMessage } from "../goals/goalMessages.ts";
+import { isRainyJar, type Rainy, StartSheet, useRainyOffer } from "../goals/RainyDay.tsx";
 import { useGoalCaps } from "../goals/useGoalCaps.ts";
-import { useGoalScores } from "../goals/useGoalScores.ts";
+import { firstBehind, type GoalScore, useGoalScores } from "../goals/useGoalScores.ts";
 import { useGoals } from "../goals/useGoals.ts";
 import { PriorityPicker } from "./PriorityPicker.tsx";
 import {
@@ -67,7 +70,13 @@ export function PrioritiesCard({ today }: { today: string }) {
   const linkedTo = (g: Goal): string | null =>
     g.priority_id != null && known.has(g.priority_id) ? g.priority_id : null;
   const linked = jars.filter((g) => linkedTo(g) !== null);
-  const scores = useGoalScores(linked, today);
+  // Every jar on Home lives here (December 10, 2026: the old Jars and Rainy day funds cards folded
+  // in): linked ones under their priority, rainy-day ones grouped at the end, the rest below.
+  const rainyJars = jars.filter((g) => linkedTo(g) === null && isRainyJar(g));
+  const otherJars = jars.filter((g) => linkedTo(g) === null && !isRainyJar(g));
+  const scores = useGoalScores([...linked, ...rainyJars, ...otherJars], today);
+  const rainy = useRainyOffer();
+  const [startRainy, setStartRainy] = useState<Rainy | null>(null);
   const byId = (id: string | null) => rows.find((p) => p.id === id);
   const drag = useDragOrder(
     rows.map((p) => p.id),
@@ -136,8 +145,11 @@ export function PrioritiesCard({ today }: { today: string }) {
   const renameTarget = byId(renameFor);
   const linkGoal = jars.find((g) => g.id === linkFor);
   const movingGoal = jars.find((g) => g.id === moving?.goalId);
-  const loose = jars.filter((g) => linkedTo(g) === null && !g.priority_left_as_is);
-  const leftAlone = jars.filter((g) => linkedTo(g) === null && g.priority_left_as_is);
+  const loose = otherJars.filter((g) => !g.priority_left_as_is);
+  const leftAlone = otherJars.filter((g) => g.priority_left_as_is);
+  const scoreOf = (g: Goal) => scores?.find((x) => x.goal.id === g.id);
+  // The first jar behind in the person's order, as the old Jars card said it.
+  const late = firstBehind(scores);
   const withJar = rows.filter((p) => linked.some((g) => g.priority_id === p.id)).length;
   const head = `${ids}-h`;
 
@@ -172,6 +184,7 @@ export function PrioritiesCard({ today }: { today: string }) {
       <p className="sk-card__eyebrow">
         {rows.length} {rows.length === 1 ? "priority" : "priorities"} · {withJar} with a jar
       </p>
+      {late ? <p className="prio__behind">{behindText(late)}</p> : null}
       <ol ref={drag.listRef} className="prio__list" aria-label="Your priorities">
         {drag.order.map((id, i) => {
           const p = byId(id);
@@ -214,20 +227,11 @@ export function PrioritiesCard({ today }: { today: string }) {
               {mine.length > 0 ? (
                 <>
                   <ul className="prio__jars" aria-label={`Jars for ${p.label}`}>
-                    {mine.map((g) => {
-                      const s = scores?.find((x) => x.goal.id === g.id);
-                      const w = s ? scoreWord(s) : null;
-                      return (
-                        <li key={g.id}>
-                          <Link to={`/goals/${g.id}`} className="prio__jar">
-                            <span className="prio__jar-name">{g.title}</span>
-                            {w ? (
-                              <span className={`prio__word word--${wordTone(w)}`}>{w}</span>
-                            ) : null}
-                          </Link>
-                        </li>
-                      );
-                    })}
+                    {mine.map((g) => (
+                      <li key={g.id}>
+                        <JarLine goal={g} score={scoreOf(g)} />
+                      </li>
+                    ))}
                   </ul>
                   <Button size="sm" variant="ghost" onClick={() => setAnotherFor(p.id)}>
                     + Another jar
@@ -301,10 +305,61 @@ export function PrioritiesCard({ today }: { today: string }) {
         </div>
       ) : null}
       {leftAlone.length > 0 ? (
-        <p className="prio__other">
-          Other jars · {leftAlone.length} · <Link to="/goals">See them in Goals</Link>
-        </p>
+        <div className="prio__loose">
+          <h3 className="prio__sub" id={`${ids}-other`}>
+            Other jars
+          </h3>
+          <ul className="prio__jars" aria-labelledby={`${ids}-other`}>
+            {leftAlone.map((g) => (
+              <li key={g.id}>
+                <JarLine goal={g} score={scoreOf(g)} />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
+      {rainyJars.length > 0 || (rainy?.missing.length ?? 0) > 0 ? (
+        <div className="prio__loose">
+          <h3 className="prio__sub" id={`${ids}-rainy`}>
+            Rainy day funds
+          </h3>
+          <ul className="prio__jars" aria-labelledby={`${ids}-rainy`}>
+            {rainyJars.map((g) => (
+              <li key={g.id}>
+                <JarLine goal={g} score={scoreOf(g)} />
+              </li>
+            ))}
+            {rainy?.missing.map((r) => (
+              <li key={r.title} className="prio__loose-row">
+                <span className="prio__jar-name">
+                  {r.title} <span className="prio__none">{r.line}</span>
+                </span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  aria-label={`Start ${r.title}`}
+                  onClick={() => setStartRainy(r)}
+                >
+                  Start
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {rainy && rainy.missing.length > 0 ? (
+            <Button size="sm" variant="ghost" onClick={rainy.notNow}>
+              Not now
+            </Button>
+          ) : null}
+          <StartSheet
+            rainy={startRainy}
+            capped={rainy?.capped ?? false}
+            onClose={() => setStartRainy(null)}
+          />
+        </div>
+      ) : null}
+      <Link to="/goals" className="prio__other">
+        Open Goals
+      </Link>
 
       <Sheet
         open={makeTarget !== undefined}
@@ -513,6 +568,38 @@ export function PrioritiesCard({ today }: { today: string }) {
         ) : null}
       </Sheet>
     </Card>
+  );
+}
+
+/** The first jar behind, as the old Jars card said it. */
+function behindText(s: GoalScore): string {
+  return s.goal.kind === "habit"
+    ? `${s.goal.title} is ${-(s.pace?.gap ?? 0)} days behind`
+    : `${s.goal.title} is ${formatCents(-(s.pace?.gap ?? 0))} behind its pace`;
+}
+
+/** One jar: its name and word, then saved of target with a bar. Opens the jar. */
+function JarLine({ goal, score }: { goal: Goal; score: GoalScore | undefined }) {
+  const w = score ? scoreWord(score) : null;
+  const p = score?.progress ?? null;
+  const { amount } = progressText(goal, p, null);
+  const pct = goal.is_ongoing || !p ? null : Math.round(p.display_bps / 100);
+  return (
+    <Link to={`/goals/${goal.id}`} className="prio__jar prio__jar--bar">
+      <span className="prio__jar-top">
+        <span className="prio__jar-name">{goal.title}</span>
+        {w ? <span className={`prio__word word--${wordTone(w)}`}>{w}</span> : null}
+      </span>
+      {amount ? <span className="prio__amount">{amount}</span> : null}
+      {pct !== null ? (
+        <span className="goal-row__bar" aria-hidden="true">
+          <span
+            className={`goal-row__fill goal-row__fill--${p?.status === "reached" ? "done" : p?.status === "overdue" ? "late" : "on"}`}
+            style={{ width: `${Math.max(2, pct)}%` }}
+          />
+        </span>
+      ) : null}
+    </Link>
   );
 }
 

@@ -329,3 +329,75 @@
 .insight-next__lead {
   font-weight: 700;
 }
+
+/* Merged cards (December 10, 2026): one name, a switch between pictures, the chosen card. */
+.insight-merged {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.insight-merged__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.short-card--short .insight-merged__head {
+  padding-right: 84px;
+}
+.insight-merged__title {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--c-sub);
+}
+.insight-merged__views {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+}
+.insight-merged__view {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-ink);
+  font: inherit;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+.insight-merged__view--on {
+  background: var(--c-a1);
+  color: var(--c-on-accent);
+}
+.insight-merged__view:focus-visible {
+  outline: 2px solid var(--c-link);
+  outline-offset: 2px;
+}
+/* The tab names the picture, so the card inside doesn't repeat its own name. */
+.insight-merged__body .insight-card__title {
+  display: none;
+}
+.insight-merged__body .insight-card__top:not(:has(> :nth-child(2))) {
+  display: none;
+}
+.insight-later {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-line);
+}
+.insight-later__line {
+  font-size: var(--fs-small);
+  color: var(--c-sub);
+}
