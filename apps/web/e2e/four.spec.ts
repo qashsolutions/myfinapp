@@ -3,7 +3,8 @@ import { isoInDays, readyAccount } from "./helpers.ts";
 
 /**
  * Your four on Home's This month (owner, December 14, 2026): Fixed, Savings, Investing and
- * Guilt-free as shares of money in, against the person's own ranges, which Adjust changes.
+ * Guilt-free against the person's own ranges, which Adjust changes. With no pay set yet each part
+ * shows its dollars, never a share of money in (shares of take-home are in home-four.test.tsx).
  * Pictures at phone and computer sizes.
  */
 test("@phone Your four shows the month's split and takes the person's own ranges", async ({
@@ -36,9 +37,11 @@ test("@phone Your four shows the month's split and takes the person's own ranges
 
   await page.goto("/");
   const card = page.getByRole("region", { name: "This month" });
-  await expect(card).toContainText("Fixed: $2,300.00, 58% of money in. Your range 50–60%.");
-  await expect(card).toContainText("Investing: $600.00, 15% of money in.");
-  await expect(card).toContainText("Guilt-free: $800.00, 20% of money in.");
+  await expect(card).toContainText("Fixed: $2,300.00.");
+  await expect(card).toContainText("Investing: $600.00.");
+  await expect(card).toContainText("Guilt-free: $800.00.");
+  await expect(card).toContainText("Add your pay to see shares");
+  await expect(card).not.toContainText("of money in");
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath("four-home.png"), fullPage: true });
 
@@ -49,7 +52,13 @@ test("@phone Your four shows the month's split and takes the person's own ranges
   await fixed.getByRole("textbox", { name: "To %" }).fill("55");
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(sheet).toBeHidden();
-  await expect(card).toContainText("Your range 50–55%.");
+  // No pay yet, so the range isn't drawn; it is kept, and the sheet opens with it.
+  await page.getByRole("button", { name: "Adjust your four" }).click();
+  await expect(
+    sheet.getByRole("group", { name: "Fixed" }).getByRole("textbox", { name: "To %" }),
+  ).toHaveValue("55");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
 
   for (const width of [1440]) {
     await page.setViewportSize({ width, height: 1000 });

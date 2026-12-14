@@ -396,7 +396,7 @@ People may not have added or linked every card, account or thing they own, so Qa
 
 ### Your four on This month (December 14, 2026; owner, approved)
 
-Home's This month card shows the month's money out in four parts, each as a share of take-home (Budget's take-home, else the pay settings, else this month's money in, and the card says which), against the person's own range:
+Home's This month card shows the month's money out in four parts, each as a share of take-home (Budget's take-home, else the pay settings; never money in, since part of a month's money in can be tiny: with no pay set each part shows its dollars and "Add your pay to see shares", December 14, 2026), against the person's own range:
 
 | Part | What counts | Starting range |
 |---|---|---|
@@ -1002,7 +1002,7 @@ Rule order and thresholds live in a versioned config file, not in code.
 | Put it on a debt (November 30, 2026; owner decision; RULES_VERSION 0.57.0) | amount = max(last whole month's most-over Budget line or bucket, the category furthest over its usual), shown when ≥ $25 and a debt is owed; applied each month to the debt first in the person's order through `whatif.debt` | Said only when the plan finishes sooner; Not now hides it for that month; Home's next move `debt_move` follows `shortfall` |
 | Check (November 30, 2026; owner decision) | rows asked once on Money in & out and counted in First look's Heads up: Investing (Saved / Spent), a payment to an unlinked card (Spent, Link), money back from a card (Income / Not income), a Rent / mortgage payment (Mortgage / Rent, with an optional extra to principal split off as Extra on loans each month), and money out ≥ 3× the merchant's usual and ≥ $100 above it (median of ≥ 2 charges in the 180 days before; Looks right / Edit) | Thresholds 3× / 2 / 180 days owner-approved in chat, November 30, 2026; the Rent category's default name is "Rent / mortgage" |
 | Spent | Out − Saved | The second box on Money in & out ("Spent"), and Home's "Spent" |
-| Kept | In − Spent (= Net + Saved) | Home's big number and Money in & out's third box; red "Over" when negative. A month with saving adds the line "$X saved · $Y left", where Left = Kept − Saved = Net |
+| Kept | In − Spent (= Net + Saved) | Home's big number and Money in & out's third box; red "Over" when negative. A month with saving adds the line "$X saved · $Y left", where Left = Kept − Saved = Net; when Kept is over, the line is "$X saved isn't counted as spent." so the month never shows a second, bigger over (December 14, 2026) |
 | Net (left) | In − Out | Still reported as `net_cents`; shown only as "left" |
 | Week In / Out / Kept (fast-follow 6) | the same sums between two dates inclusive (`cashflow.period_totals`); the weekly recap uses the seven days ending today and the seven before | End before start is an error; a single day is a valid range |
 | Transfer match | opposite amounts between two of the user's accounts within 5 days, or a payment keyword (PAYMENT, AUTOPAY, TRANSFER) | Suggested; user confirms; unmatched card payments flagged for review |
