@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { newEmail, signUp } from "./helpers.ts";
+import { newEmail, openHomeParent, signUp } from "./helpers.ts";
 
 /**
  * What matters to you, on Home (December 9, 2026): right after the trial, Make Qash yours opens
@@ -78,6 +78,7 @@ test("@phone a new person sets their priorities on Home and makes jars from them
   await expect(page).toHaveURL(/\/goals\/[0-9a-f-]{36}$/);
   // Back on Home the card is short again (December 10, 2026); one tap opens it.
   await page.goto("/");
+  await openHomeParent(page, "Goals");
   await page.getByRole("button", { name: "Show more of What matters to you" }).click();
   await expect(card(page).getByRole("list", { name: "Not linked yet" })).toContainText("Kayak");
   await card(page)

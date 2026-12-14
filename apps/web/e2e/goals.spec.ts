@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { dayLabel, fullHome, isoInDays, readyAccount } from "./helpers.ts";
+import { dayLabel, fullHome, isoInDays, openHomeParent, readyAccount } from "./helpers.ts";
 
 /**
  * Goals end to end (November 13, 2026): jars and goals built through the sentence builder, with
@@ -361,6 +361,7 @@ test("@phone Goal check-in: due on my schedule, keep, change, pause, done for no
   await page.getByRole("button", { name: "Done for now" }).click();
   await expect(top.getByText("Done", { exact: true })).toBeVisible();
   await page.goto("/");
+  await openHomeParent(page, "Goals");
   await expect(page.getByRole("link", { name: /Kept this month/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Check in on goals" })).toHaveCount(0);
 });

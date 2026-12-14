@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readyAccount, statementThisMonth } from "./helpers.ts";
+import { openHomeParent, readyAccount, statementThisMonth } from "./helpers.ts";
 
 test("@phone zero-based: every dollar gets a job, money moves between lines, Home says what's left", async ({
   page,
@@ -61,6 +61,7 @@ test("@phone zero-based: every dollar gets a job, money moves between lines, Hom
 
   // Home says what still needs a job.
   await page.goto("/");
+  await openHomeParent(page, "Spending");
   await expect(page.getByRole("link", { name: "Open Budget" })).toContainText(
     "$1,870.00 left to assign",
   );

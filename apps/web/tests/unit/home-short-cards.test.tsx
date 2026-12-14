@@ -154,7 +154,7 @@ describe("Short cards on Home", () => {
     setViewportWidth(width);
     await openHome();
     await screen.findByRole("button", { name: "Show more of Next 30 days" });
-    const main = document.querySelector(".pane--main") as HTMLElement;
+    const main = document.querySelector(".home-focus") as HTMLElement;
     const results = await axe.run(main, { rules: { "color-contrast": { enabled: false } } });
     expect(results.violations).toEqual([]);
   });

@@ -86,6 +86,11 @@ beforeEach(async () => {
   if (typeof window === "undefined") return;
   localStorage.clear();
   sessionStorage.clear();
+  // Home (December 14, 2026) shows the answer and folds the rest under parents; tests about a
+  // card's contents start with every parent open, and home-focus.test.tsx clears this to check
+  // the default.
+  const { HOME_GROUPS, writeOpen } = await import("../src/features/home/homeGroups.ts");
+  writeOpen(HOME_GROUPS.map((g) => g.id));
   const { closeDb, deleteDb } = await import("../src/data/db.ts");
   // A short test can end with the shell's live queries still in flight; let them finish
   // before the database they read goes, or Dexie reports a closed-database rejection.

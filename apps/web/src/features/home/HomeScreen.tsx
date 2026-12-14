@@ -13,7 +13,6 @@ import { Word } from "../../app/layout/Word.tsx";
 import type { NextMove } from "../../engine/bridge.ts";
 import { APP_NAME } from "../../lib/brand.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
-import { DESKTOP_QUERY, useMediaQuery } from "../../lib/useMediaQuery.ts";
 import { nudgeCopy } from "../../moments/catalog.ts";
 import { publishWidgetSummary } from "../../native/widget.ts";
 import { useSession } from "../auth/useSession.tsx";
@@ -53,6 +52,7 @@ import { FoundCard } from "./FoundCard.tsx";
 import { GlanceCard } from "./GlanceCard.tsx";
 import { BudgetHomeCard, ChallengeHomeCard } from "./HomeCards.tsx";
 import { BucketKey, CategoryBars, HeroBars } from "./HomeVisuals.tsx";
+import { GROUP_OF, HOME_GROUPS, type HomeGroupId, readOpen, writeOpen } from "./homeGroups.ts";
 import { HOME_CARDS, type HomeCardId, useHomeLayout } from "./homeLayout.ts";
 import { useHome } from "./useHome.ts";
 
@@ -106,7 +106,6 @@ export function HomeScreen() {
   const home = useHome(today);
   const layout = useHomeLayout();
   const [params] = useSearchParams();
-  const desktop = useMediaQuery(DESKTOP_QUERY);
   // "Arrange your Home" in Make Qash yours opens the editor straight away.
   const [customizing, setCustomizing] = useState(params.get("customize") === "1");
   // Your period (December 14, 2026): This month follows the person's own stretch, pay to pay by
@@ -116,6 +115,12 @@ export function HomeScreen() {
   const periodMonth = useMonthTotals(today, span);
   const periodShown = span ? periodMonth : home.month;
   const [datesOpen, setDatesOpen] = useState(false);
+  const [open, setOpen] = useState<HomeGroupId[]>(() => {
+    const saved = readOpen();
+    return params.get("focus") === "priorities" && !saved.includes("goals")
+      ? [...saved, "goals"]
+      : saved;
+  });
   const totals = periodShown.totals;
   const four = useFourParts(home, today, {
     month: periodShown,
@@ -162,7 +167,7 @@ export function HomeScreen() {
     paycheck: <PaycheckHomeCard />,
     glance: <GlanceCard forecast={home.forecast} />,
     kept: (
-      <>
+      <div className="home-answer">
         <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
           <Card tone="accent" as="section" aria-labelledby="home-kept">
             <p className="sk-card__eyebrow" id="home-kept">
@@ -185,8 +190,11 @@ export function HomeScreen() {
                       ? "You spent more than you earned"
                       : "You spent less than you earned"}
                 </p>
-                <HeroBars inCents={totals.in_cents} outCents={spentOf(totals)} />
-                {four ? <FourBars view={four} /> : null}
+                {/* Side by side from 900px, so a wide screen reads both at once. */}
+                <div className="home-answer__panels">
+                  <HeroBars inCents={totals.in_cents} outCents={spentOf(totals)} />
+                  {four ? <FourBars view={four} /> : null}
+                </div>
                 {/* Read aloud as the screen shows it: Over, never "Kept minus" (R5-3). */}
                 <p className="home__numbers sr-only">
                   Got {formatCents(totals.in_cents)} · Spent {formatCents(spentOf(totals))} ·{" "}
@@ -236,7 +244,7 @@ export function HomeScreen() {
         {datesOpen && period ? (
           <PeriodSheet period={period} onClose={() => setDatesOpen(false)} />
         ) : null}
-      </>
+      </div>
     ),
     flow: hasMoney ? <FlowCard totals={totals} categories={lookups?.categories} /> : null,
     covered: <CoveredCard forecast={home.forecast} today={today} />,
@@ -453,92 +461,107 @@ export function HomeScreen() {
     const under = lead + (shown[lead] === "worth" && shown[lead + 1] === "kept" ? 2 : 1);
     shown.splice(Math.min(under, shown.length), 0, "move");
   }
-  // On a computer the side pane carries Next 30 days and the Budget tile above Recent entries,
-  // so the two panes balance (round 8, November 30, 2026). The same cards, the person's own
-  // order; below 900px everything stays in one column in that order.
-  const sideIds: ReadonlySet<string> = desktop ? new Set(["next30", "budget"]) : new Set();
-  const visible = (layout.ready ? shown : []).filter((id) => cards[id]);
-  // Each card short or full by the person's choice (December 10, 2026); one tap opens a short one.
-  const drawn = (id: Exclude<HomeCardId, "recent">) => {
-    const info = CARD_INFO.get(id);
-    return (
-      <ShortCard
-        key={id}
-        openKey={`home:${id}`}
-        title={info?.title ?? id}
-        line={info?.line ?? ""}
-        short={isShort(layout, id)}
-        startOpen={focusPriorities && id === "priorities"}
-      >
-        {cards[id]}
-      </ShortCard>
-    );
+  const visible = layout.ready ? shown.filter((id) => cards[id]) : [];
+  const recentShown = layout.ready && !hidden.has("recent");
+  // One focus (owner, December 14, 2026): the answer, the next move under it, then parents.
+  const moveShown = visible.includes("move");
+  const groups = HOME_GROUPS.map((g) => ({
+    ...g,
+    ids: layout.order.filter(
+      (id) => GROUP_OF.get(id) === g.id && (id === "recent" ? recentShown : visible.includes(id)),
+    ),
+  })).filter((g) => g.ids.length > 0);
+  const pick = (id: HomeGroupId) => {
+    const next = open.includes(id) ? open.filter((o) => o !== id) : [...open, id];
+    setOpen(next);
+    writeOpen(next);
   };
-  const homeCards = visible.filter((id) => !sideIds.has(id)).map(drawn);
-  // The backup tip waits under the money and the move; What matters to you on top adds one.
-  const tipAt = visible[0] === "priorities" ? 4 : 3;
-  const sideCards = visible.filter((id) => sideIds.has(id)).map(drawn);
+  const recentCard = (
+    <section aria-labelledby="home-recent" key="recent" className="home-group__wide">
+      <div className="entries-month">
+        <h2 className="section-title" id="home-recent">
+          Recent entries
+        </h2>
+        <Link to={ENTRIES_PATH}>See all</Link>
+      </div>
+      {recent && recent.length > 0 ? (
+        <List card>
+          {recent.map((e) => (
+            <EntryRow
+              key={e.id}
+              entry={e}
+              lookups={lookups}
+              onOpen={() => navigate(`/entries/${e.id}`)}
+            />
+          ))}
+        </List>
+      ) : (
+        <Card>
+          <Illustration name="sprout" tone="a2" />
+          <p>Nothing yet. Tap + to add what you spent or earned.</p>
+        </Card>
+      )}
+    </section>
+  );
 
   return (
     <>
       <ScreenHeader eyebrow={dateLine} title={greeting} />
-      <div className="two-pane">
-        <div className="pane pane--main pane--grid">
-          {/* Banners span the whole row on a wide screen (empty ones draw nothing). */}
-          <div className="pane__full">
-            <TrialCard />
-            <RestoreOffer />
-          </div>
-          {/* One keyed list: the backup tip waits under the money and the next move, never above
-              them (November 29 and December 2, 2026), as an item of the same list, so a card that
-              comes into view above never moves another between lists and rebuilds it (December 9,
-              2026: Covered until blinked and forgot Days when Money flow appeared). */}
-          {[
-            ...homeCards.slice(0, tipAt),
-            <div key="storage-tip" className="pane__full">
-              <StorageCard />
-            </div>,
-            ...homeCards.slice(tipAt),
-          ]}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="home__customize pane__full"
-            onClick={() => setCustomizing(true)}
-          >
-            Customize Home
-          </Button>
-        </div>
-        <div className="pane pane--side">
-          {sideCards}
-          {!layout.ready || hidden.has("recent") ? null : (
-            <section aria-labelledby="home-recent">
-              <div className="entries-month">
-                <h2 className="section-title" id="home-recent">
-                  Recent entries
-                </h2>
-                <Link to={ENTRIES_PATH}>See all</Link>
-              </div>
-              {recent && recent.length > 0 ? (
-                <List card>
-                  {recent.map((e) => (
-                    <EntryRow
-                      key={e.id}
-                      entry={e}
-                      lookups={lookups}
-                      onOpen={() => navigate(`/entries/${e.id}`)}
-                    />
-                  ))}
-                </List>
-              ) : (
-                <Card>
-                  <Illustration name="sprout" tone="a2" />
-                  <p>Nothing yet. Tap + to add what you spent or earned.</p>
-                </Card>
+      <div className="home-focus">
+        <TrialCard />
+        <RestoreOffer />
+        {layout.ready ? cards.kept : null}
+        {moveShown ? cards.move : null}
+        {groups.length > 0 ? (
+          <fieldset className="home-parents">
+            <legend className="sr-only">See more</legend>
+            {groups.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className={`home-parent${open.includes(g.id) ? " home-parent--open" : ""}`}
+                aria-expanded={open.includes(g.id)}
+                aria-controls={`home-group-${g.id}`}
+                onClick={() => pick(g.id)}
+              >
+                {g.label}
+              </button>
+            ))}
+          </fieldset>
+        ) : null}
+        {groups
+          .filter((g) => open.includes(g.id))
+          .map((g) => (
+            <div key={g.id} id={`home-group-${g.id}`} className="home-group">
+              {g.ids.map((id) =>
+                id === "recent" ? (
+                  recentCard
+                ) : (
+                  <div key={id} className="home-group__card">
+                    {/* Second level (December 10, 2026): short until tapped, by the person's choice. */}
+                    <ShortCard
+                      openKey={`home:${id}`}
+                      title={CARD_INFO.get(id)?.title ?? id}
+                      line={CARD_INFO.get(id)?.line ?? ""}
+                      short={isShort(layout, id)}
+                      startOpen={focusPriorities && id === "priorities"}
+                    >
+                      {cards[id]}
+                    </ShortCard>
+                  </div>
+                ),
               )}
-            </section>
-          )}
-        </div>
+            </div>
+          ))}
+        <StorageCard />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="home__customize"
+          onClick={() => setCustomizing(true)}
+        >
+          Customize Home
+        </Button>
       </div>
       <CustomizeHome open={customizing} onClose={() => setCustomizing(false)} layout={layout} />
     </>

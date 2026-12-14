@@ -186,27 +186,17 @@ describe("Home", () => {
     expect(next).toHaveTextContent("$900.00 to go");
   });
 
-  it("on a computer, Next 30 days and Budget sit in the side pane so the panes balance (round 8)", async () => {
+  it("on a computer, the answer and the open parents span the whole width (December 14, 2026)", async () => {
     setViewportWidth(1280);
     await seedPayAndBudget();
     installFakeApi({ session: readySession() });
     renderApp("/");
     const budget = await screen.findByRole("link", { name: "Open Budget" });
     const next30 = await screen.findByRole("link", { name: "Open the next 30 days" });
-    expect(budget.closest(".pane--side")).not.toBeNull();
-    expect(next30.closest(".pane--side")).not.toBeNull();
-    // The rest stays in the main pane, and Recent entries stays in the side pane under them
-    expect(
-      screen.getByRole("link", { name: /Kept this month|This month/ }).closest(".pane--main"),
-    ).not.toBeNull();
-  });
-
-  it("on a phone, Next 30 days and Budget stay in the one column", async () => {
-    await seedPayAndBudget();
-    installFakeApi({ session: readySession() });
-    renderApp("/");
-    const budget = await screen.findByRole("link", { name: "Open Budget" });
-    expect(budget.closest(".pane--main")).not.toBeNull();
+    // No side pane: each card under its parent, the answer above them all.
+    expect(document.querySelector(".pane--side")).toBeNull();
+    expect(budget.closest("#home-group-spending")).not.toBeNull();
+    expect(next30.closest("#home-group-ahead")).not.toBeNull();
   });
 
   it("what the person set up leads Home: Budget with a word, a line and a picture", async () => {
