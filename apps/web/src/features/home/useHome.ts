@@ -51,6 +51,8 @@ export interface HomeView {
   meterBps: number | null;
   setAside: SetAside | null;
   targetCents: number | null;
+  /** A month's take-home from Budget, else the pay settings; null when neither is set. */
+  takeHomeCents: number | null;
   move: NextMove | null;
   /** The top-priority jar behind its own pace, as the next move reads it; null when none is. */
   behindJar: NextMoveFacts["behind_goal"];
@@ -116,6 +118,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     meterBps: number | null;
     setAside: SetAside | null;
     targetCents: number | null;
+    takeHomeCents: number | null;
     move: NextMove | null;
     behindJar: NextMoveFacts["behind_goal"];
     ready: boolean;
@@ -124,6 +127,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     meterBps: null,
     setAside: null,
     targetCents: null,
+    takeHomeCents: null,
     move: null,
     behindJar: null,
     ready: false,
@@ -328,6 +332,7 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
           meterBps,
           setAside: aside,
           targetCents,
+          takeHomeCents: takeHome,
           move,
           behindJar: behindGoal,
           ready: true,
