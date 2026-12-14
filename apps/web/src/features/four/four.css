@@ -1,0 +1,99 @@
+/* Your four on the accent card: a light panel like the in / out bars, since colours vanish on the accent. */
+.four {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--c-card);
+  color: var(--c-ink);
+}
+.four__rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.four__row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 40px 56px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.four__track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.four__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--c-sub);
+  opacity: 0.35;
+}
+.four__fill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--c-a1);
+}
+.four__fill--savings,
+.four__fill--investing {
+  background: var(--c-success);
+}
+.four__fill--warn {
+  background: var(--c-warning);
+}
+.four__share {
+  text-align: right;
+}
+.four__share--warn {
+  color: var(--c-warning);
+}
+.four__range {
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  text-align: right;
+}
+.four__note {
+  margin: 8px 0 0;
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+}
+.four__adjust {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.four-sheet__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.four-sheet__name {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.four-sheet__box {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-small);
+}
+.four-sheet__box .field__input {
+  padding: 0 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+}
+.four-sheet__box > span {
+  color: var(--c-sub);
+}

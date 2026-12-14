@@ -23,6 +23,8 @@ import { EntryRow } from "../entries/EntryList.tsx";
 import { useLookups, useRecentEntries } from "../entries/useEntries.ts";
 import { FlowCard } from "../flow/FlowCard.tsx";
 import { shortfallLine } from "../forecast/ForecastScreen.tsx";
+import { FourAdjust, FourBars } from "../four/FourParts.tsx";
+import { useFourParts } from "../four/useFourParts.ts";
 import { CheckinHomeCard } from "../goals/CheckinCards.tsx";
 import { InboxHomeCard } from "../inbox/InboxHomeCard.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
@@ -104,6 +106,7 @@ export function HomeScreen() {
   // "Arrange your Home" in Make Qash yours opens the editor straight away.
   const [customizing, setCustomizing] = useState(params.get("customize") === "1");
   const totals = home.month.totals;
+  const four = useFourParts(home, today);
   const hasMoney = Boolean(totals && totals.count > 0);
   const projection = home.forecast.projection;
   const safe = useSafeToSpend(home.forecast, todayIso());
@@ -144,61 +147,65 @@ export function HomeScreen() {
     paycheck: <PaycheckHomeCard />,
     glance: <GlanceCard forecast={home.forecast} />,
     kept: (
-      <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
-        <Card tone="accent" as="section" aria-labelledby="home-kept">
-          <p className="sk-card__eyebrow" id="home-kept">
-            This month
-          </p>
-          {hasMoney && totals ? (
-            <>
-              <Word className="home__hero-word">{keptOf(totals) < 0 ? "Over" : "Kept"}</Word>
-              <p className="home__hero-number">
-                {keptOf(totals) < 0
-                  ? `${formatCents(-keptOf(totals))} over`
-                  : `${formatCents(keptOf(totals))} kept`}
-              </p>
-              <SavedLine totals={totals} className="home__saved" />
-              {/* The word and the bars say it; the sentence is read aloud only (December 10, 2026). */}
-              <p className="home__verdict sr-only" role="status">
-                {home.verdict === "under"
-                  ? "You spent less than you earned"
-                  : home.verdict
-                    ? "You spent more than you earned"
-                    : totals.in_cents === 0
-                      ? "Nothing in yet this month"
-                      : "\u00a0"}
-              </p>
-              <HeroBars inCents={totals.in_cents} outCents={spentOf(totals)} />
-              {/* Read aloud as the screen shows it: Over, never "Kept minus" (R5-3). */}
-              <p className="home__numbers sr-only">
-                Got {formatCents(totals.in_cents)} · Spent {formatCents(spentOf(totals))} ·{" "}
-                {keptOf(totals) < 0
-                  ? `Over ${formatCents(-keptOf(totals))}`
-                  : `Kept ${formatCents(keptOf(totals))}`}
-              </p>
-            </>
-          ) : home.month.tooLarge ? (
-            <p className="home__verdict" role="status">
-              These amounts are too large to add up.
+      <>
+        <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
+          <Card tone="accent" as="section" aria-labelledby="home-kept">
+            <p className="sk-card__eyebrow" id="home-kept">
+              This month
             </p>
-          ) : monthLoading ? (
-            <p className="home__verdict" role="status">
-              Adding up your month…
-            </p>
-          ) : monthHasEntries ? (
-            <>
-              <p className="home__hero-number">Only transfers so far</p>
-              <p className="home__verdict">Moves between your accounts aren't spending</p>
-            </>
-          ) : (
-            <>
-              <Word className="home__hero-word">Start</Word>
-              <p className="sk-card__hero sk-card__hero--empty">Nothing yet</p>
-              <p>Add an entry or statement. This fills in.</p>
-            </>
-          )}
-        </Card>
-      </Link>
+            {hasMoney && totals ? (
+              <>
+                <Word className="home__hero-word">{keptOf(totals) < 0 ? "Over" : "Kept"}</Word>
+                <p className="home__hero-number">
+                  {keptOf(totals) < 0
+                    ? `${formatCents(-keptOf(totals))} over`
+                    : `${formatCents(keptOf(totals))} kept`}
+                </p>
+                <SavedLine totals={totals} className="home__saved" />
+                {/* The word and the bars say it; the sentence is read aloud only (December 10, 2026). */}
+                <p className="home__verdict sr-only" role="status">
+                  {home.verdict === "under"
+                    ? "You spent less than you earned"
+                    : home.verdict
+                      ? "You spent more than you earned"
+                      : totals.in_cents === 0
+                        ? "Nothing in yet this month"
+                        : "\u00a0"}
+                </p>
+                <HeroBars inCents={totals.in_cents} outCents={spentOf(totals)} />
+                {four ? <FourBars view={four} /> : null}
+                {/* Read aloud as the screen shows it: Over, never "Kept minus" (R5-3). */}
+                <p className="home__numbers sr-only">
+                  Got {formatCents(totals.in_cents)} · Spent {formatCents(spentOf(totals))} ·{" "}
+                  {keptOf(totals) < 0
+                    ? `Over ${formatCents(-keptOf(totals))}`
+                    : `Kept ${formatCents(keptOf(totals))}`}
+                </p>
+              </>
+            ) : home.month.tooLarge ? (
+              <p className="home__verdict" role="status">
+                These amounts are too large to add up.
+              </p>
+            ) : monthLoading ? (
+              <p className="home__verdict" role="status">
+                Adding up your month…
+              </p>
+            ) : monthHasEntries ? (
+              <>
+                <p className="home__hero-number">Only transfers so far</p>
+                <p className="home__verdict">Moves between your accounts aren't spending</p>
+              </>
+            ) : (
+              <>
+                <Word className="home__hero-word">Start</Word>
+                <p className="sk-card__hero sk-card__hero--empty">Nothing yet</p>
+                <p>Add an entry or statement. This fills in.</p>
+              </>
+            )}
+          </Card>
+        </Link>
+        {four ? <FourAdjust targets={four.targets} /> : null}
+      </>
     ),
     flow: hasMoney ? <FlowCard totals={totals} categories={lookups?.categories} /> : null,
     covered: <CoveredCard forecast={home.forecast} today={today} />,
