@@ -396,6 +396,8 @@ People may not have added or linked every card, account or thing they own, so Qa
 
 ### Your four on This month (December 14, 2026; owner, approved)
 
+**Your dates** (owner, December 14, 2026: "pay on Nov 28 belongs with Dec 1–15; a user should be able to define the time period"). Home's This month card counts over a stretch the person picks (Change dates under the card; `settings` `home.period`, synced): **Pay to pay** (the latest payday of the main paycheck, as the Paycheck card finds it, to the day before the next one; through today when no next payday is known), **Calendar month**, or **Your own dates** (any start and end; "Pick a start date." / "The end comes before the start."). With nothing picked it is pay to pay once a payday is known, else the calendar month. The card's title follows it (Since payday / This month / Your dates), its totals are `cashflow.period_totals` over those dates (never compared with a period before), and it ends with the dates counted through today and the accounts the entries came from ("Oct 16 – Oct 19. From Cash."). Every other card keeps the calendar month. In pay to pay and own dates the four are shares of the pay that landed in the dates (money in, Paycheck category), never a month's take-home; none yet reads "No pay in these dates yet".
+
 Home's This month card shows the month's money out in four parts, each as a share of take-home (Budget's take-home, else the pay settings; never money in, since part of a month's money in can be tiny: with no pay set each part shows its dollars and "Add your pay to see shares", December 14, 2026), against the person's own range:
 
 | Part | What counts | Starting range |

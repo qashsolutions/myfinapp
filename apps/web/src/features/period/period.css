@@ -1,0 +1,43 @@
+.period-sheet__kinds {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.period-sheet__kind {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+.period-sheet__line {
+  display: block;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+
+.period-sheet__dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.period-foot {
+  margin: 12px 0 0;
+  font-size: var(--fs-caption);
+  opacity: 0.85;
+}
+
+.home__kept-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}

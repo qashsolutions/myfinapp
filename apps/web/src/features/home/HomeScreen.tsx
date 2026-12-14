@@ -31,9 +31,13 @@ import { BalanceRunway } from "../insights/InsightCard.tsx";
 import { useSafeToSpend } from "../insights/useSafeToSpend.ts";
 import { keptOf, spentOf } from "../money/kept.ts";
 import { SavedLine } from "../money/SavedLine.tsx";
+import { useMonthTotals } from "../money/useMonthTotals.ts";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
 import { PaycheckHomeCard } from "../paycheck/PaycheckHomeCard.tsx";
+import { PeriodFoot, periodTitle } from "../period/PeriodFoot.tsx";
+import { PeriodSheet } from "../period/PeriodSheet.tsx";
+import { usePeriod } from "../period/usePeriod.ts";
 import { PrioritiesCard } from "../priorities/PrioritiesCard.tsx";
 import { StorageCard } from "../pwa/StorageCard.tsx";
 import { RefundsCard } from "../refunds/RefundsCard.tsx";
@@ -105,20 +109,31 @@ export function HomeScreen() {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   // "Arrange your Home" in Make Qash yours opens the editor straight away.
   const [customizing, setCustomizing] = useState(params.get("customize") === "1");
-  const totals = home.month.totals;
-  const four = useFourParts(home, today);
+  // Your period (December 14, 2026): This month follows the person's own stretch, pay to pay by
+  // default once a payday is known; every other card keeps the calendar month.
+  const period = usePeriod(today);
+  const span = period && period.span.kind !== "month" ? period.span : null;
+  const periodMonth = useMonthTotals(today, span);
+  const periodShown = span ? periodMonth : home.month;
+  const [datesOpen, setDatesOpen] = useState(false);
+  const totals = periodShown.totals;
+  const four = useFourParts(home, today, {
+    month: periodShown,
+    kind: period?.span.kind ?? "month",
+  });
   const hasMoney = Boolean(totals && totals.count > 0);
   const projection = home.forecast.projection;
   const safe = useSafeToSpend(home.forecast, todayIso());
   const aside = home.setAside;
   const { info } = useSession();
-  const monthHasEntries = (home.month.entries ?? []).length > 0;
+  const monthHasEntries = (periodShown.entries ?? []).length > 0;
   // Still adding up: never "Nothing yet" to someone whose bank is linked (R5-2, November 29, 2026).
   const monthLoading =
-    !home.month.tooLarge && (home.month.entries === undefined || (monthHasEntries && !totals));
+    !periodShown.tooLarge &&
+    (period === undefined || periodShown.entries === undefined || (monthHasEntries && !totals));
   // Set aside only means something once there's a target or a jar to put money in.
   const showSetAside = Boolean(aside && (aside.target_cents !== null || home.jars.length > 0));
-  // "Make Qash yours" (October 20, 2026): the same steps as /setup, the next three shown here.
+  // "Make Qash yours" (October 20, 2026): the same steps as /setup, the next three periodShown here.
   const setupState = useSetup();
   const now = new Date();
   // The home-screen widget (chunk 2.3): the same strings as the hero; a no-op in a browser.
@@ -151,7 +166,7 @@ export function HomeScreen() {
         <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
           <Card tone="accent" as="section" aria-labelledby="home-kept">
             <p className="sk-card__eyebrow" id="home-kept">
-              This month
+              {periodTitle(period?.span.kind)}
             </p>
             {hasMoney && totals ? (
               <>
@@ -164,13 +179,11 @@ export function HomeScreen() {
                 <SavedLine totals={totals} className="home__saved" />
                 {/* The word and the bars say it; the sentence is read aloud only (December 10, 2026). */}
                 <p className="home__verdict sr-only" role="status">
-                  {home.verdict === "under"
-                    ? "You spent less than you earned"
-                    : home.verdict
+                  {totals.in_cents === 0
+                    ? "Nothing in yet"
+                    : keptOf(totals) < 0
                       ? "You spent more than you earned"
-                      : totals.in_cents === 0
-                        ? "Nothing in yet this month"
-                        : "\u00a0"}
+                      : "You spent less than you earned"}
                 </p>
                 <HeroBars inCents={totals.in_cents} outCents={spentOf(totals)} />
                 {four ? <FourBars view={four} /> : null}
@@ -182,7 +195,7 @@ export function HomeScreen() {
                     : `Kept ${formatCents(keptOf(totals))}`}
                 </p>
               </>
-            ) : home.month.tooLarge ? (
+            ) : periodShown.tooLarge ? (
               <p className="home__verdict" role="status">
                 These amounts are too large to add up.
               </p>
@@ -202,9 +215,27 @@ export function HomeScreen() {
                 <p>Add an entry or statement. This fills in.</p>
               </>
             )}
+            {period && !monthLoading ? (
+              <PeriodFoot
+                span={period.span}
+                today={today}
+                entries={periodShown.entries}
+                accounts={lookups?.accounts}
+              />
+            ) : null}
           </Card>
         </Link>
-        {four ? <FourAdjust targets={four.targets} /> : null}
+        <div className="home__kept-actions">
+          {period ? (
+            <Button variant="ghost" size="sm" onClick={() => setDatesOpen(true)}>
+              Change dates
+            </Button>
+          ) : null}
+          {four ? <FourAdjust targets={four.targets} /> : null}
+        </div>
+        {datesOpen && period ? (
+          <PeriodSheet period={period} onClose={() => setDatesOpen(false)} />
+        ) : null}
       </>
     ),
     flow: hasMoney ? <FlowCard totals={totals} categories={lookups?.categories} /> : null,
@@ -402,7 +433,7 @@ export function HomeScreen() {
     ) : null,
     challenge: home.challenge ? <ChallengeHomeCard group={home.challenge} today={today} /> : null,
   };
-  // Make Qash yours and search open What matters to you here (`?focus=priorities`): shown for
+  // Make Qash yours and search open What matters to you here (`?focus=priorities`): periodShown for
   // this visit even when switched off, in its saved place.
   const focusPriorities = params.get("focus") === "priorities";
   const hidden = new Set(layout.hidden.filter((id) => !(focusPriorities && id === "priorities")));

@@ -45,7 +45,11 @@ export interface MonthView {
  * In, Out and Kept for the month containing `asOf`, from the engine, live with the database.
  * The result is stored in computed_results with its rules_version so it can be reproduced.
  */
-export function useMonthTotals(asOf: string): MonthView {
+export function useMonthTotals(
+  asOf: string,
+  /** Home's own period (December 14, 2026): these dates instead of the month, never compared. */
+  span: { start: string; end: string } | null = null,
+): MonthView {
   const { db } = useDb();
   const lookups = useLookups();
   const coverage = useCoverageStart();
@@ -57,8 +61,18 @@ export function useMonthTotals(asOf: string): MonthView {
   const [through, setThrough] = useState<string | null>(null);
   const [tooLarge, setTooLarge] = useState(false);
 
+  const spanStart = span?.start ?? null;
+  const spanEnd = span?.end ?? null;
   useEffect(() => {
     let alive = true;
+    if (spanStart && spanEnd) {
+      setBounds({ start: spanStart, end: spanEnd });
+      setPrevBounds(null);
+      setPrevious(null);
+      setDelta(null);
+      setThrough(null);
+      return;
+    }
     void (async () => {
       const b = await monthBounds(asOf);
       const prevStart = await addMonths(b.start, -1);
@@ -70,7 +84,7 @@ export function useMonthTotals(asOf: string): MonthView {
     return () => {
       alive = false;
     };
-  }, [asOf]);
+  }, [asOf, spanStart, spanEnd]);
 
   const entries = useLiveQuery(
     () => (bounds ? countedBetween(db, bounds.start, bounds.end) : Promise.resolve(undefined)),
@@ -85,6 +99,29 @@ export function useMonthTotals(asOf: string): MonthView {
   );
 
   useEffect(() => {
+    if (spanStart && bounds && entries && lookups) {
+      let alive = true;
+      void periodTotals(
+        bounds.start,
+        bounds.end,
+        counted(entries).map((e) => toRuleEntry(e, lookups.categories)),
+      )
+        .then((t) => {
+          if (!alive) return;
+          setTooLarge(false);
+          setTotals(t);
+        })
+        .catch((error: unknown) => {
+          if (error instanceof EngineError && error.code === "too_large") {
+            if (alive) setTooLarge(true);
+            return;
+          }
+          ignoreClosed(error);
+        });
+      return () => {
+        alive = false;
+      };
+    }
     if (!bounds || !prevBounds || !entries || !prevEntries || !lookups || coverage === undefined)
       return;
     let alive = true;
@@ -138,7 +175,7 @@ export function useMonthTotals(asOf: string): MonthView {
     return () => {
       alive = false;
     };
-  }, [db, asOf, bounds, prevBounds, entries, prevEntries, lookups, coverage]);
+  }, [db, asOf, bounds, prevBounds, entries, prevEntries, lookups, coverage, spanStart]);
 
   const previousPartial =
     coverage !== undefined &&
