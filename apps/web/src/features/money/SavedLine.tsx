@@ -9,6 +9,12 @@ export function SavedLine({ totals, className }: { totals: Kept; className?: str
   const saved = savedOf(totals);
   if (saved <= 0) return null;
   const left = keptOf(totals) - saved;
+  // Over already counts what was saved (Kept = In − Spent): a second, bigger "over" double-counted
+  // it (December 14, 2026), so an over month names only the saving.
+  if (left < 0 && keptOf(totals) < 0)
+    return (
+      <p className={className ?? "compare"}>{formatCents(saved)} saved isn't counted as spent.</p>
+    );
   return (
     <p className={className ?? "compare"}>
       {formatCents(saved)} saved ·{" "}

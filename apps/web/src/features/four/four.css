@@ -97,3 +97,8 @@
 .four-sheet__box > span {
   color: var(--c-sub);
 }
+
+/* No pay yet: a part's name and its dollars only; a share needs take-home. */
+.four__row--dollars {
+  grid-template-columns: minmax(0, 1fr) auto;
+}

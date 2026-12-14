@@ -29,8 +29,11 @@ export interface FourPart {
 
 export interface FourView {
   parts: FourPart[];
-  /** "take-home" when Budget or pay knows it, else "money in" this month. */
-  of: "take-home" | "money in";
+  /**
+   * True when Budget or pay knows take-home. Never money in instead: part of a month's money in
+   * can be tiny, and $4,760 of fixed against $272 read as 1750% (December 14, 2026).
+   */
+  hasPay: boolean;
   unsortedCents: number;
   targets: Targets;
 }
@@ -40,7 +43,7 @@ export function useTargets(): Targets | undefined {
   return useLiveQuery(async () => readTargets((await db.settings.get(TARGETS_KEY))?.value), [db]);
 }
 
-/** The month's four parts for Home's This month; null until there is money to divide by. */
+/** The month's four parts for Home's This month: shares of take-home, dollars until pay is set. */
 export function useFourParts(home: HomeView, today: string): FourView | null {
   const lookups = useLookups();
   const targets = useTargets();
@@ -52,11 +55,7 @@ export function useFourParts(home: HomeView, today: string): FourView | null {
 
   useEffect(() => {
     if (!totals || !entries || !lookups || !targets || !home.ready) return;
-    const whole = takeHome && takeHome > 0 ? takeHome : totals.in_cents;
-    if (whole <= 0) {
-      setView(null);
-      return;
-    }
+    const whole = takeHome && takeHome > 0 ? takeHome : null;
     let alive = true;
     void (async () => {
       const soFar = counted(entries).filter((e) => compareText(e.date, today) <= 0);
@@ -69,7 +68,7 @@ export function useFourParts(home: HomeView, today: string): FourView | null {
       );
       const parts: FourPart[] = [];
       for (const { id, label } of PARTS) {
-        const shareBps = await ratioBps(cents[id], whole).catch(() => null);
+        const shareBps = whole === null ? null : await ratioBps(cents[id], whole).catch(() => null);
         parts.push({
           id,
           label,
@@ -78,13 +77,17 @@ export function useFourParts(home: HomeView, today: string): FourView | null {
           state: shareBps === null ? null : stateOf(shareBps, targets[id]),
         });
       }
-      if (alive)
-        setView({
-          parts,
-          of: takeHome && takeHome > 0 ? "take-home" : "money in",
-          unsortedCents: cents.unsorted,
-          targets,
-        });
+      if (!alive) return;
+      if (PARTS.every(({ id }) => cents[id] === 0) && cents.unsorted === 0) {
+        setView(null);
+        return;
+      }
+      setView({
+        parts,
+        hasPay: whole !== null,
+        unsortedCents: cents.unsorted,
+        targets,
+      });
     })().catch(ignoreClosed);
     return () => {
       alive = false;

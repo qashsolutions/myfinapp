@@ -39,34 +39,38 @@ export function FourBars({ view }: { view: FourView }) {
           const range = view.targets[p.id];
           const warn = p.state !== null && warns(p.id, p.state);
           return (
-            <li className="four__row" key={p.id}>
+            <li className={`four__row${view.hasPay ? "" : " four__row--dollars"}`} key={p.id}>
               <span className="four__label">{p.label}</span>
-              <span className="four__track" aria-hidden="true">
-                <span
-                  className="four__band"
-                  style={{
-                    left: at(range.low),
-                    width: `max(3px, calc(${at(range.high)} - ${at(range.low)}))`,
-                  }}
-                />
-                <span
-                  className={`four__fill four__fill--${p.id}${warn ? " four__fill--warn" : ""}`}
-                  style={{ width: at(p.shareBps ?? 0) }}
-                />
-              </span>
+              {view.hasPay ? (
+                <span className="four__track" aria-hidden="true">
+                  <span
+                    className="four__band"
+                    style={{
+                      left: at(range.low),
+                      width: `max(3px, calc(${at(range.high)} - ${at(range.low)}))`,
+                    }}
+                  />
+                  <span
+                    className={`four__fill four__fill--${p.id}${warn ? " four__fill--warn" : ""}`}
+                    style={{ width: at(p.shareBps ?? 0) }}
+                  />
+                </span>
+              ) : null}
               <span className={`four__share${warn ? " four__share--warn" : ""}`}>
-                {p.shareBps === null ? "–" : pct(p.shareBps)}
+                {!view.hasPay ? formatCents(p.cents) : p.shareBps === null ? "–" : pct(p.shareBps)}
               </span>
-              <span className="four__range">{rangeText(range)}</span>
+              {view.hasPay ? <span className="four__range">{rangeText(range)}</span> : null}
               <span className="sr-only">
-                {`${p.label}: ${formatCents(p.cents)}, ${p.shareBps === null ? "no share yet" : pct(p.shareBps)} of ${view.of}. Your range ${rangeText(range)}.`}
+                {view.hasPay
+                  ? `${p.label}: ${formatCents(p.cents)}, ${p.shareBps === null ? "no share yet" : pct(p.shareBps)} of take-home. Your range ${rangeText(range)}.`
+                  : `${p.label}: ${formatCents(p.cents)}.`}
               </span>
             </li>
           );
         })}
       </ul>
       <p className="four__note">
-        Share of {view.of}
+        {view.hasPay ? "Share of take-home" : "Add your pay to see shares"}
         {view.unsortedCents > 0 ? ` · ${formatCents(view.unsortedCents)} not sorted` : ""}
       </p>
     </div>

@@ -1,8 +1,10 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Category, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import { DEFAULT_CATEGORIES } from "../../src/data/defaults.ts";
+import { createBudget } from "../../src/features/budget/useBudget.ts";
 import { DEFAULT_TARGETS, partsOf, TARGETS_KEY } from "../../src/features/four/four.ts";
+import { SavedLine } from "../../src/features/money/SavedLine.tsx";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
 
@@ -99,8 +101,10 @@ describe("Your four on Home's This month", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  async function seed() {
+  async function seed(pay = true) {
     const db = openDb("u1");
+    // Take-home is the whole the four are shares of (Budget's, else the pay settings).
+    if (pay) await createBudget(db, "2026-10", "50_30_20", 400000, []);
     await seedDefaults(db);
     await db.accounts.add(savingsAccount);
     await db.entries.bulkAdd([
@@ -115,17 +119,29 @@ describe("Your four on Home's This month", () => {
     return db;
   }
 
-  it("shows each part's share of money in against our starting ranges", async () => {
+  it("shows each part's share of take-home against our starting ranges", async () => {
     await seed();
     installFakeApi({ session: readySession() });
     renderApp("/");
     const card = await screen.findByRole("region", { name: "This month" });
     await waitFor(() =>
-      expect(card).toHaveTextContent("Fixed: $2,200.00, 55% of money in. Your range 50–60%."),
+      expect(card).toHaveTextContent("Fixed: $2,200.00, 55% of take-home. Your range 50–60%."),
     );
-    expect(card).toHaveTextContent("Savings: $200.00, 5% of money in. Your range 5%.");
-    expect(card).toHaveTextContent("Investing: $600.00, 15% of money in. Your range 15%.");
-    expect(card).toHaveTextContent("Guilt-free: $800.00, 20% of money in. Your range 20–30%.");
+    expect(card).toHaveTextContent("Savings: $200.00, 5% of take-home. Your range 5%.");
+    expect(card).toHaveTextContent("Investing: $600.00, 15% of take-home. Your range 15%.");
+    expect(card).toHaveTextContent("Guilt-free: $800.00, 20% of take-home. Your range 20–30%.");
+  });
+
+  it("with no pay set, shows dollars and asks for pay, never a share of a part-month's money in", async () => {
+    // Mid-month, money in so far can be tiny: $4,760 of fixed against $272 read as 1750%.
+    await seed(false);
+    installFakeApi({ session: readySession() });
+    renderApp("/");
+    const card = await screen.findByRole("region", { name: "This month" });
+    await waitFor(() => expect(card).toHaveTextContent("Add your pay to see shares"));
+    expect(card).toHaveTextContent("Fixed: $2,200.00.");
+    expect(card).not.toHaveTextContent("of money in");
+    expect(card).not.toHaveTextContent("55%");
   });
 
   it("lets the person set their own ranges, and says what's wrong first", async () => {
@@ -157,5 +173,25 @@ describe("Your four on Home's This month", () => {
     );
     const card = await screen.findByRole("region", { name: "This month" });
     await waitFor(() => expect(card).toHaveTextContent("Your range 45–55%."));
+  });
+});
+
+describe("The saved line under Kept", () => {
+  it("names one over, never a second bigger one, when the month is over", () => {
+    // Kept = In − Spent already counts the $1,600 saved; "$8,684.90 over" double-counted it.
+    render(
+      <SavedLine
+        totals={{
+          in_cents: 27205,
+          out_cents: 895695,
+          net_cents: -868490,
+          saved_cents: 160000,
+          spent_cents: 735695,
+          kept_cents: -708490,
+        }}
+      />,
+    );
+    expect(screen.getByText("$1,600.00 saved isn't counted as spent.")).toBeInTheDocument();
+    expect(screen.queryByText(/8,684\.90/)).toBeNull();
   });
 });
