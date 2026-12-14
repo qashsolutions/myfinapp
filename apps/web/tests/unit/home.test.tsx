@@ -117,7 +117,7 @@ describe("Home", () => {
     expect(within(hero).queryByRole("progressbar")).toBeNull();
 
     // Save target: 20% of $5,200 take-home = $1,040
-    const aside = screen.getByRole("link", { name: "Set aside this month, open Goals" });
+    const aside = await screen.findByRole("link", { name: "Set aside this month, open Goals" });
     // Nothing set aside yet: a plain "Not yet", never a green Saved at $0 (owner, November 17,
     // 2026), and never the same "Start" as every other empty card (round 8, November 30, 2026)
     await waitFor(() =>

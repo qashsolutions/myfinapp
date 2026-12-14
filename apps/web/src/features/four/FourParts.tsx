@@ -62,7 +62,7 @@ export function FourBars({ view }: { view: FourView }) {
               {view.hasPay ? <span className="four__range">{rangeText(range)}</span> : null}
               <span className="sr-only">
                 {view.hasPay
-                  ? `${p.label}: ${formatCents(p.cents)}, ${p.shareBps === null ? "no share yet" : pct(p.shareBps)} of take-home. Your range ${rangeText(range)}.`
+                  ? `${p.label}: ${formatCents(p.cents)}, ${p.shareBps === null ? "no share yet" : pct(p.shareBps)} of ${view.base === "pay" ? "pay" : "take-home"}. Your range ${rangeText(range)}.`
                   : `${p.label}: ${formatCents(p.cents)}.`}
               </span>
             </li>
@@ -70,7 +70,13 @@ export function FourBars({ view }: { view: FourView }) {
         })}
       </ul>
       <p className="four__note">
-        {view.hasPay ? "Share of take-home" : "Add your pay to see shares"}
+        {view.hasPay
+          ? view.base === "pay"
+            ? "Share of pay in these dates"
+            : "Share of take-home"
+          : view.base === "pay"
+            ? "No pay in these dates yet"
+            : "Add your pay to see shares"}
         {view.unsortedCents > 0 ? ` · ${formatCents(view.unsortedCents)} not sorted` : ""}
       </p>
     </div>
