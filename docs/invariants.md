@@ -1169,7 +1169,8 @@ written against both.
     "Use this budget", which writes an ordinary zero-based budget; "Set up my own" always
     remains. `budget.suggest` goldens, `suggested-budget.test.tsx`
 131. **Home leads with one thing to do** (December 2, 2026; owner: "are we ... proactive").
-    The next move is drawn right under This month whatever the saved order (a shortfall still
+    The next move is drawn right under This month (since December 14, 2026 above Home's parent
+    buttons, never inside a parent) whatever the saved order (a shortfall still
     leads even when hidden; otherwise hiding it hides it), and no reminder (backup) sits above
     it. Rows to confirm on Check come right after a shortfall in `config/next_move.yaml`,
     counted live by `loadCheckRows` so answering them moves Home on. Goldens

@@ -1,5 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
-import { addPasskeyDevice, fullHome, readyAccount, signInHere, syncPasskeys } from "./helpers.ts";
+import {
+  addPasskeyDevice,
+  fullHome,
+  openHomeParent,
+  readyAccount,
+  signInHere,
+  syncPasskeys,
+} from "./helpers.ts";
 
 /**
  * Streaks, Your path and milestones end to end (November 20, 2026; invariant 94). The browser's
@@ -102,6 +109,7 @@ test("@phone streaks build a week at a time: celebrated once, Home leads, path a
   // Home: the streak is the second card, right after This month, and the third week in a row
   // is celebrated as Home reads it.
   await page.goto("/");
+  await openHomeParent(page, "Goals");
   await expect(page.locator(".moment-toast").filter({ hasText: /3 weeks/ })).toBeVisible({
     timeout: 20_000,
   });
@@ -182,6 +190,7 @@ test("@phone a missed week: Fresh start, a rest week keeps the run, pause holds,
   await page.getByRole("button", { name: "Pause streaks" }).click();
   await expect(page.getByRole("region", { name: "Streaks summary" })).toContainText("Paused");
   await page.goto("/");
+  await openHomeParent(page, "Goals");
   await expect(page.getByRole("link", { name: "Streaks, open Streaks" })).toContainText("Paused");
   await openStreaks(page);
   await page.getByRole("button", { name: "Resume streaks" }).click();
@@ -220,6 +229,7 @@ test("@phone getting around: search, back buttons, the keyboard, and working off
 
   // Search finds each place by everyday words.
   await page.goto("/");
+  await openHomeParent(page, "Goals");
   for (const [words, heading] of [
     ["streak", "Goals"],
     ["badges", "Milestones"],

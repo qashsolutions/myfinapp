@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { newEmail, signUp } from "./helpers.ts";
+import { newEmail, openHomeParent, signUp } from "./helpers.ts";
 
 /**
  * Short cards on Home (owner, December 10, 2026): Your money and This month full and visual,
  * the rest short; one tap opens a card in place, a hover shows what it's for, Show less folds
- * it, and Customize Home makes a card full. Pictures at phone, laptop and desktop sizes.
+ * it, and Customize Home makes a card full. Since December 14, 2026 Home shows the answer first
+ * and the rest under parents: Ahead opens Next 30 days. Pictures at phone, laptop and desktop.
  */
 test("@phone Home's short cards open with one tap and can be made full", async ({ page }) => {
   test.setTimeout(120_000);
@@ -15,7 +16,12 @@ test("@phone Home's short cards open with one tap and can be made full", async (
   await expect(page.getByRole("heading", { level: 1, name: "Make Qash yours" })).toBeVisible();
   await page.goto("/");
 
+  // One focus: only the answer until a parent opens.
   const open = page.getByRole("button", { name: "Show more of Next 30 days" });
+  await expect(page.getByRole("region", { name: "This month" })).toBeVisible();
+  await expect(open).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath("focus-home.png"), fullPage: true });
+  await openHomeParent(page, "Ahead");
   await expect(open).toBeVisible();
   await expect(page.getByRole("button", { name: "Show more of This month" })).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("short-home.png"), fullPage: true });

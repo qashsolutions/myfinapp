@@ -149,7 +149,12 @@ describe("What matters to you, on Home", () => {
         updated_at: "2026-10-01",
       });
       await openHome();
-      await waitFor(() => expect(cardTitles()[0]).toBe("What matters to you"));
+      // First under its parent, Goals (December 14, 2026).
+      await waitFor(() =>
+        expect(document.querySelector("#home-group-goals h2")?.textContent).toBe(
+          "What matters to you",
+        ),
+      );
     });
 
     it("Customize Home can move it and switch it off", async () => {
@@ -751,14 +756,13 @@ describe("What matters to you, on Home", () => {
       expect((await axe.run(sheet, rules)).violations).toEqual([]);
     });
 
-    it.each([320, 390, 1024, 1440, 1920])("one list, in the right pane, at %ipx", async (width) => {
+    it.each([320, 390, 1024, 1440, 1920])("one list, under Goals, at %ipx", async (width) => {
       setViewportWidth(width);
       await setPriorities([prio("save"), prio("own", "🐶🐱🐭 Fund!")]);
       const { card } = await openHome();
-      expect(card.closest(".pane--main")).not.toBeNull();
-      // An item of Home's grid in its short-card wrapper, so it spans the whole row from 1280px
-      // (priorities.css).
-      expect(card.closest(".short-card")?.parentElement).toHaveClass("pane--grid");
+      // Under its parent (December 14, 2026), in its short-card wrapper.
+      expect(card.closest("#home-group-goals")).not.toBeNull();
+      expect(card.closest(".short-card")).not.toBeNull();
       expect(card).toHaveClass("prio");
       expect(card.querySelectorAll(".prio__list")).toHaveLength(1);
       noBadNumbers();

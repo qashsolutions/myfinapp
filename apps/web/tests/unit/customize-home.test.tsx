@@ -7,7 +7,7 @@ import { renderApp } from "../render.tsx";
 
 /** The h2 titles of Home's main pane, top to bottom. */
 function cardTitles(): string[] {
-  const main = document.querySelector(".pane--main");
+  const main = document.querySelector(".home-focus");
   return [...(main?.querySelectorAll("h2") ?? [])].map((h) => h.textContent ?? "");
 }
 
@@ -41,7 +41,10 @@ describe("Customize Home (owner decision, October 19, 2026)", () => {
     await user.click(within(sheet).getByRole("switch", { name: /Make Qash yours/ }));
     await user.click(within(sheet).getByRole("button", { name: "Done" }));
 
-    await waitFor(() => expect(cardTitles()[0]).toBe("Next 30 days"));
+    // Under its parent (December 14, 2026): first of Ahead's cards.
+    await waitFor(() =>
+      expect(document.querySelector("#home-group-ahead h2")?.textContent).toBe("Next 30 days"),
+    );
     expect(cardTitles().some((t) => t.startsWith("Make Qash yours"))).toBe(false);
     const saved = (await db.settings.get("home.layout"))?.value as {
       order: string[];

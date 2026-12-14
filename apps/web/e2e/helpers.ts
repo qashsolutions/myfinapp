@@ -187,6 +187,17 @@ export async function openMe(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { level: 1, name: "Me" })).toBeVisible();
 }
 
+/**
+ * Opens one of Home's parents as a person would (December 14, 2026: the answer first, the rest
+ * under Recent · Spending · Your money · Ahead · Goals · To do); already open stays open.
+ */
+export async function openHomeParent(page: Page, name: string): Promise<void> {
+  const button = page.getByRole("button", { name, exact: true });
+  await expect(button).toBeVisible();
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+}
+
 /** Me → Account → Your name: what group and household members see. */
 export async function setName(page: Page, name: string): Promise<void> {
   await page.goto("/me/account");
@@ -300,4 +311,9 @@ export async function fullHome(page: Page): Promise<void> {
   await expect(sheet.getByRole("button", { name: "Short Next 30 days" })).toHaveText("Full");
   await sheet.getByRole("button", { name: "Done" }).click();
   await expect(sheet).toBeHidden();
+  // Every parent open too (December 14, 2026), as a person who wants it all would.
+  for (const name of ["Recent", "Spending", "Your money", "Ahead", "Goals", "To do"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    if ((await button.count()) > 0) await openHomeParent(page, name);
+  }
 }

@@ -41,21 +41,14 @@ describe("Home leads with what to do", () => {
     const title = await screen.findByRole("heading", { name: "Check 1 row first" });
     const card = title.closest("section") as HTMLElement;
     expect(card).toHaveTextContent("They change what this month shows.");
-    // Second in the main pane: straight after This month.
-    const main = screen.getByRole("main");
-    const cards = [
-      ...main.querySelectorAll(".pane--main > section, .pane--main > a, .pane--main > div"),
-    ];
-    const at = cards.findIndex((el) => el.contains(card));
-    expect(at).toBeGreaterThanOrEqual(0);
-    expect(cards.slice(0, at).some((el) => /This month/.test(el.textContent ?? ""))).toBe(true);
-    // What matters to you leads Home (December 9, 2026), then Your money (December 6, 2026),
-    // then This month, then what to do.
-    expect(cards.slice(0, at).filter((el) => (el.textContent ?? "").trim()).length).toBe(3);
-    expect(
-      cards.find((el) => (el.textContent ?? "").trim())?.querySelector("h2")?.textContent,
-    ).toBe("What matters to you");
-    expect(cards.slice(0, at).some((el) => /Your money/.test(el.textContent ?? ""))).toBe(true);
+    // One focus (December 14, 2026): the answer, then the move straight under it, both above
+    // the parents.
+    const focus = document.querySelector(".home-focus") as HTMLElement;
+    const items = [...focus.children].filter((el) => (el.textContent ?? "").trim());
+    const at = items.findIndex((el) => el.contains(card));
+    expect(at).toBeGreaterThan(0);
+    expect(items[at - 1]?.textContent).toMatch(/This month/);
+    expect(items.slice(0, at).some((el) => el.matches(".home-parents"))).toBe(false);
     await user.click(within(card).getByRole("button", { name: "Check them" }));
     expect(await screen.findByRole("heading", { name: "Money in & out" })).toBeInTheDocument();
   });

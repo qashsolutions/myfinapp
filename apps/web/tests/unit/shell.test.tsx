@@ -227,7 +227,7 @@ describe("Desktop two-pane layout at 900px and up (fast-follow 5)", () => {
     expect(screen.getByRole("link", { name: "Start a challenge" })).toBeInTheDocument();
   });
 
-  it("Home greets by name with the date and keeps recent entries in the side pane; tablets stay one column", async () => {
+  it("Home greets by name with the date and keeps recent entries under Recent; tablets stay one column", async () => {
     setViewportWidth(1024);
     installFakeApi({
       session: readySession({
@@ -239,12 +239,10 @@ describe("Desktop two-pane layout at 900px and up (fast-follow 5)", () => {
       await screen.findByRole("heading", { level: 1, name: "Good morning, Maya" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Saturday, October 10")).toBeInTheDocument();
-    const side = container.querySelector(".pane--side");
-    expect(side).not.toBeNull();
-    expect(
-      await within(side as HTMLElement).findByRole("heading", { name: "Recent entries" }),
-    ).toBeInTheDocument();
-    expect(container.querySelector(".two-pane .pane--main")).not.toBeNull();
+    // One focus (December 14, 2026): Recent entries sit under the Recent parent, full width.
+    const recent = await screen.findByRole("heading", { name: "Recent entries" });
+    expect(recent.closest("#home-group-recent")).not.toBeNull();
+    expect(container.querySelector(".home-focus")).not.toBeNull();
     expect(screen.getByText("Qash")).toBeInTheDocument();
     expect(screen.getByText("Maya R.")).toBeInTheDocument(); // the rail's signed-in footer
 

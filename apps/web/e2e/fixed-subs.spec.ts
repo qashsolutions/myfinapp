@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { fullHome, isoInDays, readyAccount } from "./helpers.ts";
+import { fullHome, isoInDays, openHomeParent, readyAccount } from "./helpers.ts";
 
 /** With SHOTS_PREFIX set (a local run only), full-page shots in light and dark for review. */
 async function shots(page: Page, name: string) {
@@ -163,6 +163,7 @@ test("@phone the subscription check asks, shows the price rise and two video ser
   // (215.88 + 185.88 + 143.88) ÷ 12 = 45.47
   await expect(facts).toContainText("3 video services · $45.47 a month together");
   await page.goto("/");
+  await openHomeParent(page, "Spending");
   await expect(
     page
       .getByRole("link", { name: /Subscription check/ })

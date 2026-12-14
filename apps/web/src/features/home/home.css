@@ -437,3 +437,65 @@
   flex: 1;
   color: var(--c-sub);
 }
+
+/* One focus (owner, December 14, 2026): the answer across the whole width, then parents. */
+.home-focus {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.home-parents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.home-parent {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-card);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+.home-parent--open {
+  background: var(--c-a1);
+  border-color: var(--c-a1);
+  color: var(--c-on-accent);
+}
+.home-parent:focus-visible {
+  outline: 3px solid var(--c-link);
+  outline-offset: 2px;
+}
+.home-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.home-group__card,
+.home-group__wide {
+  min-width: 0;
+}
+.home-group__wide {
+  grid-column: 1 / -1;
+}
+@media (min-width: 900px) {
+  .home-answer__panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  /* Doubled class: wins over each panel's own top margin whatever the CSS order. */
+  .home-answer__panels.home-answer__panels > * {
+    margin-top: 0;
+  }
+}
