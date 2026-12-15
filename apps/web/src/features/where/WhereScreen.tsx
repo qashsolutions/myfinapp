@@ -6,6 +6,7 @@ import { useCoverageStart } from "../../data/coverage.ts";
 import { formatCents, todayIso } from "../../lib/format.ts";
 import { useBoxWidth } from "../../lib/useBoxWidth.ts";
 import { useLookups } from "../entries/useEntries.ts";
+import { FlowChart } from "../flow/FlowChart.tsx";
 import { LevelsChart } from "../flow/LevelsChart.tsx";
 import { buildLevels } from "../flow/levels.ts";
 import { partOfCategory } from "../four/four.ts";
@@ -19,37 +20,84 @@ import { RangeStepper } from "../ranges/RangePicker.tsx";
 import { RANGE_NAME, RANGES, type Range, type RangeBounds, rangeBounds } from "../ranges/ranges.ts";
 import { useYourMoney } from "../yourmoney/useYourMoney.ts";
 import { WatchOutCards } from "../yourmoney/WatchOutCards.tsx";
+import { Donut } from "./Donut.tsx";
+import { buildSlices, type Slice, type SliceBy, sliceFlow } from "./slices.ts";
 import "./where.css";
 
 type Pick = "dates" | Range;
+type ChartKind = "flow" | "donut" | "bars";
 const PICK_KEY = "stackd.range.where";
+const CHART_KEY = "stackd.where.chart";
+const BY_KEY = "stackd.where.by";
 const SANKEY_MIN = 560;
 
-/** The four, in the order Home shows them, with their colour and what's left out of them. */
-const PARTS = [
-  { id: "fixed", label: "Fixed", tone: "a1" },
-  { id: "moves", label: "Savings", tone: "save" },
-  { id: "investing", label: "Investing", tone: "a2" },
-  { id: "guilt", label: "Guilt-free", tone: "a3" },
-  { id: "unsorted", label: "Not sorted", tone: "sub" },
-] as const;
-type PartKey = (typeof PARTS)[number]["id"];
+const CHARTS: Array<[ChartKind, string]> = [
+  ["flow", "Flow"],
+  ["donut", "Donut"],
+  ["bars", "Bars"],
+];
+const BYS: Array<[SliceBy, string]> = [
+  ["four", "Your four"],
+  ["category", "Category"],
+  ["merchant", "Merchant"],
+];
 
-function readPick(): Pick {
+function readLocal<T extends string>(key: string, allowed: readonly string[], fallback: T): T {
   try {
-    const v = localStorage.getItem(PICK_KEY);
-    return v === "dates" || (RANGES as readonly string[]).includes(v ?? "") ? (v as Pick) : "dates";
+    const v = localStorage.getItem(key);
+    return v && allowed.includes(v) ? (v as T) : fallback;
   } catch {
-    return "dates";
+    return fallback;
   }
+}
+function writeLocal(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private mode: kept this visit */
+  }
+}
+
+/** A small row of choices (Chart, By), the range picker's look. */
+function Choice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Array<[T, string]>;
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  const ids = useId();
+  return (
+    <fieldset className="range-picker where__choice">
+      <legend className="sr-only">{label}</legend>
+      {options.map(([v, text]) => (
+        <label className="range-picker__option" key={v}>
+          <input
+            className="range-picker__input"
+            type="radio"
+            name={`${ids}-c`}
+            checked={value === v}
+            onChange={() => onChange(v)}
+          />
+          <span>{text}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
 }
 
 /**
  * Where it went (owner, December 15, 2026: "a top tap shows a Sankey of the categories the money
- * went to for the period, then month, quarter, half and year"). Opened from Home's answer: the
- * same dates by default, or a whole range. In → the four → categories, drawn as a Sankey from
- * 560px; below it, one bar per part that opens to its categories, each opening its entries.
- * Every number is the period totals' own, only grouped.
+ * went to for the period, then month, quarter, half and year"; then, after Monarch's Reports,
+ * "an option to select the report format for the same data"). Opened from Home's answer: the same
+ * dates by default, or a whole range. Chart: Flow (a Sankey; three columns from 560px when by your
+ * four) · Donut · Bars; By: your four · category · merchant, both remembered on this device. One
+ * set of slices feeds every chart and the legend; a slice opens its entries for those dates (your
+ * four open their categories first). Every number is the period totals' own, only grouped.
  */
 export function WhereScreen() {
   const navigate = useNavigate();
@@ -57,10 +105,18 @@ export function WhereScreen() {
   const period = usePeriod(today);
   const lookups = useLookups();
   const coverage = useCoverageStart();
-  const [pick, setPickState] = useState<Pick>(readPick);
+  const [pick, setPickState] = useState<Pick>(() =>
+    readLocal<Pick>(PICK_KEY, ["dates", ...RANGES], "dates"),
+  );
+  const [chart, setChart] = useState<ChartKind>(() =>
+    readLocal<ChartKind>(CHART_KEY, ["flow", "donut", "bars"], "flow"),
+  );
+  const [by, setBy] = useState<SliceBy>(() =>
+    readLocal<SliceBy>(BY_KEY, ["four", "category", "merchant"], "four"),
+  );
   const [back, setBack] = useState(0);
   const [bounds, setBounds] = useState<RangeBounds | null>(null);
-  const [open, setOpen] = useState<PartKey | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
   const [box, W] = useBoxWidth(320);
   const ids = useId();
 
@@ -94,39 +150,49 @@ export function WhereScreen() {
     setPickState(p);
     setBack(0);
     setOpen(null);
-    try {
-      localStorage.setItem(PICK_KEY, p);
-    } catch {
-      /* private mode: kept this visit */
-    }
+    writeLocal(PICK_KEY, p);
   };
 
   const categories = lookups?.categories;
-  const rows = (totals?.by_category ?? []).filter((r) => r.out_cents > 0);
-  const byPart = new Map<PartKey, Array<{ id: string | null; name: string; cents: number }>>();
-  for (const r of rows) {
-    const category = r.category_id ? categories?.get(r.category_id) : undefined;
-    const part = partOfCategory(category);
-    const list = byPart.get(part) ?? [];
-    list.push({ id: r.category_id, name: category?.name ?? "Not sorted", cents: r.out_cents });
-    byPart.set(part, list);
-  }
-  const partCents = (p: PartKey) => (byPart.get(p) ?? []).reduce((s, c) => s + c.cents, 0);
-  const shown = PARTS.filter((p) => partCents(p.id) > 0);
-  const outTotal = shown.reduce((s, p) => s + partCents(p.id), 0);
-  const levels = totals && categories ? buildLevels(totals, categories, "four") : null;
+  const slices: Slice[] =
+    totals && categories ? buildSlices(by, totals, categories, month.entries ?? []) : [];
+  const outTotal = slices.reduce((s, x) => s + x.cents, 0);
+  const pct = (c: number) => (outTotal > 0 ? Math.round((c * 100) / outTotal) : 0);
   const kept = totals ? keptOf(totals) : 0;
   const from = fromAccounts(month.entries, lookups?.accounts);
-  const pct = (c: number) => (outTotal > 0 ? Math.round((c * 100) / outTotal) : 0);
-  const openEntries = (categoryId: string | null, name: string) => {
-    if (!span) return;
-    navigate("/search/entries", {
-      state: {
-        match: { words: [], cents: null, category: categoryId ?? undefined, between: span },
-        title: name,
-      },
-    });
+  const levels =
+    by === "four" && totals && categories ? buildLevels(totals, categories, "four") : null;
+
+  const openEntries = (s: Slice) => {
+    if (!span || !s.open) return;
+    if (s.open.kind === "part") {
+      setOpen(open === s.key ? null : s.key);
+      return;
+    }
+    const match =
+      s.open.kind === "category"
+        ? { words: [], cents: null, category: s.open.id ?? undefined, between: span }
+        : { words: [], cents: null, merchant: s.open.key, between: span };
+    navigate("/search/entries", { state: { match, title: s.label } });
   };
+  // A part of your four opens to its categories, each opening its entries.
+  const partCategories = (part: string): Slice[] =>
+    (totals?.by_category ?? [])
+      .filter(
+        (r) =>
+          r.out_cents > 0 &&
+          partOfCategory(r.category_id ? categories?.get(r.category_id) : undefined) === part,
+      )
+      .sort((a, b) => b.out_cents - a.out_cents)
+      .map((r) => ({
+        key: `c:${r.category_id ?? "none"}`,
+        label: r.category_id
+          ? (categories?.get(r.category_id)?.name ?? "Not sorted")
+          : "Not sorted",
+        cents: r.out_cents,
+        tone: "sub",
+        open: { kind: "category", id: r.category_id },
+      }));
 
   return (
     <>
@@ -150,7 +216,7 @@ export function WhereScreen() {
       {pick !== "dates" ? <RangeStepper bounds={bounds} onBack={setBack} /> : null}
 
       <section className="where sk-card" aria-labelledby="where-word">
-        {/* Measured from the start, so the Sankey can show as soon as the totals arrive. */}
+        {/* Measured from the start, so the chart can draw as soon as the totals arrive. */}
         <div ref={box} className="where__measure" aria-hidden="true" />
         <p className="sk-card__eyebrow">
           {pick === "dates" ? periodTitle(period?.span.kind) : bounds?.label}
@@ -168,54 +234,93 @@ export function WhereScreen() {
             <p className="where__line" id="where-word">
               {formatCents(spentOf(totals))} out of {formatCents(totals.in_cents)} in.
             </p>
-            {/* One bar of the four: each part's share of what went out. */}
-            <div className="where__stack" aria-hidden="true">
-              {shown.map((p) => (
-                <span
-                  key={p.id}
-                  className={`where__seg where--${p.tone}`}
-                  style={{ flexGrow: partCents(p.id) }}
-                />
-              ))}
+            <div className="where__controls">
+              <Choice
+                label="Chart"
+                options={CHARTS}
+                value={chart}
+                onChange={(v) => {
+                  setChart(v);
+                  writeLocal(CHART_KEY, v);
+                }}
+              />
+              <Choice
+                label="By"
+                options={BYS}
+                value={by}
+                onChange={(v) => {
+                  setBy(v);
+                  setOpen(null);
+                  writeLocal(BY_KEY, v);
+                }}
+              />
             </div>
-            {levels && W >= SANKEY_MIN ? (
-              <LevelsChart levels={levels} W={W} shares={new Map()} />
-            ) : null}
-            <ul className="where__parts">
-              {shown.map((p) => {
-                const cents = partCents(p.id);
-                const list = [...(byPart.get(p.id) ?? [])].sort((a, b) => b.cents - a.cents);
-                const isOpen = open === p.id;
+
+            {chart === "flow" ? (
+              levels && W >= SANKEY_MIN ? (
+                <LevelsChart levels={levels} W={W} shares={new Map()} />
+              ) : (
+                <FlowChart flow={sliceFlow(slices, totals.in_cents)} />
+              )
+            ) : chart === "donut" ? (
+              <div className="where__donut">
+                <Donut slices={slices} />
+              </div>
+            ) : (
+              <div className="where__stack" aria-hidden="true">
+                {slices.map((s) => (
+                  <span
+                    key={s.key}
+                    className={`where__seg where--${s.tone}`}
+                    style={{ flexGrow: s.cents }}
+                  />
+                ))}
+              </div>
+            )}
+
+            <ul className="where__parts" aria-label="What it went to">
+              {slices.map((s) => {
+                const isPart = s.open?.kind === "part";
+                const isOpen = isPart && open === s.key;
                 return (
-                  <li key={p.id} className="where__part">
+                  <li key={s.key} className="where__part">
                     <button
                       type="button"
                       className="where__row"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpen(isOpen ? null : p.id)}
+                      aria-expanded={isPart ? isOpen : undefined}
+                      disabled={!s.open}
+                      onClick={() => openEntries(s)}
                     >
-                      <span className={`where__dot where--${p.tone}`} aria-hidden="true" />
-                      <span className="where__name">{p.label}</span>
-                      <span className="where__amount">{formatCents(cents)}</span>
-                      <span className="where__pct">{pct(cents)}%</span>
+                      <span className={`where__dot where--${s.tone}`} aria-hidden="true" />
+                      <span className="where__name">{s.label}</span>
+                      <span className="where__amount">{formatCents(s.cents)}</span>
+                      <span className="where__pct">{pct(s.cents)}%</span>
                       <span className="where__chev" aria-hidden="true">
-                        {isOpen ? "▾" : "▸"}
+                        {isPart ? (isOpen ? "▾" : "▸") : s.open ? "›" : ""}
                       </span>
                     </button>
-                    {isOpen ? (
+                    {chart === "bars" ? (
+                      <span className="where__cat-bar where__row-bar" aria-hidden="true">
+                        <span
+                          className={`where__cat-fill where--${s.tone}`}
+                          style={{ width: `${Math.max(2, (s.cents * 100) / outTotal)}%` }}
+                        />
+                      </span>
+                    ) : null}
+                    {isOpen && s.open?.kind === "part" ? (
                       <ul className="where__cats">
-                        {list.map((c) => (
-                          <li key={c.id ?? "none"}>
+                        {partCategories(s.open.part).map((c) => (
+                          <li key={c.key}>
                             <button
                               type="button"
                               className="where__cat"
-                              onClick={() => openEntries(c.id, c.name)}
+                              onClick={() => openEntries(c)}
                             >
-                              <span className="where__cat-name">{c.name}</span>
+                              <span className="where__cat-name">{c.label}</span>
                               <span className="where__cat-bar" aria-hidden="true">
                                 <span
-                                  className={`where__cat-fill where--${p.tone}`}
-                                  style={{ width: `${Math.max(2, (c.cents * 100) / cents)}%` }}
+                                  className={`where__cat-fill where--${s.tone}`}
+                                  style={{ width: `${Math.max(2, (c.cents * 100) / s.cents)}%` }}
                                 />
                               </span>
                               <span className="where__amount">{formatCents(c.cents)}</span>

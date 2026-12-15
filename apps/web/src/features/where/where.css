@@ -134,3 +134,75 @@
   margin-top: 16px;
   align-items: start;
 }
+
+/* Chart and By (December 15, 2026): two small rows of choices, side by side when there's room. */
+.where__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.where__choice {
+  flex: 1 1 260px;
+  font-size: var(--fs-small);
+}
+.where__choice .range-picker__option {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+.where__donut {
+  display: flex;
+  justify-content: center;
+}
+.where-donut__track {
+  fill: none;
+  stroke: var(--c-line);
+  stroke-width: 26;
+}
+.where-donut__arc {
+  fill: none;
+  stroke-width: 26;
+}
+.where-donut__total {
+  fill: var(--c-ink);
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+.where-donut__label {
+  fill: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.where-stroke--a1 {
+  stroke: var(--c-a1);
+}
+.where-stroke--a2 {
+  stroke: var(--c-a2);
+}
+.where-stroke--a3 {
+  stroke: var(--c-a3);
+}
+.where-stroke--save {
+  stroke: var(--c-success);
+}
+.where-stroke--warning {
+  stroke: var(--c-warning);
+}
+.where-stroke--danger {
+  stroke: var(--c-danger);
+}
+.where-stroke--sub {
+  stroke: var(--c-sub);
+}
+.where--warning {
+  background: var(--c-warning);
+}
+.where--danger {
+  background: var(--c-danger);
+}
+.where__row:disabled {
+  cursor: default;
+  color: var(--c-ink);
+}
+.where__row-bar {
+  display: block;
+  margin: -4px 0 8px 22px;
+}
