@@ -50,6 +50,17 @@
 .ym-flags .sk-btn {
   justify-self: start;
 }
+/* One action, or two side by side at one width (See entries · It's expected). */
+.ym-flag__actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 9rem);
+  gap: 8px;
+  justify-content: start;
+}
+.ym-flag__actions .sk-btn {
+  width: 100%;
+}
 .ym-totals {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));

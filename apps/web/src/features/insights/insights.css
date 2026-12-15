@@ -31,6 +31,14 @@
   color: var(--c-sub);
 }
 
+/* "It's expected" (December 15, 2026): the categories the person said are known, with a note. */
+.insight__expected-h {
+  margin: var(--space-3, 12px) 0 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--c-sub);
+}
+
 /* Insights hub (October 18, 2026): summary cards, headline first, small pictures. */
 .insight-grid {
   display: grid;

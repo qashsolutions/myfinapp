@@ -129,13 +129,24 @@ export function partsOf(
   return parts;
 }
 
-export type PartState = "in" | "below" | "above";
+/** A part's colour, in `wordTone`'s words: green, amber, red, or none. */
+export type PartTone = "good" | "warn" | "bad" | "plain";
 
-export function stateOf(shareBps: number, range: Range): PartState {
-  return shareBps < range.low ? "below" : shareBps > range.high ? "above" : "in";
-}
-
-/** Only going over a ceiling is called out: early in a month every saving part reads below. */
-export function warns(id: PartId, state: PartState): boolean {
-  return state === "above" && (id === "fixed" || id === "guilt");
+/**
+ * The owner's colours for your four (December 15, 2026), from the person's own ranges: Fixed
+ * below its range green, inside it (both ends counted) amber, above it red; Savings and Investing
+ * below their low amber, at or above it green; Guilt-free red only when the money left for fun
+ * (`leftCents`: take-home less all four and what isn't sorted) is below $0. No share, no colour.
+ */
+export function partTone(
+  id: PartId,
+  shareBps: number | null,
+  range: Range,
+  leftCents: number | null,
+): PartTone {
+  if (id === "guilt") return leftCents !== null && leftCents < 0 ? "bad" : "plain";
+  if (shareBps === null) return "plain";
+  if (id === "fixed")
+    return shareBps < range.low ? "good" : shareBps <= range.high ? "warn" : "bad";
+  return shareBps < range.low ? "warn" : "good";
 }

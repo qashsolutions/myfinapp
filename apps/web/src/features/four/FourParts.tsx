@@ -13,7 +13,6 @@ import {
   rangeText,
   TARGETS_KEY,
   type Targets,
-  warns,
 } from "./four.ts";
 import type { FourView } from "./useFourParts.ts";
 import "./four.css";
@@ -32,12 +31,18 @@ export function FourBars({ view }: { view: FourView }) {
     ...PARTS.map(({ id }) => view.targets[id].high),
   );
   const at = (bps: number) => `${Math.min(100, (bps / scale) * 100)}%`;
+  const fixed = view.parts.find((p) => p.id === "fixed");
   return (
     <div className="four">
+      {/* One line from the bars' own numbers (owner, December 15, 2026). */}
+      {view.hasPay && fixed?.shareBps != null ? (
+        <p className={`four__headline four--${fixed.tone}`}>
+          Fixed used {pct(fixed.shareBps)} of your pay.
+        </p>
+      ) : null}
       <ul className="four__rows">
         {view.parts.map((p) => {
           const range = view.targets[p.id];
-          const warn = p.state !== null && warns(p.id, p.state);
           return (
             <li className={`four__row${view.hasPay ? "" : " four__row--dollars"}`} key={p.id}>
               <span className="four__label">{p.label}</span>
@@ -51,12 +56,12 @@ export function FourBars({ view }: { view: FourView }) {
                     }}
                   />
                   <span
-                    className={`four__fill four__fill--${p.id}${warn ? " four__fill--warn" : ""}`}
+                    className={`four__fill four__fill--${p.tone}`}
                     style={{ width: at(p.shareBps ?? 0) }}
                   />
                 </span>
               ) : null}
-              <span className={`four__share${warn ? " four__share--warn" : ""}`}>
+              <span className={`four__share four--${p.tone}`}>
                 {!view.hasPay ? formatCents(p.cents) : p.shareBps === null ? "–" : pct(p.shareBps)}
               </span>
               {view.hasPay ? <span className="four__range">{rangeText(range)}</span> : null}
@@ -78,6 +83,11 @@ export function FourBars({ view }: { view: FourView }) {
             ? "No pay in these dates yet"
             : "Add your pay to see shares"}
         {view.unsortedCents > 0 ? ` · ${formatCents(view.unsortedCents)} not sorted` : ""}
+        {view.leftCents === null
+          ? ""
+          : view.leftCents < 0
+            ? ` · ${formatCents(-view.leftCents)} past your pay`
+            : ` · ${formatCents(view.leftCents)} left for fun`}
       </p>
     </div>
   );

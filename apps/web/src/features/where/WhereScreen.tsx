@@ -10,6 +10,7 @@ import { FlowChart } from "../flow/FlowChart.tsx";
 import { LevelsChart } from "../flow/LevelsChart.tsx";
 import { buildLevels } from "../flow/levels.ts";
 import { partOfCategory } from "../four/four.ts";
+import { useExpected } from "../insights/expected.ts";
 import { MoreThanUsual } from "../insights/MoreThanUsual.tsx";
 import { keptOf, spentOf } from "../money/kept.ts";
 import { useMonthTotals } from "../money/useMonthTotals.ts";
@@ -119,6 +120,15 @@ export function WhereScreen() {
   const [open, setOpen] = useState<string | null>(null);
   const [box, W] = useBoxWidth(320);
   const ids = useId();
+  const expected = useExpected();
+  // A category the person marked "It's expected" says so under its name, with their note.
+  const expectedNote = (s: Slice) => {
+    const id = s.open?.kind === "category" ? s.open.id : null;
+    const row = id ? expected?.[id] : undefined;
+    return row ? (
+      <span className="where__note">{row.note ? `Expected · ${row.note}` : "Expected"}</span>
+    ) : null;
+  };
 
   useEffect(() => {
     if (pick === "dates") {
@@ -292,7 +302,10 @@ export function WhereScreen() {
                       onClick={() => openEntries(s)}
                     >
                       <span className={`where__dot where--${s.tone}`} aria-hidden="true" />
-                      <span className="where__name">{s.label}</span>
+                      <span className="where__name">
+                        {s.label}
+                        {expectedNote(s)}
+                      </span>
                       <span className="where__amount">{formatCents(s.cents)}</span>
                       <span className="where__pct">{pct(s.cents)}%</span>
                       <span className="where__chev" aria-hidden="true">
@@ -316,7 +329,10 @@ export function WhereScreen() {
                               className="where__cat"
                               onClick={() => openEntries(c)}
                             >
-                              <span className="where__cat-name">{c.label}</span>
+                              <span className="where__cat-name">
+                                {c.label}
+                                {expectedNote(c)}
+                              </span>
                               <span className="where__cat-bar" aria-hidden="true">
                                 <span
                                   className={`where__cat-fill where--${s.tone}`}

@@ -11,10 +11,10 @@ import {
   PARTS,
   type PartCents,
   type PartId,
-  type PartState,
+  type PartTone,
   partsOf,
+  partTone,
   readTargets,
-  stateOf,
   TARGETS_KEY,
   type Targets,
 } from "./four.ts";
@@ -27,7 +27,8 @@ interface FourPart {
   cents: number;
   /** The part ÷ take-home, through the engine; null when there is nothing to divide by. */
   shareBps: number | null;
-  state: PartState | null;
+  /** Its colour by the person's own range (`partTone`). */
+  tone: PartTone;
 }
 
 export interface FourView {
@@ -40,6 +41,11 @@ export interface FourView {
   /** What the shares are of: a month's take-home, or the pay that landed in the person's dates. */
   base: "take-home" | "pay";
   unsortedCents: number;
+  /**
+   * Left for fun: the take-home (or pay) less the four parts and what isn't sorted, the same
+   * figures the bars show; null without pay.
+   */
+  leftCents: number | null;
   targets: Targets;
 }
 
@@ -90,6 +96,10 @@ export function useFourParts(
         lookups.accounts,
         jarCents,
       );
+      const leftCents =
+        whole === null
+          ? null
+          : whole - cents.fixed - cents.savings - cents.investing - cents.guilt - cents.unsorted;
       const parts: FourPart[] = [];
       for (const { id, label } of PARTS) {
         const shareBps = whole === null ? null : await ratioBps(cents[id], whole).catch(() => null);
@@ -98,7 +108,7 @@ export function useFourParts(
           label,
           cents: cents[id],
           shareBps,
-          state: shareBps === null ? null : stateOf(shareBps, targets[id]),
+          tone: partTone(id, shareBps, targets[id], leftCents),
         });
       }
       if (!alive) return;
@@ -111,6 +121,7 @@ export function useFourParts(
         hasPay: whole !== null,
         base: kind === "month" ? "take-home" : "pay",
         unsortedCents: cents.unsorted,
+        leftCents,
         targets,
       });
     })().catch(ignoreClosed);
