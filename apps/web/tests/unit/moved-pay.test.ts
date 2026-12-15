@@ -36,3 +36,20 @@ describe("moved pay counts where the person put it", () => {
     expect((await myMonthSummary(db, "u1", "2026-11-30")).in_cents).toBe(0);
   });
 });
+
+describe("any deposit to any period (owner, December 15, 2026)", () => {
+  it("pay moved weeks forward, or back from after the period, counts where it was put", async () => {
+    const { countedBetween } = await import("../../src/data/db.ts");
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.bulkAdd([
+      { ...pay, id: "early", date: "2026-11-10", count_on: "2026-12-01" },
+      { ...pay, id: "late", date: "2026-12-16", count_on: "2026-12-01" },
+      { ...pay, id: "plain", date: "2026-12-05", count_on: undefined },
+    ]);
+    const ids = (await countedBetween(db, "2026-12-01", "2026-12-15")).map((e) => e.id).sort();
+    expect(ids).toEqual(["early", "late", "plain"]);
+    expect((await countedBetween(db, "2026-11-01", "2026-11-30")).map((e) => e.id)).toEqual([]);
+    expect((await countedBetween(db, "2026-12-16", "2026-12-31")).map((e) => e.id)).toEqual([]);
+  });
+});
