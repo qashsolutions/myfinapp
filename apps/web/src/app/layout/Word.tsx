@@ -2,7 +2,7 @@
  * The one word every card leads with (owner decision, October 25, 2026: one word of value to the
  * person, then a short line). Words that ask for a look are red, words of progress green.
  */
-export const BAD_WORDS: ReadonlySet<string> = new Set([
+const BAD_WORDS: ReadonlySet<string> = new Set([
   "Over",
   "Tight",
   "Down",
@@ -13,7 +13,7 @@ export const BAD_WORDS: ReadonlySet<string> = new Set([
   "Missed",
   "Reported",
 ]);
-export const GOOD_WORDS: ReadonlySet<string> = new Set([
+const GOOD_WORDS: ReadonlySet<string> = new Set([
   "Paid",
   "Kept",
   "Room",
@@ -41,7 +41,7 @@ export const GOOD_WORDS: ReadonlySet<string> = new Set([
 ]);
 
 /** Words that say something is coming, not that anything is wrong: amber (November 29, 2026). */
-export const WARN_WORDS: ReadonlySet<string> = new Set([
+const WARN_WORDS: ReadonlySet<string> = new Set([
   "Due",
   "Sign in",
   "Late",

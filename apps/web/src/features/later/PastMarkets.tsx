@@ -19,7 +19,7 @@ const REAL = TABLE.years.map((y) => ({ year: y.year, bps: y.real_bps }));
  * our way): the person's Later plan replayed through every run of real past years since 1928,
  * in today's money, through `growth.history`. History, never a prediction or a probability.
  */
-export function usePastMarkets(plan: LaterPlan | null | undefined): PastMarkets | null {
+function usePastMarkets(plan: LaterPlan | null | undefined): PastMarkets | null {
   const [out, setOut] = useState<PastMarkets | null>(null);
   useEffect(() => {
     if (!plan) return;

@@ -8,7 +8,7 @@ import { merchantKey } from "../search/dataSearch.ts";
  * it reads Back; past REFUND_NUDGE_DAYS it reads Waiting, so a forgotten return gets a nudge.
  */
 /** Days before a refund still missing gets a nudge (signed off by the owner, December 5, 2026). */
-export const REFUND_NUDGE_DAYS = 14;
+const REFUND_NUDGE_DAYS = 14;
 
 export interface RefundView {
   entry: Entry;

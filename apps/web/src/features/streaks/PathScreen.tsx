@@ -28,7 +28,7 @@ function tenths(n: number): string {
 }
 
 /** One plain line of where a step stands; null for nothing to add. */
-export function stepLine(step: PathStep): string {
+function stepLine(step: PathStep): string {
   if (step.state === "done") {
     if (step.clear) return "No cards to check";
     return step.reached_on ? `Reached ${formatDay(step.reached_on)}` : "Reached";

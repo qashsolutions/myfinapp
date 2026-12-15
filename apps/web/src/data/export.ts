@@ -70,7 +70,7 @@ function json(value: unknown): Uint8Array {
 }
 
 /** Integer cents as "12.34", with integer maths only (no float rounding near a cent). */
-export function dollars(cents: number): string {
+function dollars(cents: number): string {
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(cents);
   return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
@@ -96,7 +96,7 @@ export const EXPORT_LEFT_OUT_SETTINGS: readonly string[] = [
   "split.device",
 ];
 
-export function exportsSetting(key: string): boolean {
+function exportsSetting(key: string): boolean {
   return !EXPORT_LEFT_OUT_SETTINGS.some((p) => (p.endsWith(".") ? key.startsWith(p) : key === p));
 }
 

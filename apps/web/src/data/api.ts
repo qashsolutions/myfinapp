@@ -16,7 +16,6 @@ export type GroupSummary = components["schemas"]["GroupSummary"];
 export type GroupDetail = components["schemas"]["GroupDetail"];
 export type GroupPreview = components["schemas"]["GroupPreview"];
 export type GroupMemberOut = components["schemas"]["MemberOut"];
-export type AccountOut = components["schemas"]["AccountOut"];
 export type ExportOut = components["schemas"]["ExportOut"];
 export type NotificationSettingsOut = components["schemas"]["SettingsOut"];
 export type NotificationSettingsPatch = components["schemas"]["SettingsPatch"];
@@ -48,7 +47,7 @@ export const api = createApiClient({
  * to keep the server's copies current) carry this header, and the server does not count them
  * as activity. A call made by a person's tap or by a screen they opened stays on `api`.
  */
-export const BACKGROUND_HEADER = "X-Qash-Background";
+const BACKGROUND_HEADER = "X-Qash-Background";
 
 /** The same client for calls nobody asked for just now: they never keep the session awake. */
 export const backgroundApi = createApiClient({

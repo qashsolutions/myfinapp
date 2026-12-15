@@ -21,8 +21,8 @@ import { compareText } from "../../lib/order.ts";
 import type { StackdDb, Tombstone } from "../db.ts";
 import { sha256Hex } from "./crypto.ts";
 
-export const SNAPSHOT_FORMAT = "stackd-backup";
-export const SNAPSHOT_VERSION = 1;
+const SNAPSHOT_FORMAT = "stackd-backup";
+const SNAPSHOT_VERSION = 1;
 
 /** Tables that sync, with the field that says which copy is newer (null = first write wins). */
 export const SYNCED_TABLES: Array<{
@@ -104,7 +104,7 @@ export const PRUNED_BEFORE_SETTING = "backup.tombstones_pruned_before";
  * and milestones written before October 28, 2026 lack `updated_at`). A merge cannot tell an old
  * row from a new one there, so their tombstones are never pruned and the tombstone alone decides.
  */
-export const UNSTAMPED_TABLES: ReadonlySet<string> = new Set([
+const UNSTAMPED_TABLES: ReadonlySet<string> = new Set([
   "categories",
   "budget_lines",
   "goal_milestones",

@@ -22,7 +22,7 @@ export interface MappedRow {
   balance_cents: number | null;
 }
 
-export interface SkippedRow {
+interface SkippedRow {
   row: number;
   reason: "date" | "amount" | "empty";
 }

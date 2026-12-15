@@ -32,16 +32,16 @@ import { ruleText } from "../review/review.ts";
  */
 export const CHECKED = "money.checked";
 /** Merchant (the rule text, upper case) → the extra to principal split off each payment. */
-export const HOUSING_EXTRA = "housing.extra";
+const HOUSING_EXTRA = "housing.extra";
 
 /** One-off: 3× the usual (owner, November 30, 2026, as proposed in chat). */
-export const ONE_OFF_TIMES = 3;
-export const ONE_OFF_MIN_SEEN = 2;
-export const ONE_OFF_DAYS = 180;
+const ONE_OFF_TIMES = 3;
+const ONE_OFF_MIN_SEEN = 2;
+const ONE_OFF_DAYS = 180;
 /** And at least $100 over it, so a big grocery shop isn't flagged (owner, November 30, 2026). */
-export const ONE_OFF_MIN_OVER_CENTS = 10000;
+const ONE_OFF_MIN_OVER_CENTS = 10000;
 
-export type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off" | "pay_month";
+type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off" | "pay_month";
 export type CheckChoice =
   | "saved"
   | "spent"
@@ -85,7 +85,7 @@ const REFUND = "cat-refund";
 const HOUSING = "cat-rent";
 const PAYCHECK = "cat-paycheck";
 /** Pay this close to a month's end may be for the next month (owner, December 1, 2026). */
-export const PAY_MONTH_LAST_DAYS = 3;
+const PAY_MONTH_LAST_DAYS = 3;
 /** Payer (as Check names it) → true when their end-of-month pay is for the next month. */
 export const PAY_NEXT_MONTH = "pay.next_month";
 
@@ -95,7 +95,7 @@ function inLastDays(date: string): boolean {
 }
 
 /** "2026-11-30" → "2026-12". */
-export function nextMonth(date: string): string {
+function nextMonth(date: string): string {
   return iso(addMonthsDay(parseDate(`${date.slice(0, 7)}-01`), 1)).slice(0, 7);
 }
 

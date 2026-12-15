@@ -21,7 +21,7 @@ import {
 
 const PAYCHECK = "cat-paycheck";
 
-export interface FourPart {
+interface FourPart {
   id: PartId;
   label: string;
   cents: number;
@@ -43,7 +43,7 @@ export interface FourView {
   targets: Targets;
 }
 
-export function useTargets(): Targets | undefined {
+function useTargets(): Targets | undefined {
   const { db } = useDb();
   return useLiveQuery(async () => readTargets((await db.settings.get(TARGETS_KEY))?.value), [db]);
 }

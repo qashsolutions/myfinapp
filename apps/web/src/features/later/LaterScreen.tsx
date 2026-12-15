@@ -69,7 +69,7 @@ function asText(plan: LaterPlan): Record<Field, string> {
   };
 }
 
-export const LATER_CARDS = [
+const LATER_CARDS = [
   ["status", "Ahead or behind", "One word on your goal"],
   ["chart", "Savings by age", "The band at your rates"],
   ["past", "In past markets", "Your plan through real years"],

@@ -172,7 +172,7 @@ export class Engine {
   }
 }
 
-export function createEngine(): Engine {
+function createEngine(): Engine {
   return new Engine(
     typeof Worker === "undefined" ? createInlineTransport() : createWorkerTransport(),
   );
@@ -276,7 +276,7 @@ export interface FlexRuleEntry extends RuleEntry {
   bucket: "need" | "want" | "save" | null;
 }
 
-export interface BucketCents {
+interface BucketCents {
   need: number;
   want: number;
   save: number;
@@ -769,7 +769,7 @@ export interface RankMemberInput {
   has_events: boolean;
 }
 
-export interface RankedMember {
+interface RankedMember {
   id: string;
   rank: number;
   progress_bps: number;
@@ -893,7 +893,7 @@ export async function detectRecurring(
   return series;
 }
 
-export interface YearlyCostItem {
+interface YearlyCostItem {
   id: string;
   label: string;
   yearly_cents: number;
@@ -1235,7 +1235,7 @@ export async function paydayNudge(
   return r.cents;
 }
 
-export interface EmergencyMilestone {
+interface EmergencyMilestone {
   key: "starter" | "one_month" | "target";
   target_cents: number;
   progress_bps: number;
@@ -1369,7 +1369,7 @@ export async function avalancheOrder(debts: DebtInput[]): Promise<AvalancheOrder
   return engine.call<AvalancheOrder>("bills.avalanche_order", { debts });
 }
 
-export interface PayoffDebt {
+interface PayoffDebt {
   id: string;
   label: string;
   rank: number;
@@ -1473,7 +1473,7 @@ export async function growGoalPlan(input: {
   return engine.call<GrowPlan>("growth.goal_plan", input);
 }
 
-export interface GrowReachPoint {
+interface GrowReachPoint {
   month: string; // YYYY-MM
   months: number;
   cost_cents: number;
@@ -1525,7 +1525,7 @@ export async function growGoalPace(input: {
   return engine.call<GrowPace>("growth.goal_pace", input);
 }
 
-export interface WhatIfSide {
+interface WhatIfSide {
   months: number | null;
   debt_free_month: string | null;
   interest_cents: number | null;
@@ -1586,7 +1586,7 @@ export interface ProjectedAsset {
   monthly_cents?: number;
 }
 
-export interface ProjectionPoint {
+interface ProjectionPoint {
   year: number;
   month: string; // YYYY-MM
   assets_cents: number;
@@ -1646,13 +1646,7 @@ export async function whatIfGoal(
 }
 
 /** whatif.plan (December 2, 2026): the person's own plan run as it is and with every change. */
-export type PlanChangeKind =
-  | "spend_less"
-  | "raise"
-  | "cancel"
-  | "debt_extra"
-  | "save_more"
-  | "lump";
+type PlanChangeKind = "spend_less" | "raise" | "cancel" | "debt_extra" | "save_more" | "lump";
 
 export interface PlanChange {
   kind: PlanChangeKind;
@@ -1660,7 +1654,7 @@ export interface PlanChange {
   from_savings?: boolean;
 }
 
-export interface WhatIfPlanSide {
+interface WhatIfPlanSide {
   stalled: boolean;
   months_to_debt_free: number | null;
   debt_free_month: string | null;
@@ -1827,7 +1821,7 @@ export async function vsUsual(
   });
 }
 
-export interface LumpyBill {
+interface LumpyBill {
   payee: string;
   interval: string;
   due_date: string;
@@ -2406,7 +2400,7 @@ export async function paycheckStub(
 }
 
 /** Two stubs of one employer compared (`paycheck.compare`): what moved, biggest first. */
-export interface StubMove {
+interface StubMove {
   label: string;
   group: "taxes" | "retirement" | "health" | "other";
   before_cents: number;

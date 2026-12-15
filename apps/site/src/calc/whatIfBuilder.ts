@@ -36,7 +36,7 @@ export const MAX_BLOCKS = 12;
 export const MAX_DEBT_ROWS = 3;
 export const STORE_KEY = "qash.whatif.plan";
 
-export interface DebtRow {
+interface DebtRow {
   balance: string;
   apr: string;
   minimum: string;
@@ -78,7 +78,7 @@ export interface Problem {
   message: string;
 }
 
-export interface Line {
+interface Line {
   month: number;
   debt: number | null;
   savings: number;

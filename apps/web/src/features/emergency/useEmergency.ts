@@ -6,7 +6,7 @@ import { type EmergencySummary, emergencySummary } from "../../engine/bridge.ts"
 import { todayIso } from "../../lib/format.ts";
 import { useBudget } from "../budget/useBudget.ts";
 
-export const DEFAULT_FUND: EmergencyFund = {
+const DEFAULT_FUND: EmergencyFund = {
   id: "me",
   essentials_cents: null,
   target_months: 3,
@@ -14,7 +14,7 @@ export const DEFAULT_FUND: EmergencyFund = {
   updated_at: "",
 };
 
-export function useEmergencyFund(): EmergencyFund | undefined {
+function useEmergencyFund(): EmergencyFund | undefined {
   const { db } = useDb();
   return useLiveQuery(async () => (await db.emergency_fund.get("me")) ?? DEFAULT_FUND, [db]);
 }

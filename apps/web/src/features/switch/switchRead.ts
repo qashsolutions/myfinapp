@@ -27,7 +27,7 @@ export type FieldKey =
 
 export type SwitchMapping = Record<FieldKey, number | null> & { date_format: DateFormat };
 
-export const FIELD_ORDER: readonly FieldKey[] = [
+const FIELD_ORDER: readonly FieldKey[] = [
   "date",
   "name",
   "bank",
@@ -71,7 +71,7 @@ const ALIASES: Record<FieldKey, readonly string[]> = {
 };
 
 /** "Original Statement" → "originalstatement"; "Café" → "cafe". */
-export function headerKey(header: string): string {
+function headerKey(header: string): string {
   return header
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
@@ -163,7 +163,7 @@ export interface SwitchRow {
 
 export type SkipReason = "date" | "amount" | "zero";
 
-export interface StartingBalance {
+interface StartingBalance {
   account: string;
   date: string;
   cents: number;

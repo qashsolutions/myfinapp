@@ -5,7 +5,7 @@ import { formatCents } from "../../lib/format.ts";
 
 const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function stepLabel(step: SeriesStep, kind: SeriesStepKind): string {
+function stepLabel(step: SeriesStep, kind: SeriesStepKind): string {
   const m = Number(step.start.slice(5, 7));
   if (kind === "week") return `${SHORT[m - 1]} ${Number(step.start.slice(8, 10))}`;
   if (kind === "quarter") return `Q${Math.floor((m - 1) / 3) + 1} ’${step.start.slice(2, 4)}`;

@@ -5,7 +5,7 @@ import { isStandalone } from "../../lib/platform.ts";
 import { getUpdateStore } from "../../pwa/updates.ts";
 
 /** How far to pull (px, after damping) before letting go refreshes. */
-export const PULL_THRESHOLD = 70;
+const PULL_THRESHOLD = 70;
 
 /**
  * Pull down from the top of a screen to refresh (October 18, 2026). Only in the installed app:

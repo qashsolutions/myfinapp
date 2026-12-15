@@ -21,7 +21,7 @@ import { type SwitchSourceId, sourceOf } from "./sources.ts";
 import { cutChars, type ReadResult, type SkipReason, type SwitchRow } from "./switchRead.ts";
 
 /** Case, spaces and accents folded: "Café " and "cafe" are one name. */
-export function foldName(name: string): string {
+function foldName(name: string): string {
   return name.normalize("NFKD").replace(/[̀-ͯ]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
@@ -75,7 +75,7 @@ export interface SourceCategory {
 export type CategoryChoice = string | "new" | "none";
 
 /** Our category with the same name, of the kind the rows' money goes (spending or income). */
-export function exactCategory(
+function exactCategory(
   name: string,
   direction: Direction,
   categories: Category[],
@@ -118,7 +118,7 @@ export function newCategoryRoom(
   return { adding, room: Math.max(0, MAX_OWN - own) };
 }
 
-export interface AccountReport {
+interface AccountReport {
   label: string;
   added: number;
   /** Already in Qash: the same row from an earlier import, or the bank's own row. */

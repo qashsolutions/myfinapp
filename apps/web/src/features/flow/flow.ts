@@ -35,7 +35,7 @@ export interface Flow {
 }
 
 /** Spending categories drawn one by one; the rest share one band. */
-export const FLOW_SHOWN = 5;
+const FLOW_SHOWN = 5;
 // Green and red mean good and bad elsewhere, so spending bands start with the neutral accents.
 const SPEND_TONES: FlowTone[] = ["a1", "a3", "warning", "a2", "sub"];
 
@@ -143,7 +143,7 @@ export function topSpend(flow: Flow): FlowNode | null {
   return flow.uses.find((n) => n.key.startsWith("cat:")) ?? null;
 }
 
-export interface Band {
+interface Band {
   key: string;
   tone: FlowTone;
   /** Top and bottom of the band where it leaves its source and where it reaches its use. */

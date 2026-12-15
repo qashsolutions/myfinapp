@@ -193,7 +193,7 @@ export function carried(
   };
 }
 
-export interface CardMonth {
+interface CardMonth {
   month: string;
   spent_cents: number;
   paid_cents: number;

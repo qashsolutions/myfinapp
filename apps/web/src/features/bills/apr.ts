@@ -8,9 +8,9 @@
 import { debtGroupFor } from "../networth/useNetWorth.ts";
 
 /** The highest rate taken, in basis points (40%). */
-export const APR_MAX_BPS = 40_00;
+const APR_MAX_BPS = 40_00;
 
-export const APR_OUT_OF_RANGE = "Card rates are between 0% and 40%.";
+const APR_OUT_OF_RANGE = "Card rates are between 0% and 40%.";
 
 /** The suggested rates, as the percent text the box takes. */
 export const APR_SUGGESTIONS: Array<[string, string]> = [
@@ -41,9 +41,9 @@ export const DEBT_KINDS: Array<[DebtKind, string]> = [
 ];
 
 /** The highest rate any other debt takes (400%). */
-export const LOAN_APR_MAX_BPS = 400_00;
-export const LOAN_APR_OUT_OF_RANGE = "Rates are between 0% and 400%.";
-export const HIGH_RATE_QUESTION = "That's a very high rate. Is it right?";
+const LOAN_APR_MAX_BPS = 400_00;
+const LOAN_APR_OUT_OF_RANGE = "Rates are between 0% and 400%.";
+const HIGH_RATE_QUESTION = "That's a very high rate. Is it right?";
 
 /** The kind a label suggests ("Visa" a card, "Car loan" a loan) until the person picks one. */
 export function kindFromLabel(label: string): DebtKind {

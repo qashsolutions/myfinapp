@@ -60,7 +60,7 @@ export const LOOK_NAMES: Record<Look, string> = {
   illustrative: "Illustrative",
 };
 
-export function looksFor(native: boolean): readonly Look[] {
+function looksFor(native: boolean): readonly Look[] {
   return native ? NATIVE_LOOKS : ALL_LOOKS;
 }
 const DARK_QUERY = "(prefers-color-scheme: dark)";

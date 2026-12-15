@@ -35,7 +35,7 @@ import {
 } from "./ownKinds.ts";
 
 /** Where the person's own words and kinds are kept (Me → Money & data → Subscription words). */
-export const WORDS_PATH = "/me/subscription-words";
+const WORDS_PATH = "/me/subscription-words";
 
 function daysParser(range: { min: number; max: number }) {
   return (text: string) => {

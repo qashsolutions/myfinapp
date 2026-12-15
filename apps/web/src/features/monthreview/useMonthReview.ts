@@ -55,7 +55,7 @@ export function useMonthSpan(month: string | null, today: string): MonthSpan | n
   return span;
 }
 
-export interface JarsMonth {
+interface JarsMonth {
   /** Jars that existed by the month's end. */
   count: number;
   /** New money in that month (moves between jars left out), per jar, largest first. */
@@ -77,7 +77,7 @@ function asOfEvents(events: GoalEvent[], goalId: string, asOf: string) {
 }
 
 /** Jars for one month: new money in, reached ones and grows-jar pace, all from the engine. */
-export function useJarsMonth(span: MonthSpan | null): JarsMonth | undefined {
+function useJarsMonth(span: MonthSpan | null): JarsMonth | undefined {
   const { db } = useDb();
   const goals = useGoals();
   const events = useLiveQuery(() => db.goal_events.toArray(), [db]);

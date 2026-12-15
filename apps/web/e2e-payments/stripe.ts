@@ -130,7 +130,7 @@ export async function deleteClock(clock: string): Promise<void> {
 export const DAY = 86_400;
 
 /** The test-mode price ids the API uses (services/api/.env). */
-export const PRICES = {
+const PRICES = {
   private_monthly: setting("STACKD_STRIPE_PRICE_PRIVATE_MONTHLY"),
   private_yearly: setting("STACKD_STRIPE_PRICE_PRIVATE_YEARLY"),
   connected_monthly: setting("STACKD_STRIPE_PRICE_CONNECTED_MONTHLY"),

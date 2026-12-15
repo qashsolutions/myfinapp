@@ -19,7 +19,7 @@ import { EXTRA_SETTING, ORDER_SETTING, PAYOFF_ORDERS, saveSetting } from "./debt
 import { PayoffChart } from "./PayoffChart.tsx";
 
 /** Suggested extras; any amount works (owner sign-off, October 27, 2026). */
-export const EXTRA_PRESETS = [0, 5000, 10000, 20000];
+const EXTRA_PRESETS = [0, 5000, 10000, 20000];
 /** The slider reaches $500, or twice the saved extra when that is more, in $10 steps. */
 const SLIDER_FLOOR = 50000;
 const SLIDER_STEP = 1000;
@@ -32,7 +32,7 @@ const AMOUNT_SHAPE = /^\$?[0-9][0-9,]*(\.[0-9]{0,2})?$/;
  * for trying values out (October 29, 2026). Chip values carry a `c:` prefix and typed ones `t:`,
  * so a typed "5000" (dollars) is never read as the 5000-cent chip.
  */
-export function ExtraPicker({
+function ExtraPicker({
   value,
   onChange,
   sliderMax,
@@ -102,7 +102,7 @@ export function ExtraPicker({
   );
 }
 
-export function sliderMaxFor(saved: number): number {
+function sliderMaxFor(saved: number): number {
   return Math.max(SLIDER_FLOOR, Math.ceil((saved * 2) / SLIDER_STEP) * SLIDER_STEP);
 }
 

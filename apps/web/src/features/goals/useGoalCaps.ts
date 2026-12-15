@@ -18,7 +18,7 @@ function holdsPlace(goal: Goal, today: string): boolean {
  * (owner decision, October 18, 2026: the plan's number is the total kept; moving a jar to
  * templates frees its place; October 29, 2026: a challenge that ended frees its place).
  */
-export async function activeGoalCount(db: StackdDb, today = todayIso()): Promise<number> {
+async function activeGoalCount(db: StackdDb, today = todayIso()): Promise<number> {
   return (await db.goals.toArray()).filter((g) => holdsPlace(g, today)).length;
 }
 

@@ -167,8 +167,3 @@ export function useDebtMove(today: string): DebtMove | null | undefined {
   }, [last, plan, settings, lookups, budget.budget, budget.summary, usual, today]);
   return move;
 }
-
-/** What if, opened on the debts lever with the amount filled in. */
-export function moveLink(m: DebtMove): string {
-  return `/what-if?${new URLSearchParams({ lever: "debts", amount: String(m.amount_cents) }).toString()}`;
-}

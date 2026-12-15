@@ -17,7 +17,7 @@ export const MAX_NAME = 200;
 /** The store-order thresholds (config/insights.yaml `orders`, signed off December 8, 2026). */
 export const ORDERS_CONFIG = (insightsConfig as unknown as { orders: OrdersConfig }).orders;
 /** How long after the order its charge may come: cards charge when an order ships. */
-export const MATCH_DAYS = ORDERS_CONFIG.match_days;
+const MATCH_DAYS = ORDERS_CONFIG.match_days;
 
 /** A real calendar day ("2026-02-30" and "2026-13-01" are not; QA, December 8, 2026). */
 export function isRealDay(value: unknown): value is string {

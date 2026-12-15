@@ -25,11 +25,11 @@ import {
 } from "./useCreditCards.ts";
 
 /** Fixed, short, on every credit-habits surface (October 28, 2026). */
-export const CREDIT_DISCLAIMER = "For learning only. Qash never sees or shows credit scores.";
+const CREDIT_DISCLAIMER = "For learning only. Qash never sees or shows credit scores.";
 
 /** Suggested guides for the limit used; the person may take any whole percent 1 to 100
  * (signed off by the owner, October 29, 2026: 10 / 30 / 50, default 30). */
-export const GUIDE_OPTIONS: Array<[string, string]> = [
+const GUIDE_OPTIONS: Array<[string, string]> = [
   ["1000", "10%"],
   ["3000", "30%"],
   ["5000", "50%"],
@@ -51,10 +51,10 @@ export function habitsWord(h: CreditHabits | null): string {
 }
 
 /** The short lines under the word, each straight from the rule's numbers. */
-export const NEEDS_BALANCE = "Set the card's balance to start";
+const NEEDS_BALANCE = "Set the card's balance to start";
 
 /** Nothing could be checked because no balance is known on or before any due date. */
-export function needsBalance(h: CreditHabits): boolean {
+function needsBalance(h: CreditHabits): boolean {
   return h.checked === 0 && h.unknown > 0;
 }
 
@@ -82,7 +82,7 @@ export function habitLines(h: CreditHabits, guideBps: number = CREDIT_GUIDE_BPS)
   return lines;
 }
 
-export function trendWord(t: CardTrend): string | null {
+function trendWord(t: CardTrend): string | null {
   return t.trend ? { growing: "Growing", shrinking: "Shrinking", steady: "Steady" }[t.trend] : null;
 }
 
@@ -172,7 +172,7 @@ function cardName(c: CreditCardView): string {
  * `guide_bps`) and each unlinked card's payment due day (the same `accounts.due_day` as
  * Accounts). Each change saves at once.
  */
-export function AdjustCreditSheet({
+function AdjustCreditSheet({
   open,
   onClose,
   cards,

@@ -38,7 +38,7 @@ import {
 import { ShapeJar } from "./ShapeJar.tsx";
 
 /** The id Home's card answers to (`/?focus=priorities`, search, Make Qash yours). */
-export const PRIORITIES_TARGET = "priorities";
+const PRIORITIES_TARGET = "priorities";
 
 /**
  * What matters to you (owner, December 9, 2026; spec of the same name): Home's card for the

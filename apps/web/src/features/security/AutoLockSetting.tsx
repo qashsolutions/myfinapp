@@ -4,8 +4,8 @@ import { api, failureOf, failureText } from "../../data/api.ts";
 import { useSession } from "../auth/useSession.tsx";
 import { useStepUp } from "./StepUpPrompt.tsx";
 
-export const LOCK_MIN = 5;
-export const LOCK_MAX = 60;
+const LOCK_MIN = 5;
+const LOCK_MAX = 60;
 
 /** Whole minutes from 5 to 60, typed as digits only; anything else is null. */
 export function parseLockMinutes(text: string): number | null {

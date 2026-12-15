@@ -28,7 +28,7 @@ export type CheckKind =
   | "things_owned";
 
 /** How "Type its balance" adds one: an account in Accounts, or a Net worth item of a group. */
-export type TypeIn =
+type TypeIn =
   | { to: "account"; type: "checking" | "savings" | "credit_card" }
   | { to: "worth"; kind: "asset" | "debt"; group: string };
 
@@ -159,7 +159,7 @@ export function detectKinds(facts: CheckFacts): Set<CheckKind> {
 }
 
 export type AnswerValue = "none" | "later" | "added";
-export interface Answer {
+interface Answer {
   value: AnswerValue;
   /** The day it was given (the person's local date). */
   at: string;
@@ -227,7 +227,7 @@ export interface AccountsCheck {
   toAsk: number;
 }
 
-export async function readAccountsCheck(db: StackdDb, today: string): Promise<AccountsCheck> {
+async function readAccountsCheck(db: StackdDb, today: string): Promise<AccountsCheck> {
   const [accounts, debts, items, raw, checkin] = await Promise.all([
     db.accounts.toArray(),
     db.debts.toArray(),

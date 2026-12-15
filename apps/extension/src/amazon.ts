@@ -5,7 +5,7 @@
  * tested on made-up pages (tests/fixtures).
  */
 
-export interface OrderItem {
+interface OrderItem {
   name: string;
   /** Only on an order's details page; the list page shows no item prices. */
   cents: number | null;
@@ -36,7 +36,7 @@ const MONTHS = [
   "november",
   "december",
 ];
-export const MAX_ITEMS = 50;
+const MAX_ITEMS = 50;
 export const MAX_NAME = 200;
 
 const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -45,7 +45,7 @@ const squash = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").
  * An element's words with a space between every piece of text, so "Order placed" and the date
  * in two elements never run together; scripts and styles are never read.
  */
-export function wordsOf(el: Element): string {
+function wordsOf(el: Element): string {
   const parts: string[] = [];
   const walk = (node: Node) => {
     if (node.nodeType === 3) parts.push(node.textContent ?? "");

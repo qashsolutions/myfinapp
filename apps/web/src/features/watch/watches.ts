@@ -52,7 +52,7 @@ export async function loadWatches(db: StackdDb): Promise<Watch[]> {
   return readWatches((await db.settings.get(WATCH_SETTING))?.value);
 }
 
-export async function saveWatches(db: StackdDb, list: Watch[]): Promise<void> {
+async function saveWatches(db: StackdDb, list: Watch[]): Promise<void> {
   await db.settings.put({ key: WATCH_SETTING, value: list, updated_at: new Date().toISOString() });
 }
 

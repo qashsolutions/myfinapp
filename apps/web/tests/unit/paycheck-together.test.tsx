@@ -26,13 +26,7 @@ import {
   IRS_SOCIAL_SECURITY,
 } from "../../src/features/paycheck/YearCards.tsx";
 import { todayIso } from "../../src/lib/format.ts";
-import {
-  emptyHouseholds,
-  type FakeHouseholds,
-  freeBilling,
-  installFakeApi,
-  readySession,
-} from "../fakeApi.ts";
+import { type FakeHouseholds, freeBilling, installFakeApi, readySession } from "../fakeApi.ts";
 import { readableIn } from "../leaks.ts";
 import { renderApp } from "../render.tsx";
 

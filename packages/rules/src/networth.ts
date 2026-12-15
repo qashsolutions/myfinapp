@@ -6,14 +6,14 @@ import { RuleError } from "./errors.ts";
 import { assertInt, MAX_SAFE, mul, ratioBps, roundDiv } from "./money.ts";
 import { compareText } from "./text.ts";
 
-export const GROUPS = {
+const GROUPS = {
   asset: ["cash", "savings", "investments", "retirement", "property", "vehicle", "other_asset"],
   debt: ["card", "mortgage", "auto_loan", "student_loan", "personal_loan", "other_debt"],
 } as const;
 
-export type NetWorthKind = keyof typeof GROUPS;
+type NetWorthKind = keyof typeof GROUPS;
 
-export interface NetWorthGroup {
+interface NetWorthGroup {
   kind: NetWorthKind;
   group: string;
   total_cents: number;
@@ -83,7 +83,7 @@ export function summary(items: unknown, previousNetCents: unknown): NetWorthSumm
   };
 }
 
-export interface NetWorthPoint {
+interface NetWorthPoint {
   date: string;
   assets_cents: number | null;
   debts_cents: number | null;
@@ -240,7 +240,7 @@ function owned(raw: unknown): Owned {
   return { value, rate, adds };
 }
 
-export interface ProjectionPoint {
+interface ProjectionPoint {
   year: number;
   month: string;
   assets_cents: number;

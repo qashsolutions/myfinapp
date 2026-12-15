@@ -10,7 +10,7 @@ import { isAppleMobile, isStandalone } from "../lib/platform.ts";
 
 export const VISITS_KEY = "stackd.visits";
 export const DISMISSED_KEY = "stackd.install_dismissed";
-export const DISMISS_DAYS = 14; // owner sign-off, October 27, 2026
+const DISMISS_DAYS = 14; // owner sign-off, October 27, 2026
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;

@@ -34,7 +34,7 @@ export interface Account {
   pays_in_full?: boolean | null;
 }
 
-export interface LinkedRef {
+interface LinkedRef {
   connection_id: string;
   /** The provider's id for this account, so later syncs land in the same place. */
   account_id: string;
@@ -56,7 +56,7 @@ export interface Category {
 }
 
 export type Direction = "in" | "out";
-export type EntrySource = "manual" | "receipt" | "import" | "linked";
+type EntrySource = "manual" | "receipt" | "import" | "linked";
 
 export interface Entry {
   id: string;
@@ -358,7 +358,7 @@ export interface Goal {
 
 /** A goal that grows (growth.goal_plan): today's cost priced on a date, rising yearly, with the
  * person's own yearly growth rate for what they save. */
-export interface GoalGrow {
+interface GoalGrow {
   today_cents: number;
   cost_rise_bps: number;
   return_bps: number;
@@ -366,7 +366,7 @@ export interface GoalGrow {
 }
 
 export type GoalCadence = "weekly" | "biweekly" | "monthly" | "payday";
-export type GoalEventType = "deposit" | "withdrawal" | "balance_update" | "checkin";
+type GoalEventType = "deposit" | "withdrawal" | "balance_update" | "checkin";
 
 export interface GoalEvent {
   id: string;
@@ -429,7 +429,7 @@ export type RecurringInterval =
   | `weeks:${number}`
   | `months:${number}`;
 export type RecurringKind = "bill" | "income";
-export type RecurringStatus = "suggested" | "confirmed" | "dismissed";
+type RecurringStatus = "suggested" | "confirmed" | "dismissed";
 
 /** docs/spec.md data model: recurring_series (bills and expected income; feeds Upcoming and the forecast). */
 export interface RecurringSeries {
@@ -484,7 +484,7 @@ export interface ForecastRow {
 
 /** "90d", "1y" and "forever" are suggested; "<n>d" is the person's own number of days (1 to 3650). */
 export type ReceiptRetention = "90d" | "1y" | "forever" | `${number}d`;
-export type ReceiptStatus = "pending" | "confirmed";
+type ReceiptStatus = "pending" | "confirmed";
 
 /**
  * docs/spec.md data model: receipts. The photo is a `files` row (kind "receipt") that stays on

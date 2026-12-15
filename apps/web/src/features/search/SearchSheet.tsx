@@ -27,7 +27,7 @@ import { closeSearch, openSearch, useSearchOpen } from "./searchOpen.ts";
 const SHOWN = 8;
 /** Places shown when the person's own data matches too. */
 const SHOWN_WITH_DATA = 3;
-export const SUPPORT_EMAIL = "support@qash.solutions";
+const SUPPORT_EMAIL = "support@qash.solutions";
 
 /** What this person may see in search: their plan's access and the platform. */
 export function useSearchContext(): SearchContext {

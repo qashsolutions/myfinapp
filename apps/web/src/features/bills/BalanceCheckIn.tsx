@@ -9,7 +9,7 @@ import { dayOf, formatCents, todayIso } from "../../lib/format.ts";
 import { withBalance } from "./DebtSheet.tsx";
 
 /** The month a debt's balance was last given (its history, else when it was saved). */
-export function lastGivenMonth(d: Debt): string {
+function lastGivenMonth(d: Debt): string {
   const last = d.balances?.[d.balances.length - 1];
   return (last?.date ?? dayOf(d.updated_at)).slice(0, 7);
 }

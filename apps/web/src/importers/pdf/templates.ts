@@ -30,7 +30,7 @@ export interface PdfStatement {
   reconciles: boolean | null;
 }
 
-export interface PdfTemplate {
+interface PdfTemplate {
   key: string;
   institution: string | null;
   /** Does this statement look like the institution's? Header lines only. */
@@ -111,7 +111,7 @@ function normaliseMoney(text: string, card = false): string {
  * print withdrawals unsigned), otherwise from the printed sign.
  */
 /** "Savings", "Checking", or a card word in the statement's header; null when it says none. */
-export function typeFromHeader(header: string): "checking" | "savings" | "credit_card" | null {
+function typeFromHeader(header: string): "checking" | "savings" | "credit_card" | null {
   if (/credit card|\bvisa\b|mastercard|amex|discover card|card account/i.test(header))
     return "credit_card";
   if (/savings|money market/i.test(header)) return "savings";
@@ -125,11 +125,11 @@ export function typeFromHeader(header: string): "checking" | "savings" | "credit
  */
 const CARD_WORDS = /minimum payment due|credit limit|payment due date|available credit/i;
 
-export function isCardStatement(header: string): boolean {
+function isCardStatement(header: string): boolean {
   return CARD_WORDS.test(header) || typeFromHeader(header) === "credit_card";
 }
 
-export const GENERIC: PdfTemplate = {
+const GENERIC: PdfTemplate = {
   key: "generic_lines",
   institution: null,
   matches: () => true,
@@ -245,7 +245,7 @@ function reconcile(
 }
 
 /** Per-institution templates, tried before the generic one. The launch list is pending. */
-export const TEMPLATES: PdfTemplate[] = [];
+const TEMPLATES: PdfTemplate[] = [];
 
 export class PdfError extends Error {
   constructor(public readonly code: "no_text" | "unsupported_layout" | "holdings") {

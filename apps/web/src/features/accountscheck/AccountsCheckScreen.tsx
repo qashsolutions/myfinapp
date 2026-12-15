@@ -22,7 +22,7 @@ import {
 } from "./accountsCheck.ts";
 
 /** "Missing" (amber) while a kind waits for an answer, else "All set" (green). */
-export function checkWord(check: AccountsCheck): "Missing" | "All set" {
+function checkWord(check: AccountsCheck): "Missing" | "All set" {
   return check.toAsk > 0 ? "Missing" : "All set";
 }
 

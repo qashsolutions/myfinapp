@@ -24,7 +24,7 @@ import {
   syncHousehold,
 } from "./householdSync.ts";
 
-export const HOUSEHOLD_SYNC_INTERVAL_MS = 2 * 60 * 1000;
+const HOUSEHOLD_SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
 export function useHouseholdStatus(): {
   status: HouseholdStatus | null;
@@ -183,7 +183,7 @@ async function sharedFingerprint(db: StackdDb, userId: string): Promise<string> 
  * foreground, every two minutes (every 15 s while shared jars are on screen), and publish
  * 2 s after a shared jar changes.
  */
-export function useHouseholdSync(): void {
+function useHouseholdSync(): void {
   const { db } = useDb();
   const { info } = useSession();
   const userId = info?.user?.id ?? null;

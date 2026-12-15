@@ -59,7 +59,7 @@ export function isShort<Id extends string>(layout: CardLayout<Id>, id: Id): bool
   return layout.full !== undefined && !layout.full.includes(id);
 }
 
-export function layoutKey(screen: string): string {
+function layoutKey(screen: string): string {
   return `${screen}.layout`;
 }
 

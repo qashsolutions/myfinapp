@@ -19,7 +19,7 @@ export const COLUMNS: ReadonlyArray<readonly [ColumnId, string]> = [
   ["left", "Left"],
   ["last", "Last month"],
 ];
-export const DEFAULT_COLUMNS: ColumnId[] = ["planned", "spent", "left"];
+const DEFAULT_COLUMNS: ColumnId[] = ["planned", "spent", "left"];
 /** At most this many columns below 900px: a phone has room for three numbers. */
 export const PHONE_COLUMNS_MAX = 3;
 
@@ -45,7 +45,7 @@ const GROUP_IDS = new Set<string>(GROUPS.map(([id]) => id));
  * A saved value made whole, whatever it holds: unknown or repeated ids dropped, wrong types
  * ignored, categories added since placed where they sit by default (`normalizeCards`).
  */
-export function normalizeTable(raw: unknown, defaultOrder: readonly string[]): BudgetTableSettings {
+function normalizeTable(raw: unknown, defaultOrder: readonly string[]): BudgetTableSettings {
   const value =
     raw && typeof raw === "object" && !Array.isArray(raw)
       ? (raw as { order?: unknown; columns?: unknown; collapsed?: unknown })
@@ -135,7 +135,7 @@ export function useBudgetTable(defaultOrder: readonly string[]): {
   };
 }
 
-export async function saveBudgetTable(db: StackdDb, next: BudgetTableSettings): Promise<void> {
+async function saveBudgetTable(db: StackdDb, next: BudgetTableSettings): Promise<void> {
   await db.settings.put({
     key: BUDGET_TABLE_SETTING,
     value: { order: next.order, columns: next.columns, collapsed: next.collapsed },

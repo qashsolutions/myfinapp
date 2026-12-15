@@ -16,12 +16,7 @@ import { owesNothing } from "../bills/useLinkedCards.ts";
 import { alwaysTransfer, undoAlwaysTransfer } from "../entries/transferRules.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { paidHow, useMonthlyPay } from "../forecast/payLine.ts";
-import {
-  confirmSuggestion,
-  dismissSuggestion,
-  type Suggestion,
-  suggestionInterval,
-} from "../forecast/useRecurring.ts";
+import { confirmSuggestion, dismissSuggestion, type Suggestion } from "../forecast/useRecurring.ts";
 import { HeroBars } from "../home/HomeVisuals.tsx";
 import { BalanceRunway } from "../insights/InsightCard.tsx";
 import { keptOf } from "../money/kept.ts";
@@ -30,7 +25,7 @@ import { FIRST_LOOK_SEEN } from "./seen.ts";
 import { type FoundView, type HeadsUp, PAY_FREQUENCY, useFirstLook } from "./useFirstLook.ts";
 
 /** What the link page hands over: the bank's name and any note worth keeping. */
-export interface FirstLookState {
+interface FirstLookState {
   banks?: string;
   notes?: string[];
   /** The accounts Qash doesn't read (a CD, a loan), named only behind See which. */
@@ -512,7 +507,7 @@ function headsKey(h: HeadsUp): string {
 
 const MANY = new Map(KIND_NAMES.map((k) => [k.kind, k.many] as const));
 
-export function headsText(h: HeadsUp, categoryName: (id: string) => string): ReactNode {
+function headsText(h: HeadsUp, categoryName: (id: string) => string): ReactNode {
   switch (h.kind) {
     case "transfer_ask":
       return <strong>{h.label}</strong>;

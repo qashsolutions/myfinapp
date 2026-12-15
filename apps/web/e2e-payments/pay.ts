@@ -45,7 +45,7 @@ export async function toCheckout(
 
 /** Stripe's payment form. Since November 2026 Checkout draws it inside its own frame, with
  * Card and US bank account as buttons and new field names. */
-export function stripeForm(page: Page) {
+function stripeForm(page: Page) {
   return page.frameLocator('iframe[src*="elements-inner-habanero"]');
 }
 

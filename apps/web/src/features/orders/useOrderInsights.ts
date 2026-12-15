@@ -26,16 +26,16 @@ export const CHARGE_CHECKS_KEY = "orders.charge_checks";
 export const REFUNDS_OK_KEY = "orders.refunds_ok";
 /** How far back Where it went reads (days, the window shown on the card). */
 export const WHERE_DAYS = 90;
-export const REPEATS_SHOWN = 5;
+const REPEATS_SHOWN = 5;
 /** Months on the summary's bars: this one and the five before. */
-export const SUMMARY_MONTHS = 6;
+const SUMMARY_MONTHS = 6;
 /** Item names are matched against the item words only, never the merchant table. */
 const ITEM_WORDS = {
   transfer: [],
   keywords: (keywords as unknown as { item_keywords: unknown[] }).item_keywords,
 };
 
-export interface WhereRow {
+interface WhereRow {
   category_id: string;
   name: string;
   cents: number;

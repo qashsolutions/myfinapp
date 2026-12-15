@@ -7,7 +7,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
-import { dayOf, formatCents, formatDay } from "../../lib/format.ts";
+import { formatCents, formatDay } from "../../lib/format.ts";
 import { BillSheet } from "./BillSheet.tsx";
 import { CheckFirstSheet } from "./CheckFirstSheet.tsx";
 import { GroupHistorySheet } from "./GroupHistorySheet.tsx";

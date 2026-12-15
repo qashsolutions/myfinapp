@@ -102,7 +102,7 @@ export interface Session {
 
 const SessionContext = createContext<Session | null>(null);
 
-export function statusOf(info: SessionInfo | null, clientLocked: boolean): SessionStatus {
+function statusOf(info: SessionInfo | null, clientLocked: boolean): SessionStatus {
   if (!info?.authenticated) return "signed_out";
   if (!info.has_passkeys) return "needs_passkey";
   if (info.locked || clientLocked) return "locked";

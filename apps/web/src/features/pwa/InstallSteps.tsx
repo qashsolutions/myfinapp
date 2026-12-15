@@ -141,7 +141,7 @@ export function MenuSteps() {
 }
 
 /** Chrome's install icon at the right end of the address bar: a screen with a down arrow. */
-export function InstallIcon({ size = 20 }: { size?: number }) {
+function InstallIcon({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path

@@ -14,8 +14,6 @@ import { RangeBars } from "../ranges/RangeBars.tsx";
 import { useSubscriptions } from "../subscriptions/useSubscriptions.ts";
 import { useYearReview } from "./useYearReview.ts";
 
-export const YEAR_PATH = "/year-review";
-
 const pct = (bps: number | null) => (bps === null ? null : `${Math.round(bps / 100)}%`);
 
 /** One card: one word first, a short line, a picture, then what to do about it. */

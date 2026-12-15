@@ -16,7 +16,7 @@ export interface LaterPlan {
 export const LATER_KEY = "later.plan";
 
 // Starting values until the person changes them. Rates 3% / 5% / 7% (owner sign-off, October 25, 2026).
-export const DEFAULT_PLAN: LaterPlan = {
+const DEFAULT_PLAN: LaterPlan = {
   age_now: 35,
   retire_age: 67,
   start_cents: 0,

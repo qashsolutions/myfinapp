@@ -418,7 +418,7 @@ export function GoalExtras({
 }
 
 /** "Next: 50% at $1,000.00 · $500.00 to go", or "All reached". */
-export function nextMilestoneLine(milestones: MilestoneResult[], savedCents: number): string {
+function nextMilestoneLine(milestones: MilestoneResult[], savedCents: number): string {
   const next = milestones.find((m) => !m.reached);
   if (!next) return "All reached";
   const left = Math.max(0, next.target_cents - savedCents);

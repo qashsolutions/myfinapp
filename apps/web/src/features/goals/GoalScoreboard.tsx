@@ -25,7 +25,7 @@ import { setPriorities } from "./useGoals.ts";
 export type ScoreView = "mine" | "behind" | "done";
 
 /** The sort chips: a view only, never the person's order (December 9, 2026). */
-export const SCORE_VIEWS: Array<[ScoreView, string]> = [
+const SCORE_VIEWS: Array<[ScoreView, string]> = [
   ["mine", "Your order"],
   ["behind", "Behind first"],
   ["done", "Closest to done"],
@@ -85,7 +85,7 @@ export function scoreLine(s: GoalScore, today: string): string {
 }
 
 /** "$200.00 of $500.00" (days for a habit) under the bar, from `goals.progress`. */
-export function scoreAmount(s: GoalScore): string {
+function scoreAmount(s: GoalScore): string {
   const p = s.progress;
   if (!p) return "";
   return s.goal.kind === "habit"
@@ -94,7 +94,7 @@ export function scoreAmount(s: GoalScore): string {
 }
 
 /** A view of the rows; "mine" keeps the person's order. Ties keep it too. */
-export function sortScores(scores: GoalScore[], view: ScoreView): GoalScore[] {
+function sortScores(scores: GoalScore[], view: ScoreView): GoalScore[] {
   const indexed = scores.map((s, i) => ({ s, i }));
   if (view === "behind") {
     const rank = (s: GoalScore) =>
@@ -117,7 +117,7 @@ function bandValue(band: PaceBand): string {
 }
 
 /** "On track means": one period (suggested), two periods, or the person's own amount. */
-export function PaceBandSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function PaceBandSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { db } = useDb();
   const ids = useId();
   const band = usePaceBand() ?? SUGGESTED_BAND;

@@ -1,7 +1,7 @@
 /** Tags and notes on entries (owner decision, October 19, 2026). */
 
 export const MAX_TAGS = 5;
-export const TAG_MAX = 24;
+const TAG_MAX = 24;
 export const NOTE_MAX = 200;
 
 /** "  #Hawaii   trip " → "Hawaii trip"; empty when nothing is left. */

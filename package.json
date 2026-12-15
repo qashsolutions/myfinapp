@@ -9,6 +9,7 @@
     "dev": "pnpm -C packages/tokens build && pnpm -C apps/web dev",
     "api:schema": "cd services/api && uv run stackd-api openapi -o ../../packages/api-client/openapi.json && cd ../.. && pnpm -C packages/api-client generate",
     "lint": "biome ci .",
+    "deadcode": "knip --no-progress",
     "format": "biome format --write .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

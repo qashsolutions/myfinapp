@@ -75,7 +75,7 @@ const emptyReport = (): SyncReport => ({
   transfers: 0,
 });
 
-export const linkedEntryId = (providerId: string) => `lnk-${providerId}`;
+const linkedEntryId = (providerId: string) => `lnk-${providerId}`;
 
 const inFlight = new Map<string, Promise<SyncReport | ApiFailure>>();
 
@@ -284,7 +284,7 @@ function withLatest(
 
 /** Credit habits (October 28, 2026): a card's current due date as a row to keep, with what the
  * statement asked for; the same due date seen again keeps the latest facts. */
-export function cardDueDateOf(detail: CardDetail): CardDueDate | null {
+function cardDueDateOf(detail: CardDetail): CardDueDate | null {
   if (!detail.due_date) return null;
   return {
     id: `${detail.account_id}:${detail.due_date}`,
@@ -325,7 +325,7 @@ function remember(plan: Planned, e: Entry): void {
 }
 
 /** The same row in every field but `updated_at` (invariant 66). */
-export function sameRow(a: Entry, b: Entry): boolean {
+function sameRow(a: Entry, b: Entry): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   keys.delete("updated_at");
   for (const k of keys)
@@ -922,7 +922,7 @@ export async function syncAll(
  */
 export const AUTO_REFRESH_SETTING = "linking.auto_refresh";
 
-export async function autoRefreshOn(db: StackdDb): Promise<boolean> {
+async function autoRefreshOn(db: StackdDb): Promise<boolean> {
   return (await db.settings.get(AUTO_REFRESH_SETTING))?.value !== false;
 }
 

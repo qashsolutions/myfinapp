@@ -18,12 +18,12 @@ import type { SplitMethod, SplitPart, SplitRepeat } from "../../engine/bridge.ts
 import { formatCents, formatDay } from "../../lib/format.ts";
 import { compareText } from "../../lib/order.ts";
 
-export const LEDGER_VERSION = 1;
+const LEDGER_VERSION = 1;
 export const MAX_WHAT = 60;
 /** A note on a payment or a dispute (S.7; 120 characters, signed off by the owner November 10, 2026). */
 export const NOTE_MAX = 120;
 /** How long whoever recorded a payment may undo it (S.7; 7 days, signed off by the owner November 10, 2026). */
-export const UNDO_DAYS = 7;
+const UNDO_DAYS = 7;
 
 export interface SplitBill {
   /** The server-issued id (`POST /api/splits/{id}/bills`). */
@@ -124,7 +124,7 @@ export function emptyLedger(): LedgerBlob {
  * million, so the sums of every bill a group could hold stay inside the engine's exact integers
  * and one absurd bill can never stop everyone's balances.
  */
-export const MAX_BILL_CENTS = 10_000_000_000;
+const MAX_BILL_CENTS = 10_000_000_000;
 
 const DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const METHODS_SET = new Set(["equal", "exact", "percent", "shares"]);
@@ -159,7 +159,7 @@ export function isValidBill(b: unknown): b is SplitBill {
   return sum === x.amount_cents;
 }
 
-export function isValidSettlement(s: unknown): s is SplitSettlement {
+function isValidSettlement(s: unknown): s is SplitSettlement {
   if (!s || typeof s !== "object") return false;
   const x = s as Partial<SplitSettlement>;
   return (
@@ -236,7 +236,7 @@ export function asBill(shown: ShownBill): SplitBill {
   };
 }
 
-export interface Claim extends SplitSettlement {
+interface Claim extends SplitSettlement {
   /** Recorded by the payer and not yet confirmed by the person paid. */
   claimed_by: string;
 }
@@ -539,23 +539,6 @@ export function peopleIn(live: string[], merged: Merged): string[] {
   return out;
 }
 
-/** A ledger read back from JSON, or null when it isn't one (an unknown version is skipped). */
-export function parseLedger(value: unknown): LedgerBlob | null {
-  if (!value || typeof value !== "object") return null;
-  const v = value as Partial<LedgerBlob>;
-  if (v.v !== LEDGER_VERSION || !Array.isArray(v.bills) || !Array.isArray(v.settlements))
-    return null;
-  return {
-    v: LEDGER_VERSION,
-    bills: v.bills,
-    edits: recordOf(v.edits),
-    approved: recordOf(v.approved),
-    settlements: v.settlements,
-    group: v.group ?? null,
-    dispute_notes: recordOf(v.dispute_notes),
-  };
-}
-
 export function parseProfile(value: unknown): ProfileBlob | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Partial<ProfileBlob>;
@@ -635,7 +618,7 @@ export function emptyPage(): LedgerPage {
   return { bills: [], edits: {}, approved: {}, settlements: [] };
 }
 
-export const isMonth = (m: string): boolean => MONTH.test(m);
+const isMonth = (m: string): boolean => MONTH.test(m);
 
 /** The page a member's blob kind names, or null for the head and anything else. */
 export function pageMonth(kind: string): string | null {

@@ -48,6 +48,3 @@ export function activeTab(pathname: string, tabs: readonly Tab[] = TABS): string
   );
   return tab?.path ?? null;
 }
-
-export const ADD_PATH = "/add";
-export const IMPORT_PATH = "/import";

@@ -1,16 +1,14 @@
 import { daysInMonthOf, utcMs } from "@stackd/rules/dates";
 import { compareText } from "@stackd/rules/text";
-import { Card, List, ProgressBar } from "@stackd/ui";
+import { Card, ProgressBar } from "@stackd/ui";
 import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import type { GroupSummary } from "../../data/api.ts";
-import type { Budget, Goal } from "../../data/db.ts";
-import type { BudgetSummary, NextMoveFacts } from "../../engine/bridge.ts";
+import type { Budget } from "../../data/db.ts";
+import type { BudgetSummary } from "../../engine/bridge.ts";
 import { formatCents } from "../../lib/format.ts";
 import { BUCKET_LABELS } from "../budget/RuleView.tsx";
 import { splitLabel } from "../budget/split.ts";
-import { GoalRow } from "../goals/GoalCard.tsx";
-import { firstBehind, useGoalScores } from "../goals/useGoalScores.ts";
 import { percentText } from "../groups/ChallengesTab.tsx";
 import { BucketBars } from "../insights/InsightCard.tsx";
 

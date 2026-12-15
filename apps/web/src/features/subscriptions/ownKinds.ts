@@ -18,12 +18,12 @@ export const KIND_NAME_MAX = 24;
 /** At most this many own kinds (proposed, awaiting owner sign-off). */
 export const MAX_OWN_KINDS = 20;
 /** A word: 2 to 40 characters. */
-export const WORD_MIN = 2;
+const WORD_MIN = 2;
 export const WORD_MAX = 40;
 /** At most this many own words (proposed, awaiting owner sign-off). */
 export const MAX_OWN_WORDS = 100;
 /** Own kind ids start here, so one never meets a kind of the table or Other. */
-export const OWN_PREFIX = "own-";
+const OWN_PREFIX = "own-";
 
 /** Letters, digits, spaces and the punctuation the table's words use (' * + .). */
 const WORD_CHARS = /^[A-Z0-9 '*+.]+$/;
@@ -96,7 +96,7 @@ export function suggestWord(payee: string): string {
 }
 
 /** Their kinds, by name; their words, longest first so the more exact word wins, then A–Z. */
-export function orderWords(words: OwnSubscriptionWord[]): OwnSubscriptionWord[] {
+function orderWords(words: OwnSubscriptionWord[]): OwnSubscriptionWord[] {
   return [...words].sort(
     (a, b) => b.match.length - a.match.length || compareText(a.match, b.match),
   );
@@ -109,7 +109,7 @@ export interface OwnKinds {
   labels: ReadonlyMap<string, string>;
 }
 
-export function ownKindsOf(kinds: OwnSubscriptionKind[], words: OwnSubscriptionWord[]): OwnKinds {
+function ownKindsOf(kinds: OwnSubscriptionKind[], words: OwnSubscriptionWord[]): OwnKinds {
   const sorted = [...kinds].sort((a, b) => byLabel(a.label, b.label) || compareText(a.id, b.id));
   return {
     kinds: sorted,

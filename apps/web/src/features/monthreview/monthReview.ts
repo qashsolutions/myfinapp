@@ -4,7 +4,6 @@ import type { CardSpec } from "../../app/layout/cardLayout.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import type { Bucket, StackdDb } from "../../data/db.ts";
 import type { BudgetSummary, OneChangeCandidate, OneChangePick } from "../../engine/bridge.ts";
-import { compareText } from "../../lib/order.ts";
 import { paceLines } from "../budget/pace.ts";
 
 /**
@@ -18,7 +17,7 @@ const CONFIG = (
 ).month_review;
 
 /** Home shows the card during the first days of a month. */
-export const SHOW_DAYS: number = CONFIG.show_days;
+const SHOW_DAYS: number = CONFIG.show_days;
 /** With nothing over plan, the debt candidate puts this much more a month on the debts. */
 export const DEBT_ADD_CENTS: number = CONFIG.debt_add_cents;
 /** Ties between candidates go by this order (insights.one_change). */
@@ -40,7 +39,7 @@ export const SHOW_DAYS_KEY = "month_review.show_days";
 export const SHOW_DAYS_MAX = 28;
 export const SHOW_DAYS_CHOICES = [3, 7, 14];
 
-export function readShowDays(raw: unknown): number {
+function readShowDays(raw: unknown): number {
   return typeof raw === "number" && Number.isInteger(raw) && raw >= 1 && raw <= SHOW_DAYS_MAX
     ? raw
     : SHOW_DAYS;
@@ -179,7 +178,7 @@ export interface ChangeOption {
   sooner?: DebtSooner;
 }
 
-export interface DebtSooner {
+interface DebtSooner {
   months_before: number;
   months_after: number | null;
   month_before: string | null;
@@ -246,9 +245,4 @@ export function whatIfLink(option: ChangeOption): string | null {
 export interface PickedChange {
   option: ChangeOption;
   pick: OneChangePick;
-}
-
-/** Months between two YYYY-MM keys are compared as text (same width), never as dates. */
-export function monthBefore(a: string, b: string): boolean {
-  return compareText(a, b) < 0;
 }

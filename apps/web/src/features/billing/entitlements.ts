@@ -8,7 +8,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { backgroundApi, failureOf } from "../../data/api.ts";
 import { useSession } from "../auth/useSession.tsx";
 
-export type PlanName = "free" | "private" | "connected" | "founding";
+type PlanName = "free" | "private" | "connected" | "founding";
 
 /**
  * Where this account stands (owner decision, October 14, 2026: trials, no lasting Free plan).
@@ -315,7 +315,7 @@ export function planLine(e: Entitlements): string {
 }
 
 /** One line for the plan screen and the Me row: what the plan allows, in plain words. */
-export function describeLimits(e: Entitlements): string {
+function describeLimits(e: Entitlements): string {
   const n = (v: number | null, one: string, many: string) =>
     v === null ? `unlimited ${many}` : `${v} ${v === 1 ? one : many}`;
   const goals = n(e.goals_active_max, "jar or goal", "jars and goals");

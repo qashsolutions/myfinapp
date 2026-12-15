@@ -18,7 +18,7 @@ import { useLookups } from "../entries/useEntries.ts";
 import { toRuleEntry } from "./ruleEntries.ts";
 
 /** Months shown: this one and the eleven before. */
-export const USUAL_MONTHS = 12;
+const USUAL_MONTHS = 12;
 
 export interface UsualView {
   steps: SeriesStep[];

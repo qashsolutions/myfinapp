@@ -10,7 +10,7 @@ const GAP = 2;
 
 type KindRow = SubscriptionCheck["by_kind"][number];
 
-export function kindColour(rows: KindRow[], index: number): string {
+function kindColour(rows: KindRow[], index: number): string {
   const row = rows[index];
   if (!row || row.kind === null) return REST;
   const named = rows.slice(0, index).filter((r) => r.kind !== null).length;
@@ -18,7 +18,7 @@ export function kindColour(rows: KindRow[], index: number): string {
 }
 
 /** "Video streaming $33.49 a month, Music $12.99 a month" for screen readers. */
-export function kindBarText(rows: KindRow[], labels?: ReadonlyMap<string, string>): string {
+function kindBarText(rows: KindRow[], labels?: ReadonlyMap<string, string>): string {
   return rows
     .map((r) => `${kindLabel(r.kind, labels)} ${formatCents(r.monthly_cents)} a month`)
     .join(", ");

@@ -33,13 +33,13 @@ export function goExternal(url: string): void {
   }
 }
 
-export async function fetchBilling(): Promise<BillingOut | ApiFailure> {
+async function fetchBilling(): Promise<BillingOut | ApiFailure> {
   const r = await api.GET("/api/billing");
   return failureOf(r) ?? (r.data as BillingOut);
 }
 
 /** The device's time zone: the server writes the dates in the consent lines on its calendar. */
-export function deviceZone(): string | null {
+function deviceZone(): string | null {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
   } catch {

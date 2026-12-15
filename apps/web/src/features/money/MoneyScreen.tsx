@@ -39,7 +39,7 @@ import { applyFilter, type Filter, NO_FILTER } from "./views.ts";
 
 /** Money in & out (mockup F3Money): the month view, from Home's summary card and the top of Budget. */
 /** The month view's cards; each person arranges their own (October 25, 2026). */
-export const MONEY_CARDS = [
+const MONEY_CARDS = [
   ["summary", "In, out and kept", "The month's totals"],
   ["flow", "Money flow", "Where every dollar went"],
   ["weeks", "In vs out by week", "A bar per week"],

@@ -62,15 +62,6 @@ const KEY_PREFIX = "split.key.";
 const DEVICE_SETTING = "split.device";
 const WRAP_INFO = "stackd-split-key-v1";
 
-export interface SplitMemberInfo {
-  member_id: string;
-  display_name: string;
-  initial: string;
-  is_me: boolean;
-  is_organizer: boolean;
-  guest: boolean;
-}
-
 export interface SplitView {
   groupId: string;
   /** False until this device holds the group's key (it asked a member's device for it). */

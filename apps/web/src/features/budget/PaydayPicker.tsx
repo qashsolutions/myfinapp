@@ -24,7 +24,7 @@ function withWeekday(date: string): string {
 }
 
 /** The next Friday on or after today: the usual payday when nothing better is known. */
-export function nextFriday(today: string): string {
+function nextFriday(today: string): string {
   const d = parseDate(today);
   return iso(addDays(d, (4 - weekday(d) + 7) % 7));
 }

@@ -26,7 +26,7 @@ import { useRecurringSuggestions } from "./useRecurring.ts";
 import { WhatIf, type WhatIfInput } from "./WhatIf.tsx";
 
 /** The screen's cards in their default order; each person arranges their own (October 25, 2026). */
-export const FORECAST_CARDS = [
+const FORECAST_CARDS = [
   ["status", "Covered or short", "One word on the days ahead"],
   ["balance", "Estimated balance", "The line with pay and bills"],
   ["planned", "Planned", "Big buys set aside ahead"],
@@ -37,7 +37,7 @@ export const FORECAST_CARDS = [
 type ForecastCardId = (typeof FORECAST_CARDS)[number][0];
 
 /** How far ahead (October 25, 2026): a month, a quarter or a year, remembered on this device. */
-export const SPANS = [
+const SPANS = [
   { key: "month", label: "Month", days: 30, title: "Next 30 days", name: "30 days" },
   { key: "quarter", label: "Quarter", days: 91, title: "Next quarter", name: "the next quarter" },
   { key: "year", label: "Year", days: 365, title: "Next year", name: "the next year" },
@@ -55,7 +55,7 @@ function savedSpan(): SpanKey {
 }
 
 /** The one-word verdict and its line (owner, October 25, 2026: one word of value, then why). */
-export function forecastStatus(
+function forecastStatus(
   p: Projection,
   cushionCents: number,
 ): { word: "Covered" | "Short"; line: string } {

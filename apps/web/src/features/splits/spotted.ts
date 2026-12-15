@@ -14,7 +14,7 @@ import { compareText } from "../../lib/order.ts";
 import type { PayApp } from "./ledger.ts";
 
 /** How far back a bank row may be (proposed with Spotted, November 11, 2026). */
-export const SPOTTED_DAYS = 14;
+const SPOTTED_DAYS = 14;
 
 const APPS: Array<[RegExp, PayApp]> = [
   [/\bVENMO\b/i, "venmo"],

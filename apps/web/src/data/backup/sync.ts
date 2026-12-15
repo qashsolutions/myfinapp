@@ -33,14 +33,14 @@ import {
 } from "./snapshot.ts";
 
 export const KEY_SETTING = "backup.key"; // base64url of the 32-byte backup key, this device only
-export const KEY_VERSION_SETTING = "backup.key_version";
+const KEY_VERSION_SETTING = "backup.key_version";
 export const RECOVERY_SETTING = "backup.recovery_key"; // shown again from Security & backup
-export const LAST_HASH_SETTING = "backup.last_hash";
-export const LAST_APPLIED_SETTING = "backup.last_applied";
+const LAST_HASH_SETTING = "backup.last_hash";
+const LAST_APPLIED_SETTING = "backup.last_applied";
 export const LAST_SYNC_SETTING = "backup.last_sync_at";
 /** When this device last heard from the backup in full (merged, already had it, or none yet). */
 export const LAST_PULL_SETTING = "backup.last_pull_at";
-export const DEVICE_ID_SETTING = "backup.device_id";
+const DEVICE_ID_SETTING = "backup.device_id";
 
 const KEY_VERSION = 1;
 
@@ -81,7 +81,7 @@ export async function localKey(db: StackdDb): Promise<Uint8Array | null> {
   return text ? fromBase64url(text) : null;
 }
 
-export async function deviceId(db: StackdDb): Promise<string> {
+async function deviceId(db: StackdDb): Promise<string> {
   let id = await setting<string>(db, DEVICE_ID_SETTING);
   if (!id) {
     id = crypto.randomUUID();

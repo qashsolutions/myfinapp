@@ -95,11 +95,6 @@ function rowLabels(card: HTMLElement): string[] {
   return [...card.querySelectorAll(".prio__label")].map((e) => e.textContent ?? "");
 }
 
-function cardTitles(): string[] {
-  const main = document.querySelector(".pane--main");
-  return [...(main?.querySelectorAll("h2") ?? [])].map((h) => h.textContent ?? "");
-}
-
 function noBadNumbers() {
   expect(document.body.textContent ?? "").not.toMatch(/NaN|Infinity|undefined/);
 }

@@ -30,7 +30,7 @@ import { periodSpend, progressRuleInput, syncReachedStatus } from "./useGoals.ts
  */
 
 /** How wide "on track" is, kept in `settings` (synced like other settings). */
-export const PACE_BAND_SETTING = "goals.pace_band";
+const PACE_BAND_SETTING = "goals.pace_band";
 export const SUGGESTED_BAND: PaceBand = { kind: "period" };
 
 /** A saved band, or the suggested one when it holds anything else (junk heals, never throws). */

@@ -25,7 +25,7 @@ export const PAYCHECK_CONFIG = (insightsConfig as unknown as { paycheck: Paychec
 
 const PAY_INTERVALS = new Set(["weekly", "biweekly", "semimonthly", "monthly"]);
 
-export type PayInterval = "weekly" | "biweekly" | "semimonthly" | "monthly";
+type PayInterval = "weekly" | "biweekly" | "semimonthly" | "monthly";
 
 export interface Paycheck {
   /** "bank": found in the deposits; "budget": only Budget's pay, nothing found yet. */

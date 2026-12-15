@@ -20,7 +20,7 @@ import {
 import { type MonthSpan, useMonthSpan } from "./useMonthReview.ts";
 
 /** "October 2026: $420 kept" for the month reviewed. */
-export function monthLine(span: MonthSpan, totals: MonthTotals): string {
+function monthLine(span: MonthSpan, totals: MonthTotals): string {
   const net = keptOf(totals);
   return `${formatMonth(span.start)}: ${formatCents(Math.abs(net))} ${net < 0 ? "over" : "kept"}`;
 }

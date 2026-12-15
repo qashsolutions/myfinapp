@@ -11,7 +11,7 @@ import moments from "@stackd/rules/moments";
 
 export type Sound = "kaching" | "chime" | "none";
 export type Confetti = "none" | "small" | "big";
-export type Once = "always" | "per_day" | "per_month";
+type Once = "always" | "per_day" | "per_month";
 
 export interface MomentEvent {
   when: string;

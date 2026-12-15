@@ -52,7 +52,7 @@ export const GROUP_KINDS: Array<[string, string]> = [
   ["dining", "Restaurant"],
 ];
 
-export const KIND_OWN_MAX = 24;
+const KIND_OWN_MAX = 24;
 const OWN = "own:";
 const OLD_KINDS: Readonly<Record<string, string>> = {
   friends: "Friends",
@@ -156,7 +156,7 @@ export function namesOf(group: SplitGroupOut): (memberId: string) => string {
   };
 }
 
-export async function viewOf(
+async function viewOf(
   db: StackdDb,
   group: SplitGroupOut,
   background = false,

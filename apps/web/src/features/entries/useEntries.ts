@@ -1,34 +1,8 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
-import { type Account, type Category, type Entry, entriesBetween } from "../../data/db.ts";
-import { monthBounds } from "../../engine/bridge.ts";
+import type { Account, Category, Entry } from "../../data/db.ts";
 import { shortAccountName } from "../../lib/accountName.ts";
 import { compareText } from "../../lib/order.ts";
-
-/** The month that contains `asOf`, from the engine (dates.month_bounds). */
-export function useMonth(asOf: string): { start: string; end: string } | null {
-  const [bounds, setBounds] = useState<{ start: string; end: string } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void monthBounds(asOf).then((b) => {
-      if (alive) setBounds(b);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [asOf]);
-  return bounds;
-}
-
-/** Live: re-renders whenever entries in the range change. */
-export function useEntriesBetween(start: string | null, end: string | null): Entry[] | undefined {
-  const { db } = useDb();
-  return useLiveQuery(
-    () => (start && end ? entriesBetween(db, start, end) : Promise.resolve([] as Entry[])),
-    [db, start, end],
-  );
-}
 
 export function useRecentEntries(limit: number): Entry[] | undefined {
   const { db } = useDb();

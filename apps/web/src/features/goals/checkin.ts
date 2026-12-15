@@ -26,7 +26,7 @@ export const CHECKIN_SETTING = "goals.checkin";
 export const CHECKIN_HOME_SETTING = "goals.checkin.home";
 export const CHECKIN_PATH = "/goals/check-in";
 
-export type CheckinEvery = "month" | "quarter" | "year" | "weeks" | "months";
+type CheckinEvery = "month" | "quarter" | "year" | "weeks" | "months";
 
 export interface CheckinSchedule {
   every: CheckinEvery;

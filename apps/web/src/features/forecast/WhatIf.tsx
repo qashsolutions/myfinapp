@@ -19,7 +19,7 @@ export interface WhatIfChoice {
   savePerPaydayCents: number;
 }
 
-export const NO_CHANGE: WhatIfChoice = { lessPerDayCents: 0, savePerPaydayCents: 0 };
+const NO_CHANGE: WhatIfChoice = { lessPerDayCents: 0, savePerPaydayCents: 0 };
 
 /**
  * The same `forecast.project` with the person's own what-if (October 25, 2026): typical daily
@@ -27,7 +27,7 @@ export const NO_CHANGE: WhatIfChoice = { lessPerDayCents: 0, savePerPaydayCents:
  * payday in the span, as money moved to a jar would leave this account. No new rule: only its
  * inputs change, so the line is exactly as estimated as the real one.
  */
-export async function projectWhatIf(input: WhatIfInput, choice: WhatIfChoice): Promise<Projection> {
+async function projectWhatIf(input: WhatIfInput, choice: WhatIfChoice): Promise<Projection> {
   const paydays = input.items.filter((i) => i.kind === "income" && !i.matched);
   const saves: UpcomingItem[] =
     choice.savePerPaydayCents > 0

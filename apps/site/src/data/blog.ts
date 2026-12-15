@@ -11,7 +11,7 @@ import { dollars, PLANS } from "./plans.ts";
 const PRIVATE = PLANS.find((p) => p.key === "private");
 const CONNECTED = PLANS.find((p) => p.key === "connected");
 
-export interface BlogOption {
+interface BlogOption {
   name: string;
   pros: string;
   cons: string;
@@ -680,5 +680,3 @@ export const SORTED = [...POSTS].sort((a, b) => (a.date < b.date ? 1 : a.date > 
 export const TOPICS = [...new Set(SORTED.flatMap((p) => p.tags))].sort((a, b) =>
   a < b ? -1 : a > b ? 1 : 0,
 );
-
-export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);

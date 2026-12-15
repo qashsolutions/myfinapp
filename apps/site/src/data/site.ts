@@ -74,4 +74,3 @@ export const FOOTER_LEGAL = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ];
-export const FOOTER = [...FOOTER_PRODUCT, ...FOOTER_LEGAL];

@@ -13,9 +13,7 @@ export function ratePct(bps: number | null): string {
 }
 
 /** The month's out split three ways: fixed, flexible needs and the rest, flexible wants (room). */
-export function donutParts(
-  result: FixedFlexible,
-): Array<[kind: string, label: string, cents: number]> {
+function donutParts(result: FixedFlexible): Array<[kind: string, label: string, cents: number]> {
   const wants = Math.max(result.flexible_by_bucket.want, 0);
   return [
     ["fixed", "Fixed", Math.max(result.fixed_cents, 0)],

@@ -394,10 +394,7 @@ function SubscriptionsSection({ review }: { review: MonthReview }) {
  * "Dining $120 less a month → $1,440 a year": a fact from their own numbers, never an
  * instruction. Whole dollars where the cents add nothing.
  */
-export function changeText(
-  change: PickedChange,
-  categories: Map<string, Category> | undefined,
-): string {
+function changeText(change: PickedChange, categories: Map<string, Category> | undefined): string {
   const { option, pick } = change;
   const yearly = formatCentsTidy(pick.yearly_cents);
   if (pick.kind === "over_plan" && option.over) {

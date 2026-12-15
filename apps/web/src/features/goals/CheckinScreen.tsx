@@ -194,7 +194,7 @@ export function CheckinScreen() {
 }
 
 /** The word first: Due in the window, Done once marked, else Next with the next start. */
-export function checkinWord(state: CheckinState): "Due" | "Done" | "Next" {
+function checkinWord(state: CheckinState): "Due" | "Done" | "Next" {
   if (state.done) return "Done";
   return state.period?.in_window ? "Due" : "Next";
 }
@@ -226,7 +226,7 @@ function CheckinSummary({ state }: { state: CheckinState | undefined }) {
 }
 
 /** "This period: +$40.00 saved", from `goals.progress` (checkin.periodChange). */
-export function changeLine(goal: Goal, c: PeriodChange | null | undefined): string {
+function changeLine(goal: Goal, c: PeriodChange | null | undefined): string {
   if (c === undefined) return "";
   if (c === null) return "This period: too large to show";
   const v = c.value;
@@ -401,7 +401,7 @@ function RestOf({ schedule }: { schedule: CheckinSchedule }) {
  * "Anything missing?" (owner, December 9, 2026): the kinds of account not yet answered, or a
  * "Not now" from an earlier check-in period. Hidden when there are none.
  */
-export function CheckinExtras(_: { period: CheckinPeriod | null }) {
+function CheckinExtras(_: { period: CheckinPeriod | null }) {
   return <AccountsCheckCard />;
 }
 
@@ -430,7 +430,7 @@ export function parseEvery(text: string): { value: string } | { error: string } 
 }
 
 /** Adjust the check-in: how often, when it's due, Home, and Back to suggested. */
-export function CheckinScheduleSheet({
+function CheckinScheduleSheet({
   open,
   onClose,
   state,

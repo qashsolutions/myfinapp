@@ -12,7 +12,7 @@ import { aprText } from "./DebtList.tsx";
 import { type CardInPlan, cardName, pairDebt, saveCardChoice } from "./debtPlan.ts";
 
 /** The person's own APR or minimum, checked; null when the box is empty. */
-export async function readOwnRate(
+async function readOwnRate(
   apr: string,
   minimum: string,
 ): Promise<{ apr_bps: number | null; min_payment_cents: number | null } | string> {

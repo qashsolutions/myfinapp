@@ -9,7 +9,7 @@ import type { PathStepId, StreakPause } from "../../engine/bridge.ts";
 export const RESTS_KEY = "streaks.rests"; // {set_aside: [week Mondays], under_plan: [...], sorted: [...]}
 export const PAUSES_KEY = "streaks.pauses"; // [{start, end | null}]
 export const FRESH_SEEN_KEY = "streaks.fresh_seen"; // {<streak>: the missed week's Monday}
-export const CELEBRATED_KEY = "streaks.celebrated"; // the Monday of the week last celebrated
+const CELEBRATED_KEY = "streaks.celebrated"; // the Monday of the week last celebrated
 export const PATH_LAYOUT_KEY = "path.layout"; // {order, skipped, names}
 export const PATH_REACHED_KEY = "path.reached"; // {<step>: date}
 export const MILESTONES_REACHED_KEY = "milestones.reached"; // {<milestone>: date}
