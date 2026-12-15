@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { openDb, seedDefaults } from "../../src/data/db.ts";
 import { OPEN_KEY } from "../../src/features/home/homeGroups.ts";
-import { WHY_KEY } from "../../src/features/onboarding/WhyQashBlock.tsx";
+import { WHY_KEY } from "../../src/features/onboarding/why.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
 

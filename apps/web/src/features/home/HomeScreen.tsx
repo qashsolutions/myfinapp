@@ -33,6 +33,8 @@ import { SavedLine } from "../money/SavedLine.tsx";
 import { useMonthTotals } from "../money/useMonthTotals.ts";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
+import { WhyFirst } from "../onboarding/WhyFirst.tsx";
+import { firstThese, usePicked } from "../onboarding/why.ts";
 import { PaycheckHomeCard } from "../paycheck/PaycheckHomeCard.tsx";
 import { PayAskStrip } from "../period/PayAskStrip.tsx";
 import { PeriodFoot, periodTitle } from "../period/PeriodFoot.tsx";
@@ -118,6 +120,7 @@ export function HomeScreen() {
   const periodMonth = useMonthTotals(today, span);
   const periodShown = span ? periodMonth : home.month;
   const [datesOpen, setDatesOpen] = useState(false);
+  const picked = usePicked();
   const payAsk = usePayAsk(period?.span ?? null, period?.payRows ?? []);
   const [open, setOpen] = useState<HomeGroupId[]>(() => {
     const saved = readOpen();
@@ -477,6 +480,11 @@ export function HomeScreen() {
       (id) => GROUP_OF.get(id) === g.id && (id === "recent" ? recentShown : visible.includes(id)),
     ),
   })).filter((g) => g.ids.length > 0);
+  // What brings you to Qash puts its parents first in the row (December 14, 2026).
+  const groupsInOrder = firstThese(
+    groups.map((g) => g.id),
+    (picked ?? []).flatMap((r) => r.home),
+  ).flatMap((id) => groups.filter((g) => g.id === id));
   const sourceFacts: SourceFacts = {
     today,
     month: home.month.bounds,
@@ -533,10 +541,11 @@ export function HomeScreen() {
             <CardSource text={homeCardSource("move", sourceFacts)} />
           </div>
         ) : null}
+        {groups.length > 0 && picked && picked.length > 0 ? <WhyFirst picked={picked} /> : null}
         {groups.length > 0 ? (
           <fieldset className="home-parents">
             <legend className="sr-only">See more</legend>
-            {groups.map((g) => (
+            {groupsInOrder.map((g) => (
               <button
                 key={g.id}
                 type="button"
@@ -550,7 +559,7 @@ export function HomeScreen() {
             ))}
           </fieldset>
         ) : null}
-        {groups
+        {groupsInOrder
           .filter((g) => open.includes(g.id))
           .map((g) => (
             <div key={g.id} id={`home-group-${g.id}`} className="home-group">

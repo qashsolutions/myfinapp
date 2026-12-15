@@ -294,6 +294,13 @@ export const ENTRIES: SettingEntry[] = [
     words: "look theme style colours colors fonts modern minimal retro pastel anime illustrative",
   },
   {
+    label: "What brings you to Qash",
+    group: "look",
+    path: "/me/look",
+    target: "why",
+    words: "what brings you why goals reasons first order spend less save debt partner investments",
+  },
+  {
     label: "Dark mode",
     group: "look",
     path: "/me/look",

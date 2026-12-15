@@ -144,3 +144,37 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* "Yours first": the answer that set this order, quiet, with Change (December 14, 2026). */
+.why-first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+}
+.why-first strong {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+.why-first__icons {
+  display: inline-flex;
+  gap: 2px;
+}
+.why-first__icons svg {
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-a1) 14%, var(--c-card));
+  fill: none;
+  stroke: var(--c-a1);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  box-sizing: content-box;
+}
+.why-first__change {
+  color: var(--c-link);
+  font-weight: 600;
+}

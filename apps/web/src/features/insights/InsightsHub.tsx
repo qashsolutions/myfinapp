@@ -1,3 +1,8 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { layoutKey } from "../../app/layout/cardLayout.ts";
+import { useDb } from "../../data/DbProvider.tsx";
+import { WhyFirst } from "../onboarding/WhyFirst.tsx";
+import { firstThese, usePicked } from "../onboarding/why.ts";
 import "./insights.css";
 
 import "../ranges/ranges.css";
@@ -77,6 +82,19 @@ const REVIEW_VIEWS = [
 type InsightId = (typeof INSIGHT_CARDS)[number][0];
 
 export function InsightsHub() {
+  // What brings you to Qash leads Insights, until the person arranges it (December 14, 2026).
+  const { db } = useDb();
+  const picked = usePicked();
+  const arranged = useLiveQuery(
+    async () => Boolean(await db.settings.get(layoutKey("insights"))),
+    [db],
+  );
+  const leadsWith = picked && arranged === false ? picked : [];
+  const first = leadsWith.flatMap((r) => r.insights);
+  const cardsInOrder = firstThese(
+    INSIGHT_CARDS.map(([id]) => id),
+    first,
+  ).map((id) => INSIGHT_CARDS.find(([c]) => c === id) as (typeof INSIGHT_CARDS)[number]);
   const asOf = todayIso();
   const month = useMonthTotals(asOf);
   const forecast = useForecast(asOf);
@@ -440,11 +458,12 @@ export function InsightsHub() {
   return (
     <>
       <ScreenHeader title="Insights" actions={null} />
+      {leadsWith.length > 0 ? <WhyFirst picked={leadsWith} /> : null}
       <div className="insight-grid">
         <Arranged
           screen="insights"
           name="Insights"
-          cards={INSIGHT_CARDS}
+          cards={cardsInOrder}
           render={card}
           defaultFull={INSIGHTS_FULL}
         />

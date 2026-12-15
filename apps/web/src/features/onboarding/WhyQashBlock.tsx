@@ -6,51 +6,18 @@ import { ignoreClosed } from "../../data/db.ts";
 import { APP_NAME } from "../../lib/brand.ts";
 import { saveSetting } from "../bills/debtPlan.ts";
 import { type HomeGroupId, readOpen, writeOpen } from "../home/homeGroups.ts";
+import { WHY_GROUPS, WHY_ICONS, WHY_KEY, type WhySaved } from "./why.ts";
 
 /**
  * "What brings you to Qash?" (owner, December 14, 2026, after Monarch's question: all in one
  * place, organised, no friction). Asked once at the top of Make Qash yours; the answer opens the
  * matching parents on Home. Kept on this device in `settings` `onboarding.why`; never sent.
  */
-export const WHY_KEY = "onboarding.why";
-
-const WHY_GROUPS: Array<{
-  label: string;
-  reasons: Array<{ id: string; label: string; icon: string; opens: HomeGroupId[] }>;
-}> = [
-  {
-    label: "Your money",
-    reasons: [
-      { id: "all", label: "See it all in one place", icon: "stack", opens: ["money", "recent"] },
-      { id: "invest", label: "Track investments", icon: "growth", opens: ["money"] },
-      { id: "partner", label: "With my partner", icon: "two", opens: ["goals"] },
-    ],
-  },
-  {
-    label: "Your goals",
-    reasons: [
-      { id: "spend", label: "Spend less", icon: "down", opens: ["spending"] },
-      { id: "save", label: "Save for a goal", icon: "jar", opens: ["goals"] },
-      { id: "debt", label: "Pay off debt", icon: "card", opens: ["money"] },
-    ],
-  },
-];
-
-const ICONS: Record<string, string> = {
-  stack: "M4 7h16M4 12h16M4 17h10",
-  growth: "M4 18l5-5 4 3 7-8M15 8h5v5",
-  two: "M9 11a3 3 0 100-6 3 3 0 000 6zm7 0a3 3 0 100-6M3 20c0-3 3-5 6-5s6 2 6 5m2-5c2.5 0 4 2 4 5",
-  down: "M12 4v14m0 0l-5-5m5 5l5-5",
-  jar: "M8 4h8M7 7h10v11a2 2 0 01-2 2H9a2 2 0 01-2-2V7zm3 6h4",
-  card: "M3 7h18v10H3zM3 11h18M7 15h3",
-};
-
-type Saved = { picked: string[] } | "skipped";
-
-export function WhyQashBlock() {
+/** `inSettings`: Me → Look & feel, where a skipped question can still be answered. */
+export function WhyQashBlock({ inSettings = false }: { inSettings?: boolean }) {
   const { db } = useDb();
   const saved = useLiveQuery(
-    async () => ({ value: (await db.settings.get(WHY_KEY))?.value as Saved | undefined }),
+    async () => ({ value: (await db.settings.get(WHY_KEY))?.value as WhySaved | undefined }),
     [db],
   );
   const [picked, setPicked] = useState<string[]>([]);
@@ -58,7 +25,7 @@ export function WhyQashBlock() {
   const [problem, setProblem] = useState<string | null>(null);
   const first = useRef<HTMLButtonElement>(null);
   if (!saved) return null;
-  const answer = saved.value;
+  const answer = inSettings && saved.value === "skipped" ? undefined : saved.value;
   const all = WHY_GROUPS.flatMap((g) => g.reasons);
 
   if (answer && !editing) {
@@ -92,7 +59,7 @@ export function WhyQashBlock() {
       return;
     }
     const opens = new Set<HomeGroupId>(readOpen());
-    for (const r of all) if (picked.includes(r.id)) for (const g of r.opens) opens.add(g);
+    for (const r of all) if (picked.includes(r.id)) for (const g of r.home) opens.add(g);
     writeOpen([...opens]);
     setEditing(false);
     void saveSetting(db, WHY_KEY, { picked }).catch(ignoreClosed);
@@ -120,7 +87,7 @@ export function WhyQashBlock() {
                   onClick={() => toggle(r.id)}
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26">
-                    <path d={ICONS[r.icon]} />
+                    <path d={WHY_ICONS[r.icon]} />
                   </svg>
                   <span>{r.label}</span>
                   <span className="why__check" aria-hidden="true">
