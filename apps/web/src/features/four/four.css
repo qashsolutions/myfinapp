@@ -15,7 +15,7 @@
 }
 .four__row {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) 40px 56px;
+  grid-template-columns: 76px minmax(0, 1fr) 48px 56px;
   align-items: center;
   gap: 8px;
   font-size: var(--fs-small);
@@ -43,18 +43,35 @@
   border-radius: 999px;
   background: var(--c-a1);
 }
-.four__fill--savings,
-.four__fill--investing {
+/* The owner's colours (December 15, 2026): `partTone`, in the one word's tones. */
+.four__fill--good {
   background: var(--c-success);
 }
 .four__fill--warn {
   background: var(--c-warning);
 }
+.four__fill--bad {
+  background: var(--c-danger);
+}
 .four__share {
   text-align: right;
 }
-.four__share--warn {
+.four--good {
+  color: var(--c-success);
+}
+.four--warn {
   color: var(--c-warning);
+}
+.four--bad {
+  color: var(--c-danger);
+}
+.four__headline {
+  margin: 0 0 8px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.four__headline.four--plain {
+  color: var(--c-ink);
 }
 .four__range {
   color: var(--c-sub);

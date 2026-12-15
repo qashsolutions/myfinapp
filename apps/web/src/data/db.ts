@@ -928,13 +928,23 @@ export function countDay(e: Entry): string {
 /** How far before a stretch pay may land and still be asked to count in it (December 14, 2026). */
 export const PAY_BEFORE_DAYS = 7;
 
+/** How far money can be moved to count in another period (December 15, 2026): pay up to two
+ * months before the period, or up to a month after it (paid late for it). */
+export const COUNT_BEFORE_DAYS = 62;
+export const COUNT_AFTER_DAYS = 31;
+
 /**
- * Entries that count in [start, end] (December 1, 2026): by `countDay`, so pay from the days
- * before that the person moved here is in (up to PAY_BEFORE_DAYS), and pay moved out is not. Newest
- * first, like `entriesBetween`.
+ * Entries that count in [start, end] (December 1, 2026): by `countDay`, so money the person moved
+ * here from up to COUNT_BEFORE_DAYS before or COUNT_AFTER_DAYS after is in, and money moved out
+ * is not. One date read (an index on `count_on` made live queries seconds slower). Newest first,
+ * like `entriesBetween`.
  */
 export async function countedBetween(db: StackdDb, start: string, end: string): Promise<Entry[]> {
-  const rows = await entriesBetween(db, iso(addDays(parseDate(start), -PAY_BEFORE_DAYS)), end);
+  const rows = await entriesBetween(
+    db,
+    iso(addDays(parseDate(start), -COUNT_BEFORE_DAYS)),
+    iso(addDays(parseDate(end), COUNT_AFTER_DAYS)),
+  );
   return rows.filter((e) => countDay(e) >= start && countDay(e) <= end);
 }
 

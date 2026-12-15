@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, vi } from "vitest";
 import { openDb, seedDefaults } from "../../src/data/db.ts";
@@ -80,6 +80,52 @@ describe("manual entries live only on the device", () => {
     expect(screen.getByLabelText("Note")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: /Count in my spending/ })).toBeChecked();
     expect(screen.queryByRole("button", { name: "More: tags, note, receipt" })).toBeNull();
+  });
+
+  it("money in can count for another period, and back on its own date (December 15, 2026)", async () => {
+    const user = userEvent.setup();
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.add({
+      id: "pay-1",
+      date: "2026-11-28",
+      amount_cents: 200000,
+      direction: "in",
+      merchant: "Acme Payroll",
+      clean_description: "Acme Payroll",
+      raw_description: null,
+      category_id: "cat-paycheck",
+      account_id: "acct-cash",
+      source: "manual",
+      receipt_id: null,
+      import_id: null,
+      is_transfer: false,
+      transfer_pair_id: null,
+      split_parent_id: null,
+      is_recurring: false,
+      created_at: "2026-11-28T00:00:00Z",
+      updated_at: "2026-11-28T00:00:00Z",
+    });
+    await renderSignedIn("/entries/pay-1");
+    const countsFor = await screen.findByLabelText("Counts for");
+    expect(countsFor).toHaveValue("2026-11-28");
+    fireEvent.change(countsFor, { target: { value: "2026-12-01" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(async () => expect((await db.entries.get("pay-1"))?.count_on).toBe("2026-12-01"));
+
+    await renderSignedIn("/entries/pay-1");
+    const far = await screen.findByLabelText("Counts for");
+    fireEvent.change(far, { target: { value: "2027-03-01" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Counts for must be within two months.",
+    );
+    expect(far).toHaveFocus();
+    expect((await db.entries.get("pay-1"))?.count_on).toBe("2026-12-01");
+    // Still open: back on its own date undoes it.
+    fireEvent.change(far, { target: { value: "2026-11-28" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(async () => expect((await db.entries.get("pay-1"))?.count_on).toBeUndefined());
   });
 
   it("money in shows the income categories and a plus amount", async () => {

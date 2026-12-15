@@ -11,6 +11,9 @@ import { merchantKeys } from "../../engine/bridge.ts";
  */
 const TRANSFER_SETTING = "transfer.always";
 
+/** The default Debt payoff category (data/defaults.ts). */
+const DEBT_PAYOFF = "cat-debt-payoff";
+
 function keysOf(value: unknown): Set<string> {
   return new Set(Array.isArray(value) ? (value as string[]) : []);
 }
@@ -111,6 +114,63 @@ export async function markOwnCardPayments(db: StackdDb): Promise<string[]> {
   return changed;
 }
 
+/** Payments this device already turned into transfers: the person's undo stands (M8). */
+const CARD_PAYOFFS_DONE = "transfer.card_payoffs_done";
+
+/**
+ * A card linked after its payments (M8, December 15, 2026): a payment from checking to a card
+ * Qash didn't hold counts as Debt payoff, since the card's purchases aren't here. Once the card
+ * is held and its purchases arrive, a payment dated on or after the card's first row would count
+ * the same money twice, so it becomes a transfer. Payments before that first row still pay for
+ * spending Qash never saw and stay Debt payoff. A row the person ticked stands, and so does their
+ * undo (each id is changed once). The ids it changed.
+ */
+export async function settleCardPayoffs(db: StackdDb): Promise<string[]> {
+  const cards = (await db.accounts.toArray()).filter((a) => a.type === "credit_card" && a.last4);
+  if (!cards.length) return [];
+  const firstDay = new Map<string, string>();
+  for (const card of cards) {
+    const first = await db.entries.where("account_id").equals(card.id).sortBy("date");
+    if (first[0]) firstDay.set(card.last4 as string, first[0].date);
+  }
+  if (!firstDay.size) return [];
+  const done = new Set(
+    ((await db.settings.get(CARD_PAYOFFS_DONE))?.value as string[] | undefined) ?? [],
+  );
+  const rows = await db.entries
+    .filter(
+      (e) =>
+        e.direction === "out" &&
+        !e.is_transfer &&
+        e.category_id === DEBT_PAYOFF &&
+        !e.reviewed_at &&
+        !e.split_parent_id &&
+        !done.has(e.id),
+    )
+    .toArray();
+  const changed: string[] = [];
+  for (const e of rows) {
+    const text = e.raw_description || bankText(e);
+    for (const [four, from] of firstDay)
+      if (e.date >= from && paysOwnCard(text, new Set([four]))) {
+        changed.push(e.id);
+        break;
+      }
+  }
+  if (!changed.length) return [];
+  const stamp = new Date().toISOString();
+  await db.transaction("rw", db.entries, db.settings, async () => {
+    for (const id of changed)
+      await db.entries.update(id, { is_transfer: true, category_id: null, updated_at: stamp });
+    await db.settings.put({
+      key: CARD_PAYOFFS_DONE,
+      value: [...done, ...changed],
+      updated_at: stamp,
+    });
+  });
+  return changed;
+}
+
 /** Set once the payments into cards synced before invariant 107 were put right on this device. */
 const CARD_PAYMENTS_IN_CHECKED = "transfer.card_payments_in_checked";
 
@@ -157,8 +217,6 @@ export async function markCardPaymentsIn(db: StackdDb): Promise<string[]> {
   return changed;
 }
 
-/** How far back a refund looks for the store's charge on the same card (invariant 143). */
-const REFUND_LOOKBACK_DAYS = 180;
 const OTHER = "cat-other";
 
 /**
@@ -185,7 +243,7 @@ export async function settleCardIn(db: StackdDb): Promise<string[]> {
     )
     .toArray();
   if (rows.length === 0) return [];
-  const { merchantOf } = await import("../money/check.ts");
+  const { refundStoreOf } = await import("../money/check.ts");
   const { loadCategorizer } = await import("../imports/importFlow.ts");
   const categorize = await loadCategorizer(db);
   const bought = await db.entries
@@ -220,18 +278,8 @@ export async function settleCardIn(db: StackdDb): Promise<string[]> {
       });
       continue;
     }
-    const from = new Date(`${e.date}T00:00:00Z`);
-    from.setUTCDate(from.getUTCDate() - REFUND_LOOKBACK_DAYS);
-    const since = from.toISOString().slice(0, 10);
-    const store = bought
-      .filter(
-        (b) =>
-          b.account_id === e.account_id &&
-          b.date <= e.date &&
-          b.date >= since &&
-          merchantOf(b) === merchantOf(e),
-      )
-      .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    // The store's charge on this card, one rule with Check's money-in refund (invariant 147).
+    const store = refundStoreOf(e, bought);
     decided.push({
       id: e.id,
       change: store

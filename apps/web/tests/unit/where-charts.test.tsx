@@ -6,6 +6,7 @@ import { DEFAULT_CATEGORIES } from "../../src/data/defaults.ts";
 import { buildSlices, sliceFlow } from "../../src/features/where/slices.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
+import { viewOf } from "../viewOf.ts";
 
 const TODAY = new Date("2026-12-15T12:00:00");
 
@@ -48,28 +49,32 @@ const ENTRIES = [
 
 describe("Where it went: one set of slices for every chart (December 15, 2026)", () => {
   const categories = new Map(DEFAULT_CATEGORIES.map((c) => [c.id, c]));
-  const totals = {
-    by_category: [
-      { category_id: "cat-rent", out_cents: 200000 },
-      { category_id: "cat-groceries", out_cents: 10000 },
-      { category_id: "cat-dining", out_cents: 30000 },
-    ],
-  };
+  const view = viewOf(
+    {
+      in_cents: 400000,
+      by_category: [
+        { category_id: "cat-rent", out_cents: 200000 },
+        { category_id: "cat-groceries", out_cents: 10000 },
+        { category_id: "cat-dining", out_cents: 30000 },
+      ],
+    },
+    categories,
+  );
 
   it("slices by your four, by category and by merchant all add up to the same money out", () => {
     const sum = (by: "four" | "category" | "merchant") =>
-      buildSlices(by, totals, categories, ENTRIES).reduce((s, x) => s + x.cents, 0);
+      buildSlices(by, view, categories, ENTRIES).reduce((s, x) => s + x.cents, 0);
     expect(sum("four")).toBe(240000);
     expect(sum("category")).toBe(240000);
     expect(sum("merchant")).toBe(240000);
-    const merchants = buildSlices("merchant", totals, categories, ENTRIES);
+    const merchants = buildSlices("merchant", view, categories, ENTRIES);
     expect(merchants.map((m) => [m.label, m.cents])).toEqual([
       ["Landlord", 200000],
       ["Chipotle", 30000],
       ["Trader Joe's", 10000],
     ]);
     // The flow's two sides meet: In and Over on the left, the slices and Left over on the right.
-    const flow = sliceFlow(merchants, 400000);
+    const flow = sliceFlow(merchants, view);
     const left = flow.sources.reduce((s, n) => s + n.cents, 0);
     const right = flow.uses.reduce((s, n) => s + n.cents, 0);
     expect(left).toBe(right);

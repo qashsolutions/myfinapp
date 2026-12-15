@@ -1,45 +1,47 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
-import { counted, ignoreClosed } from "../../data/db.ts";
-import { ratioBps } from "../../engine/bridge.ts";
-import { compareText } from "../../lib/order.ts";
-import { useLookups } from "../entries/useEntries.ts";
-import type { HomeView } from "../home/useHome.ts";
+import { ignoreClosed } from "../../data/db.ts";
+import { type PaycheckRow, ratioBps } from "../../engine/bridge.ts";
 import type { MonthView } from "../money/useMonthTotals.ts";
 import {
   PARTS,
-  type PartCents,
   type PartId,
-  type PartState,
-  partsOf,
+  type PartTone,
+  partTone,
   readTargets,
-  stateOf,
   TARGETS_KEY,
   type Targets,
 } from "./four.ts";
-
-const PAYCHECK = "cat-paycheck";
+import { partOf } from "./periodView.ts";
+import { usePeriodView } from "./usePeriodView.ts";
 
 interface FourPart {
   id: PartId;
   label: string;
   cents: number;
-  /** The part ÷ take-home, through the engine; null when there is nothing to divide by. */
+  /** The part ÷ the period's pay, through the engine; null when there is nothing to divide by. */
   shareBps: number | null;
-  state: PartState | null;
+  /** Its colour by the person's own range (`partTone`). */
+  tone: PartTone;
 }
 
 export interface FourView {
   parts: FourPart[];
-  /**
-   * True when Budget or pay knows take-home. Never money in instead: part of a month's money in
-   * can be tiny, and $4,760 of fixed against $272 read as 1750% (December 14, 2026).
-   */
+  /** True when pay or income is assigned to the period: the shares' base. */
   hasPay: boolean;
-  /** What the shares are of: a month's take-home, or the pay that landed in the person's dates. */
-  base: "take-home" | "pay";
   unsortedCents: number;
+  /** Money in with no category that isn't pay: asked about in Check, not in the base. */
+  unsortedInCents: number;
+  /** Moved into the person's own savings accounts: transfers, shown apart from the parts. */
+  movedToSavingsCents: number;
+  /** New money into jars in these dates: a split of Kept. */
+  jarCents: number;
+  /**
+   * Left for fun: the period's pay less everything out (the four and what isn't sorted), the
+   * same figures the bars show; null without pay.
+   */
+  leftCents: number | null;
   targets: Targets;
 }
 
@@ -48,76 +50,59 @@ function useTargets(): Targets | undefined {
   return useLiveQuery(async () => readTargets((await db.settings.get(TARGETS_KEY))?.value), [db]);
 }
 
-/** The month's four parts for Home's This month: shares of take-home, dollars until pay is set. */
+/**
+ * Your four for the dates This month shows (owner, December 15, 2026): each part's share of the
+ * pay assigned to those dates (pay the person moved in included), from the one calculation.
+ */
 export function useFourParts(
-  home: HomeView,
+  month: MonthView,
   today: string,
-  /** The stretch This month shows (December 14, 2026); Home's calendar month when not given. */
-  period: { month: MonthView; kind: "month" | "pay" | "own" } | null = null,
+  payRows: readonly PaycheckRow[] = [],
+  periods: Array<{ start: string; end: string }> | null = null,
 ): FourView | null {
-  const lookups = useLookups();
   const targets = useTargets();
-  const month = period?.month ?? home.month;
-  const totals = month.totals;
-  const entries = month.entries;
-  const kind = period?.kind ?? "month";
-  const jarCents = home.setAside?.set_aside_cents ?? 0;
-  const takeHome = home.takeHomeCents;
+  const period = usePeriodView(month, today, payRows, periods);
   const [view, setView] = useState<FourView | null>(null);
 
   useEffect(() => {
-    if (!totals || !entries || !lookups || !targets || !home.ready) return;
-    // A calendar month's shares are of take-home; any other stretch's, of the pay that landed in
-    // it (a two-week stretch against a month's take-home would read half).
-    const payIn = counted(entries)
-      // Pay by its category, or pay the person counted in these dates (December 14, 2026).
-      .filter(
-        (e) =>
-          e.direction === "in" &&
-          !e.is_transfer &&
-          (e.category_id === PAYCHECK || Boolean(e.count_on)),
-      )
-      .reduce((sum, e) => sum + e.amount_cents, 0);
-    const whole =
-      kind === "month" ? (takeHome && takeHome > 0 ? takeHome : null) : payIn > 0 ? payIn : null;
+    if (!period || !targets) return;
     let alive = true;
     void (async () => {
-      const soFar = counted(entries).filter((e) => compareText(e.date, today) <= 0);
-      const cents: PartCents = partsOf(
-        totals,
-        lookups.categories,
-        soFar,
-        lookups.accounts,
-        jarCents,
-      );
+      const base = period.incomeCents > 0 ? period.incomeCents : null;
+      const unsorted = partOf(period, "unsorted").cents;
+      const leftCents = base === null ? null : base - period.outCents;
       const parts: FourPart[] = [];
       for (const { id, label } of PARTS) {
-        const shareBps = whole === null ? null : await ratioBps(cents[id], whole).catch(() => null);
+        const cents = partOf(period, id).cents;
+        const shareBps = base === null ? null : await ratioBps(cents, base).catch(() => null);
         parts.push({
           id,
           label,
-          cents: cents[id],
+          cents,
           shareBps,
-          state: shareBps === null ? null : stateOf(shareBps, targets[id]),
+          tone: partTone(id, shareBps, targets[id], leftCents),
         });
       }
       if (!alive) return;
-      if (PARTS.every(({ id }) => cents[id] === 0) && cents.unsorted === 0) {
+      if (parts.every((p) => p.cents === 0) && unsorted === 0) {
         setView(null);
         return;
       }
       setView({
         parts,
-        hasPay: whole !== null,
-        base: kind === "month" ? "take-home" : "pay",
-        unsortedCents: cents.unsorted,
+        hasPay: base !== null,
+        unsortedCents: unsorted,
+        unsortedInCents: period.unsortedInCents,
+        movedToSavingsCents: period.movedToSavingsCents,
+        jarCents: period.jarCents,
+        leftCents,
         targets,
       });
     })().catch(ignoreClosed);
     return () => {
       alive = false;
     };
-  }, [totals, entries, lookups, targets, jarCents, takeHome, today, home.ready, kind]);
+  }, [period, targets]);
 
   return view;
 }

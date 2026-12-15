@@ -11,19 +11,17 @@ import {
   type Range,
   rangeFromText,
   rangeText,
+  shareText,
   TARGETS_KEY,
   type Targets,
-  warns,
 } from "./four.ts";
 import type { FourView } from "./useFourParts.ts";
 import "./four.css";
 
-const pct = (bps: number) => `${Math.round(bps / 100)}%`;
-
 /**
- * Your four on This month (owner, December 14, 2026): one bar per part, its share of take-home
- * against the person's own range (the shaded band). Display arithmetic only: the shares are the
- * engine's `money.ratio_bps`.
+ * Your four on This month (owner, December 14–15, 2026): one bar per part, its share of the pay
+ * assigned to these dates against the person's own range (the shaded band). Display arithmetic
+ * only: the shares are the engine's `money.ratio_bps`, written by `shareText`.
  */
 export function FourBars({ view }: { view: FourView }) {
   const scale = Math.max(
@@ -32,12 +30,18 @@ export function FourBars({ view }: { view: FourView }) {
     ...PARTS.map(({ id }) => view.targets[id].high),
   );
   const at = (bps: number) => `${Math.min(100, (bps / scale) * 100)}%`;
+  const fixed = view.parts.find((p) => p.id === "fixed");
   return (
     <div className="four">
+      {/* One line from the bars' own numbers (owner, December 15, 2026). */}
+      {view.hasPay && fixed?.shareBps != null ? (
+        <p className={`four__headline four--${fixed.tone}`}>
+          Fixed used {shareText("fixed", fixed.shareBps, view.targets.fixed)} of your pay.
+        </p>
+      ) : null}
       <ul className="four__rows">
         {view.parts.map((p) => {
           const range = view.targets[p.id];
-          const warn = p.state !== null && warns(p.id, p.state);
           return (
             <li className={`four__row${view.hasPay ? "" : " four__row--dollars"}`} key={p.id}>
               <span className="four__label">{p.label}</span>
@@ -51,18 +55,22 @@ export function FourBars({ view }: { view: FourView }) {
                     }}
                   />
                   <span
-                    className={`four__fill four__fill--${p.id}${warn ? " four__fill--warn" : ""}`}
+                    className={`four__fill four__fill--${p.tone}`}
                     style={{ width: at(p.shareBps ?? 0) }}
                   />
                 </span>
               ) : null}
-              <span className={`four__share${warn ? " four__share--warn" : ""}`}>
-                {!view.hasPay ? formatCents(p.cents) : p.shareBps === null ? "–" : pct(p.shareBps)}
+              <span className={`four__share four--${p.tone}`}>
+                {!view.hasPay
+                  ? formatCents(p.cents)
+                  : p.shareBps === null
+                    ? "–"
+                    : shareText(p.id, p.shareBps, range)}
               </span>
               {view.hasPay ? <span className="four__range">{rangeText(range)}</span> : null}
               <span className="sr-only">
                 {view.hasPay
-                  ? `${p.label}: ${formatCents(p.cents)}, ${p.shareBps === null ? "no share yet" : pct(p.shareBps)} of ${view.base === "pay" ? "pay" : "take-home"}. Your range ${rangeText(range)}.`
+                  ? `${p.label}: ${formatCents(p.cents)}, ${p.shareBps === null ? "no share yet" : shareText(p.id, p.shareBps, range)} of pay. Your range ${rangeText(range)}.`
                   : `${p.label}: ${formatCents(p.cents)}.`}
               </span>
             </li>
@@ -70,14 +78,18 @@ export function FourBars({ view }: { view: FourView }) {
         })}
       </ul>
       <p className="four__note">
-        {view.hasPay
-          ? view.base === "pay"
-            ? "Share of pay in these dates"
-            : "Share of take-home"
-          : view.base === "pay"
-            ? "No pay in these dates yet"
-            : "Add your pay to see shares"}
+        {view.hasPay ? "Share of pay in these dates" : "No pay in these dates yet"}
         {view.unsortedCents > 0 ? ` · ${formatCents(view.unsortedCents)} not sorted` : ""}
+        {view.unsortedInCents > 0 ? ` · ${formatCents(view.unsortedInCents)} in to sort` : ""}
+        {view.leftCents === null
+          ? ""
+          : view.leftCents < 0
+            ? ` · ${formatCents(-view.leftCents)} past your pay`
+            : ` · ${formatCents(view.leftCents)} left for fun`}
+        {view.movedToSavingsCents > 0
+          ? ` · ${formatCents(view.movedToSavingsCents)} moved to savings`
+          : ""}
+        {view.jarCents > 0 ? ` · ${formatCents(view.jarCents)} in jars` : ""}
       </p>
     </div>
   );
@@ -142,7 +154,7 @@ function FourSheet({ targets, onClose }: { targets: Targets; onClose: () => void
 
   return (
     <Sheet open onClose={onClose} title="Adjust your four">
-      <p className="auth__fineprint">Your own ranges, as a share of take-home.</p>
+      <p className="auth__fineprint">Your own ranges, as a share of pay.</p>
       {PARTS.map(({ id, label }) => (
         <fieldset className="four-sheet__row" key={id}>
           <legend className="four-sheet__name">{label}</legend>

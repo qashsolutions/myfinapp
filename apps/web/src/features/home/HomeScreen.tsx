@@ -10,7 +10,7 @@ import { isShort } from "../../app/layout/cardLayout.ts";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { ShortCard } from "../../app/layout/ShortCard.tsx";
 import { Word } from "../../app/layout/Word.tsx";
-import type { NextMove } from "../../engine/bridge.ts";
+import type { NextMove, PaycheckRow } from "../../engine/bridge.ts";
 import { APP_NAME } from "../../lib/brand.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { nudgeCopy } from "../../moments/catalog.ts";
@@ -103,6 +103,8 @@ function moveCopy(move: NextMove): { title: string; detail: string; to: string; 
  * the next move (shortfall first), then the Budget, Jars, Next 30 days and Challenge tiles and
  * recent entries. Tiles become a list in Simple layout.
  */
+const NO_PAY: PaycheckRow[] = [];
+
 export function HomeScreen() {
   const navigate = useNavigate();
   const today = todayIso();
@@ -116,7 +118,8 @@ export function HomeScreen() {
   // Your period (December 14, 2026): This month follows the person's own stretch, pay to pay by
   // default once a payday is known; every other card keeps the calendar month.
   const period = usePeriod(today);
-  const span = period && period.span.kind !== "month" ? period.span : null;
+  // A month with paydays is its whole pay periods (invariant 147), so it has its own dates too.
+  const span = period && (period.span.kind !== "month" || period.span.periods) ? period.span : null;
   const periodMonth = useMonthTotals(today, span);
   const periodShown = span ? periodMonth : home.month;
   const [datesOpen, setDatesOpen] = useState(false);
@@ -129,10 +132,12 @@ export function HomeScreen() {
       : saved;
   });
   const totals = periodShown.totals;
-  const four = useFourParts(home, today, {
-    month: periodShown,
-    kind: period?.span.kind ?? "month",
-  });
+  const four = useFourParts(
+    periodShown,
+    today,
+    period?.payRows ?? NO_PAY,
+    period?.span.periods ?? null,
+  );
   const hasMoney = Boolean(totals && totals.count > 0);
   const projection = home.forecast.projection;
   const safe = useSafeToSpend(home.forecast, todayIso());

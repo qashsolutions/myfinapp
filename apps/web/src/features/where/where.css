@@ -84,6 +84,16 @@
 .where__name {
   font-weight: 600;
 }
+/* "Expected · <note>" under a category the person marked expected (December 15, 2026). */
+.where__note {
+  display: block;
+  overflow: hidden;
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .where__amount {
   font-weight: 600;
   font-variant-numeric: tabular-nums;

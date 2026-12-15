@@ -18,7 +18,7 @@ import {
 import { recordDeletion } from "../../data/backup/snapshot.ts";
 import {
   counted,
-  entriesBetween,
+  countedBetween,
   type Goal,
   type GoalEvent,
   type StackdDb,
@@ -158,7 +158,7 @@ export async function myMonthSummary(
 ): Promise<SummaryBlob> {
   const bounds = await monthBounds(asOf);
   const categories = new Map((await db.categories.toArray()).map((c) => [c.id, c]));
-  const entries = await entriesBetween(db, bounds.start, bounds.end);
+  const entries = await countedBetween(db, bounds.start, bounds.end);
   const totals = await monthTotals(
     bounds.start,
     counted(entries).map((e) => toRuleEntry(e, categories)),

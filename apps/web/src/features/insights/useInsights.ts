@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCoverageStart } from "../../data/coverage.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { counted, entriesBetween, ignoreClosed } from "../../data/db.ts";
@@ -17,6 +17,7 @@ import {
 import { useLookups } from "../entries/useEntries.ts";
 import { readableInterval } from "../forecast/intervals.ts";
 import { countsAsSaved, toRuleEntry } from "../money/ruleEntries.ts";
+import { type ExpectedMap, useExpected } from "./expected.ts";
 import { THRESHOLDS } from "./thresholds.ts";
 
 /** Spending running above usual, and saving or investing running above usual (a plus). */
@@ -26,12 +27,16 @@ export interface MoreThanUsual {
   flagged: UsualFlag[];
   /** Saving and investing above usual (December 15, 2026: more invested is never a warning). */
   savedMore: UsualFlag[];
+  /** The categories marked "It's expected", read with `flagged` so the two never disagree. */
+  expected?: ExpectedMap;
 }
 
 /**
  * Categories running above the same days of the last 3 months (fast-follow 8). Only months the
  * data covers from their 1st count as usual (invariant 51). Saving and investing come back apart
- * in `savedMore`, so no reader ever tells the person to spend less on them.
+ * in `savedMore`, so no reader ever tells the person to spend less on them. A category the person
+ * marked "It's expected" (`watch.expected`) is left out of `flagged` here, so every reader (Watch
+ * out, Running higher than usual, First look, SpendingWatch, Debt payoff's move) follows it.
  */
 export function useMoreThanUsual(asOf: string): MoreThanUsual | null {
   const { db } = useDb();
@@ -39,6 +44,7 @@ export function useMoreThanUsual(asOf: string): MoreThanUsual | null {
   const coverage = useCoverageStart();
   const [start, setStart] = useState<string | null>(null);
   const [result, setResult] = useState<MoreThanUsual | null>(null);
+  const expected = useExpected();
   useEffect(() => {
     let alive = true;
     void (async () => {
@@ -85,7 +91,17 @@ export function useMoreThanUsual(asOf: string): MoreThanUsual | null {
       alive = false;
     };
   }, [db, entries, lookups, asOf, coverage]);
-  return result;
+  return useMemo(
+    () =>
+      result && expected
+        ? {
+            ...result,
+            flagged: result.flagged.filter((f) => !expected[f.category_id]),
+            expected,
+          }
+        : null,
+    [result, expected],
+  );
 }
 
 /** Quarterly / yearly bills ahead and last year's high months coming up (fast-follow 8). */

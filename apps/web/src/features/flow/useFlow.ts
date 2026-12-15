@@ -3,6 +3,7 @@ import type { Category } from "../../data/db.ts";
 import { type MonthTotals, ratioBps } from "../../engine/bridge.ts";
 import { formatCents } from "../../lib/format.ts";
 import { roomWhatIfLink } from "../fixed/room.ts";
+import { buildPeriodView } from "../four/periodView.ts";
 import { keptOf } from "../money/kept.ts";
 import { buildFlow, type Flow, topSpend, trimTarget } from "./flow.ts";
 import { buildLevels, type Levels } from "./levels.ts";
@@ -36,7 +37,10 @@ export function useFlow(
 ): FlowView | null {
   const flow = totals && categories ? buildFlow(totals, categories) : null;
   const levels = useMemo(
-    () => (totals && categories ? buildLevels(totals, categories) : null),
+    () =>
+      totals && categories
+        ? buildLevels(buildPeriodView({ totals, entries: null, categories }), categories)
+        : null,
     [totals, categories],
   );
   const [shares, setShares] = useState<ReadonlyMap<string, number>>(new Map());
