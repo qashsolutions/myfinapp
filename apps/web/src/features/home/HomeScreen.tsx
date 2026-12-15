@@ -34,8 +34,10 @@ import { useMonthTotals } from "../money/useMonthTotals.ts";
 import { MonthReviewHomeCard } from "../monthreview/MonthReviewCards.tsx";
 import { useSetup } from "../onboarding/useSetup.ts";
 import { PaycheckHomeCard } from "../paycheck/PaycheckHomeCard.tsx";
+import { PayAskStrip } from "../period/PayAskStrip.tsx";
 import { PeriodFoot, periodTitle } from "../period/PeriodFoot.tsx";
 import { PeriodSheet } from "../period/PeriodSheet.tsx";
+import { usePayAsk } from "../period/payAsk.ts";
 import { homeCardSource, type SourceFacts } from "../period/sources.ts";
 import { usePeriod } from "../period/usePeriod.ts";
 import { PrioritiesCard } from "../priorities/PrioritiesCard.tsx";
@@ -116,6 +118,7 @@ export function HomeScreen() {
   const periodMonth = useMonthTotals(today, span);
   const periodShown = span ? periodMonth : home.month;
   const [datesOpen, setDatesOpen] = useState(false);
+  const payAsk = usePayAsk(period?.span ?? null, period?.payRows ?? []);
   const [open, setOpen] = useState<HomeGroupId[]>(() => {
     const saved = readOpen();
     return params.get("focus") === "priorities" && !saved.includes("goals")
@@ -182,15 +185,15 @@ export function HomeScreen() {
                     ? `${formatCents(-keptOf(totals))} over`
                     : `${formatCents(keptOf(totals))} kept`}
                 </p>
-                <SavedLine totals={totals} className="home__saved" />
-                {/* The word and the bars say it; the sentence is read aloud only (December 10, 2026). */}
-                <p className="home__verdict sr-only" role="status">
-                  {totals.in_cents === 0
-                    ? "Nothing in yet"
-                    : keptOf(totals) < 0
-                      ? "You spent more than you earned"
+                {/* What the word means, in six words (owner, December 14, 2026). */}
+                <p className="home__verdict" role="status">
+                  {keptOf(totals) < 0
+                    ? "You spent more than you earned"
+                    : totals.in_cents === 0
+                      ? "Nothing in yet"
                       : "You spent less than you earned"}
                 </p>
+                <SavedLine totals={totals} className="home__saved" />
                 {/* Side by side from 900px, so a wide screen reads both at once. */}
                 <div className="home-answer__panels">
                   <HeroBars inCents={totals.in_cents} outCents={spentOf(totals)} />
@@ -230,6 +233,7 @@ export function HomeScreen() {
                 today={today}
                 entries={periodShown.entries}
                 accounts={lookups?.accounts}
+                movedPay={payAsk?.moved.map((e) => e.date) ?? []}
               />
             ) : null}
           </Card>
@@ -242,6 +246,7 @@ export function HomeScreen() {
           ) : null}
           {four ? <FourAdjust targets={four.targets} /> : null}
         </div>
+        {period && payAsk ? <PayAskStrip pay={payAsk} span={period.span} /> : null}
         {datesOpen && period ? (
           <PeriodSheet period={period} onClose={() => setDatesOpen(false)} />
         ) : null}

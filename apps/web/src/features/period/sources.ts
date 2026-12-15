@@ -13,20 +13,36 @@ export function accountName(a: Account): string {
   return a.last4 ? `${a.label} ••${a.last4}` : a.label;
 }
 
-/** "From Chase ••7560." / "From Chase ••7560 and 2 more." / null with no entries. */
+/** Bank accounts before cards and loans, so a checking account is named first. */
+const TYPE_ORDER: readonly Account["type"][] = ["checking", "savings", "cash", "credit_card"];
+
+/**
+ * "From Chase ••7560." / "From Chase ••7560 and Marriott ••5485." / three names, then "and N
+ * more." (owner, December 14, 2026: the connected checking account must show by name).
+ */
 export function fromAccounts(
   entries: readonly Entry[] | undefined,
   accounts: Map<string, Account> | undefined,
 ): string | null {
-  const names = [...new Set((entries ?? []).map((e) => e.account_id))]
+  const list = [...new Set((entries ?? []).map((e) => e.account_id))]
     .map((id) => accounts?.get(id))
     .filter((a): a is Account => Boolean(a))
-    .map(accountName)
-    .sort(byLabel);
-  if (names.length === 0) return null;
-  return names.length === 1
-    ? `From ${names[0]}.`
-    : `From ${names[0]} and ${names.length - 1} more.`;
+    .sort((a, b) => {
+      const at = TYPE_ORDER.indexOf(a.type);
+      const bt = TYPE_ORDER.indexOf(b.type);
+      return at === bt
+        ? byLabel(accountName(a), accountName(b))
+        : (at < 0 ? 99 : at) - (bt < 0 ? 99 : bt);
+    })
+    .map(accountName);
+  if (list.length === 0) return null;
+  if (list.length <= 3) {
+    const last = list[list.length - 1];
+    return list.length === 1
+      ? `From ${last}.`
+      : `From ${list.slice(0, -1).join(", ")} and ${last}.`;
+  }
+  return `From ${list.slice(0, 3).join(", ")} and ${list.length - 3} more.`;
 }
 
 /** "Dec 1 – Dec 14." counted through today at most. */

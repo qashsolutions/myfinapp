@@ -1,4 +1,5 @@
 import type { Account, Entry } from "../../data/db.ts";
+import { formatDay } from "../../lib/format.ts";
 import type { PeriodSpan } from "./period.ts";
 import { datesLine, fromAccounts } from "./sources.ts";
 import "./period.css";
@@ -17,17 +18,23 @@ export function PeriodFoot({
   today,
   entries,
   accounts,
+  movedPay = [],
 }: {
   span: PeriodSpan;
   today: string;
   entries: Entry[] | undefined;
   accounts: Map<string, Account> | undefined;
+  /** Days of pay from before the dates the person counted in them. */
+  movedPay?: string[];
 }) {
   const from = fromAccounts(entries, accounts);
   return (
     <p className="period-foot">
       {datesLine(span.start, span.end, today)}
       {from ? ` ${from}` : ""}
+      {movedPay.length > 0
+        ? ` Includes pay from ${movedPay.map((d) => formatDay(d)).join(" and ")}.`
+        : ""}
     </p>
   );
 }
