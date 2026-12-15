@@ -1,14 +1,13 @@
 import type { Category } from "../../data/db.ts";
-import type { MonthTotals } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
-import { partOfCategory } from "../four/four.ts";
+import { type CategoryLine, type PartKey, type PeriodView, partOf } from "../four/periodView.ts";
 import type { FlowTone } from "./flow.ts";
 
 /**
  * Money flow in three columns (owner, December 5, 2026, after Monarch's cash-flow report): what
- * came in → Needs, Wants, Not sorted, Saved and Left over → each need and want category (the
- * biggest three each, the rest as one). Every amount is one of the month totals' own figures,
- * only grouped; both edges of every column add up to the same total.
+ * came in → the parts (Needs, Wants, Not sorted, Saved and Left over; or your four) → each
+ * category (the biggest three each, the rest as one). Every amount is the one calculation's
+ * (`periodView.ts`), only grouped; both edges of every column add up to the same total.
  */
 interface LevelNode {
   key: string;
@@ -33,50 +32,50 @@ export interface Levels {
 const PER_BUCKET = 3;
 
 export function buildLevels(
-  totals: Pick<MonthTotals, "in_cents" | "out_cents" | "by_category">,
-  categories: Map<string, Category>,
+  view: PeriodView,
+  categories: ReadonlyMap<string, Category>,
   /** "four": Fixed, Guilt-free, Investing, Savings and Not sorted, as Home's four read them. */
   grouping: "buckets" | "four" = "buckets",
 ): Levels | null {
-  if (totals.in_cents <= 0) return null;
-  const bucketOf = (id: string | null) => (id ? (categories.get(id)?.bucket ?? null) : null);
+  if (view.inCents <= 0) return null;
   const name = (id: string | null) =>
     id ? (categories.get(id)?.name ?? "Uncategorized") : "Uncategorized";
-  const rows = totals.by_category
-    .filter((r) => r.out_cents > 0)
-    .sort(
-      (a, b) => b.out_cents - a.out_cents || compareText(a.category_id ?? "", b.category_id ?? ""),
-    );
-  const sum = (list: typeof rows) => list.reduce((s, r) => s + r.out_cents, 0);
-  const partOf = (id: string | null) => partOfCategory(id ? categories.get(id) : undefined);
+  // Refunds beyond a category's spending pay like money in (the Refunds source), so a category's
+  // node is only ever its spending above 0.
+  const shown = (...ids: PartKey[]): CategoryLine[] =>
+    ids
+      .flatMap((id) => partOf(view, id).categories)
+      .filter((c) => c.cents > 0)
+      .sort((a, b) => b.cents - a.cents || compareText(a.id ?? "", b.id ?? ""));
+  const sum = (list: CategoryLine[]) => list.reduce((s, r) => s + r.cents, 0);
   const four = grouping === "four";
-  const need = rows.filter((r) =>
-    four ? partOf(r.category_id) === "fixed" : bucketOf(r.category_id) === "need",
-  );
-  const want = rows.filter((r) =>
-    four ? partOf(r.category_id) === "guilt" : bucketOf(r.category_id) === "want",
-  );
-  const save = rows.filter((r) =>
-    four ? partOf(r.category_id) === "moves" : bucketOf(r.category_id) === "save",
-  );
-  const invest = four ? rows.filter((r) => partOf(r.category_id) === "investing") : [];
-  const none = rows.filter((r) =>
-    four ? partOf(r.category_id) === "unsorted" : bucketOf(r.category_id) === null,
-  );
-  const over = Math.max(0, totals.out_cents - totals.in_cents);
-  const left = Math.max(0, totals.in_cents - totals.out_cents);
-  // Refunds beyond a category's spending pay like money in, so every column adds up (QA, Dec 8).
-  const refunds = -totals.by_category
-    .filter((r) => r.out_cents < 0)
-    .reduce((s, r) => s + r.out_cents, 0);
-  const sources: LevelNode[] = [
-    { key: "in", label: "In", cents: totals.in_cents, tone: "in" },
-    ...(refunds > 0
-      ? [{ key: "refunds", label: "Refunds", cents: refunds, tone: "in" as const }]
-      : []),
-    ...(over > 0 ? [{ key: "over", label: "Over", cents: over, tone: "danger" as const }] : []),
-  ];
-  const groups: Array<[string, string, FlowTone, typeof rows, string]> = four
+  const need = shown("fixed");
+  const want = shown("guilt");
+  const none = shown("unsorted");
+  const save = four ? shown("savings") : shown("savings", "investing");
+  const invest = four ? shown("investing") : [];
+  const over = Math.max(0, -view.leftCents);
+  const left = Math.max(0, view.leftCents);
+  const sources: LevelNode[] = (
+    [
+      { key: "in", label: "In", cents: view.incomeCents, tone: "in" as const },
+      ...(view.unsortedInCents > 0
+        ? [
+            {
+              key: "in-sort",
+              label: "In, to sort",
+              cents: view.unsortedInCents,
+              tone: "sub" as const,
+            },
+          ]
+        : []),
+      ...(view.refundCents > 0
+        ? [{ key: "refunds", label: "Refunds", cents: view.refundCents, tone: "in" as const }]
+        : []),
+      ...(over > 0 ? [{ key: "over", label: "Over", cents: over, tone: "danger" as const }] : []),
+    ] as LevelNode[]
+  ).filter((s) => s.cents > 0);
+  const groups: Array<[string, string, FlowTone, CategoryLine[], string]> = four
     ? [
         ["need", "Fixed", "a1", need, "Other fixed"],
         ["want", "Guilt-free", "a3", want, "Other guilt-free"],
@@ -97,15 +96,15 @@ export function buildLevels(
     if (key === "none") continue;
     const shown = list.slice(0, PER_BUCKET);
     for (const r of shown) {
-      const k = `c:${r.category_id ?? "none"}`;
+      const k = `c:${r.id ?? "none"}`;
       cats.push({
         key: k,
-        label: name(r.category_id),
-        cents: r.out_cents,
+        label: name(r.id),
+        cents: r.cents,
         tone,
-        categoryId: r.category_id,
+        categoryId: r.id,
       });
-      links.push({ from: `b:${key}`, to: k, cents: r.out_cents });
+      links.push({ from: `b:${key}`, to: k, cents: r.cents });
     }
     const restCents = sum(list.slice(PER_BUCKET));
     if (restCents > 0) {
@@ -138,7 +137,11 @@ export function buildLevels(
       }
     }
   }
-  return { columns: [sources, buckets, cats], links, total: totals.in_cents + refunds + over };
+  return {
+    columns: [sources, buckets, cats],
+    links,
+    total: view.inCents + view.refundCents + over,
+  };
 }
 
 export interface PlacedNode {

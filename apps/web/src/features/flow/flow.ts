@@ -1,11 +1,13 @@
 import type { Category } from "../../data/db.ts";
 import type { MonthTotals } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
+import { partOfCategory } from "../four/periodView.ts";
 
 /**
  * Money flow (owner, December 5, 2026: Monarch's cash-flow river, made ours): what came in on the
  * left, where it went on the right. Every amount is one of the month totals' own figures, only
- * grouped: the biggest spending categories, the rest as one, saving (the save bucket) as one, and
+ * grouped: the biggest spending categories, the rest as one, saving (Savings and Investing as the
+ * one calculation reads them, never Debt payoff: `partOfCategory`) as one, and
  * what's left over. Both sides add up to the same total, so the bands always meet.
  */
 export type FlowTone = "a1" | "a2" | "a3" | "warning" | "danger" | "sub" | "save" | "left" | "in";
@@ -48,9 +50,13 @@ export function buildFlow(
   const bucketOf = (id: string | null) => (id ? (categories.get(id)?.bucket ?? null) : null);
   const name = (id: string | null) =>
     id ? (categories.get(id)?.name ?? "Uncategorized") : "Uncategorized";
-  const saving = rows.filter((r) => bucketOf(r.category_id) === "save");
+  const saves = (id: string | null) => {
+    const part = partOfCategory(id ? categories.get(id) : undefined);
+    return part === "savings" || part === "investing";
+  };
+  const saving = rows.filter((r) => saves(r.category_id));
   const spending = rows
-    .filter((r) => bucketOf(r.category_id) !== "save")
+    .filter((r) => !saves(r.category_id))
     .sort(
       (a, b) => b.out_cents - a.out_cents || compareText(a.category_id ?? "", b.category_id ?? ""),
     );

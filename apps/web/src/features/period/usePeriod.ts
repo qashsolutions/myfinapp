@@ -33,7 +33,13 @@ export function usePeriod(asOf: string): PeriodView | undefined {
   // The biggest paycheck sets the period (two jobs: the main one, as the Paycheck card reads it).
   const main = paychecks[0];
   const paydays = main?.paychecks.map((p) => p.date) ?? [];
-  const span = resolvePeriod(choice, asOf, paydays, main?.next_payday ?? null);
+  const span = resolvePeriod(
+    choice,
+    asOf,
+    paydays,
+    main?.next_payday ?? null,
+    main?.interval ?? null,
+  );
   return {
     choice,
     span,

@@ -7,6 +7,7 @@ import { useBudgetPace } from "../budget/pace.ts";
 import { useCreditCards } from "../credit/useCreditCards.ts";
 import { useEmergencySummary } from "../emergency/useEmergency.ts";
 import { useLookups } from "../entries/useEntries.ts";
+import { useRegularPrefs } from "../forecast/useRecurring.ts";
 import { useHome } from "../home/useHome.ts";
 import { useMoreThanUsual } from "../insights/useInsights.ts";
 import { unsortedOf } from "../review/unsorted.ts";
@@ -27,6 +28,12 @@ export interface Flag {
   line: string;
   action: string;
   to: string;
+  /** Navigation state for `to` (See entries carries what to match, never the address). */
+  state?: unknown;
+  /** A question after the line: an everyday category's "Anything here to trim?". */
+  question?: string;
+  /** A second button that opens "It's expected" for this category, with its label. */
+  expect?: { categoryId: string; name: string; label: string };
 }
 
 /** Something going well, to balance the flags (never a scolding screen). */
@@ -49,6 +56,7 @@ export function useWatchOut(today: string, money: YourMoneyView) {
   const pace = useBudgetPace(home.budget.summary, today);
   const cards = useCreditCards(today);
   const usual = useMoreThanUsual(today);
+  const regular = useRegularPrefs();
   const subs = useSubscriptions(today);
   const plan = usePlanDebts();
   const emergencySaved = home.emergencyJar ? (home.savedByJar.get(home.emergencyJar.id) ?? 0) : 0;
@@ -106,14 +114,34 @@ export function useWatchOut(today: string, money: YourMoneyView) {
       }
     : null;
 
+  // Above usual (December 15, 2026): never "spend less". Everyday spending (the person's own
+  // everyday categories, Bills → Adjust) asks whether there's anything to trim; anything else,
+  // money to family say, can be marked expected. Both open this month's entries.
   const top = usual?.flagged[0];
+  const everyday = top ? (regular?.categories.has(top.category_id) ?? false) : false;
+  const monthStart = home.month.bounds?.start;
   found.above_usual = top
     ? {
         id: "above_usual",
         title: `${name(top.category_id)} is above usual`,
         line: `${formatCents(top.current_cents)} so far vs ${formatCents(top.usual_cents)} usual.`,
-        action: "Try spending less",
-        to: `/what-if?lever=spend&category=${encodeURIComponent(top.category_id)}`,
+        question: everyday ? "Anything here to trim?" : undefined,
+        action: "See entries",
+        to: "/search/entries",
+        state: {
+          match: {
+            words: [],
+            cents: null,
+            category: top.category_id,
+            between: monthStart ? { start: monthStart, end: today } : undefined,
+          },
+          title: name(top.category_id),
+        },
+        expect: {
+          categoryId: top.category_id,
+          name: name(top.category_id),
+          label: everyday ? "It's fine" : "It's expected",
+        },
       }
     : null;
 
@@ -202,6 +230,11 @@ export function useWatchOut(today: string, money: YourMoneyView) {
   if (money.keptStreak >= 2)
     good.push({ id: "kept_streak", line: `Kept money ${money.keptStreak} months in a row.` });
 
-  const ready = home.ready && cards !== undefined && subs !== undefined && plan !== undefined;
+  const ready =
+    home.ready &&
+    cards !== undefined &&
+    subs !== undefined &&
+    plan !== undefined &&
+    regular !== undefined;
   return { ready, flags, good: good.slice(0, ORDER.well_max) };
 }

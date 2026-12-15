@@ -5,8 +5,8 @@ import { useDb } from "../../data/DbProvider.tsx";
 import {
   type Category,
   counted,
+  countedBetween,
   type Entry,
-  entriesBetween,
   ignoreClosed,
   type StackdDb,
 } from "../../data/db.ts";
@@ -144,7 +144,7 @@ export function useFixedFlexible(
   const entries = useLiveQuery(
     () =>
       span
-        ? entriesBetween(db, span.months[0]?.start ?? span.start, span.end)
+        ? countedBetween(db, span.months[0]?.start ?? span.start, span.end)
         : Promise.resolve(undefined),
     [db, span],
   );

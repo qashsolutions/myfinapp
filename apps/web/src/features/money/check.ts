@@ -28,6 +28,9 @@ import { ruleText } from "../review/review.ts";
  *   above it (the median of at least
  *   `ONE_OFF_MIN_SEEN` earlier charges in the `ONE_OFF_DAYS` before). Looks right, or Edit.
  *   Once per row.
+ * - money_in: money in with no category on a bank account that isn't pay (invariant 147): Income
+ *   (Other income, counted in In) or Refund (the category of the store's charge on that account
+ *   in the last 180 days, else Other, so it nets against spending). Once per row.
  * The answers live in `settings` `money.checked` (key → choice), synced like other settings.
  */
 export const CHECKED = "money.checked";
@@ -41,7 +44,15 @@ const ONE_OFF_DAYS = 180;
 /** And at least $100 over it, so a big grocery shop isn't flagged (owner, November 30, 2026). */
 const ONE_OFF_MIN_OVER_CENTS = 10000;
 
-type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off" | "pay_month" | "card_in";
+type CheckKind =
+  | "invest"
+  | "card"
+  | "refund"
+  | "housing"
+  | "one_off"
+  | "pay_month"
+  | "card_in"
+  | "money_in";
 export type CheckChoice =
   | "saved"
   | "spent"
@@ -53,7 +64,8 @@ export type CheckChoice =
   | "next_month"
   | "this_month"
   | "paid_card"
-  | "refund_back";
+  | "refund_back"
+  | "refund_in";
 
 export interface CheckRow {
   key: string;
@@ -80,6 +92,7 @@ export const CHOICE_LABEL: Record<CheckChoice, string> = {
   this_month: "This month",
   paid_card: "Paid my card",
   refund_back: "A refund",
+  refund_in: "Refund",
 };
 
 const INVESTING = "cat-investing";
@@ -88,6 +101,37 @@ const OTHER = "cat-other";
 const REFUND = "cat-refund";
 const HOUSING = "cat-rent";
 const PAYCHECK = "cat-paycheck";
+const OTHER_INCOME = "cat-other-income";
+/** How far back a refund looks for the store's own charge (invariants 143 and 147). */
+const REFUND_LOOKBACK_DAYS = 180;
+
+/**
+ * The category a refund takes (invariants 143 and 147): the store's newest charge on the same
+ * account in the `REFUND_LOOKBACK_DAYS` before it, so it nets against what was bought; else
+ * Other. `bought` is money out, any order.
+ */
+function refundCategoryOf(e: Entry, bought: readonly Entry[]): string {
+  return refundStoreOf(e, bought)?.category_id ?? OTHER;
+}
+
+/** The store's newest charge a refund belongs with (`refundCategoryOf`); null when none. */
+export function refundStoreOf(e: Entry, bought: readonly Entry[]): Entry | null {
+  const from = new Date(`${e.date}T00:00:00Z`);
+  from.setUTCDate(from.getUTCDate() - REFUND_LOOKBACK_DAYS);
+  const since = from.toISOString().slice(0, 10);
+  const store = bought
+    .filter(
+      (b) =>
+        b.direction === "out" &&
+        !b.is_transfer &&
+        b.account_id === e.account_id &&
+        b.date <= e.date &&
+        b.date >= since &&
+        merchantOf(b) === merchantOf(e),
+    )
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))[0];
+  return store ?? null;
+}
 /** Pay this close to a month's end may be for the next month (owner, December 1, 2026). */
 const PAY_MONTH_LAST_DAYS = 3;
 /** Payer (as Check names it) → true when their end-of-month pay is for the next month. */
@@ -116,7 +160,7 @@ const EXTRA = "cat-extra-loans";
 export const merchantOf = (e: Entry) => tidyName(ruleText(e)).toUpperCase();
 
 function keyFor(kind: CheckKind, e: Entry): string {
-  return kind === "refund" || kind === "one_off" || kind === "card_in"
+  return kind === "refund" || kind === "one_off" || kind === "card_in" || kind === "money_in"
     ? `${kind}:${e.id}`
     : `${kind}:${merchantOf(e)}`;
 }
@@ -153,6 +197,16 @@ export function checkRows(
     let usualCents: number | undefined;
     // Money in on a card we took as a payment without its words saying so (invariant 143).
     if (e.direction === "in" && e.card_in === "ask") kind = "card_in";
+    // Money in with no category on a bank account that isn't moved pay: asked, never guessed.
+    else if (
+      e.direction === "in" &&
+      !e.is_transfer &&
+      !e.category_id &&
+      !e.count_on &&
+      !e.count_month &&
+      !cardAccounts.has(e.account_id)
+    )
+      kind = "money_in";
     else if (
       e.direction === "in" &&
       !e.is_transfer &&
@@ -208,9 +262,11 @@ export function checkRows(
           ? "Money back from a card"
           : kind === "card_in"
             ? "Money in on your card"
-            : kind === "pay_month"
-              ? `Pay on ${formatDay(e.date)} · for which month?`
-              : tidyName(e.merchant),
+            : kind === "money_in"
+              ? `${tidyName(e.merchant)} · pay or a refund?`
+              : kind === "pay_month"
+                ? `Pay on ${formatDay(e.date)} · for which month?`
+                : tidyName(e.merchant),
       choices:
         kind === "invest"
           ? ["saved", "spent"]
@@ -224,7 +280,9 @@ export function checkRows(
                   ? ["next_month", "this_month"]
                   : kind === "card_in"
                     ? ["paid_card", "refund_back"]
-                    : ["income", "not_income"],
+                    : kind === "money_in"
+                      ? ["income", "refund_in"]
+                      : ["income", "not_income"],
       ...(usualCents !== undefined ? { usualCents } : {}),
       ...(kind === "pay_month"
         ? {
@@ -374,6 +432,22 @@ export async function applyCheck(
             ? { card_in: "refund", is_transfer: false, category_id: OTHER, updated_at: stamp }
             : { card_in: "payment", updated_at: stamp },
         );
+      }
+      if (row.kind === "money_in") {
+        const change: Partial<Entry> =
+          choice === "refund_in"
+            ? {
+                category_id: refundCategoryOf(
+                  row.entry,
+                  await db.entries
+                    .where("account_id")
+                    .equals(row.entry.account_id)
+                    .filter((b) => b.direction === "out")
+                    .toArray(),
+                ),
+              }
+            : { category_id: OTHER_INCOME };
+        await db.entries.update(row.entry.id, { ...change, updated_at: stamp });
       }
       if (row.kind === "housing") {
         await db.categories.update(HOUSING, {

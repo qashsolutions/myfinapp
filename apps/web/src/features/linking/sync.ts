@@ -44,6 +44,7 @@ import {
   paysOwnCard,
   readTransferKeys,
   settleCardIn,
+  settleCardPayoffs,
 } from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
@@ -661,7 +662,8 @@ async function applyOnce(
 
 /**
  * A posted row keeps what the person did to its pending row: the category, their name, the
- * note and tags, Don't count, the transfer and recurring marks, and the receipt (moved to the
+ * note and tags, Don't count, the transfer and recurring marks, the period it counts in, their
+ * split, refund and card-money-in calls, and the receipt (moved to the
  * posted entry, as is the other side of a transfer). Its id follows the bank's new id, so two
  * devices that sync the same row agree on it.
  */
@@ -677,6 +679,15 @@ async function carryEdits(db: StackdDb, plan: Planned, pending: Entry, posted: E
   // Ticked in New entries: the posted row stays ticked (December 5, 2026).
   if (pending.reviewed_at) posted.reviewed_at = pending.reviewed_at;
   posted.is_recurring = pending.is_recurring;
+  // The period it counts in and the person's other calls on it (M6, December 15, 2026: a
+  // Nov 28 paycheck moved to Dec 1 went back to November when the bank posted it).
+  if (pending.count_on) posted.count_on = pending.count_on;
+  if (pending.count_month) posted.count_month = pending.count_month;
+  if (pending.refund_wait) posted.refund_wait = pending.refund_wait;
+  if (pending.paid_back) posted.paid_back = true;
+  if (pending.split_bill) posted.split_bill = pending.split_bill;
+  if (pending.split_settle) posted.split_settle = pending.split_settle;
+  if (pending.card_in && pending.card_in !== "ask") posted.card_in = pending.card_in;
   if (pending.receipt_id) {
     posted.receipt_id = pending.receipt_id;
     plan.receipts.push({ id: pending.receipt_id, entry_id: posted.id });
@@ -911,6 +922,8 @@ export async function syncAll(
   total.transfers += (await markCardPaymentsIn(db)).length;
   // Every other row of money in on a card: a payment, a refund, or asked (invariant 143).
   total.transfers += (await settleCardIn(db)).length;
+  // Payments to a card counted as Debt payoff before the card was linked (M8).
+  total.transfers += (await settleCardPayoffs(db)).length;
   return { report: total, failures };
 }
 

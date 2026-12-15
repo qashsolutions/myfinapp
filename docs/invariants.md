@@ -1397,3 +1397,34 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
     Where it went. Effects depend on the stable values inside (`entries`, `totals`); siblings
     checked (every effect keyed on a month, forecast or view object). `watch-out-loop.test.tsx`
     fails on the old code.
+145. **Money counts in the period the person put it, through every reader and every sync**
+    (December 15, 2026; found by the brief's audit, M5 and M6). A Nov 28 paycheck moved to Dec 1
+    (`Entry.count_on` / `count_month`) went back to November when the bank posted it with a new
+    id, because `sync.carryEdits` didn't carry the moved day; and range bars, the weekly recap,
+    Fixed vs flexible and the household summary fetched entries by their real date, so the
+    moved pay showed in neither month. `carryEdits` now carries every call the person made on a
+    pending row (count_on, count_month, refund_wait, paid_back, split_bill, split_settle, a
+    settled card_in), and every reader that feeds a cashflow rule over a span uses
+    `countedBetween`. Siblings checked: every `entriesBetween` caller (the rest read spending,
+    look for the pay itself, or feed rules that use the real date). `linked-sync.test.tsx` (M6)
+    and `moved-pay.test.ts` fail on the old code.
+146. **A card payment counts once, before and after the card is linked** (December 15, 2026;
+    the brief's audit, M8). A payment from checking to a card Qash didn't hold counts as Debt
+    payoff, since the card's purchases aren't here. Once the card is held and its purchases
+    arrive, a payment dated on or after the card's first row would count the same money twice.
+    `transferRules.settleCardPayoffs` turns those into transfers after every sync, import and
+    app open; payments before the card's first row stay Debt payoff (spending Qash never saw),
+    and a row the person ticked, and their undo, stand (`transfer.card_payoffs_done`).
+    `card-payoff-linked.test.ts`.
+147. **Every parent equals the sum of its children, to the cent, checked on every refresh**
+    (December 15, 2026; the owner's one calculation, G.27). Home's four, Where it went's charts
+    and tables and the money flows each grouped money their own way: refunds dropped, moves into
+    savings and jar deposits mixed into Savings, Debt payoff called Saved, Left over different on
+    a phone and a computer, shares of a calendar month's take-home that went grey with moved pay.
+    Now one view (`four/periodView.ts` `buildPeriodView`) feeds them all: period → money in
+    (income + to sort) → four parts + Not sorted → categories → entries, and `reconcile(view)`
+    names any parent that isn't the sum of its children (In = Out + Left, Out = Σ parts, each part
+    = Σ categories, each category = Σ entries, a month = Σ its pay periods). `usePeriodView` runs
+    it on every refresh and stores it in `computed_results` `reconcile:<today>`. Siblings checked:
+    `useFourParts`, `slices.ts`, `levels.ts`, `flow.ts`, `useFlow`, Where it went, Budget (its own
+    plan reading, same totals). `one-calculation.test.tsx`, `home-four.test.tsx`.

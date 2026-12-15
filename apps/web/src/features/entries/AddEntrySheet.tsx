@@ -7,9 +7,22 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
-import { bankText, type Direction, type Entry, newId } from "../../data/db.ts";
+import {
+  bankText,
+  COUNT_AFTER_DAYS,
+  COUNT_BEFORE_DAYS,
+  type Direction,
+  type Entry,
+  newId,
+} from "../../data/db.ts";
 import { deleteReceipts, deleteReceiptsOf, dropUnsavedReceipts } from "../../data/receipts.ts";
-import { cleanDescription, EngineError, matchesRule, parseAmount } from "../../engine/bridge.ts";
+import {
+  cleanDescription,
+  daysUntil,
+  EngineError,
+  matchesRule,
+  parseAmount,
+} from "../../engine/bridge.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { emitMoment } from "../../moments/bus.ts";
 import { CategorySheet } from "../categories/CategorySheet.tsx";
@@ -109,6 +122,8 @@ export function AddEntrySheet() {
   const [tags, setTags] = useState<string[]>([]);
   const [isCounted, setIsCounted] = useState(true);
   const [paidBack, setPaidBack] = useState(false);
+  // The day money in counts on (December 15, 2026: "paid Nov 28 for Dec 1–15").
+  const [countOn, setCountOn] = useState("");
   const [renameAll, setRenameAll] = useState(true);
   const [alike, setAlike] = useState(0);
   // Opened from a row's "Duplicate?": the entry it looks like.
@@ -132,6 +147,7 @@ export function AddEntrySheet() {
       setTags(existing.tags ?? []);
       setIsCounted(!existing.not_counted);
       setPaidBack(Boolean(existing.paid_back));
+      setCountOn(existing.count_on ?? "");
       setRenameAll(true);
       setAlwaysRule(false);
       void likeThis(db, existing).then((rows) => setAlike(rows.length));
@@ -243,6 +259,17 @@ export function AddEntrySheet() {
       setError("Pick an account.");
       return;
     }
+    // Counts for: up to two months after the date, or a month before it.
+    if (direction === "in" && !isTransfer && countOn && countOn !== date) {
+      const ahead = /^\d{4}-\d{2}-\d{2}$/.test(countOn)
+        ? await daysUntil(date, countOn)
+        : Number.NaN;
+      if (!(ahead <= COUNT_BEFORE_DAYS && ahead >= -COUNT_AFTER_DAYS)) {
+        setError("Counts for must be within two months.");
+        document.getElementById(`${ids}-count-on`)?.focus();
+        return;
+      }
+    }
     let splitCents = 0;
     if (splitOpen && existing && !isTransfer) {
       try {
@@ -310,6 +337,18 @@ export function AddEntrySheet() {
       updated_at: now,
     };
     if (existing?.fingerprint) entry.fingerprint = existing.fingerprint;
+    // Counts on another day only for money in, and only when it differs from the date.
+    if (direction === "in" && !isTransfer && countOn && countOn !== date) {
+      entry.count_on = countOn;
+      delete entry.count_month;
+    } else if (
+      existing &&
+      (existing.count_on || existing.count_month) &&
+      countOn !== (existing.count_on ?? "")
+    ) {
+      delete entry.count_on;
+      delete entry.count_month;
+    }
     if (splitCents > 0) {
       // the split part is a second entry, same date and account, pointing back at this one
       const part: Entry = {
@@ -611,6 +650,23 @@ export function AddEntrySheet() {
                   checked={renameAll}
                   onChange={setRenameAll}
                 />
+              </div>
+            ) : null}
+            {direction === "in" && !isTransfer ? (
+              <div className="fields">
+                <div className="field">
+                  <label className="field__label" htmlFor={`${ids}-count-on`}>
+                    Counts for
+                  </label>
+                  <input
+                    id={`${ids}-count-on`}
+                    className="field__input"
+                    type="date"
+                    value={countOn || date}
+                    onChange={(e) => setCountOn(e.target.value)}
+                  />
+                  <p className="auth__hint">Pay for later dates? Pick their first day.</p>
+                </div>
               </div>
             ) : null}
             <div className="fields">
