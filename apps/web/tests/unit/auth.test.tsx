@@ -9,9 +9,7 @@ describe("sign-up: email code, then the mandatory passkey", () => {
     const fake = installFakeApi();
     renderApp("/");
 
-    expect(
-      await screen.findByRole("heading", { name: "Keep more of what you earn." }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome to Qash" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
     await user.click(screen.getByRole("link", { name: "Get started" }));
 
@@ -171,9 +169,7 @@ describe("signed-in screens stay out of reach when signed out", () => {
   it("redirects to Welcome, and Welcome redirects back once ready", async () => {
     const fake = installFakeApi();
     renderApp("/goals");
-    expect(
-      await screen.findByRole("heading", { name: "Keep more of what you earn." }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome to Qash" })).toBeInTheDocument();
     fake.session = readySession();
     renderApp("/welcome");
     expect(

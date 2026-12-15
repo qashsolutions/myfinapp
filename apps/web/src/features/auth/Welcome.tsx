@@ -14,18 +14,7 @@ import { AuthLayout } from "./AuthLayout.tsx";
 import { PhoneLinkEntry } from "./LinkWithPhone.tsx";
 import { NoBiometricsHelp } from "./NoBiometricsHelp.tsx";
 import { useSession } from "./useSession.tsx";
-
-const POINTS: Array<[string, string, string]> = [
-  // Owner wording (October 13, 2026): the headline is the Private plan's promise, so the line
-  // under it names the plans: Private reads statements on the phone; Connected links banks.
-  [
-    "phone",
-    "Your data stays on your device",
-    "Private reads statements and receipts on your device. Connected links your bank and cards, read-only.",
-  ],
-  ["lock", "We never see your bank password", `Sign in with an email code and ${biometricName()}`],
-  ["shield", "No ads. No AI services.", "Everything runs on your device"],
-];
+import { WelcomeSlides } from "./WelcomeSlides.tsx";
 
 function Icon({ kind }: { kind: string }) {
   const paths: Record<string, string> = {
@@ -182,25 +171,11 @@ export function Welcome() {
         </>
       ) : (
         <>
-          <h1 className="auth__hero">Keep more of what you earn.</h1>
-          <p className="auth__lead">
-            See money in and out. Spot a shortfall before it happens. Save toward what matters.
-          </p>
+          {/* What Qash does, five slides (December 14, 2026); Get started stays under them. */}
+          <h1 className="sr-only">Welcome to {APP_NAME}</h1>
           {keptEntry}
           {install}
-          <ul className="auth__points sk-card">
-            {POINTS.map(([icon, title, sub]) => (
-              <li className="auth__point" key={title}>
-                <span className="auth__point-icon">
-                  <Icon kind={icon} />
-                </span>
-                <span className="auth__point-text">
-                  <span className="auth__point-title">{title}</span>
-                  <span className="auth__point-sub">{sub}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <WelcomeSlides />
           <div className="auth__spacer" />
           {note ? (
             <p className="auth__note" role="alert">

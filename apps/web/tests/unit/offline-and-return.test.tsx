@@ -195,9 +195,7 @@ describe("invariant 36: opening the app with no network", () => {
     const api = installFakeApi({ session: signedOut() });
     api.offline = true;
     renderApp("/");
-    expect(
-      await screen.findByRole("heading", { name: "Keep more of what you earn." }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome to Qash" })).toBeInTheDocument();
   });
 
   it("Log out with no network forgets here at once and tells the server on the next open", async () => {

@@ -172,7 +172,7 @@ describe("accessibility (axe-core)", () => {
   });
 
   it.each([
-    ["/welcome", "Keep more of what you earn."],
+    ["/welcome", "Welcome to Qash"],
     ["/signin", /Sign in|email/i],
     ["/signin/phone", "Sign in with your phone"],
     ["/link?code=ABCD-EFGH", "Approve in the Qash app"],

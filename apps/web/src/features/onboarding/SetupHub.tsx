@@ -6,6 +6,7 @@ import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { APP_NAME } from "../../lib/brand.ts";
 import { finishSetup, useSetup } from "./useSetup.ts";
+import { WhyQashBlock } from "./WhyQashBlock.tsx";
 
 /**
  * /setup, "Make Qash yours": seven things worth doing, each optional, in any order. What
@@ -21,6 +22,7 @@ export function SetupHub() {
   return (
     <>
       <ScreenHeader title={`Make ${APP_NAME} yours`} actions={null} />
+      <WhyQashBlock />
       <p className="setup-hub__lead">
         Pick any, in any order. Skip what you don't need. Come back anytime.
       </p>

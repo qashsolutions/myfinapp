@@ -11,6 +11,16 @@ test("@phone a new person signs up with an email code and a passkey, picks a tri
   await page.getByRole("radio", { name: /Private/ }).check();
   await page.getByRole("button", { name: "Start my 3-day free trial" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Make Qash yours" })).toBeVisible();
+  // What brings you to Qash? (December 14, 2026): asked once, it opens those parts of Home.
+  const why = page.getByRole("region", { name: "What brings you to Qash?" });
+  await page.screenshot({ path: test.info().outputPath("why.png"), fullPage: true });
+  await why.getByRole("button", { name: /Spend less/ }).click();
+  await why.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(/You picked: Spend less\./)).toBeVisible();
   await page.getByRole("button", { name: "Done for now" }).click();
+  await expect(page.getByRole("button", { name: "Spending", exact: true })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await expect(page.getByText(/Private trial · \d days? left/)).toBeVisible();
 });
