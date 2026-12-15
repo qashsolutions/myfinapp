@@ -843,6 +843,11 @@ export class StackdDb extends Dexie {
     this.version(22).stores({ pay_stubs: "id, employer, pay_date" });
     // Store orders from the Qash Orders extension (December 7, 2026).
     this.version(23).stores({ retail_orders: "id, ordered_on, entry_id" });
+    // Any deposit to any period (December 15, 2026): entries are found by the day they count on.
+    this.version(24).stores({
+      entries:
+        "id, date, account_id, category_id, provider_txn_id, *tags, count_on, [account_id+date], &[account_id+fingerprint]",
+    });
   }
 }
 
@@ -929,13 +934,21 @@ export function countDay(e: Entry): string {
 export const PAY_BEFORE_DAYS = 7;
 
 /**
- * Entries that count in [start, end] (December 1, 2026): by `countDay`, so pay from the days
- * before that the person moved here is in (up to PAY_BEFORE_DAYS), and pay moved out is not. Newest
- * first, like `entriesBetween`.
+ * Entries that count in [start, end] (December 1, 2026): by `countDay`, so money the person moved
+ * here from any date is in and money moved out is not (December 15, 2026: any deposit to any
+ * period, found by the `count_on` index; pay moved to next month lands within PAY_BEFORE_DAYS).
+ * Newest first, like `entriesBetween`.
  */
 export async function countedBetween(db: StackdDb, start: string, end: string): Promise<Entry[]> {
-  const rows = await entriesBetween(db, iso(addDays(parseDate(start), -PAY_BEFORE_DAYS)), end);
-  return rows.filter((e) => countDay(e) >= start && countDay(e) <= end);
+  const near = await entriesBetween(db, iso(addDays(parseDate(start), -PAY_BEFORE_DAYS)), end);
+  const moved = await db.entries.where("count_on").between(start, end, true, true).toArray();
+  const seen = new Set(near.map((e) => e.id));
+  const rows = [...near, ...moved.filter((e) => !seen.has(e.id))];
+  return rows
+    .filter((e) => countDay(e) >= start && countDay(e) <= end)
+    .sort((a, b) =>
+      a.date === b.date ? compareText(b.created_at, a.created_at) : compareText(b.date, a.date),
+    );
 }
 
 export async function entriesBetween(db: StackdDb, start: string, end: string): Promise<Entry[]> {
