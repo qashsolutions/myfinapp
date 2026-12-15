@@ -22,5 +22,7 @@ test("@phone a new person signs up with an email code and a passkey, picks a tri
     "aria-expanded",
     "true",
   );
+  await expect(page.getByText(/Yours first:/)).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("home-why.png"), fullPage: true });
   await expect(page.getByText(/Private trial · \d days? left/)).toBeVisible();
 });

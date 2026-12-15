@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { KEY_SETTING } from "../../data/backup/sync.ts";
 import { useDb } from "../../data/DbProvider.tsx";
 import { healStructure, PRIORITIES_SETTING } from "../priorities/priorities.ts";
+import { firstThese, WHY_KEY, WHY_REASONS } from "./why.ts";
 
 /**
  * "Make Qash yours" (owner, October 20, 2026: onboarding as choices, not a wizard; every step is
@@ -21,17 +22,19 @@ const DISMISSED = "onboarding.done";
 export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boolean } | undefined {
   const { db } = useDb();
   return useLiveQuery(async () => {
-    const [entries, pay, budgets, priorities, splits, key, layout, dismissed] = await Promise.all([
-      db.entries.count(),
-      db.settings.get("pay"),
-      db.budgets.count(),
-      db.settings.get(PRIORITIES_SETTING),
-      // A split group's key is on this device once the person is in one (splitSync.ts).
-      db.settings.where("key").startsWith("split.key.").count(),
-      db.settings.get(KEY_SETTING),
-      db.settings.get("home.layout"),
-      db.settings.get(DISMISSED),
-    ]);
+    const [entries, pay, budgets, priorities, splits, key, layout, dismissed, why] =
+      await Promise.all([
+        db.entries.count(),
+        db.settings.get("pay"),
+        db.budgets.count(),
+        db.settings.get(PRIORITIES_SETTING),
+        // A split group's key is on this device once the person is in one (splitSync.ts).
+        db.settings.where("key").startsWith("split.key.").count(),
+        db.settings.get(KEY_SETTING),
+        db.settings.get("home.layout"),
+        db.settings.get(DISMISSED),
+        db.settings.get(WHY_KEY),
+      ]);
     const steps: SetupStep[] = [
       {
         // What matters to you (owner, December 9, 2026): opens Home's card of the same name; done
@@ -86,12 +89,25 @@ export function useSetup(): { steps: SetupStep[]; left: number; dismissed: boole
         done: Boolean(layout),
       },
     ];
+    // What brings you to Qash puts its steps first (December 14, 2026); nothing is dropped.
+    const picked = WHY_REASONS.filter((r) => whyPicked(why?.value).includes(r.id));
+    const order = firstThese(
+      steps.map((st) => st.id),
+      picked.flatMap((r) => r.setup),
+    );
+    const ordered = order.flatMap((id) => steps.filter((st) => st.id === id));
     return {
-      steps,
+      steps: ordered,
       left: steps.filter((s) => !s.done).length,
       dismissed: Boolean(dismissed?.value),
     };
   }, [db]);
+}
+
+function whyPicked(v: unknown): string[] {
+  return v && typeof v === "object" && Array.isArray((v as { picked?: unknown }).picked)
+    ? ((v as { picked: unknown[] }).picked.filter((x) => typeof x === "string") as string[])
+    : [];
 }
 
 export async function finishSetup(db: ReturnType<typeof useDb>["db"]): Promise<void> {

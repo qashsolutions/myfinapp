@@ -1,3 +1,4 @@
+import { WhyQashBlock } from "../onboarding/WhyQashBlock.tsx";
 import "../auth/auth.css";
 
 import { Card } from "@stackd/ui";
@@ -33,6 +34,10 @@ export function LookSettings() {
       </Card>
       <div id="set-display">
         <DisplaySettings />
+      </div>
+      {/* What brings you to Qash: change it here; it sets what comes first (December 14, 2026). */}
+      <div id="why">
+        <WhyQashBlock inSettings />
       </div>
     </>
   );
