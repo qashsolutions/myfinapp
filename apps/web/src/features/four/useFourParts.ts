@@ -1,14 +1,12 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { useDb } from "../../data/DbProvider.tsx";
-import { ignoreClosed } from "../../data/db.ts";
-import { type PaycheckRow, ratioBps } from "../../engine/bridge.ts";
+import type { PaycheckRow } from "../../engine/bridge.ts";
 import type { MonthView } from "../money/useMonthTotals.ts";
 import {
   PARTS,
   type PartId,
   type PartTone,
-  partTone,
   readTargets,
   TARGETS_KEY,
   type Targets,
@@ -20,9 +18,11 @@ interface FourPart {
   id: PartId;
   label: string;
   cents: number;
-  /** The part ÷ the period's pay, through the engine; null when there is nothing to divide by. */
+  /** The part ÷ the period's pay, from the engine (`four.view`); null with nothing to divide by. */
   shareBps: number | null;
-  /** Its colour by the person's own range (`partTone`). */
+  /** The same as the person reads it, in tenths of a percent (`four.view` `share_tenths`). */
+  shareTenths: number | null;
+  /** Its colour by the person's own range (`four.view`). */
   tone: PartTone;
 }
 
@@ -61,48 +61,32 @@ export function useFourParts(
   periods: Array<{ start: string; end: string }> | null = null,
 ): FourView | null {
   const targets = useTargets();
-  const period = usePeriodView(month, today, payRows, periods);
-  const [view, setView] = useState<FourView | null>(null);
+  const period = usePeriodView(month, today, payRows, periods, targets);
 
-  useEffect(() => {
-    if (!period || !targets) return;
-    let alive = true;
-    void (async () => {
-      const base = period.incomeCents > 0 ? period.incomeCents : null;
-      const unsorted = partOf(period, "unsorted").cents;
-      const leftCents = base === null ? null : base - period.outCents;
-      const parts: FourPart[] = [];
-      for (const { id, label } of PARTS) {
-        const cents = partOf(period, id).cents;
-        const shareBps = base === null ? null : await ratioBps(cents, base).catch(() => null);
-        parts.push({
-          id,
-          label,
-          cents,
-          shareBps,
-          tone: partTone(id, shareBps, targets[id], leftCents),
-        });
-      }
-      if (!alive) return;
-      if (parts.every((p) => p.cents === 0) && unsorted === 0) {
-        setView(null);
-        return;
-      }
-      setView({
-        parts,
-        hasPay: base !== null,
-        unsortedCents: unsorted,
-        unsortedInCents: period.unsortedInCents,
-        movedToSavingsCents: period.movedToSavingsCents,
-        jarCents: period.jarCents,
-        leftCents,
-        targets,
-      });
-    })().catch(ignoreClosed);
-    return () => {
-      alive = false;
+  return useMemo(() => {
+    if (!period || !targets) return null;
+    const unsorted = partOf(period, "unsorted").cents;
+    const parts: FourPart[] = PARTS.map(({ id, label }) => {
+      const p = partOf(period, id);
+      return {
+        id,
+        label,
+        cents: p.cents,
+        shareBps: p.shareBps,
+        shareTenths: p.shareTenths,
+        tone: p.tone,
+      };
+    });
+    if (parts.every((p) => p.cents === 0) && unsorted === 0) return null;
+    return {
+      parts,
+      hasPay: period.incomeCents > 0,
+      unsortedCents: unsorted,
+      unsortedInCents: period.unsortedInCents,
+      movedToSavingsCents: period.movedToSavingsCents,
+      jarCents: period.jarCents,
+      leftCents: period.funLeftCents,
+      targets,
     };
   }, [period, targets]);
-
-  return view;
 }

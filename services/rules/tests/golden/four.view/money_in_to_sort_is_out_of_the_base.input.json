@@ -1,0 +1,115 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "totals": {
+    "in_cents": 504000,
+    "out_cents": 0,
+    "saved_cents": 0,
+    "kept_cents": 504000,
+    "by_category": []
+  },
+  "categories": [
+    {
+      "id": "cat-rent",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-utilities",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-groceries",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-debt-payoff",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-savings",
+      "part": "savings"
+    },
+    {
+      "id": "cat-investing",
+      "part": "investing"
+    },
+    {
+      "id": "cat-dining",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-shopping",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-paycheck",
+      "part": "unsorted"
+    }
+  ],
+  "targets": {
+    "fixed": {
+      "low": 5000,
+      "high": 6000
+    },
+    "savings": {
+      "low": 1000,
+      "high": 1000
+    },
+    "investing": {
+      "low": 1500,
+      "high": 1500
+    },
+    "guilt": {
+      "low": 2000,
+      "high": 3000
+    }
+  },
+  "entries": [
+    {
+      "id": "pay",
+      "date": "2026-12-01",
+      "amount_cents": 300000,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": "cat-paycheck",
+      "category_kind": "income",
+      "account_type": "checking"
+    },
+    {
+      "id": "deposit",
+      "date": "2026-12-15",
+      "amount_cents": 200000,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": null,
+      "category_kind": null,
+      "account_type": "checking"
+    },
+    {
+      "id": "mystery",
+      "date": "2026-12-04",
+      "amount_cents": 2500,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": null,
+      "category_kind": null,
+      "account_type": "checking"
+    },
+    {
+      "id": "cardback",
+      "date": "2026-12-05",
+      "amount_cents": 1500,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": null,
+      "category_kind": null,
+      "account_type": "credit_card"
+    }
+  ],
+  "pay_rows": [
+    {
+      "date": "2026-12-15",
+      "amount_cents": 200000
+    }
+  ]
+}

@@ -20,6 +20,7 @@ from . import (
     emergency,
     fingerprint,
     forecast,
+    four,
     goals,
     goals_custom,
     groups,
@@ -360,6 +361,24 @@ def _orders_months(as_of: str, orders: list, months: int) -> dict:
 
 def _orders_repeats(as_of: str, items: list, config: dict) -> dict:
     return orders_mod.repeats(as_of, items, config)
+
+
+def _four_view(
+    start: str,
+    end: str,
+    totals: dict,
+    categories: list,
+    targets: dict,
+    entries: list | None = None,
+    pay_rows: list | None = None,
+    jar_cents: int | None = None,
+    periods: list | None = None,
+) -> dict:
+    return four.view(start, end, totals, categories, targets, entries, pay_rows, jar_cents, periods)
+
+
+def _four_reconcile(view: dict) -> dict:
+    return {"mismatches": four.reconcile(view)}
 
 
 def _paycheck_summary(as_of: str, paychecks: list, next_date: str | None, config: dict) -> dict:
@@ -741,6 +760,8 @@ _BARE: dict[str, Rule] = {
     "orders.refund_watch": _orders_refund_watch,
     "orders.months": _orders_months,
     "orders.repeats": _orders_repeats,
+    "four.view": _four_view,
+    "four.reconcile": _four_reconcile,
     "paycheck.summary": _paycheck_summary,
     "paycheck.stub": _paycheck_stub,
     "paycheck.compare": _paycheck_compare,

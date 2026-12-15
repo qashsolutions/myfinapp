@@ -1,0 +1,75 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "unsorted_in_ids": [],
+  "unsorted_in_cents": 0,
+  "refund_cents": 0,
+  "moved_to_savings_cents": 0,
+  "jar_cents": 0,
+  "periods": null,
+  "mismatches": [
+    {
+      "what": "cat-dining = its entries",
+      "parent": 0,
+      "children": 1200
+    }
+  ],
+  "in_cents": 0,
+  "income_cents": 0,
+  "out_cents": 0,
+  "left_cents": 0,
+  "saved_cents": 0,
+  "kept_cents": 0,
+  "fun_left_cents": null,
+  "parts": [
+    {
+      "id": "fixed",
+      "cents": 0,
+      "share_bps": null,
+      "share_tenths": null,
+      "tone": "plain",
+      "categories": []
+    },
+    {
+      "id": "savings",
+      "cents": 0,
+      "share_bps": null,
+      "share_tenths": null,
+      "tone": "plain",
+      "categories": []
+    },
+    {
+      "id": "investing",
+      "cents": 0,
+      "share_bps": null,
+      "share_tenths": null,
+      "tone": "plain",
+      "categories": []
+    },
+    {
+      "id": "guilt",
+      "cents": 0,
+      "share_bps": null,
+      "share_tenths": null,
+      "tone": "plain",
+      "categories": [
+        {
+          "id": "cat-dining",
+          "cents": 0,
+          "entry_cents": 1200,
+          "entry_ids": [
+            "lunch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unsorted",
+      "cents": 0,
+      "share_bps": null,
+      "share_tenths": null,
+      "tone": "plain",
+      "categories": []
+    }
+  ]
+}

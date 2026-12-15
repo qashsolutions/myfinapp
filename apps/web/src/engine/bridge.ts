@@ -2575,3 +2575,123 @@ export async function ordersMonths(
 ): Promise<OrderMonths> {
   return engine.call<OrderMonths>("orders.months", { as_of: asOf, orders, months });
 }
+
+// --- Your four, the one calculation (G.29; invariant 147) -------------------------------------
+
+type FourPartKey = "fixed" | "savings" | "investing" | "guilt" | "unsorted";
+export type FourTone = "good" | "warn" | "bad" | "plain";
+
+/** One counted entry as `four.view` reads it: the cashflow shape plus where its money sits. */
+export interface FourEntry {
+  id: string;
+  date: string;
+  /** The day it counts on, only when the person moved it (`count_on` / `count_month`): pay. */
+  count_date?: string;
+  amount_cents: number;
+  direction: "in" | "out";
+  is_transfer: boolean;
+  category_id: string | null;
+  category_kind: "expense" | "income" | null;
+  account_type: string | null;
+}
+
+export interface FourViewInput {
+  start: string;
+  end: string;
+  totals: Pick<
+    MonthTotals,
+    "in_cents" | "out_cents" | "saved_cents" | "kept_cents" | "by_category"
+  >;
+  /** Each category with its part; any category not listed is Not sorted. */
+  categories: Array<{ id: string; part: FourPartKey }>;
+  targets: Record<Exclude<FourPartKey, "unsorted">, { low: number; high: number }>;
+  entries: FourEntry[] | null;
+  pay_rows: Array<{ date: string; amount_cents: number }>;
+  jar_cents: number;
+  periods: Array<{ start: string; end: string; in_cents: number; out_cents: number }> | null;
+}
+
+export interface FourMismatch {
+  what: string;
+  parent: number;
+  children: number;
+}
+
+interface FourCategoryLine {
+  id: string | null;
+  cents: number;
+  entry_cents: number | null;
+  entry_ids: string[];
+}
+
+interface FourPartLine {
+  id: FourPartKey;
+  cents: number;
+  share_bps: number | null;
+  /** The share as the person reads it, in tenths of a percent (553 = "55.3%"). */
+  share_tenths: number | null;
+  tone: FourTone;
+  categories: FourCategoryLine[];
+}
+
+export interface FourViewResult {
+  start: string;
+  end: string;
+  in_cents: number;
+  income_cents: number;
+  unsorted_in_cents: number;
+  unsorted_in_ids: string[];
+  out_cents: number;
+  left_cents: number;
+  saved_cents: number;
+  kept_cents: number;
+  refund_cents: number;
+  moved_to_savings_cents: number;
+  jar_cents: number;
+  fun_left_cents: number | null;
+  parts: FourPartLine[];
+  periods: FourViewInput["periods"];
+  mismatches: FourMismatch[];
+}
+
+/** What `four.reconcile` adds up. */
+export interface FourReconcileView {
+  in_cents: number;
+  income_cents: number;
+  unsorted_in_cents: number;
+  out_cents: number;
+  left_cents: number;
+  saved_cents: number;
+  kept_cents: number;
+  parts: Array<{
+    id: FourPartKey;
+    cents: number;
+    categories: Array<{ id: string | null; cents: number; entry_cents: number | null }>;
+  }>;
+  periods: Array<{ in_cents: number; out_cents: number }> | null;
+}
+
+/**
+ * The engine's own answer on this thread, for the one calculation only: a grouping over totals
+ * and entries the screen already holds, read in the same render by Home, Where it went and the
+ * money flows. Same registry and code as the worker (`answer`), its `rules_version` stamped like
+ * any other answer; a rule error throws `EngineError`.
+ */
+function callNow<T extends Result>(rule: string, input: Json): T {
+  const response = answer({ id: 0, rule, input });
+  engine.rulesVersion = response.rules_version;
+  if (!response.ok) throw new EngineError(response.error);
+  return response.result as T;
+}
+
+/** four.view: a period → money in → four parts + Not sorted → categories → entries. */
+export function fourView(input: FourViewInput): FourViewResult {
+  return callNow<FourViewResult>("four.view", input as unknown as Json);
+}
+
+/** four.reconcile: every parent that isn't the sum of its children, to the cent. */
+export function fourReconcile(view: FourReconcileView): FourMismatch[] {
+  return callNow<{ mismatches: FourMismatch[] }>("four.reconcile", {
+    view: view as unknown as Json,
+  }).mismatches;
+}

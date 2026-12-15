@@ -1,0 +1,35 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "totals": {
+    "in_cents": 0,
+    "out_cents": 0,
+    "saved_cents": 0,
+    "kept_cents": 0,
+    "by_category": []
+  },
+  "categories": [
+    {
+      "id": "cat-rent",
+      "part": "needs"
+    }
+  ],
+  "targets": {
+    "fixed": {
+      "low": 5000,
+      "high": 6000
+    },
+    "savings": {
+      "low": 1000,
+      "high": 1000
+    },
+    "investing": {
+      "low": 1500,
+      "high": 1500
+    },
+    "guilt": {
+      "low": 2000,
+      "high": 3000
+    }
+  }
+}

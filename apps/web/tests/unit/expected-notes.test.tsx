@@ -7,7 +7,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import { FourBars } from "../../src/features/four/FourParts.tsx";
-import { DEFAULT_TARGETS, partTone } from "../../src/features/four/four.ts";
+import { DEFAULT_TARGETS } from "../../src/features/four/four.ts";
 import type { FourView } from "../../src/features/four/useFourParts.ts";
 import { EXPECTED_KEY } from "../../src/features/insights/expected.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
@@ -160,47 +160,43 @@ describe("It's expected, with a note", () => {
 describe("Your four's colours (owner's rule, December 15, 2026)", () => {
   const T = DEFAULT_TARGETS;
 
-  it("Fixed: below the range green, inside it amber (both ends), above it red", () => {
-    expect(partTone("fixed", 4999, T.fixed, 0)).toBe("good");
-    expect(partTone("fixed", 5000, T.fixed, 0)).toBe("warn");
-    expect(partTone("fixed", 6000, T.fixed, 0)).toBe("warn");
-    expect(partTone("fixed", 6001, T.fixed, 0)).toBe("bad");
-  });
-
-  it("follows the person's own range: 40–45%", () => {
-    const own = { low: 4000, high: 4500 };
-    expect(partTone("fixed", 3999, own, 0)).toBe("good");
-    expect(partTone("fixed", 4000, own, 0)).toBe("warn");
-    expect(partTone("fixed", 4500, own, 0)).toBe("warn");
-    expect(partTone("fixed", 4501, own, 0)).toBe("bad");
-    expect(partTone("savings", 3999, own, 0)).toBe("warn");
-    expect(partTone("savings", 4000, own, 0)).toBe("good");
-    expect(partTone("investing", 4500, own, 0)).toBe("good");
-  });
-
-  it("Savings and Investing: below their low amber, at or above green", () => {
-    expect(partTone("savings", 999, T.savings, 0)).toBe("warn");
-    expect(partTone("savings", 1000, T.savings, 0)).toBe("good");
-    expect(partTone("investing", 1499, T.investing, 0)).toBe("warn");
-    expect(partTone("investing", 1500, T.investing, 0)).toBe("good");
-    expect(partTone("investing", 9000, T.investing, 0)).toBe("good");
-  });
-
-  it("Guilt-free is red only when money left for fun is below $0", () => {
-    expect(partTone("guilt", 9000, T.guilt, 0)).toBe("plain");
-    expect(partTone("guilt", 9000, T.guilt, 1)).toBe("plain");
-    expect(partTone("guilt", 100, T.guilt, -1)).toBe("bad");
-    expect(partTone("guilt", null, T.guilt, null)).toBe("plain");
-    expect(partTone("fixed", null, T.fixed, null)).toBe("plain");
-  });
-
+  // The colour rule itself is the engine's `four.view`, golden cases fixed_4999_bps_is_good …
+  // own_range_fixed_4501_bps_is_bad, savings_999 / 1000, guilt_left_minus_one / zero / one (G.29).
   it("the card leads with Fixed's share and colours each part", () => {
     const view: FourView = {
       parts: [
-        { id: "fixed", label: "Fixed", cents: 224000, shareBps: 5600, tone: "warn" },
-        { id: "savings", label: "Savings", cents: 8000, shareBps: 200, tone: "warn" },
-        { id: "investing", label: "Investing", cents: 60000, shareBps: 1500, tone: "good" },
-        { id: "guilt", label: "Guilt-free", cents: 120000, shareBps: 3000, tone: "bad" },
+        {
+          id: "fixed",
+          label: "Fixed",
+          cents: 224000,
+          shareBps: 5600,
+          shareTenths: 560,
+          tone: "warn",
+        },
+        {
+          id: "savings",
+          label: "Savings",
+          cents: 8000,
+          shareBps: 200,
+          shareTenths: 20,
+          tone: "warn",
+        },
+        {
+          id: "investing",
+          label: "Investing",
+          cents: 60000,
+          shareBps: 1500,
+          shareTenths: 150,
+          tone: "good",
+        },
+        {
+          id: "guilt",
+          label: "Guilt-free",
+          cents: 120000,
+          shareBps: 3000,
+          shareTenths: 300,
+          tone: "bad",
+        },
       ],
       hasPay: true,
       unsortedInCents: 0,
@@ -224,7 +220,16 @@ describe("Your four's colours (owner's rule, December 15, 2026)", () => {
 
   it("no headline without pay", () => {
     const view: FourView = {
-      parts: [{ id: "fixed", label: "Fixed", cents: 224000, shareBps: null, tone: "plain" }],
+      parts: [
+        {
+          id: "fixed",
+          label: "Fixed",
+          cents: 224000,
+          shareBps: null,
+          shareTenths: null,
+          tone: "plain",
+        },
+      ],
       hasPay: false,
       unsortedInCents: 0,
       movedToSavingsCents: 0,

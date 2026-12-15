@@ -1,0 +1,69 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "unsorted_in_ids": [],
+  "unsorted_in_cents": 0,
+  "refund_cents": 0,
+  "moved_to_savings_cents": 50000,
+  "jar_cents": 25000,
+  "periods": null,
+  "mismatches": [],
+  "in_cents": 300000,
+  "income_cents": 300000,
+  "out_cents": 10000,
+  "left_cents": 290000,
+  "saved_cents": 10000,
+  "kept_cents": 300000,
+  "fun_left_cents": 290000,
+  "parts": [
+    {
+      "id": "fixed",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "good",
+      "categories": []
+    },
+    {
+      "id": "savings",
+      "cents": 10000,
+      "share_bps": 333,
+      "share_tenths": 33,
+      "tone": "warn",
+      "categories": [
+        {
+          "id": "cat-savings",
+          "cents": 10000,
+          "entry_cents": 10000,
+          "entry_ids": [
+            "jar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "investing",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "warn",
+      "categories": []
+    },
+    {
+      "id": "guilt",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "plain",
+      "categories": []
+    },
+    {
+      "id": "unsorted",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "plain",
+      "categories": []
+    }
+  ]
+}

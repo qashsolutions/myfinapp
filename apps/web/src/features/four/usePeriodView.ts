@@ -8,13 +8,8 @@ import { useLookups } from "../entries/useEntries.ts";
 import { newMoneyIn } from "../goals/useGoals.ts";
 import { toRuleEntry } from "../money/ruleEntries.ts";
 import type { MonthView } from "../money/useMonthTotals.ts";
-import {
-  buildPeriodView,
-  type Mismatch,
-  type PeriodSlice,
-  type PeriodView,
-  reconcile,
-} from "./periodView.ts";
+import type { Targets } from "./four.ts";
+import { buildPeriodView, type Mismatch, type PeriodSlice, type PeriodView } from "./periodView.ts";
 
 /**
  * Stores a view's check (invariant 147): `computed_results` `reconcile:<today>`, one entry per
@@ -49,13 +44,15 @@ async function storeReconcile(
 /**
  * The one calculation for the dates a `MonthView` covers (invariant 147): the period's totals
  * grouped into parts, categories and entries, with each pay period's totals when the dates are a
- * month of pay periods. Checked on every refresh; the check is stored, never shown.
+ * month of pay periods, by the engine's `four.view` (one call per view). Checked on every
+ * refresh by the same call; the check is stored, never shown.
  */
 export function usePeriodView(
   month: MonthView,
   today: string,
   payRows: readonly PaycheckRow[] = [],
   periods: Array<{ start: string; end: string }> | null = null,
+  targets?: Targets,
 ): PeriodView | null {
   const { db } = useDb();
   const lookups = useLookups();
@@ -121,20 +118,26 @@ export function usePeriodView(
           return { date: date ?? "", amount_cents: Number(cents) };
         })
       : [];
-    return buildPeriodView({
-      totals,
-      entries: counted(entries),
-      categories: lookups.categories,
-      accounts: lookups.accounts,
-      payRows: pay,
-      jarCents,
-      periods: periodKey ? (slices?.list ?? null) : null,
-    });
-  }, [totals, entries, lookups, jarCents, payKey, periodKey, slices]);
+    try {
+      return buildPeriodView({
+        totals,
+        entries: counted(entries),
+        categories: lookups.categories,
+        accounts: lookups.accounts,
+        payRows: pay,
+        jarCents,
+        periods: periodKey ? (slices?.list ?? null) : null,
+        targets,
+      });
+    } catch {
+      // A view the engine can't work out (amounts past its limit) is left off, never thrown.
+      return null;
+    }
+  }, [totals, entries, lookups, jarCents, payKey, periodKey, slices, targets]);
 
   useEffect(() => {
     if (!view) return;
-    void storeReconcile(db, today, view, reconcile(view)).catch(ignoreClosed);
+    void storeReconcile(db, today, view, view.mismatches).catch(ignoreClosed);
   }, [db, today, view]);
 
   return view;

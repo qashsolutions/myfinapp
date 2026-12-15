@@ -1,0 +1,14 @@
+{
+  "mismatches": [
+    {
+      "what": "Out = four parts + Not sorted",
+      "parent": 10000,
+      "children": 10001
+    },
+    {
+      "what": "fixed = its categories",
+      "parent": 10001,
+      "children": 10000
+    }
+  ]
+}
