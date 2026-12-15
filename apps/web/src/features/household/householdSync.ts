@@ -6,7 +6,7 @@
  * person's own deposits (the `household.split_contributions` rule says what is whose).
  */
 
-import { api, clientFor, failureOf } from "../../data/api.ts";
+import { clientFor, failureOf } from "../../data/api.ts";
 import {
   decryptJson,
   encryptJson,
@@ -36,7 +36,7 @@ const JARS_VERSION = "household.jars_version";
 const SUMMARY_HASH = "household.summary_hash";
 const SUMMARY_VERSION = "household.summary_version";
 export const PARTNER_SUMMARY = "household.partner_summary";
-export const LAST_PULL = "household.last_pull_at";
+const LAST_PULL = "household.last_pull_at";
 /** Paycheck Together (owner, December 7, 2026): my paychecks, only while this is on. */
 export const SHARE_PAYCHECK = "household.share_paycheck";
 export const PARTNER_PAYCHECK = "household.partner_paycheck";
@@ -45,7 +45,7 @@ export const PARTNER_NAME = "household.partner_name";
 const PAYCHECK_HASH = "household.paycheck_hash";
 const PAYCHECK_VERSION = "household.paycheck_version";
 
-export interface HouseholdMember {
+interface HouseholdMember {
   user_id: string;
   display_name: string;
   /** False when they never set a name (see names.ts). */
@@ -55,7 +55,7 @@ export interface HouseholdMember {
   joined_at: string;
 }
 
-export interface HouseholdInfo {
+interface HouseholdInfo {
   id: string;
   owner_id: string;
   created_at: string;
@@ -68,7 +68,7 @@ export interface HouseholdStatus {
   available: boolean;
 }
 
-export interface JarsBlob {
+interface JarsBlob {
   version: 1;
   goals: Goal[];
   events: GoalEvent[];
@@ -111,12 +111,12 @@ async function putSetting(db: StackdDb, key: string, value: unknown): Promise<vo
   await db.settings.put({ key, value, updated_at: new Date().toISOString() });
 }
 
-export async function householdKey(db: StackdDb): Promise<Uint8Array | null> {
+async function householdKey(db: StackdDb): Promise<Uint8Array | null> {
   const text = await setting<string>(db, HOUSEHOLD_KEY);
   return text ? fromBase64url(text) : null;
 }
 
-export async function householdId(db: StackdDb): Promise<string | null> {
+async function householdId(db: StackdDb): Promise<string | null> {
   return (await setting<string>(db, HOUSEHOLD_ID)) ?? null;
 }
 
@@ -186,7 +186,7 @@ export function toSharedPaychecks(found: Paycheck[]): SharedPaycheck[] {
   }));
 }
 
-export async function myPaycheckBlob(
+async function myPaycheckBlob(
   db: StackdDb,
   userId: string,
   asOf: string,
@@ -433,7 +433,7 @@ export async function splitLocally(db: StackdDb, userId: string): Promise<number
 }
 
 /** The partner left: their deposits leave this copy too; the jars stay shared-ready for a new partner. */
-export async function dropPartnerEvents(db: StackdDb, userId: string): Promise<void> {
+async function dropPartnerEvents(db: StackdDb, userId: string): Promise<void> {
   const id = await householdId(db);
   if (!id) return;
   await db.transaction("rw", db.goals, db.goal_events, db.tombstones, async () => {

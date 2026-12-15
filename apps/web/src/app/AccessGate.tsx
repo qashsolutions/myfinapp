@@ -18,7 +18,7 @@ const JOIN_SPLIT = "/splits/join";
  * confirmed, Alerts, the plan (to try Qash), export and deletion, Linked banks and Sign-in &
  * security (invariant 97). Every group screen is open.
  */
-export const GUEST_OPEN = new Set([
+const GUEST_OPEN = new Set([
   "/splits",
   JOIN_SPLIT,
   "/me",
@@ -43,7 +43,7 @@ const GUEST_PREFIXES = ["/splits/"];
  * cover them.
  * Every other screen sends the person to `home` for their state.
  */
-export const LAPSED_OPEN = new Set([
+const LAPSED_OPEN = new Set([
   "/me/plan",
   "/me",
   "/me/data",

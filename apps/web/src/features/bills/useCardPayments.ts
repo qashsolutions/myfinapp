@@ -24,7 +24,7 @@ import { ruleText } from "../review/review.ts";
  * and the share of last month's money in that went to them. Facts from the bank only; a card
  * the person tracks shows its balance beside them.
  */
-export const CARD_MONTHS = 6;
+const CARD_MONTHS = 6;
 const DEBT_PAYOFF = "cat-debt-payoff";
 
 export interface IssuerPayments {
@@ -48,7 +48,7 @@ export interface CardPayments {
 }
 
 /** The issuer as people say it: the first word of the tidied bank text ("Citi"). */
-export function issuerOf(text: string): string {
+function issuerOf(text: string): string {
   return tidyName(text).split(" ")[0] ?? text;
 }
 

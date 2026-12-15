@@ -45,7 +45,7 @@ export interface MoneyMonth {
   kept_cents: number;
 }
 
-export interface MoneyTotals {
+interface MoneyTotals {
   in_cents: number;
   out_cents: number;
   fixed_cents: number;

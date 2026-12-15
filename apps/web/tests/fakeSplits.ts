@@ -12,7 +12,7 @@ export interface FakeSplitMember {
   joined_at: string;
 }
 
-export interface FakeSplitGroup {
+interface FakeSplitGroup {
   id: string;
   organizer_user: string | null;
   members: FakeSplitMember[];
@@ -46,7 +46,7 @@ export interface FakeSplitGroup {
   previous_organizer_member_id?: string | null;
 }
 
-export interface FakeInviteCard {
+interface FakeInviteCard {
   token: string;
   group_id: string;
   /** The inbox it was sent to; another signed-in inbox gets 403 other_email. */

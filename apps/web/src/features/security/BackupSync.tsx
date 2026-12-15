@@ -6,14 +6,14 @@ import { engine } from "../../engine/bridge.ts";
 import { isOnline, onNetworkChange } from "../../pwa/network.ts";
 import { useSession } from "../auth/useSession.tsx";
 
-export const SYNC_INTERVAL_MS = 5 * 60 * 1000;
+const SYNC_INTERVAL_MS = 5 * 60 * 1000;
 
 /**
  * Keeps this device in step with the backup while the app is open: a sync on open, whenever
  * the connection comes back, when the tab becomes visible, and every five minutes. Does nothing
  * until backup is on for this device (a key in `settings`).
  */
-export function useBackupSync(): void {
+function useBackupSync(): void {
   const { db } = useDb();
   const { info } = useSession();
   const userId = info?.user?.id ?? null;

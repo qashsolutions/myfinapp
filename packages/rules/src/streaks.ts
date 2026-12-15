@@ -9,7 +9,7 @@ import { RuleError } from "./errors.ts";
 import { assertInt, mul, roundDiv } from "./money.ts";
 import { compareText } from "./text.ts";
 
-export const STEPS = [
+const STEPS = [
   "setup",
   "cushion",
   "starter",
@@ -18,8 +18,8 @@ export const STEPS = [
   "three_months",
   "later",
 ] as const;
-export type StepId = (typeof STEPS)[number];
-export type WeekState = "kept" | "rest" | "paused" | "skipped" | "open" | "missed" | "before";
+type StepId = (typeof STEPS)[number];
+type WeekState = "kept" | "rest" | "paused" | "skipped" | "open" | "missed" | "before";
 
 type Rec = Record<string, unknown>;
 
@@ -288,7 +288,7 @@ export function sortedWeeks(asOf: unknown, since: unknown, entries: unknown): We
   return { met, skips };
 }
 
-export type DueResult = "on_time" | "missed" | "unknown";
+type DueResult = "on_time" | "missed" | "unknown";
 
 export interface OnTimeRun {
   current: number;
@@ -415,7 +415,7 @@ function pathFacts(facts: unknown, thresholds: unknown): Record<StepId, StepFact
   };
 }
 
-export interface PathStep {
+interface PathStep {
   id: StepId;
   state: "done" | "current" | "next" | "skipped";
   reached_on: string | null;
@@ -497,7 +497,7 @@ export function path(
   };
 }
 
-export interface Milestone {
+interface Milestone {
   id: string;
   reached_on: string | null;
   have: number | null;

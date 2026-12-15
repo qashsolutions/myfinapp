@@ -42,8 +42,8 @@ export function formatBytes(bytes: number): string {
 }
 
 /** Proposed: remind Free users to export once they have 20+ entries and no export in 30 days. */
-export const EXPORT_NUDGE_MIN_ENTRIES = 20;
-export const EXPORT_NUDGE_AFTER_DAYS = 30;
+const EXPORT_NUDGE_MIN_ENTRIES = 20;
+const EXPORT_NUDGE_AFTER_DAYS = 30;
 
 export function shouldNudgeExport(
   entryCount: number,

@@ -38,7 +38,7 @@ import { WhatIfTimeline } from "./WhatIfTimeline.tsx";
  * question list and the card's own title (October 29, 2026). Money ahead and net worth ahead
  * joined on December 3, 2026 with the website's layout.
  */
-export const LEVERS = [
+const LEVERS = [
   ["money", "In X years", "Your money ahead"],
   ["networth", "Net worth", "Net worth ahead"],
   ["loan", "One loan", "Extra on a loan"],
@@ -54,7 +54,7 @@ type Lever = (typeof LEVERS)[number][0];
  * question it answers, plus Later and Build your own, which open their own screens.
  */
 type Question = { question: string } & ({ lever: Lever } | { to: string; title: string });
-export const QUESTION_GROUPS: { title: string; items: Question[] }[] = [
+const QUESTION_GROUPS: { title: string; items: Question[] }[] = [
   {
     title: "Grow my money",
     items: [
@@ -82,7 +82,7 @@ export const QUESTION_GROUPS: { title: string; items: Question[] }[] = [
 ];
 
 /** Suggested amounts a month; every one also takes the person's own (signed off October 29, 2026). */
-export const LOAN_EXTRAS = [5000, 10000, 20000];
+const LOAN_EXTRAS = [5000, 10000, 20000];
 export const SPEND_LESS = [2500, 5000, 10000];
 /** The sliders' reach (layout only: an own amount past it widens the slider). */
 const SLIDER_STEP = 500;
@@ -132,7 +132,7 @@ function saveLast(db: ReturnType<typeof useDb>["db"], value: WhatIfLast): Promis
 }
 
 /** A small line icon per lever (decoration; the label says it). */
-export function LeverIcon({ lever }: { lever: Lever | "later" | "plan" }) {
+function LeverIcon({ lever }: { lever: Lever | "later" | "plan" }) {
   const common = {
     fill: "none",
     stroke: "currentColor",

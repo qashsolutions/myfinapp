@@ -9,7 +9,7 @@ import { formatCents } from "../../lib/format.ts";
 import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 
 /** "Not now" on the card, per month. */
-export const LOWER_HIDDEN = "bills.lower_hidden";
+const LOWER_HIDDEN = "bills.lower_hidden";
 
 const KINDS: Array<[string, string]> = [
   ["internet", "Internet & TV"],

@@ -34,7 +34,7 @@ function ownDays(retention: string): number | null {
   return n !== null && n >= 1 && n <= MAX_RETENTION_DAYS ? n : null;
 }
 
-export function isRetention(value: unknown): value is ReceiptRetention {
+function isRetention(value: unknown): value is ReceiptRetention {
   return typeof value === "string" && (value in RETENTION_LABELS || ownDays(value) !== null);
 }
 
@@ -309,7 +309,7 @@ export async function photosRemovedBy(
  * Retention: the photo goes, and with it the text read from it; the receipt record and the
  * entry stay, so nothing derived from a deleted photo is left (October 28, 2026).
  */
-export async function removeReceiptPhoto(db: StackdDb, receiptId: string): Promise<void> {
+async function removeReceiptPhoto(db: StackdDb, receiptId: string): Promise<void> {
   const receipt = await db.receipts.get(receiptId);
   if (!receipt) return;
   await db.transaction("rw", db.files, db.receipts, async () => {

@@ -12,8 +12,6 @@ import { RefundsCard } from "../refunds/RefundsCard.tsx";
 import { FLAG_TEXT, type InboxItem, markReviewed } from "./inbox.ts";
 import { useInbox } from "./useInbox.ts";
 
-export const INBOX_PATH = "/inbox";
-
 /** The inbox's one word and line, shared by the screen and Home. */
 export function inboxSummary(items: InboxItem[]): { word: string; line: string } {
   const toCheck = items.filter((i) => i.flags.length > 0).length;

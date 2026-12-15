@@ -11,7 +11,7 @@ import { InsightCard } from "../insights/InsightCard.tsx";
 import { roomWhatIfLink } from "./room.ts";
 import { type FixedFlexibleView, useFixedFlexible } from "./useFixedFlexible.ts";
 
-export const FIXED_PATH = "/insights/fixed-flexible";
+const FIXED_PATH = "/insights/fixed-flexible";
 
 /** "11% kept": the kept rate as a whole percent (display only; the engine gives bps). */
 export function keptRateText(result: FixedFlexible): string {
@@ -32,7 +32,7 @@ export function categoryName(
 }
 
 /** "Most room: Dining $310, Shopping $190": the largest flexible wants, up to two. */
-export function roomText(
+function roomText(
   result: FixedFlexible,
   categories: Map<string, Category> | undefined,
 ): string | null {
@@ -44,7 +44,7 @@ export function roomText(
 }
 
 /** Fixed, then flexible, with flexible wants marked as room; widths are shares of money out. */
-export function FixedBar({ result }: { result: FixedFlexible }) {
+function FixedBar({ result }: { result: FixedFlexible }) {
   const total = Math.max(result.fixed_cents + result.flexible_cents, 1);
   const room = Math.max(result.flexible_by_bucket.want, 0);
   const otherFlexible = Math.max(result.flexible_cents - room, 0);
@@ -61,7 +61,7 @@ export function FixedBar({ result }: { result: FixedFlexible }) {
   );
 }
 
-export function FixedKey() {
+function FixedKey() {
   return (
     <span className="fixed-key" aria-hidden="true">
       <span className="fixed-key__fixed">Fixed</span>

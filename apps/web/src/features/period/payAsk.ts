@@ -16,7 +16,7 @@ export const PAY_NO_KEY = "period.pay_no";
 const PAYCHECK = "cat-paycheck";
 
 /** Money in that is pay: the Paycheck category, or a deposit of the main paycheck's run. */
-export function isPay(e: Entry, rows: readonly PaycheckRow[]): boolean {
+function isPay(e: Entry, rows: readonly PaycheckRow[]): boolean {
   if (e.direction !== "in" || e.is_transfer || e.not_counted || e.split_parent_id) return false;
   if (e.category_id === PAYCHECK) return true;
   return rows.some((r) => r.date === e.date && r.amount_cents === e.amount_cents);

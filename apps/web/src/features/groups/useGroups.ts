@@ -126,11 +126,7 @@ export interface MemberInput {
 }
 
 /** Each member's own goal for a challenge, built from its template on this device. */
-export async function localGoalFor(
-  db: StackdDb,
-  group: GroupDetail,
-  input: MemberInput,
-): Promise<Goal> {
+async function localGoalFor(db: StackdDb, group: GroupDetail, input: MemberInput): Promise<Goal> {
   const existing = await db.goals
     .where("group_id")
     .equals(group.id)

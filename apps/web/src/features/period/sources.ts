@@ -9,7 +9,7 @@ import { calendarMonth } from "./period.ts";
  * Where a card's numbers come from and when (owner, December 14, 2026: "the source and date
  * footer on every card, grey, so it's not in the face"). Short sentences only (plain words).
  */
-export function accountName(a: Account): string {
+function accountName(a: Account): string {
   return a.last4 ? `${a.label} ••${a.last4}` : a.label;
 }
 

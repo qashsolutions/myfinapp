@@ -147,7 +147,7 @@ export async function disconnect(db: StackdDb, connectionId: string): Promise<Ap
 }
 
 /** Plaid's account type → ours; anything else (loans, brokerage) is not used. */
-export function accountTypeOf(a: LinkedAccount): AccountType | null {
+function accountTypeOf(a: LinkedAccount): AccountType | null {
   if (a.type === "credit") return "credit_card";
   if (a.type !== "depository") return null;
   return a.subtype === "savings" ? "savings" : a.subtype === "checking" ? "checking" : null;
@@ -239,7 +239,7 @@ export async function unlinkAccounts(db: StackdDb, connectionId: string): Promis
   });
 }
 
-export const LINK_ERRORS: Record<string, string> = {
+const LINK_ERRORS: Record<string, string> = {
   plan_limit: "Your plan's connections are all in use. Disconnect one, or see plans.",
   linking_unavailable: "Linking isn't available right now. Statement upload still works.",
   session_used: "That link was already finished. Your connections are below.",

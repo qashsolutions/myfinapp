@@ -16,7 +16,7 @@ export type Advice =
 
 /** "Barely covers": the payment is under 1.25 × the month's interest (owner sign-off,
  * November 30, 2026). */
-export const BARELY_TIMES_BPS = 12500;
+const BARELY_TIMES_BPS = 12500;
 
 export async function debtAdvice(db: StackdDb, debts: PlanDebt[]): Promise<Advice[]> {
   const live = debts.filter((d) => d.balance_cents > 0);

@@ -19,7 +19,7 @@ import { createGoal, useGoals } from "./useGoals.ts";
  * decide"). Three small jars Qash suggests, each with a starting amount a month and a goal the
  * person changes before anything is made; Not now hides the card for 30 days.
  */
-export const RAINY = [
+const RAINY = [
   { title: "Car repair", line: "Tires, brakes, a battery.", monthly: 5000, target: 100000 },
   { title: "Home fix", line: "A leak, a broken heater.", monthly: 5000, target: 150000 },
   { title: "Medical", line: "Copays and out of pocket.", monthly: 2500, target: 100000 },

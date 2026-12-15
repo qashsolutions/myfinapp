@@ -92,7 +92,7 @@ export function DebtAdvice() {
   );
 }
 
-export function adviceText(a: Advice): string {
+function adviceText(a: Advice): string {
   switch (a.kind) {
     case "first":
       return a.order === "snowball"

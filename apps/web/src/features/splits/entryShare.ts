@@ -7,7 +7,7 @@
 import type { Entry, StackdDb } from "../../data/db.ts";
 import { newId } from "../../data/db.ts";
 
-export const OWED_TO_ME = "Owed to me";
+const OWED_TO_ME = "Owed to me";
 
 /** Split `entryId` into my share and an "Owed to me" part. False when it can't be shared (not
  * money out, a transfer, a part already, already shared, or my share isn't below the total). */

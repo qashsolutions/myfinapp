@@ -18,7 +18,7 @@ import { useGoals } from "../goals/useGoals.ts";
 import { LaterChart, shortMoney } from "../later/LaterChart.tsx";
 import { laterStatus, useLaterProjection } from "../later/LaterScreen.tsx";
 import { useLaterPlan } from "../later/useLaterPlan.ts";
-import { keptOf, spentOf } from "../money/kept.ts";
+import { keptOf } from "../money/kept.ts";
 import { useMonthTotals } from "../money/useMonthTotals.ts";
 import { MonthReviewInsight } from "../monthreview/MonthReviewCards.tsx";
 import { WorthBars } from "../networth/NetWorthScreen.tsx";

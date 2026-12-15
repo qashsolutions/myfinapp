@@ -18,7 +18,7 @@ export function questionText(item: SubscriptionCheckItem): string {
 }
 
 /** Facts from the person's own charges, one short line each (never a guess about use). */
-export function checkFacts(view: SubscriptionsView): Array<{ key: string; text: string }> {
+function checkFacts(view: SubscriptionsView): Array<{ key: string; text: string }> {
   const facts: Array<{ key: string; text: string }> = [];
   for (const i of view.check.items) {
     if (i.price_rise)

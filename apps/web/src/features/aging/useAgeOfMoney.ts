@@ -7,9 +7,8 @@ import { counted, ignoreClosed } from "../../data/db.ts";
 import { ageOfMoney } from "../../engine/bridge.ts";
 
 /** The window from versioned config (config/insights.yaml `age_of_money`), never a literal. */
-export const AGE_WINDOW: number = (
-  insightsConfig as unknown as { age_of_money: { window: number } }
-).age_of_money.window;
+const AGE_WINDOW: number = (insightsConfig as unknown as { age_of_money: { window: number } })
+  .age_of_money.window;
 
 export interface AgeOfMoney {
   days: number;

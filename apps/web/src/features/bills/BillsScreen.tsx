@@ -16,11 +16,7 @@ import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { CardSpending, CreditHabitsCard } from "../credit/CreditHabits.tsx";
 import { intervalText } from "../forecast/intervals.ts";
 import {
-  canBeRegular,
-  confirmSuggestion,
-  dismissSuggestion,
   markAsBill,
-  markAsRegular,
   suggestionInterval,
   suggestionKey,
   useFoundRuns,

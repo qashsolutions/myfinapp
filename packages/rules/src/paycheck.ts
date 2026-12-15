@@ -104,8 +104,8 @@ export function summary(
 }
 
 /** A pay stub (P.2): gross pay and what comes out, each line in one group. */
-export const GROUPS = ["taxes", "retirement", "health", "other"] as const;
-export type StubGroup = (typeof GROUPS)[number];
+const GROUPS = ["taxes", "retirement", "health", "other"] as const;
+type StubGroup = (typeof GROUPS)[number];
 const PER_YEAR: Record<string, number> = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12 };
 
 interface Line {
@@ -136,7 +136,7 @@ function readLines(raw: unknown): Line[] {
   return raw.map(readLine);
 }
 
-export interface StubGroupTotal {
+interface StubGroupTotal {
   group: "take_home" | StubGroup;
   cents: number;
   bps: number | null;
@@ -168,7 +168,7 @@ export function stub(grossCents: unknown, lines: unknown): Stub {
 
 const key = (label: string) => label.replace(/[a-z]/g, (c) => c.toUpperCase());
 
-export interface MovedLine {
+interface MovedLine {
   label: string;
   group: StubGroup;
   before_cents: number;
@@ -251,7 +251,7 @@ function counts(change: number, base: number, cfg: Config): boolean {
   return size > cfg.change_cents || mul(size, 10000) > mul(base, cfg.change_bps);
 }
 
-export interface YearFromStub {
+interface YearFromStub {
   pay_date: string;
   gross_cents: number;
   net_cents: number;

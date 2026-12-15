@@ -455,7 +455,7 @@ type LeaveOutcome = {
 const PLAN_LABELS = { private: "Private", connected: "Connected", founding: "Founding" } as const;
 
 /** One line per person, in plain words, for what the server says they keep. */
-export function outcomeLine(o: LeaveOutcome): string {
+function outcomeLine(o: LeaveOutcome): string {
   const plan = o.plan ? PLAN_LABELS[o.plan] : "";
   const until = o.until ? formatDate(o.until) : "";
   // Every line about the other person starts with their name.

@@ -30,11 +30,10 @@ import { compareText } from "../lib/order.ts";
 import { backgroundApi, failureOf, type NotificationSettingsOut } from "./api.ts";
 import type { Goal, StackdDb } from "./db.ts";
 
-export const LAST_HASH_KEY = "alerts.last_hash";
-export const NOTIFIED_MILESTONES_KEY = "alerts.notified_milestones";
+const LAST_HASH_KEY = "alerts.last_hash";
 /** A random value kept on the device (synced in backups) that budget alert tags are made with,
  * so the server can't work a category back from its tag. */
-export const TAG_SALT_KEY = "alerts.tag_salt";
+const TAG_SALT_KEY = "alerts.tag_salt";
 
 export interface ScheduleSources {
   nowLocal: string; // "YYYY-MM-DDTHH:MM" in the user's zone
@@ -56,7 +55,7 @@ export function localStamp(now: Date): string {
 }
 
 /** The UTC instant for a local wall-clock stamp, in the browser's zone. */
-export function localToUtc(local: string): string {
+function localToUtc(local: string): string {
   const [date, time] = local.split("T") as [string, string];
   const [y, m, d] = date.split("-").map(Number) as [number, number, number];
   const [h, mi] = time.split(":").map(Number) as [number, number];

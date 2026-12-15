@@ -146,7 +146,7 @@ function sumOf(values: number[]): number {
 }
 
 /** Set aside's inputs: every jar's start and the dates of new money into jars. */
-export function setAsideInputs(
+function setAsideInputs(
   goals: Goal[],
   events: GoalEvent[],
 ): { since: string | null; met: string[] } | null {
@@ -157,7 +157,7 @@ export function setAsideInputs(
 }
 
 /** The Set aside streak's moment: once a week, on the deposit that keeps it, from 2 weeks on. */
-export async function celebrateWeek(db: StackdDb, s: WeeklyStreak | null): Promise<void> {
+async function celebrateWeek(db: StackdDb, s: WeeklyStreak | null): Promise<void> {
   const week = s?.weeks.at(-1)?.start;
   if (!s || !week || s.this_week !== "kept" || s.current < 2) return;
   if (await markCelebrated(db, week)) {

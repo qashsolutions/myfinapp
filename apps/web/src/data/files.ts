@@ -28,11 +28,6 @@ export async function storeFile(
   return row;
 }
 
-export async function deleteFile(db: StackdDb, id: string): Promise<void> {
-  await db.files.delete(id);
-  await db.statement_imports.where("file_key").equals(id).modify({ file_key: null });
-}
-
 /** Reads a File as text in every environment (jsdom's File has no .text()). */
 export function readFileText(file: File): Promise<string> {
   if (typeof file.text === "function") return file.text();

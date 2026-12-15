@@ -6,7 +6,7 @@ import { type BudgetSummary, budgetSummary, monthBounds } from "../../engine/bri
 import { compareText } from "../../lib/order.ts";
 import { useLookups } from "../entries/useEntries.ts";
 
-export interface YearMonth {
+interface YearMonth {
   /** The month's first day. */
   start: string;
   /** Null when the month had no budget. */

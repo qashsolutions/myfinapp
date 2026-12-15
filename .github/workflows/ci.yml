@@ -63,6 +63,8 @@ jobs:
           restore-keys: turbo-web-
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - name: "No dead code (knip: unused files, exports, types and dependencies)"
+        run: pnpm deadcode
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

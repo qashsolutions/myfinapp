@@ -35,8 +35,8 @@ import { PLANNED_SETTING, plannedItems, readPlanned } from "./planned.ts";
 import { backfillSeriesDays, seriesInput, toRecurringEntry } from "./useRecurring.ts";
 
 export const FORECAST_DAYS = 30;
-export const BUFFER_KEY = "forecast.buffer_cents";
-export const ACCOUNT_KEY = "forecast.account_id";
+const BUFFER_KEY = "forecast.buffer_cents";
+const ACCOUNT_KEY = "forecast.account_id";
 
 export interface ForecastView {
   loading: boolean;
@@ -375,7 +375,7 @@ export async function setBalance(
  * The account's entries dated after today, each on its own date as an expected item (December 8,
  * 2026): today's balance no longer holds them, so the projection adds them when they happen.
  */
-export function laterItems(rows: Entry[], today: string, end: string): UpcomingItem[] {
+function laterItems(rows: Entry[], today: string, end: string): UpcomingItem[] {
   return rows
     .filter((e) => compareText(e.date, today) > 0 && compareText(e.date, end) <= 0)
     .map((e) => ({

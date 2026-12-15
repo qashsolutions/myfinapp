@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6.49.0/schema.json",
+  "workspaces": {
+    "apps/extension": {
+      "entry": ["src/amazonMain.ts", "src/bridgeMain.ts", "scripts/*.ts"]
+    }
+  },
+  "ignore": ["docs/**"],
+  "ignoreBinaries": ["uv", "psql", "generate", "assets", "e2e"]
+}

@@ -30,7 +30,7 @@ export interface Flag {
 }
 
 /** Something going well, to balance the flags (never a scolding screen). */
-export interface Good {
+interface Good {
   id: string;
   line: string;
 }

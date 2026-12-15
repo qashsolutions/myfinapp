@@ -21,7 +21,7 @@ import { ExportData } from "../settings/ExportData.tsx";
 import { InstallGuide } from "./InstallGuide.tsx";
 
 /** An iPhone or iPad browser tab, where Safari's 7-day erase applies. */
-export function isIphoneTab(): boolean {
+function isIphoneTab(): boolean {
   if (typeof navigator === "undefined") return false;
   return installPlatform() === "iphone" && !isStandalone() && !isNativePlatform();
 }

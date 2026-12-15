@@ -28,7 +28,7 @@ export const CREDIT_GUIDE_BPS = THRESHOLDS.credit_guide_bps ?? 3000;
 export const GUIDE_SETTING = "credit.guide_bps";
 
 /** A saved guide when it is a whole percent from 1 to 100, else the config's. */
-export function readGuide(value: unknown): number {
+function readGuide(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 10000
     ? value
     : CREDIT_GUIDE_BPS;

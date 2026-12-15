@@ -21,36 +21,36 @@ import { useNetWorth } from "../networth/useNetWorth.ts";
 import { ProjectionChart } from "./ProjectionChart.tsx";
 
 /** Suggested yearly rates (the signed-off 3 / 5 / 7%, plus none); any own rate too. */
-export const RATE_CHOICES: Array<[string, string]> = [
+const RATE_CHOICES: Array<[string, string]> = [
   ["0", "0%"],
   ["300", "3%"],
   ["500", "5%"],
   ["700", "7%"],
 ];
-export const YEAR_CHOICES = [5, 10, 20, 30];
+const YEAR_CHOICES = [5, 10, 20, 30];
 export const MAX_YEARS = 100;
 
 /** "4.5" or "4.5%" → 450 basis points, 0 to 100%; null for anything else. No floats. */
-export function parseRate(text: string): number | null {
+function parseRate(text: string): number | null {
   const m = /^\s*([0-9]{1,3})(?:\.([0-9]{1,2}))?\s*%?\s*$/.exec(text);
   if (!m) return null;
   const bps = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
   return bps <= 10000 ? bps : null;
 }
 
-export function rateText(bps: number): string {
+function rateText(bps: number): string {
   const whole = Math.trunc(bps / 100);
   const rest = bps % 100;
   return rest === 0 ? `${whole}%` : `${whole}.${String(rest).padStart(2, "0").replace(/0$/, "")}%`;
 }
 
 /** Whole dollars with a sign, for a headline ("-$4,200"); details keep the cents. */
-export function signedDollars(cents: number): string {
+function signedDollars(cents: number): string {
   return `${cents < 0 ? "-" : ""}${formatWholeDollars(cents)}`;
 }
 
 /** One amount box read by the engine when it's left or Enter is pressed. */
-export function MoneyBox({
+function MoneyBox({
   label,
   cents,
   onChange,
@@ -124,7 +124,7 @@ export function MoneyBox({
   );
 }
 
-export function RatePicker({
+function RatePicker({
   legend,
   bps,
   onChange,
@@ -155,7 +155,7 @@ export function RatePicker({
   );
 }
 
-export function YearsPicker({
+function YearsPicker({
   years,
   onChange,
   extra,
@@ -193,7 +193,7 @@ export function YearsPicker({
 }
 
 /** The answer: one word, the big number, one line, the chart, then the details. */
-export function Answer({
+function Answer({
   label,
   word,
   headline,

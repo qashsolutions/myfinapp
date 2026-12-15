@@ -5,10 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import type { JsonObject } from "./registry.ts";
 
-export const GOLDEN_DIR = fileURLToPath(
-  new URL("../../../services/rules/tests/golden/", import.meta.url),
-);
-export const PYTHON_INIT = fileURLToPath(
+const GOLDEN_DIR = fileURLToPath(new URL("../../../services/rules/tests/golden/", import.meta.url));
+const PYTHON_INIT = fileURLToPath(
   new URL("../../../services/rules/stackd_rules/__init__.py", import.meta.url),
 );
 

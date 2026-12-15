@@ -24,7 +24,7 @@ import type { SessionInfo } from "../data/api.ts";
 
 const KEY = "stackd.offline_session";
 /** Log out pressed with no network: the server is told on the next open with a network. */
-export const SIGN_OUT_PENDING_KEY = "stackd.sign_out_pending";
+const SIGN_OUT_PENDING_KEY = "stackd.sign_out_pending";
 /** At most this many passkey ids are remembered (newest first). */
 const MAX_CREDENTIALS = 5;
 

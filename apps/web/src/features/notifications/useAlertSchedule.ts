@@ -16,7 +16,7 @@ import { useNotificationSettings } from "./useNotifications.ts";
  * challenges or preferences change, the device recomputes which alerts are due and registers
  * dates, types and dedupe keys. Mounted once, inside the app shell.
  */
-export function useAlertSchedule(): void {
+function useAlertSchedule(): void {
   const { db } = useDb();
   const today = todayIso();
   const forecast = useForecast(today);

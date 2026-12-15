@@ -47,7 +47,7 @@ export interface PlanSetting {
   save_cents: number | null;
 }
 
-export const EMPTY_PLAN: PlanSetting = {
+const EMPTY_PLAN: PlanSetting = {
   blocks: [],
   years: 5,
   freed_to: "debts",

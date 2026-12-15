@@ -22,7 +22,7 @@ import { isFailure, joinGroup, lookupGroup, nameFailureText, setDisplayName } fr
 const CODE = /^STK-[A-Z0-9]{4}$/;
 
 /** Invariant 45: the owner removed this person, so no code lets them back in. */
-export const REMOVED_MESSAGE = "The owner removed you from this challenge. You can't rejoin it.";
+const REMOVED_MESSAGE = "The owner removed you from this challenge. You can't rejoin it.";
 
 /** Invariant 56: a challenge past its last day takes nobody new. */
 export const ENDED_MESSAGE = "This challenge has ended. Nobody new can join.";

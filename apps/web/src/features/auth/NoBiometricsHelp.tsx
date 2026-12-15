@@ -11,7 +11,7 @@ export function onComputer(
 }
 
 /** "No Touch ID on this computer?" / "No Windows Hello…"; elsewhere a plain fingerprint line. */
-export function helpLabel(): string {
+function helpLabel(): string {
   const bio = biometricName();
   return bio === "Touch ID" || bio === "Windows Hello"
     ? `No ${bio} on this computer?`

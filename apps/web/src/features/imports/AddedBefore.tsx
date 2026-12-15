@@ -6,7 +6,7 @@ import { Word } from "../../app/layout/Word.tsx";
 import type { DocRow } from "./documentHistory.ts";
 
 /** How many of the newest files the import screen lists before "See all". */
-export const ADDED_BEFORE_SHOWN = 3;
+const ADDED_BEFORE_SHOWN = 3;
 
 /**
  * The files added before, on the import screen (owner feedback, November 16, 2026): the newest

@@ -40,7 +40,7 @@ export interface DataResults {
 }
 
 /** Results shown per section; the rest are counted, and entries have See all. */
-export const PER_SECTION = 4;
+const PER_SECTION = 4;
 
 /** Lower case with accents folded, so "crème", "Crème" and "creme" are one word (QA, Dec 8). */
 const fold = (s: string) =>
@@ -49,7 +49,7 @@ const fold = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-export const normWords = (s: string): string[] =>
+const normWords = (s: string): string[] =>
   fold(s)
     .replace(/[^\p{L}\p{N}#&'.-]+/gu, " ")
     .trim()

@@ -5,12 +5,10 @@ import { Link } from "react-router";
 import { Word } from "../../app/layout/Word.tsx";
 import { useDb } from "../../data/DbProvider.tsx";
 import { ignoreClosed, type PayFrequency, type PaySettings } from "../../data/db.ts";
-import { monthlyTakeHome } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
 import { paidHow, setAsPay, useMonthlyPay } from "../forecast/payLine.ts";
 import {
   confirmSuggestion,
-  dismissSuggestion,
   inConfirmAll,
   suggestionInterval,
   suggestionKey,

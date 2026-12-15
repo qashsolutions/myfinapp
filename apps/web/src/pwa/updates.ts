@@ -26,7 +26,7 @@ export interface RegisterOptions {
 }
 
 /** The part of a ServiceWorkerRegistration the store uses. */
-export interface UpdatableRegistration {
+interface UpdatableRegistration {
   update: () => Promise<unknown>;
   waiting: unknown;
   unregister?: () => Promise<unknown>;
@@ -34,7 +34,7 @@ export interface UpdatableRegistration {
 
 export type RegisterSW = (options: RegisterOptions) => (reload?: boolean) => Promise<void>;
 
-export interface UpdateState {
+interface UpdateState {
   needRefresh: boolean;
   offlineReady: boolean;
 }

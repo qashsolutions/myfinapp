@@ -2,10 +2,8 @@ import {
   type CardLayout,
   moveCard,
   normalizeCards,
-  saveCardLayout,
   useCardLayout,
 } from "../../app/layout/cardLayout.ts";
-import type { StackdDb } from "../../data/db.ts";
 
 /** Home's cards, in their default order (owner decision, October 19, 2026: drag the ones you care
  * about into your own order and hide the rest). What the person set up (Budget, Jars, Split bills,
@@ -63,10 +61,6 @@ export function normalizeLayout(raw: unknown): HomeLayout {
 /** The saved layout (synced with the backup like other settings), or the default. */
 export function useHomeLayout(): HomeLayout {
   return useCardLayout(SCREEN, HOME_CARDS, DEFAULT_FULL);
-}
-
-export async function saveHomeLayout(db: StackdDb, layout: HomeLayout): Promise<void> {
-  await saveCardLayout(db, SCREEN, layout);
 }
 
 export { moveCard };

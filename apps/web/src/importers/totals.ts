@@ -169,7 +169,7 @@ const WHOLE_ACCOUNT = [
 ];
 
 /** The last four of the account number a document prints, or null. Never more than four. */
-export function accountLast4(lines: string[]): string | null {
+function accountLast4(lines: string[]): string | null {
   const head = lines.slice(0, 150);
   for (const line of head) {
     const m = MASKED_ACCOUNT.exec(line);

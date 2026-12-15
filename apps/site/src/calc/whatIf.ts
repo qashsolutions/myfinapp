@@ -5,9 +5,9 @@
  * here touches the network; Build your own (whatIfBuilder.ts) keeps its blocks in this browser.
  */
 import { RULES, RuleError } from "@stackd/rules";
-import { compare, money, monthName } from "./debtCalc.ts";
+import { money, monthName } from "./debtCalc.ts";
 
-export type FieldKind = "money" | "percent" | "whole" | "choice";
+type FieldKind = "money" | "percent" | "whole" | "choice";
 
 export interface Field {
   id: string;
@@ -24,14 +24,14 @@ export interface Field {
   section?: string;
 }
 
-export interface Bar {
+interface Bar {
   label: string;
   value: number; // in the bar's own unit (months or cents)
   text: string;
   tone: "now" | "new";
 }
 
-export interface Series {
+interface Series {
   label: string;
   tone: "a" | "b" | "c" | "debt";
   values: (number | null)[]; // cents, one per x label
@@ -57,12 +57,12 @@ export interface Result {
   table?: { head: string[]; rows: string[][] };
 }
 
-export interface Problem {
+interface Problem {
   field: string;
   message: string;
 }
 
-export type Answer = { result: Result } | { problem: Problem };
+type Answer = { result: Result } | { problem: Problem };
 
 export type Group = "grow" | "debt" | "save";
 
@@ -652,7 +652,7 @@ const retire: Scenario = {
 };
 
 /** Whole dollars for a big headline ("$63,055"); the details keep the cents. */
-export function dollars(cents: number): string {
+function dollars(cents: number): string {
   const sign = cents < 0 ? "-" : "";
   const d = Math.round(Math.abs(cents) / 100);
   return `${sign}$${String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
@@ -949,9 +949,7 @@ const worth: Scenario = {
     };
   }),
 };
-
 /** Pay off debts (the old debt calculator) has its own form of rows; it lives on the page. */
-export { compare };
 
 export const SCENARIOS: Scenario[] = [
   grow,

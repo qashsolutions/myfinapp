@@ -9,7 +9,7 @@ import type { FlowTone } from "./flow.ts";
  * biggest three each, the rest as one). Every amount is one of the month totals' own figures,
  * only grouped; both edges of every column add up to the same total.
  */
-export interface LevelNode {
+interface LevelNode {
   key: string;
   label: string;
   cents: number;
@@ -124,7 +124,7 @@ export interface PlacedNode {
   h: number;
 }
 
-export interface PlacedLink {
+interface PlacedLink {
   link: LevelLink;
   tone: FlowTone;
   from: [number, number];

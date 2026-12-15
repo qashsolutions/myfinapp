@@ -12,7 +12,7 @@ import { firstDebt } from "./debtAdvice.ts";
 import { debtInputs, EXTRA_SETTING, ORDER_SETTING, usePlanDebts } from "./debtPlan.ts";
 
 /** Amounts offered before the person types their own (owner, December 1, 2026). */
-export const MOVE_AMOUNTS = [2500, 5000, 10000];
+const MOVE_AMOUNTS = [2500, 5000, 10000];
 const AMOUNT_TEXT = /^\$?\d[\d,]*(\.\d{1,2})?$/;
 
 /**

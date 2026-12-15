@@ -11,7 +11,7 @@ interface Catalog {
   choices: Array<{ id: string; label: string }>;
 }
 /** The one fixed list (stackd_rules/config/helped.yaml), shared with the server. */
-export const HELPED = helpedCatalog as Catalog;
+const HELPED = helpedCatalog as Catalog;
 const LABELS = new Map(HELPED.choices.map((c) => [c.id, c.label] as const));
 
 /** Saves my answer: only the choice ids leave the device, never anything typed. */
@@ -51,7 +51,7 @@ const BAR = 10;
 const VALUE = 56; // room at the bar's end for "12 of 12"
 
 /** "2 of 2 said Packed lunch (your pick), 1 of 2 said Cooked at home" for screen readers. */
-export function helpedText(rows: Array<[string, number]>, of: number, mine: string[]): string {
+function helpedText(rows: Array<[string, number]>, of: number, mine: string[]): string {
   return rows
     .map(
       ([id, n]) =>
@@ -65,7 +65,7 @@ export function helpedText(rows: Array<[string, number]>, of: number, mine: stri
  * choice someone picked, my own picks marked with a tick and the accent colour. Counts come
  * straight from the server; the widths are only their picture.
  */
-export function HelpedChart({
+function HelpedChart({
   rows,
   of,
   mine,

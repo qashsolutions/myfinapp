@@ -9,10 +9,8 @@ import type { MatchSpec } from "../search/dataSearch.ts";
 import { useWatches, useWatchList, useWatchSuggestions, type WatchView } from "./useWatches.ts";
 import type { Watch } from "./watches.ts";
 
-export const WATCH_PATH = "/watch";
-
 /** What "See the entries" matches for a watch (search's full list, by navigation state). */
-export function watchMatch(w: Watch): MatchSpec {
+function watchMatch(w: Watch): MatchSpec {
   if (w.kind === "category") return { words: [], cents: null, category: w.value };
   if (w.kind === "tag") return { words: [], cents: null, tag: w.value };
   return { words: [], cents: null, merchant: w.value };

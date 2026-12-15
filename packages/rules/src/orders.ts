@@ -62,7 +62,7 @@ function id(raw: unknown, code: string): string {
   return raw;
 }
 
-export interface CategoryShare {
+interface CategoryShare {
   category_id: string;
   cents: number;
 }

@@ -16,7 +16,7 @@ const GAP = 8;
  * Drawn one unit to one pixel (useBoxWidth) so its labels keep their size on any screen.
  */
 /** From this width the card draws three columns (In → buckets → categories). */
-export const LEVELS_MIN_WIDTH = 560;
+const LEVELS_MIN_WIDTH = 560;
 
 export function FlowChart({
   flow,

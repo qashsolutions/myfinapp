@@ -108,7 +108,7 @@ const svgEl = (tag: string, attrs: Record<string, string | number>) => {
   return el;
 };
 
-export function drawChart(chart: Chart, summary: string, width = 640): HTMLElement {
+function drawChart(chart: Chart, summary: string, width = 640): HTMLElement {
   // Drawn one unit per pixel at the box's own width, so labels keep their size on a phone.
   const W = Math.max(280, Math.round(width));
   const H = W < 480 ? 210 : 260;

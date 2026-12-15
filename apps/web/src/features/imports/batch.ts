@@ -10,7 +10,7 @@ import { commitImport, type ParsedFile, pdfForAccount, prepareRows } from "./imp
  * device one after another. Nothing is added until the person taps Add, Import or Do all.
  */
 
-export type RowStatus =
+type RowStatus =
   | "waiting"
   | "reading"
   | "total" // a document with a total for Net worth, read

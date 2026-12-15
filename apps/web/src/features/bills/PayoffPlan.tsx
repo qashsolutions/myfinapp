@@ -18,14 +18,13 @@ import { AdjustPayoffSheet } from "./AdjustPayoff.tsx";
 import {
   debtInputs,
   EXTRA_SETTING,
-  ORDER_SETTING,
   PAYOFF_ORDERS,
   useDebtSettings,
   useDebtTotal,
 } from "./debtPlan.ts";
 import { PayoffChart } from "./PayoffChart.tsx";
 
-export { EXTRA_SETTING, ORDER_SETTING };
+export { EXTRA_SETTING };
 
 function monthsText(n: number): string {
   return `${n} ${n === 1 ? "month" : "months"}`;

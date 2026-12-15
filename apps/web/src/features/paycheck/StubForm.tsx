@@ -13,7 +13,7 @@ import { usePaycheck } from "./usePaycheck.ts";
 import { newestFirst } from "./useStubView.ts";
 
 /** The usual lines, offered as chips (owner, December 7, 2026: suggest, then their own). */
-export const PRESETS: Array<[string, PayStubGroup]> = [
+const PRESETS: Array<[string, PayStubGroup]> = [
   ["Federal tax", "taxes"],
   ["State tax", "taxes"],
   ["Social Security", "taxes"],

@@ -11,7 +11,7 @@ import { useLaterPlan } from "../later/useLaterPlan.ts";
  * investments take days to sell, retirement money usually costs tax and a penalty before
  * retirement age, and a home or car isn't spending money. From the summary's group totals.
  */
-export const REACH = [
+const REACH = [
   { key: "cash", label: "Cash", note: "Ready now", groups: ["cash", "savings"] },
   { key: "investments", label: "Investments", note: "A few days to sell", groups: ["investments"] },
   {
@@ -85,7 +85,7 @@ export function ReachCard({ summary }: { summary: NetWorthSummary }) {
 }
 
 /** The years the Ahead card shows. */
-export const AHEAD_YEARS = [1, 3, 5, 10] as const;
+const AHEAD_YEARS = [1, 3, 5, 10] as const;
 
 export interface AheadPoint {
   years: number;
@@ -98,7 +98,7 @@ export interface AheadPoint {
  * person's own Later rates (growth.projection, monthly, from today's total with nothing added),
  * everything else stays as it is today. An illustration, not a prediction.
  */
-export function useAhead(summary: NetWorthSummary | null): {
+function useAhead(summary: NetWorthSummary | null): {
   points: AheadPoint[] | null;
   rates: [number, number, number] | null;
   invested: number;

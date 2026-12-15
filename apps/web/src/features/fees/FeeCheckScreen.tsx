@@ -14,7 +14,7 @@ import { reachOf } from "../networth/ReachAhead.tsx";
 import { useNetWorth } from "../networth/useNetWorth.ts";
 import { useFeeCheck } from "./useFeeCheck.ts";
 
-export const FEE_SETTING = "fees.check";
+const FEE_SETTING = "fees.check";
 
 /** A percent typed as "0.85" or "0.85%", in bps through the engine's parse_amount (0.85 → 85). */
 async function percentBps(text: string): Promise<number | null> {

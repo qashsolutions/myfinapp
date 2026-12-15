@@ -13,7 +13,7 @@ export function parseWholeNumber(text: string, min: number, max: number): number
   return n >= min && n <= max ? n : null;
 }
 
-export const MAX_CHECKPOINTS = 5;
+const MAX_CHECKPOINTS = 5;
 
 /**
  * "10, 50, 90" (or "10 50 90%") → basis points [1000, 5000, 9000]: whole percents from 1 to 99,
@@ -40,7 +40,7 @@ export function checkpointsText(bps: number[]): string {
 }
 
 /** The largest yearly rate the growth rules take (500%, as `growth.MAX_RATE_BPS`). */
-export const MAX_RATE_BPS = 50000;
+const MAX_RATE_BPS = 50000;
 
 /**
  * "4.5" or "4.5%" → 450 basis points: a yearly percent from 0 to 500 with up to two decimals,

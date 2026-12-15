@@ -15,7 +15,7 @@ function planName(e: PlanEvent): string {
 }
 
 /** One row's headline and line (owner, October 18, 2026: short, the plan and the money). */
-export function describe(e: PlanEvent): [string, string] {
+function describe(e: PlanEvent): [string, string] {
   const amount = e.amount_cents;
   switch (e.kind) {
     case "trial_started":

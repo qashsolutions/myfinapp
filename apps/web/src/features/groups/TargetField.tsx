@@ -8,7 +8,7 @@ import { ChoiceChips } from "../goals/CustomValueSheet.tsx";
 export const TARGET_PRESETS = [10000, 25000, 50000, 100000];
 
 /** 1 + 2 + … + 52: a step-up 52-week plan saves this many steps in all. */
-export const STEPS_IN_52_WEEKS = 1378;
+const STEPS_IN_52_WEEKS = 1378;
 
 /**
  * "Your target this month": preset chips or any amount. The amount is private to this device;

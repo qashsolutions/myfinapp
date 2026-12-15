@@ -3,7 +3,7 @@ import "../auth/auth.css";
 import "../groups/groups.css";
 import "../entries/entries.css";
 
-import { Button, buttonClass, Card, Chip, List, ListRow, Sheet, Toggle } from "@stackd/ui";
+import { Button, buttonClass, Card, Chip, Sheet, Toggle } from "@stackd/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useId, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
@@ -46,7 +46,6 @@ export function AccountsManager() {
   const accounts = useLiveQuery(() => db.accounts.orderBy("created_at").toArray(), [db]);
   const anchors = useLiveQuery(() => db.balance_anchors.toArray(), [db]);
   const imports = useLiveQuery(() => db.statement_imports.toArray(), [db]);
-  const categories = useLiveQuery(() => db.categories.toArray(), [db]);
   const [editing, setEditing] = useState<Account | "new" | null>(null);
   const [balanceFor, setBalanceFor] = useState<Account | null>(null);
   const [label, setLabel] = useState("");
@@ -58,7 +57,6 @@ export function AccountsManager() {
   const [balanceText, setBalanceText] = useState("");
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const categoryName = new Map((categories ?? []).map((c) => [c.id, c.name]));
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();

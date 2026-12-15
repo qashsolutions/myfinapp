@@ -11,7 +11,7 @@ import type { PayStubGroup } from "../data/db.ts";
 import { parseAmount } from "../engine/bridge.ts";
 import { readDate } from "./totals.ts";
 
-export interface ParsedStubLine {
+interface ParsedStubLine {
   label: string;
   group: PayStubGroup;
   cents: number;

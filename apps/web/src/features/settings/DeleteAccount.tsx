@@ -17,7 +17,7 @@ import { useStepUp } from "../security/StepUpPrompt.tsx";
 import { ExportData } from "./ExportData.tsx";
 
 /** Everything the app keeps in the browser besides the database. */
-export function clearLocalPreferences(): void {
+function clearLocalPreferences(): void {
   try {
     for (const key of Object.keys(localStorage))
       if (key.startsWith("stackd.")) localStorage.removeItem(key);

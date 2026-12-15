@@ -6,8 +6,8 @@ import { assertInt, mul, safeNumber } from "./money.ts";
 import { stepKeepingDay } from "./recurring.ts";
 import { compareText } from "./text.ts";
 
-export const METHODS = ["equal", "exact", "percent", "shares"] as const;
-export const REPEATS = ["weekly", "monthly", "yearly"] as const;
+const METHODS = ["equal", "exact", "percent", "shares"] as const;
+const REPEATS = ["weekly", "monthly", "yearly"] as const;
 const MAX_REPEAT_DATES = 400;
 
 export interface Part {

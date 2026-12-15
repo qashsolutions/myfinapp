@@ -83,7 +83,7 @@ export const DEFAULT_EVERYDAY: readonly string[] = REGULAR.categories;
 export const REGULAR_CATEGORIES_KEY = "bills.regular_categories";
 export const REGULAR_CALLS_KEY = "bills.regular_calls";
 
-export type RegularCall = "bill" | "regular";
+type RegularCall = "bill" | "regular";
 
 export interface RegularPrefs {
   categories: Set<string>;
@@ -91,7 +91,7 @@ export interface RegularPrefs {
   calls: Record<string, RegularCall>;
 }
 
-export function readRegularCategories(raw: unknown): Set<string> {
+function readRegularCategories(raw: unknown): Set<string> {
   return new Set(
     Array.isArray(raw) && raw.every((c) => typeof c === "string")
       ? (raw as string[])
@@ -99,7 +99,7 @@ export function readRegularCategories(raw: unknown): Set<string> {
   );
 }
 
-export function readRegularCalls(raw: unknown): Record<string, RegularCall> {
+function readRegularCalls(raw: unknown): Record<string, RegularCall> {
   const out: Record<string, RegularCall> = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
   for (const [key, call] of Object.entries(raw as Record<string, unknown>))
@@ -154,7 +154,7 @@ export async function saveRegularCategories(db: StackdDb, ids: string[]): Promis
 }
 
 /** The person's call on one merchant (its merchant key), or null to go back to the categories. */
-export async function setRegularCall(
+async function setRegularCall(
   db: StackdDb,
   payee: string,
   call: RegularCall | null,

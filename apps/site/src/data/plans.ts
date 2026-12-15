@@ -3,7 +3,7 @@
  * services/api/app/rules_server/plans.yaml; tests/plans.test.ts fails if these drift.
  */
 
-export type FeatureIcon =
+type FeatureIcon =
   | "chart"
   | "forecast"
   | "file"

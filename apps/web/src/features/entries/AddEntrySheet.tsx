@@ -30,7 +30,7 @@ import { accountLabel } from "./useEntries.ts";
  * The receipt photo card keeps the photo on this device (chunk 1.9).
  */
 /** Category chips shown before More (round 8, November 30, 2026). */
-export const TOP_CHIPS = 6;
+const TOP_CHIPS = 6;
 
 export function AddEntrySheet() {
   const { id: editId } = useParams();

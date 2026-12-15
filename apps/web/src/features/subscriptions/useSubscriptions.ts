@@ -18,7 +18,7 @@ import { checkThresholds, KIND_TABLE, OTHER_KIND, useCheckIntervals } from "./ki
 import { isKnownKind, useOwnKinds } from "./ownKinds.ts";
 
 /** The built-in Subscriptions category (data/defaults.ts); renaming it keeps the id. */
-export const SUBSCRIPTIONS_CATEGORY = "cat-subscriptions";
+const SUBSCRIPTIONS_CATEGORY = "cat-subscriptions";
 
 export interface SubscriptionsView {
   /** Confirmed bills counted as subscriptions, in the engine's order (highest yearly first). */

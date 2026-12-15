@@ -68,10 +68,10 @@ export function fixedWord(
 }
 
 /** `settings` key of the person's own fixed / flexible call per category (October 29, 2026). */
-export const OVERRIDE_KEY = "fixed.override";
+const OVERRIDE_KEY = "fixed.override";
 
 /** A saved override map made safe: only "fixed" / "flexible" values survive. */
-export function readOverrides(raw: unknown): FixedOverrides {
+function readOverrides(raw: unknown): FixedOverrides {
   const out: FixedOverrides = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
   for (const [id, call] of Object.entries(raw as Record<string, unknown>))

@@ -23,7 +23,7 @@ export const ROLLOVER_SETTING = "budget.rollover";
 /** "Not now" on the carry-over offer, per month. */
 export const ROLLOVER_OFFER_HIDDEN = "budget.rollover_offer_hidden";
 
-export function readRollover(value: unknown): Record<string, string> {
+function readRollover(value: unknown): Record<string, string> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(value))
@@ -110,7 +110,7 @@ export async function rolloverCarry(
   return out;
 }
 
-export interface RolloverOffer {
+interface RolloverOffer {
   categoryId: string;
   leftCents: number;
 }

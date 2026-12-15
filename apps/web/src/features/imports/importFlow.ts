@@ -29,7 +29,7 @@ import { applySplitRules } from "../entries/splitRules.ts";
 import { isTransferCandidate, splitParents } from "../entries/transfers.ts";
 import { matchOrders } from "../orders/orders.ts";
 
-export function detectFormat(name: string, text: string): ImportFormat | null {
+function detectFormat(name: string, text: string): ImportFormat | null {
   const ext = name.toLowerCase().split(".").pop() ?? "";
   if (ext === "pdf" || text.startsWith("%PDF-")) return "pdf";
   if (ext === "ofx" || ext === "qfx" || looksLikeOfx(text)) return "ofx";
@@ -189,7 +189,7 @@ export async function loadCategorizer(
  * its amount when oldest first, the one after plus the row's own amount when newest first), so
  * rows on one day are told apart too; else the first and last rows' dates.
  */
-export function fileOrder(mapped: MappedRow[]): "asc" | "desc" | null {
+function fileOrder(mapped: MappedRow[]): "asc" | "desc" | null {
   const rows = [...mapped].sort((a, b) => a.row - b.row);
   let asc = 0;
   let desc = 0;
@@ -209,7 +209,7 @@ export function fileOrder(mapped: MappedRow[]): "asc" | "desc" | null {
 }
 
 /** The balance after the file's true last row: its latest day, the row listed last on it. */
-export function endingFromRows(mapped: MappedRow[]): Prepared["ending_balance"] {
+function endingFromRows(mapped: MappedRow[]): Prepared["ending_balance"] {
   const order = fileOrder(mapped);
   const withBalance = mapped
     .filter((r) => r.balance_cents !== null)

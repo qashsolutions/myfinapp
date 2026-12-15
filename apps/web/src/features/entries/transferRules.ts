@@ -9,7 +9,7 @@ import { merchantKeys } from "../../engine/bridge.ts";
  * remembered: the merchant keys here (`fingerprint.merchant_key`, invariant 47) are transfers
  * on every past and future row. Synced like other settings.
  */
-export const TRANSFER_SETTING = "transfer.always";
+const TRANSFER_SETTING = "transfer.always";
 
 function keysOf(value: unknown): Set<string> {
   return new Set(Array.isArray(value) ? (value as string[]) : []);
@@ -77,7 +77,7 @@ export async function ownCardLast4(db: StackdDb, except?: string): Promise<Set<s
 }
 
 /** Set once the rows synced before invariant 105 were put right on this device. */
-export const OWN_CARDS_CHECKED = "transfer.own_cards_checked";
+const OWN_CARDS_CHECKED = "transfer.own_cards_checked";
 
 /**
  * Puts right, once, rows synced before invariant 105: money out, not sorted by the person, not
@@ -112,7 +112,7 @@ export async function markOwnCardPayments(db: StackdDb): Promise<string[]> {
 }
 
 /** Set once the payments into cards synced before invariant 107 were put right on this device. */
-export const CARD_PAYMENTS_IN_CHECKED = "transfer.card_payments_in_checked";
+const CARD_PAYMENTS_IN_CHECKED = "transfer.card_payments_in_checked";
 
 /**
  * Payments into a card (invariant 107, November 29, 2026): money in on a credit card whose words

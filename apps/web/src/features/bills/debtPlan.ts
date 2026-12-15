@@ -29,7 +29,7 @@ export function orderLabel(order: PayoffOrder): string {
 
 /** A linked card's own choices for the plan (October 29, 2026), synced like other settings:
  * the APR or minimum the person gave when the issuer sent none, and whether to leave it out. */
-export const CARD_SETTING_PREFIX = "debt.card.";
+const CARD_SETTING_PREFIX = "debt.card.";
 
 export interface CardPlanChoice {
   apr_bps?: number | null;
@@ -71,7 +71,7 @@ export interface PlanDebts {
   waiting: Debt[];
 }
 
-export function cardDebtId(accountId: string): string {
+function cardDebtId(accountId: string): string {
   return `card:${accountId}`;
 }
 

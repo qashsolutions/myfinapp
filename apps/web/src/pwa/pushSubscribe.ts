@@ -72,7 +72,7 @@ export function pushOutcomeText(outcome: PushOutcome): string {
 }
 
 /** `promise`'s answer, or `null` once `ms` pass without one. */
-export function withinTime<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+function withinTime<T>(promise: Promise<T>, ms: number): Promise<T | null> {
   return new Promise<T | null>((resolve, reject) => {
     const timer = setTimeout(() => resolve(null), ms);
     promise.then(
@@ -95,7 +95,7 @@ export function serverOutcome(failure: { status: number; code: string }): PushOu
   return "not_saved";
 }
 
-export function pushSupported(): boolean {
+function pushSupported(): boolean {
   return (
     typeof navigator !== "undefined" &&
     "serviceWorker" in navigator &&
@@ -119,7 +119,7 @@ function urlBase64ToBytes(value: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-export async function currentSubscription(): Promise<PushSubscription | null> {
+async function currentSubscription(): Promise<PushSubscription | null> {
   if (!pushSupported()) return null;
   // getRegistration answers at once; ready waits for a worker that may never come (no worker
   // on a dev server, or before it installs), which held Alerts on "Checking" for 15 s.

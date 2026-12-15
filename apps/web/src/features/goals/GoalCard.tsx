@@ -1,7 +1,6 @@
-import { Card, Chip, ListRow, ProgressBar } from "@stackd/ui";
+import { ListRow } from "@stackd/ui";
 import type { CSSProperties } from "react";
 import { useNavigate } from "react-router";
-import { Word } from "../../app/layout/Word.tsx";
 import type { Goal } from "../../data/db.ts";
 import type { GoalProgress } from "../../engine/bridge.ts";
 import { formatCents, formatDay } from "../../lib/format.ts";
@@ -72,78 +71,6 @@ export function progressText(
               ? `${p.weekly_pace} ${p.weekly_pace === 1 ? "day" : "days"}/week to go`
               : `${formatCents(p.weekly_pace)}/week`;
   return { amount, pace };
-}
-
-/** One goal in the list (mockup F4Goals): title, progress, amount and weekly pace. */
-export function GoalCard({ goal, asOf }: { goal: Goal; asOf: string }) {
-  const navigate = useNavigate();
-  const view = useGoalProgress(goal, asOf);
-  const p = view?.progress ?? null;
-  const fraction = p ? p.display_bps / 10000 : 0;
-  const growMonthly = useGrowMonthly(goal, goal.grow && p ? p.current : null, asOf);
-  const { amount, pace } = progressText(goal, p, growMonthly);
-  return (
-    <Card
-      as="div"
-      aria-label={goal.title}
-      className="card-link"
-      role="link"
-      tabIndex={0}
-      onClick={() => navigate(`/goals/${goal.id}`)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          navigate(`/goals/${goal.id}`);
-        }
-      }}
-    >
-      <div className="goal-card__top">
-        <span className="goal-card__title">{goal.title}</span>
-        {goal.paused_at ? (
-          <Chip tone="pending">Paused</Chip>
-        ) : goal.is_ongoing ? (
-          <Chip tone="neutral">Ongoing</Chip>
-        ) : p?.status === "reached" ? (
-          <Chip tone="success">Reached</Chip>
-        ) : p?.status === "overdue" ? (
-          <Chip tone="warning">Overdue</Chip>
-        ) : (
-          <Chip tone="neutral">
-            {goal.kind === "save"
-              ? "Jar"
-              : goal.kind === "payoff"
-                ? "Pay off"
-                : goal.kind === "spend_less"
-                  ? "Spend less"
-                  : "Habit"}
-          </Chip>
-        )}
-      </div>
-      <Word>
-        {goal.paused_at
-          ? "Paused"
-          : p?.status === "reached"
-            ? "Reached"
-            : p?.status === "overdue"
-              ? "Behind"
-              : !p || p.current <= 0
-                ? "Start"
-                : "Saving"}
-      </Word>
-      {goalCardLine(goal) ? <span className="goal-card__sub">{goalCardLine(goal)}</span> : null}
-      {goal.why_text ? <span className="goal-card__sub goal-why">“{goal.why_text}”</span> : null}
-      <ProgressBar
-        fraction={fraction}
-        label={`${goal.title} progress`}
-        valueText={amount || "No progress yet"}
-        tone={p?.status === "overdue" ? "warning" : undefined}
-      />
-      <div className="goal-card__bottom">
-        <span className="goal-card__amount">{amount}</span>
-        <span className="goal-card__pace">{pace}</span>
-      </div>
-    </Card>
-  );
 }
 
 /**
