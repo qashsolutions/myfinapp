@@ -345,7 +345,7 @@ describe("nothing about money leaves the device unencrypted", () => {
 
     // 5. The screens that talk to the server while showing money
     renderApp("/");
-    await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await user.click(screen.getByRole("link", { name: "Goals" }));
     await screen.findByRole("heading", { level: 1, name: "Goals" });
     await user.click(screen.getByRole("radio", { name: "Challenges" }));

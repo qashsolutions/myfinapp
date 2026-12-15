@@ -384,7 +384,7 @@ describe("a month through every money path (docs/invariants.md)", () => {
     await posted(db);
     server();
     renderApp("/");
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() =>
       expect(hero).toHaveTextContent("Got $3,000.00 · Spent $1,432.00 · Kept $1,568.00"),
     );
@@ -442,7 +442,7 @@ describe("a month through every money path (docs/invariants.md)", () => {
     cleanup();
     server();
     renderApp("/");
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() =>
       expect(hero).toHaveTextContent("Got $3,000.00 · Spent $1,432.00 · Kept $1,568.00"),
     );
@@ -632,7 +632,7 @@ describe("a month through every money path (docs/invariants.md)", () => {
 
     server();
     renderApp("/");
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() =>
       expect(hero).toHaveTextContent("Got $3,000.00 · Spent $1,332.00 · Kept $1,668.00"),
     );
@@ -659,7 +659,7 @@ describe("a month through every money path (docs/invariants.md)", () => {
     });
     server();
     renderApp("/");
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() =>
       expect(hero).toHaveTextContent("Got $3,000.00 · Spent $1,462.00 · Kept $1,538.00"),
     );

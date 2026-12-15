@@ -90,6 +90,21 @@ export interface PartCents {
  * The four parts of a month. `entries` are the month's counted entries through today, for the
  * transfers into savings accounts; `jarCents` is the month's new money into jars.
  */
+/**
+ * Which of the four a category's spending is (one reading, for the bars and Where it went):
+ * Investing; saved elsewhere ("moves", Savings); needs and Debt payoff Fixed; wants Guilt-free;
+ * anything else not sorted.
+ */
+export function partOfCategory(
+  category: Category | undefined,
+): "fixed" | "guilt" | "investing" | "moves" | "unsorted" {
+  if (category?.id === INVESTING) return "investing";
+  if (countsAsSaved(category)) return "moves";
+  if (category?.bucket === "need" || category?.id === DEBT_PAYOFF) return "fixed";
+  if (category?.bucket === "want") return "guilt";
+  return "unsorted";
+}
+
 export function partsOf(
   totals: Pick<MonthTotals, "by_category">,
   categories: Map<string, Category>,
@@ -102,11 +117,9 @@ export function partsOf(
   for (const row of totals.by_category) {
     const cents = Math.max(0, row.out_cents);
     const category = row.category_id ? categories.get(row.category_id) : undefined;
-    if (category?.id === INVESTING) parts.investing += cents;
-    else if (countsAsSaved(category)) moves += cents;
-    else if (category?.bucket === "need" || category?.id === DEBT_PAYOFF) parts.fixed += cents;
-    else if (category?.bucket === "want") parts.guilt += cents;
-    else parts.unsorted += cents;
+    const part = partOfCategory(category);
+    if (part === "moves") moves += cents;
+    else parts[part] += cents;
   }
   for (const e of entries) {
     if (e.is_transfer && e.direction === "in" && accounts.get(e.account_id)?.type === "savings")

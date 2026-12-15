@@ -6,12 +6,13 @@ import { RANGE_NAME, RANGES, type RangeBounds, type RangeChoice } from "./ranges
 const SHOWN: Record<RangeChoice, string> = {
   Month: "Month",
   Quarter: "Quarter",
+  Half: "Half",
   Year: "Year",
   YTD: "YTD",
   Next: "Next",
 };
 
-/** One row of chips: Month · Quarter · Year · YTD, and Next where the screen looks forward. */
+/** One row of chips: Month · Quarter · Half · Year · YTD, and Next where the screen looks forward. */
 export function RangePicker<R extends RangeChoice>({
   value,
   onChange,

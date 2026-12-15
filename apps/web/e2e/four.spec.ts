@@ -65,4 +65,20 @@ test("@phone Your four shows the month's split and takes the person's own ranges
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: test.info().outputPath(`four-home-${width}.png`) });
   }
+
+  // A tap on the answer opens Where it went for the same dates (December 15, 2026).
+  await page.getByRole("link", { name: "Kept this month, see where it went" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Where it went" })).toBeVisible();
+  const fixedRow = page.getByRole("button", { name: /^Fixed/ });
+  await fixedRow.click();
+  await expect(page.getByRole("button", { name: /^Rent/ })).toBeVisible();
+  for (const [width, height] of [
+    [390, 900],
+    [1440, 1000],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: test.info().outputPath(`where-${width}.png`), fullPage: true });
+  }
+  await page.getByRole("radio", { name: "the last 6 months" }).check();
+  await expect(page.getByText(/out of .* in\./)).toBeVisible();
 });

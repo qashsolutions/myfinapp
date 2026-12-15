@@ -75,6 +75,7 @@ import { WatchEditor } from "../features/watch/WatchEditor.tsx";
 import { WatchScreen } from "../features/watch/WatchScreen.tsx";
 import { BuildYourOwn } from "../features/whatif/BuildYourOwn.tsx";
 import { WhatIfScreen } from "../features/whatif/WhatIfScreen.tsx";
+import { WhereScreen } from "../features/where/WhereScreen.tsx";
 import { YearReviewScreen } from "../features/yearreview/YearReviewScreen.tsx";
 import { YourMoneyScreen } from "../features/yourmoney/YourMoneyScreen.tsx";
 import { AppShell } from "./layout/AppShell.tsx";
@@ -174,6 +175,7 @@ export function SignedInRoutes() {
           <Route path="entries" element={<Navigate to="/money?view=transactions" replace />} />
           <Route path="money" element={<MoneyScreen />} />
           <Route path="recap" element={<WeeklyRecap />} />
+          <Route path="where" element={<WhereScreen />} />
           <Route path="forecast" element={<ForecastScreen />} />
           <Route path="bills" element={<BillsScreen />} />
           <Route path="emergency" element={<EmergencyScreen />} />

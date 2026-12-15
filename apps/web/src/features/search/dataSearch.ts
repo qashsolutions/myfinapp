@@ -1,4 +1,5 @@
 import type { Entry, StackdDb } from "../../data/db.ts";
+import { countDay } from "../../data/db.ts";
 import { parseAmount } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
 
@@ -33,6 +34,8 @@ export interface MatchSpec {
   category?: string;
   /** One tag's entries, matched ignoring case. */
   tag?: string;
+  /** Only entries counted in these dates, both inclusive (Where it went, December 15, 2026). */
+  between?: { start: string; end: string };
 }
 
 export interface DataResults {
@@ -82,6 +85,11 @@ export const merchantKey = (e: Entry) => plain(e.merchant).replace(/\s+/g, " ").
 
 /** Whether an entry matches a spec (shared by the sheet and the full list). */
 export function entryMatches(e: Entry, spec: MatchSpec): boolean {
+  if (spec.between) {
+    const day = countDay(e);
+    if (compareText(day, spec.between.start) < 0 || compareText(day, spec.between.end) > 0)
+      return false;
+  }
   if (spec.merchant !== undefined) return merchantKey(e) === spec.merchant;
   if (spec.category !== undefined) return e.category_id === spec.category;
   if (spec.tag !== undefined) {

@@ -83,7 +83,7 @@ describe("Home, visual (October 19, 2026)", () => {
     renderApp("/");
 
     // Oct: in $4,900; out $1,650 + $79.99 + $15.49 + $84.37 = $1,829.85; kept $3,070.15
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() => expect(hero).toHaveTextContent("$3,070.15 kept"));
     await waitFor(() => expect(hero).toHaveTextContent("You spent less than you earned"));
     expect(hero.querySelectorAll(".hero-bars__row")).toHaveLength(2);
@@ -333,7 +333,7 @@ describe("Home, visual (October 19, 2026)", () => {
     ]);
     installFakeApi({ session: readySession() });
     renderApp("/");
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() => expect(hero).toHaveTextContent("Only transfers so far"));
     expect(hero).not.toHaveTextContent("Nothing yet");
   });

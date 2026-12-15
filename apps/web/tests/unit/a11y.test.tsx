@@ -82,7 +82,7 @@ async function check(path: string, ready: () => Promise<unknown>) {
 }
 
 const signedIn: Array<[string, string | RegExp]> = [
-  ["/", "Kept this month, open Money in & out"],
+  ["/", "Kept this month, see where it went"],
   ["/money", "Money in & out"],
   ["/budget", "Budget"],
   ["/goals", "Goals"],
@@ -115,6 +115,7 @@ const signedIn: Array<[string, string | RegExp]> = [
   ["/month-review", "Your month"],
   ["/review", "Sort your spending"],
   ["/recap", "Your week"],
+  ["/where", "Where it went"],
   ["/add", "Add entry"],
   ["/money?view=transactions", "Money in & out"],
   ["/import", "Import a statement"],

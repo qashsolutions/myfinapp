@@ -175,7 +175,7 @@ export function HomeScreen() {
     glance: <GlanceCard forecast={home.forecast} />,
     kept: (
       <div className="home-answer">
-        <Link to="/money" className="card-link" aria-label="Kept this month, open Money in & out">
+        <Link to="/where" className="card-link" aria-label="Kept this month, see where it went">
           <Card tone="accent" as="section" aria-labelledby="home-kept">
             <p className="sk-card__eyebrow" id="home-kept">
               {periodTitle(period?.span.kind)}

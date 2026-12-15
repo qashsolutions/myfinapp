@@ -945,7 +945,7 @@ describe("Split bills: the organizer", () => {
   it("Home's Split bills card shows what I'm owed, and hides with no groups", async () => {
     const api = installFakeApi({ session: readySession() });
     renderApp("/");
-    await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() => expect(api.calls.some((c) => c.path === "/api/splits")).toBe(true));
     expect(screen.queryByRole("link", { name: "Split bills, open Splits" })).toBeNull();
     cleanup();

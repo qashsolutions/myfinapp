@@ -7,8 +7,8 @@ import { formatCents, formatDate, todayIso } from "../../lib/format.ts";
 import { useBoxWidth } from "../../lib/useBoxWidth.ts";
 import { HeroBars } from "../home/HomeVisuals.tsx";
 import { GROUP_LABEL } from "../networth/useNetWorth.ts";
-import { useWatchOut } from "./useWatchOut.ts";
 import { type MoneyMonth, useYourMoney } from "./useYourMoney.ts";
+import { WatchOutCards } from "./WatchOutCards.tsx";
 
 const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthName = (ym: string) => `${SHORT[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
@@ -23,7 +23,6 @@ export function YourMoneyScreen() {
   const today = todayIso();
   const navigate = useNavigate();
   const money = useYourMoney(today);
-  const watch = useWatchOut(today, money);
   const summary = money.worth.summary;
   const hasWorth = (money.worth.rows ?? []).some((r) => r.included && (r.valueCents ?? 0) !== 0);
   const now = money.months[0] ?? null;
@@ -99,37 +98,7 @@ export function YourMoneyScreen() {
           </Card>
         ) : null}
 
-        {watch.ready ? (
-          <Card as="div" role="group" aria-label="Watch out" className="ym-watch">
-            <Word>{watch.flags.length ? "Review" : "All good"}</Word>
-            {watch.flags.length ? (
-              <ul className="ym-flags">
-                {watch.flags.map((f) => (
-                  <li key={f.id}>
-                    <p className="ym-flag__title">{f.title}</p>
-                    <p className="ym-flag__line">{f.line}</p>
-                    <Button size="sm" onClick={() => navigate(f.to)}>
-                      {f.action}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>Nothing needs a look right now.</p>
-            )}
-          </Card>
-        ) : null}
-
-        {watch.good.length ? (
-          <Card as="div" role="group" aria-label="Going well" className="ym-good">
-            <Word>Up</Word>
-            <ul className="ym-goods">
-              {watch.good.map((g) => (
-                <li key={g.id}>✓ {g.line}</li>
-              ))}
-            </ul>
-          </Card>
-        ) : null}
+        <WatchOutCards today={today} money={money} />
 
         {money.totals && money.months.length ? (
           <Card as="div" role="group" aria-label="Month by month" className="ym-months">

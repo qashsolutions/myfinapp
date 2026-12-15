@@ -184,7 +184,7 @@ describe("Money in & out", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByRole("heading", { level: 1, name: "Money in & out" });
     await user.click(screen.getByRole("link", { name: "Home" }));
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() => expect(hero).toHaveTextContent("$2,062.00"));
     expect(hero).toHaveTextContent("Got $5,200.00 · Spent $3,138.00 · Kept $2,062.00");
     expect(hero).toHaveTextContent("$2,062.00 kept");
@@ -254,16 +254,25 @@ describe("Money in & out", () => {
     }
   });
 
-  it("Home's hero is the month's Kept number and opens Money in & out", async () => {
+  it("Home's hero is the month's Kept number and opens Where it went (December 15, 2026)", async () => {
     const user = userEvent.setup();
     await seedOctober();
     await renderSignedIn("/");
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() => expect(hero).toHaveTextContent("$412.00"));
     await user.click(hero);
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Money in & out" }),
+      await screen.findByRole("heading", { level: 1, name: "Where it went" }),
     ).toBeInTheDocument();
+    // The four, each opening its categories; a category opens its entries for these dates.
+    const fixed = await screen.findByRole("button", { name: /^Fixed/ });
+    expect(fixed).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: /^Guilt-free/ })).toBeInTheDocument();
+    await user.click(fixed);
+    expect(fixed).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByRole("button", { name: /^Rent/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: /^Rent/ })).toBeInTheDocument();
+    expect((await screen.findAllByText("$1,650.00")).length).toBeGreaterThan(0);
   });
 
   // Your entries are always reachable (invariant: every "your entries" link lands on a list).

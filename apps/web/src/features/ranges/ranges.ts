@@ -1,7 +1,8 @@
 /**
  * Time ranges (docs/spec.md "Time ranges"; owner decision, October 25, 2026, replacing 1M · 3M ·
- * 6M · 1Y · All): Month · Quarter · Year · YTD, plus Next where a screen can look forward.
- * Month is this month so far, Quarter the last 3 months, Year the last 12, YTD January 1 to today;
+ * 6M · 1Y · All): Month · Quarter · Half · Year · YTD, plus Next where a screen can look forward.
+ * Month is this month so far, Quarter the last 3 months, Half the last 6 (owner, December 15,
+ * 2026), Year the last 12, YTD January 1 to today;
  * "Earlier" steps a whole period back at a time (a YTD step back is the whole year before), so
  * all of a person's history stays reachable. Dates come from the engine's date rules; this file
  * only picks which ones.
@@ -10,16 +11,17 @@
 import { useState } from "react";
 import { addDays, addMonths, type SeriesStepKind } from "../../engine/bridge.ts";
 
-export const RANGES = ["Month", "Quarter", "Year", "YTD"] as const;
+export const RANGES = ["Month", "Quarter", "Half", "Year", "YTD"] as const;
 export type Range = (typeof RANGES)[number];
 /** A picker that can also look forward (Money in & out). */
 export type RangeChoice = Range | "Next";
 
-const SPAN: Record<Exclude<Range, "YTD">, number> = { Month: 1, Quarter: 3, Year: 12 };
+const SPAN: Record<Exclude<Range, "YTD">, number> = { Month: 1, Quarter: 3, Half: 6, Year: 12 };
 
 export const RANGE_NAME: Record<RangeChoice, string> = {
   Month: "this month",
   Quarter: "the last 3 months",
+  Half: "the last 6 months",
   Year: "the last 12 months",
   YTD: "this year so far",
   Next: "the next 30 days",
@@ -29,7 +31,7 @@ export const RANGE_NAME: Record<RangeChoice, string> = {
 const LEGACY: Record<string, Range> = {
   "1M": "Month",
   "3M": "Quarter",
-  "6M": "Quarter",
+  "6M": "Half",
   "1Y": "Year",
   All: "Year",
 };
