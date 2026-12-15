@@ -1397,3 +1397,14 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
     Where it went. Effects depend on the stable values inside (`entries`, `totals`); siblings
     checked (every effect keyed on a month, forecast or view object). `watch-out-loop.test.tsx`
     fails on the old code.
+145. **Money counts in the period the person put it, through every reader and every sync**
+    (December 15, 2026; found by the brief's audit, M5 and M6). A Nov 28 paycheck moved to Dec 1
+    (`Entry.count_on` / `count_month`) went back to November when the bank posted it with a new
+    id, because `sync.carryEdits` didn't carry the moved day; and range bars, the weekly recap,
+    Fixed vs flexible and the household summary fetched entries by their real date, so the
+    moved pay showed in neither month. `carryEdits` now carries every call the person made on a
+    pending row (count_on, count_month, refund_wait, paid_back, split_bill, split_settle, a
+    settled card_in), and every reader that feeds a cashflow rule over a span uses
+    `countedBetween`. Siblings checked: every `entriesBetween` caller (the rest read spending,
+    look for the pay itself, or feed rules that use the real date). `linked-sync.test.tsx` (M6)
+    and `moved-pay.test.ts` fail on the old code.

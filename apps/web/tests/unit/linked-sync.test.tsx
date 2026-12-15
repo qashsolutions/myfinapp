@@ -573,6 +573,43 @@ describe("linked sync (chunk 3.3)", () => {
     expect(await db.receipts.get("rc-1")).toMatchObject({ entry_id: "lnk-t9" });
   });
 
+  it("a posted row keeps the period the person moved it to, and their other calls (M6, December 15, 2026)", async () => {
+    await applySync(
+      db,
+      "bc1",
+      page({ added: [txn({ transaction_id: "p1", pending: true, amount_cents: 200000 })] }),
+      NOW,
+    );
+    await db.entries.update("lnk-p1", {
+      count_on: "2026-12-01",
+      count_month: "2026-12",
+      refund_wait: { cents: 500, since: "2026-10-01" },
+      paid_back: true,
+      split_bill: "g1:b1",
+      split_settle: "g1:s1",
+      card_in: "refund",
+    });
+    await applySync(
+      db,
+      "bc1",
+      page({
+        removed: ["p1"],
+        added: [txn({ transaction_id: "t9", pending_transaction_id: "p1", amount_cents: 200000 })],
+      }),
+      NOW,
+    );
+    expect(await db.entries.get("lnk-t9")).toMatchObject({
+      pending: false,
+      count_on: "2026-12-01",
+      count_month: "2026-12",
+      refund_wait: { cents: 500, since: "2026-10-01" },
+      paid_back: true,
+      split_bill: "g1:b1",
+      split_settle: "g1:s1",
+      card_in: "refund",
+    });
+  });
+
   it("a row the bank removes takes its receipt and photo with it", async () => {
     await applySync(db, "bc1", page({ added: [txn({ amount_cents: 2000 })] }), NOW);
     await db.entries.update("lnk-t1", { receipt_id: "rc-1" });
