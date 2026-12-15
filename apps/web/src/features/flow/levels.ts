@@ -1,6 +1,7 @@
 import type { Category } from "../../data/db.ts";
 import type { MonthTotals } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
+import { partOfCategory } from "../four/four.ts";
 import type { FlowTone } from "./flow.ts";
 
 /**
@@ -34,6 +35,8 @@ const PER_BUCKET = 3;
 export function buildLevels(
   totals: Pick<MonthTotals, "in_cents" | "out_cents" | "by_category">,
   categories: Map<string, Category>,
+  /** "four": Fixed, Guilt-free, Investing, Savings and Not sorted, as Home's four read them. */
+  grouping: "buckets" | "four" = "buckets",
 ): Levels | null {
   if (totals.in_cents <= 0) return null;
   const bucketOf = (id: string | null) => (id ? (categories.get(id)?.bucket ?? null) : null);
@@ -45,10 +48,21 @@ export function buildLevels(
       (a, b) => b.out_cents - a.out_cents || compareText(a.category_id ?? "", b.category_id ?? ""),
     );
   const sum = (list: typeof rows) => list.reduce((s, r) => s + r.out_cents, 0);
-  const need = rows.filter((r) => bucketOf(r.category_id) === "need");
-  const want = rows.filter((r) => bucketOf(r.category_id) === "want");
-  const save = rows.filter((r) => bucketOf(r.category_id) === "save");
-  const none = rows.filter((r) => bucketOf(r.category_id) === null);
+  const partOf = (id: string | null) => partOfCategory(id ? categories.get(id) : undefined);
+  const four = grouping === "four";
+  const need = rows.filter((r) =>
+    four ? partOf(r.category_id) === "fixed" : bucketOf(r.category_id) === "need",
+  );
+  const want = rows.filter((r) =>
+    four ? partOf(r.category_id) === "guilt" : bucketOf(r.category_id) === "want",
+  );
+  const save = rows.filter((r) =>
+    four ? partOf(r.category_id) === "moves" : bucketOf(r.category_id) === "save",
+  );
+  const invest = four ? rows.filter((r) => partOf(r.category_id) === "investing") : [];
+  const none = rows.filter((r) =>
+    four ? partOf(r.category_id) === "unsorted" : bucketOf(r.category_id) === null,
+  );
   const over = Math.max(0, totals.out_cents - totals.in_cents);
   const left = Math.max(0, totals.in_cents - totals.out_cents);
   // Refunds beyond a category's spending pay like money in, so every column adds up (QA, Dec 8).
@@ -62,11 +76,17 @@ export function buildLevels(
       : []),
     ...(over > 0 ? [{ key: "over", label: "Over", cents: over, tone: "danger" as const }] : []),
   ];
-  const groups: Array<[string, string, FlowTone, typeof rows, string]> = [
-    ["need", "Needs", "a1", need, "Other needs"],
-    ["want", "Wants", "a3", want, "Other wants"],
-    ["none", "Not sorted", "sub", none, ""],
-  ];
+  const groups: Array<[string, string, FlowTone, typeof rows, string]> = four
+    ? [
+        ["need", "Fixed", "a1", need, "Other fixed"],
+        ["want", "Guilt-free", "a3", want, "Other guilt-free"],
+        ["none", "Not sorted", "sub", none, ""],
+      ]
+    : [
+        ["need", "Needs", "a1", need, "Other needs"],
+        ["want", "Wants", "a3", want, "Other wants"],
+        ["none", "Not sorted", "sub", none, ""],
+      ];
   const buckets: LevelNode[] = [];
   const cats: LevelNode[] = [];
   const links: LevelLink[] = [];
@@ -93,8 +113,12 @@ export function buildLevels(
       links.push({ from: `b:${key}`, to: `c:rest:${key}`, cents: restCents });
     }
   }
+  const invested = sum(invest);
+  if (invested > 0)
+    buckets.push({ key: "b:invest", label: "Investing", cents: invested, tone: "a2" });
   const saved = sum(save);
-  if (saved > 0) buckets.push({ key: "b:save", label: "Saved", cents: saved, tone: "save" });
+  if (saved > 0)
+    buckets.push({ key: "b:save", label: four ? "Savings" : "Saved", cents: saved, tone: "save" });
   if (left > 0) buckets.push({ key: "b:left", label: "Left over", cents: left, tone: "left" });
   // Sources pour into the buckets in order (In first; Over pays for what In didn't cover).
   let si = 0;

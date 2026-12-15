@@ -116,6 +116,15 @@ const PLACES: SearchEntry[] = [
     kind: "place",
   },
   {
+    id: "where",
+    label: "Where it went",
+    section: "Home",
+    line: "Your four and every category",
+    path: "/where",
+    words: "where it went spending breakdown sankey flow fixed savings investing guilt free categories half year quarter",
+    kind: "place",
+  },
+  {
     id: "recap",
     label: "Weekly recap",
     section: "Home",

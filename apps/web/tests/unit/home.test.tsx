@@ -106,7 +106,7 @@ describe("Home", () => {
     renderApp("/");
     await screen.findByRole("navigation", { name: "Primary" });
 
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() =>
       expect(hero).toHaveTextContent("Got $4,800.00 · Spent $4,310.00 · Kept $490.00"),
     );
@@ -288,7 +288,7 @@ describe("Home", () => {
     ]);
     installFakeApi({ session: readySession() });
     renderApp("/");
-    const hero = await screen.findByRole("link", { name: "Kept this month, open Money in & out" });
+    const hero = await screen.findByRole("link", { name: "Kept this month, see where it went" });
     await waitFor(() =>
       expect(within(hero).getByRole("status")).toHaveTextContent("You spent more than you earned"),
     );

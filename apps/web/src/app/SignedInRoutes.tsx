@@ -42,6 +42,7 @@ import { OrdersScreen } from "../features/orders/OrdersScreen.tsx";
 import { PaycheckScreen } from "../features/paycheck/PaycheckScreen.tsx";
 import { StubForm } from "../features/paycheck/StubForm.tsx";
 import { WeeklyRecap } from "../features/recap/WeeklyRecap.tsx";
+import { WhereScreen } from "../features/where/WhereScreen.tsx";
 import { ReviewScreen } from "../features/review/ReviewScreen.tsx";
 import { MatchingEntries } from "../features/search/MatchingEntries.tsx";
 import { LinkDevice, LinkGate } from "../features/security/LinkDevice.tsx";
@@ -174,6 +175,7 @@ export function SignedInRoutes() {
           <Route path="entries" element={<Navigate to="/money?view=transactions" replace />} />
           <Route path="money" element={<MoneyScreen />} />
           <Route path="recap" element={<WeeklyRecap />} />
+          <Route path="where" element={<WhereScreen />} />
           <Route path="forecast" element={<ForecastScreen />} />
           <Route path="bills" element={<BillsScreen />} />
           <Route path="emergency" element={<EmergencyScreen />} />

@@ -1,0 +1,129 @@
+/* Where it went (December 15, 2026): the four as one bar, a Sankey from 560px, then each part. */
+/* One line of chips at every width; it scrolls sideways on a narrow phone. */
+.where__picker {
+  margin-bottom: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.where__picker .range-picker__option {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+.where__measure {
+  height: 0;
+}
+/* The column never grows past the card: a wide chart can't hold the measure open. */
+.where {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow: hidden;
+}
+.where__word {
+  font-size: var(--fs-word);
+}
+.where__line {
+  margin: 0;
+  color: var(--c-sub);
+}
+.where__stack {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+}
+.where__seg {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 999px;
+}
+.where__parts,
+.where__cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.where__part + .where__part {
+  border-top: 1px solid var(--c-line);
+}
+.where__row,
+.where__cat {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.where__row {
+  grid-template-columns: 12px 1fr auto 44px 16px;
+  font-size: var(--fs-body);
+}
+.where__cat {
+  grid-template-columns: minmax(0, 1.4fr) minmax(48px, 1fr) auto;
+  min-height: 40px;
+  padding-left: 22px;
+  font-size: var(--fs-small);
+}
+.where__row:focus-visible,
+.where__cat:focus-visible {
+  outline: 3px solid var(--c-link);
+  outline-offset: 2px;
+}
+.where__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.where__name {
+  font-weight: 600;
+}
+.where__amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.where__pct {
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+  text-align: right;
+}
+.where__chev {
+  color: var(--c-sub);
+}
+.where__cat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.where__cat-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.where__cat-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.where--a1 {
+  background: var(--c-a1);
+}
+.where--a2 {
+  background: var(--c-a2);
+}
+.where--a3 {
+  background: var(--c-a3);
+}
+.where--save {
+  background: var(--c-success);
+}
+.where--sub {
+  background: var(--c-sub);
+}

@@ -180,6 +180,7 @@ function WorthChart({ points }: { points: NetWorthPoint[] }) {
 const OVER: Record<Range, string> = {
   Month: "this month",
   Quarter: "in 3 months",
+  Half: "in 6 months",
   Year: "in 12 months",
   YTD: "this year",
 };
