@@ -9,6 +9,7 @@ import { useLookups } from "../entries/useEntries.ts";
 import { LevelsChart } from "../flow/LevelsChart.tsx";
 import { buildLevels } from "../flow/levels.ts";
 import { partOfCategory } from "../four/four.ts";
+import { MoreThanUsual } from "../insights/MoreThanUsual.tsx";
 import { keptOf, spentOf } from "../money/kept.ts";
 import { useMonthTotals } from "../money/useMonthTotals.ts";
 import { periodTitle } from "../period/PeriodFoot.tsx";
@@ -16,6 +17,8 @@ import { datesLine, fromAccounts } from "../period/sources.ts";
 import { usePeriod } from "../period/usePeriod.ts";
 import { RangeStepper } from "../ranges/RangePicker.tsx";
 import { RANGE_NAME, RANGES, type Range, type RangeBounds, rangeBounds } from "../ranges/ranges.ts";
+import { useYourMoney } from "../yourmoney/useYourMoney.ts";
+import { WatchOutCards } from "../yourmoney/WatchOutCards.tsx";
 import "./where.css";
 
 type Pick = "dates" | Range;
@@ -84,6 +87,7 @@ export function WhereScreen() {
         ? { start: bounds.start, end: bounds.end }
         : null;
   const month = useMonthTotals(today, span);
+  const money = useYourMoney(today);
   const totals = span ? month.totals : null;
 
   const setPick = (p: Pick) => {
@@ -233,6 +237,12 @@ export function WhereScreen() {
           </p>
         ) : null}
       </section>
+      {/* Worth a look (owner, December 15, 2026: "act like a guide"): what's rising, then the
+          flags the app already raises, each with one thing to do. */}
+      <div className="where__guide">
+        {categories ? <MoreThanUsual asOf={today} categories={categories} /> : null}
+        <WatchOutCards today={today} money={money} />
+      </div>
     </>
   );
 }

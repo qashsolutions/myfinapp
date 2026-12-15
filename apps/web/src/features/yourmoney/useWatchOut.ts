@@ -55,15 +55,19 @@ export function useWatchOut(today: string, money: YourMoneyView) {
   const emergency = useEmergencySummary(emergencySaved);
   const [unsorted, setUnsorted] = useState<{ count: number; share_bps: number } | null>(null);
 
+  // The month's entries and totals, never `home.month` itself: that object is new on every
+  // render, so depending on it set state on every render (found December 15, 2026, when Where
+  // it went froze Chrome).
+  const monthEntries = home.month.entries;
+  const monthTotals = home.month.totals;
   useEffect(() => {
-    const { entries, totals } = home.month;
-    if (!entries || !totals) return;
+    if (!monthEntries || !monthTotals) return;
     let alive = true;
-    void unsortedOf(entries, totals).then((u) => alive && setUnsorted(u));
+    void unsortedOf(monthEntries, monthTotals).then((u) => alive && setUnsorted(u));
     return () => {
       alive = false;
     };
-  }, [home.month]);
+  }, [monthEntries, monthTotals]);
 
   const name = (id: string | null) => (id && lookups?.categories.get(id)?.name) ?? "Uncategorized";
   const found: Record<string, Flag | null> = {};

@@ -1390,3 +1390,10 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
     A refund, which puts it in Other). It runs after every import and linked sync and when the
     app opens; a row the person ticked or sorted, and their later change, stand. Checking-side
     payments to a card stay transfers (invariant 105). `card-in.test.tsx`.
+144. **An effect never depends on an object made fresh on every render** (December 15, 2026;
+    found when Where it went froze Chrome). Watch out keyed its unsorted-share effect on
+    `home.month`, which `useMonthTotals` returns as a new object each render; the effect set
+    state each time, so it ran about 5,000 times a second on Your money and hung the heavier
+    Where it went. Effects depend on the stable values inside (`entries`, `totals`); siblings
+    checked (every effect keyed on a month, forecast or view object). `watch-out-loop.test.tsx`
+    fails on the old code.
