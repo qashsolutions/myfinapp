@@ -114,9 +114,16 @@ describe("manual entries live only on the device", () => {
     await waitFor(async () => expect((await db.entries.get("pay-1"))?.count_on).toBe("2026-12-01"));
 
     await renderSignedIn("/entries/pay-1");
-    const again = await screen.findByLabelText("Counts for");
-    expect(again).toHaveValue("2026-12-01");
-    fireEvent.change(again, { target: { value: "2026-11-28" } });
+    const far = await screen.findByLabelText("Counts for");
+    fireEvent.change(far, { target: { value: "2027-03-01" } });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Counts for must be within two months.",
+    );
+    expect(far).toHaveFocus();
+    expect((await db.entries.get("pay-1"))?.count_on).toBe("2026-12-01");
+    // Still open: back on its own date undoes it.
+    fireEvent.change(far, { target: { value: "2026-11-28" } });
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(async () => expect((await db.entries.get("pay-1"))?.count_on).toBeUndefined());
   });

@@ -7,9 +7,22 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ScreenHeader } from "../../app/layout/ScreenHeader.tsx";
 import { recordDeletion } from "../../data/backup/snapshot.ts";
 import { useDb } from "../../data/DbProvider.tsx";
-import { bankText, type Direction, type Entry, newId } from "../../data/db.ts";
+import {
+  bankText,
+  COUNT_AFTER_DAYS,
+  COUNT_BEFORE_DAYS,
+  type Direction,
+  type Entry,
+  newId,
+} from "../../data/db.ts";
 import { deleteReceipts, deleteReceiptsOf, dropUnsavedReceipts } from "../../data/receipts.ts";
-import { cleanDescription, EngineError, matchesRule, parseAmount } from "../../engine/bridge.ts";
+import {
+  cleanDescription,
+  daysUntil,
+  EngineError,
+  matchesRule,
+  parseAmount,
+} from "../../engine/bridge.ts";
 import { formatCents, formatDay, todayIso } from "../../lib/format.ts";
 import { emitMoment } from "../../moments/bus.ts";
 import { CategorySheet } from "../categories/CategorySheet.tsx";
@@ -245,6 +258,17 @@ export function AddEntrySheet() {
     if (!accountId) {
       setError("Pick an account.");
       return;
+    }
+    // Counts for: up to two months after the date, or a month before it.
+    if (direction === "in" && !isTransfer && countOn && countOn !== date) {
+      const ahead = /^\d{4}-\d{2}-\d{2}$/.test(countOn)
+        ? await daysUntil(date, countOn)
+        : Number.NaN;
+      if (!(ahead <= COUNT_BEFORE_DAYS && ahead >= -COUNT_AFTER_DAYS)) {
+        setError("Counts for must be within two months.");
+        document.getElementById(`${ids}-count-on`)?.focus();
+        return;
+      }
     }
     let splitCents = 0;
     if (splitOpen && existing && !isTransfer) {

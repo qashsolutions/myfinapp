@@ -37,7 +37,7 @@ describe("moved pay counts where the person put it", () => {
   });
 });
 
-describe("any deposit to any period (owner, December 15, 2026)", () => {
+describe("any deposit to another period (owner, December 15, 2026)", () => {
   it("pay moved weeks forward, or back from after the period, counts where it was put", async () => {
     const { countedBetween } = await import("../../src/data/db.ts");
     const db = openDb("u1");
