@@ -1427,4 +1427,10 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
     = Σ categories, each category = Σ entries, a month = Σ its pay periods). `usePeriodView` runs
     it on every refresh and stores it in `computed_results` `reconcile:<today>`. Siblings checked:
     `useFourParts`, `slices.ts`, `levels.ts`, `flow.ts`, `useFlow`, Where it went, Budget (its own
-    plan reading, same totals). `one-calculation.test.tsx`, `home-four.test.tsx`.
+    plan reading, same totals). `one-calculation.test.tsx`, `home-four.test.tsx`. Since G.29 the
+    view is the rule `four.view` (with `four.reconcile`): `stackd_rules/four.py` is the source of
+    truth, ported to `packages/rules/src/four.ts`, with golden cases in
+    `services/rules/tests/golden/four.*` (moved pay, a card and its payment once, refunds, moves
+    and jars apart, every tone and one-decimal edge, no income, a broken view named); the parts,
+    shares, colours and the check are computed there and nowhere in the app, which calls it once
+    per view through `bridge.fourView`.

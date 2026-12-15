@@ -1,0 +1,69 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "unsorted_in_ids": [],
+  "unsorted_in_cents": 0,
+  "refund_cents": 0,
+  "moved_to_savings_cents": 0,
+  "jar_cents": 0,
+  "periods": null,
+  "mismatches": [],
+  "in_cents": 300000,
+  "income_cents": 300000,
+  "out_cents": 9000,
+  "left_cents": 291000,
+  "saved_cents": 0,
+  "kept_cents": 291000,
+  "fun_left_cents": 291000,
+  "parts": [
+    {
+      "id": "fixed",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "good",
+      "categories": []
+    },
+    {
+      "id": "savings",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "warn",
+      "categories": []
+    },
+    {
+      "id": "investing",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "warn",
+      "categories": []
+    },
+    {
+      "id": "guilt",
+      "cents": 9000,
+      "share_bps": 300,
+      "share_tenths": 30,
+      "tone": "plain",
+      "categories": [
+        {
+          "id": "cat-shopping",
+          "cents": 9000,
+          "entry_cents": 9000,
+          "entry_ids": [
+            "shoes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unsorted",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "plain",
+      "categories": []
+    }
+  ]
+}

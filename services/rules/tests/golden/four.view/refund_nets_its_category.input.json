@@ -1,0 +1,118 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "totals": {
+    "in_cents": 100000,
+    "out_cents": -2000,
+    "saved_cents": 0,
+    "kept_cents": 102000,
+    "by_category": [
+      {
+        "category_id": "cat-dining",
+        "out_cents": 8000
+      },
+      {
+        "category_id": "cat-shopping",
+        "out_cents": -10000
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "cat-rent",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-utilities",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-groceries",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-debt-payoff",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-savings",
+      "part": "savings"
+    },
+    {
+      "id": "cat-investing",
+      "part": "investing"
+    },
+    {
+      "id": "cat-dining",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-shopping",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-paycheck",
+      "part": "unsorted"
+    }
+  ],
+  "targets": {
+    "fixed": {
+      "low": 5000,
+      "high": 6000
+    },
+    "savings": {
+      "low": 1000,
+      "high": 1000
+    },
+    "investing": {
+      "low": 1500,
+      "high": 1500
+    },
+    "guilt": {
+      "low": 2000,
+      "high": 3000
+    }
+  },
+  "entries": [
+    {
+      "id": "pay",
+      "date": "2026-12-01",
+      "amount_cents": 100000,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": "cat-paycheck",
+      "category_kind": "income",
+      "account_type": "checking"
+    },
+    {
+      "id": "tv",
+      "date": "2026-12-02",
+      "amount_cents": 50000,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-shopping",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "tvback",
+      "date": "2026-12-09",
+      "amount_cents": 60000,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": "cat-shopping",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "dinner",
+      "date": "2026-12-10",
+      "amount_cents": 8000,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-dining",
+      "category_kind": "expense",
+      "account_type": "checking"
+    }
+  ]
+}

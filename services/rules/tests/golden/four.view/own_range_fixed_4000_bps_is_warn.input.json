@@ -1,0 +1,72 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "totals": {
+    "in_cents": 100000,
+    "out_cents": 40000,
+    "saved_cents": 0,
+    "kept_cents": 60000,
+    "by_category": [
+      {
+        "category_id": "cat-rent",
+        "out_cents": 40000
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "cat-rent",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-utilities",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-groceries",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-debt-payoff",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-savings",
+      "part": "savings"
+    },
+    {
+      "id": "cat-investing",
+      "part": "investing"
+    },
+    {
+      "id": "cat-dining",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-shopping",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-paycheck",
+      "part": "unsorted"
+    }
+  ],
+  "targets": {
+    "fixed": {
+      "low": 4000,
+      "high": 4500
+    },
+    "savings": {
+      "low": 4000,
+      "high": 4000
+    },
+    "investing": {
+      "low": 1500,
+      "high": 1500
+    },
+    "guilt": {
+      "low": 2000,
+      "high": 3000
+    }
+  }
+}

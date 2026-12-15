@@ -21,7 +21,7 @@ import "./four.css";
 /**
  * Your four on This month (owner, December 14–15, 2026): one bar per part, its share of the pay
  * assigned to these dates against the person's own range (the shaded band). Display arithmetic
- * only: the shares are the engine's `money.ratio_bps`, written by `shareText`.
+ * only: the shares and colours are the engine's (`four.view`), written by `shareText`.
  */
 export function FourBars({ view }: { view: FourView }) {
   const scale = Math.max(
@@ -34,9 +34,9 @@ export function FourBars({ view }: { view: FourView }) {
   return (
     <div className="four">
       {/* One line from the bars' own numbers (owner, December 15, 2026). */}
-      {view.hasPay && fixed?.shareBps != null ? (
+      {view.hasPay && fixed?.shareTenths != null ? (
         <p className={`four__headline four--${fixed.tone}`}>
-          Fixed used {shareText("fixed", fixed.shareBps, view.targets.fixed)} of your pay.
+          Fixed used {shareText(fixed.shareTenths)} of your pay.
         </p>
       ) : null}
       <ul className="four__rows">
@@ -63,14 +63,14 @@ export function FourBars({ view }: { view: FourView }) {
               <span className={`four__share four--${p.tone}`}>
                 {!view.hasPay
                   ? formatCents(p.cents)
-                  : p.shareBps === null
+                  : p.shareTenths === null
                     ? "–"
-                    : shareText(p.id, p.shareBps, range)}
+                    : shareText(p.shareTenths)}
               </span>
               {view.hasPay ? <span className="four__range">{rangeText(range)}</span> : null}
               <span className="sr-only">
                 {view.hasPay
-                  ? `${p.label}: ${formatCents(p.cents)}, ${p.shareBps === null ? "no share yet" : shareText(p.id, p.shareBps, range)} of pay. Your range ${rangeText(range)}.`
+                  ? `${p.label}: ${formatCents(p.cents)}, ${p.shareTenths === null ? "no share yet" : shareText(p.shareTenths)} of pay. Your range ${rangeText(range)}.`
                   : `${p.label}: ${formatCents(p.cents)}.`}
               </span>
             </li>

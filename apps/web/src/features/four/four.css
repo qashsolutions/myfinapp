@@ -43,7 +43,7 @@
   border-radius: 999px;
   background: var(--c-a1);
 }
-/* The owner's colours (December 15, 2026): `partTone`, in the one word's tones. */
+/* The owner's colours (December 15, 2026): `four.view`'s `tone`, in the one word's tones. */
 .four__fill--good {
   background: var(--c-success);
 }

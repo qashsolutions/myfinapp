@@ -1,9 +1,9 @@
 /**
  * Your four (owner decisions, December 14–15, 2026): a period's money out in four parts, as a
- * share of the pay assigned to the period, against the person's own ranges. The parts themselves
- * come from the one calculation (`periodView.ts`): Fixed = needs plus Debt payoff; Savings = the
- * saving categories; Investing; Guilt-free = the wants. Moves into savings accounts and jar
- * deposits are shown apart, never inside a part.
+ * share of the pay assigned to the period, against the person's own ranges. The parts, shares
+ * and colours come from the one calculation (the engine's `four.view`, through `periodView.ts`):
+ * Fixed = needs plus Debt payoff; Savings = the saving categories; Investing; Guilt-free = the
+ * wants. Moves into savings accounts and jar deposits are shown apart, never inside a part.
  */
 export type PartId = "fixed" | "savings" | "investing" | "guilt";
 
@@ -69,43 +69,17 @@ export function rangeText(r: Range): string {
   return lo === hi ? `${lo}%` : `${lo}–${hi}%`;
 }
 
-/** A part's colour, in `wordTone`'s words: green, amber, red, or none. */
+/** A part's colour, in `wordTone`'s words: green, amber, red, or none (`four.view`'s `tone`). */
 export type PartTone = "good" | "warn" | "bad" | "plain";
 
 /**
- * The owner's colours for your four (December 15, 2026), from the person's own ranges: Fixed
- * below its range green, inside it (both ends counted) amber, above it red; Savings and Investing
- * below their low amber, at or above it green; Guilt-free red only when the money left for fun
- * (`leftCents`: take-home less all four and what isn't sorted) is below $0. No share, no colour.
+ * A share as the person reads it (owner, December 15, 2026: "show one decimal"), from the
+ * engine's tenths of a percent (`four.view` `share_tenths`, already kept on its side of the
+ * person's boundaries): whole percents when the tenth is 0, else one decimal. Formatting only.
  */
-export function partTone(
-  id: PartId,
-  shareBps: number | null,
-  range: Range,
-  leftCents: number | null,
-): PartTone {
-  if (id === "guilt") return leftCents !== null && leftCents < 0 ? "bad" : "plain";
-  if (shareBps === null) return "plain";
-  if (id === "fixed")
-    return shareBps < range.low ? "good" : shareBps <= range.high ? "warn" : "bad";
-  return shareBps < range.low ? "warn" : "good";
-}
-
-/**
- * A share as the person reads it (owner, December 15, 2026: "show one decimal"): whole percents
- * when the share is whole, else one decimal, rounded to the nearest tenth unless that would put
- * it on the other side of one of the person's boundaries, so 60.01% reads "60.1%" (red, past
- * 60%) and 49.99% "49.9%" (green, under 50%). Display arithmetic only, on the engine's bps.
- */
-export function shareText(id: PartId, bps: number, range: Range): string {
-  if (bps < 0) return `-${shareText(id, -bps, range)}`;
-  if (bps % 100 === 0) return `${bps / 100}%`;
-  const low = Math.floor(bps / 10);
-  const high = low + 1;
-  const near = bps - low * 10 >= 5 ? high : low;
-  const tone = (b: number) => partTone(id, b, range, null);
-  const pick = tone(near * 10) === tone(bps) ? near : near === low ? high : low;
-  const whole = Math.floor(pick / 10);
-  const tenth = pick % 10;
+export function shareText(tenths: number): string {
+  if (tenths < 0) return `-${shareText(-tenths)}`;
+  const whole = Math.floor(tenths / 10);
+  const tenth = tenths % 10;
   return tenth === 0 ? `${whole}%` : `${whole}.${tenth}%`;
 }

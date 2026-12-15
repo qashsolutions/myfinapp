@@ -11,7 +11,7 @@ import { periodTotals } from "../../src/engine/bridge.ts";
 import { createBudget } from "../../src/features/budget/useBudget.ts";
 import { buildFlow } from "../../src/features/flow/flow.ts";
 import { buildLevels } from "../../src/features/flow/levels.ts";
-import { DEFAULT_TARGETS, partTone, shareText } from "../../src/features/four/four.ts";
+import { DEFAULT_TARGETS, shareText } from "../../src/features/four/four.ts";
 import {
   buildPeriodView,
   type PeriodView,
@@ -290,23 +290,35 @@ describe("one part function for every screen (M2, M3, M4)", () => {
 
 describe("colours and one decimal at the edges (owner, December 15, 2026)", () => {
   const T = DEFAULT_TARGETS;
+  // The rule's own edges (tones and tenths) are golden cases: services/rules/tests/golden/
+  // four.view/fixed_*, savings_*, guilt_left_* (G.29). Here: the view carries them to the words.
   it("49.9% green, 50% and 60% amber, 60.1% red, each read as it is", () => {
-    expect([4990, 5000, 6000, 6010].map((b) => partTone("fixed", b, T.fixed, 0))).toEqual([
-      "good",
-      "warn",
-      "warn",
-      "bad",
-    ]);
-    expect([4990, 5000, 6000, 6010].map((b) => shareText("fixed", b, T.fixed))).toEqual([
+    const fixed = (cents: number) =>
+      partOf(
+        buildPeriodView({
+          totals: {
+            start: "2026-12-01",
+            end: "2026-12-31",
+            in_cents: 100000,
+            out_cents: cents,
+            saved_cents: 0,
+            kept_cents: 100000 - cents,
+            by_category: [{ category_id: "cat-rent", out_cents: cents }],
+          },
+          entries: null,
+          categories,
+        }),
+        "fixed",
+      );
+    const edges = [49990, 50000, 60000, 60010, 55250].map(fixed);
+    expect(edges.map((p) => p.tone)).toEqual(["good", "warn", "warn", "bad", "warn"]);
+    expect(edges.map((p) => shareText(p.shareTenths ?? 0))).toEqual([
       "49.9%",
       "50%",
       "60%",
       "60.1%",
+      "55.3%",
     ]);
-    // Just past a boundary never reads as the boundary.
-    expect(shareText("fixed", 6001, T.fixed)).toBe("60.1%");
-    expect(shareText("fixed", 4999, T.fixed)).toBe("49.9%");
-    expect(shareText("fixed", 5525, T.fixed)).toBe("55.3%");
     expect(T.savings).toEqual({ low: 1000, high: 1000 });
   });
 });

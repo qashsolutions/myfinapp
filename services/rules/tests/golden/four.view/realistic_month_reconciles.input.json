@@ -1,0 +1,239 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "totals": {
+    "in_cents": 800000,
+    "out_cents": 337633,
+    "saved_cents": 100000,
+    "kept_cents": 562367,
+    "by_category": [
+      {
+        "category_id": "cat-rent",
+        "out_cents": 180000
+      },
+      {
+        "category_id": "cat-investing",
+        "out_cents": 60000
+      },
+      {
+        "category_id": "cat-savings",
+        "out_cents": 40000
+      },
+      {
+        "category_id": "cat-debt-payoff",
+        "out_cents": 25000
+      },
+      {
+        "category_id": "cat-groceries",
+        "out_cents": 19134
+      },
+      {
+        "category_id": "cat-utilities",
+        "out_cents": 9500
+      },
+      {
+        "category_id": "cat-dining",
+        "out_cents": 2000
+      },
+      {
+        "category_id": null,
+        "out_cents": 1999
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "cat-rent",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-utilities",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-groceries",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-debt-payoff",
+      "part": "fixed"
+    },
+    {
+      "id": "cat-savings",
+      "part": "savings"
+    },
+    {
+      "id": "cat-investing",
+      "part": "investing"
+    },
+    {
+      "id": "cat-dining",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-shopping",
+      "part": "guilt"
+    },
+    {
+      "id": "cat-paycheck",
+      "part": "unsorted"
+    }
+  ],
+  "targets": {
+    "fixed": {
+      "low": 5000,
+      "high": 6000
+    },
+    "savings": {
+      "low": 1000,
+      "high": 1000
+    },
+    "investing": {
+      "low": 1500,
+      "high": 1500
+    },
+    "guilt": {
+      "low": 2000,
+      "high": 3000
+    }
+  },
+  "entries": [
+    {
+      "id": "pay",
+      "date": "2026-11-28",
+      "amount_cents": 400000,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": "cat-paycheck",
+      "category_kind": "income",
+      "account_type": "checking",
+      "count_date": "2026-12-01"
+    },
+    {
+      "id": "pay2",
+      "date": "2026-12-12",
+      "amount_cents": 400000,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": "cat-paycheck",
+      "category_kind": "income",
+      "account_type": "checking"
+    },
+    {
+      "id": "rent",
+      "date": "2026-12-01",
+      "amount_cents": 180000,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-rent",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "power",
+      "date": "2026-12-08",
+      "amount_cents": 9500,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-utilities",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "shop1",
+      "date": "2026-12-03",
+      "amount_cents": 12345,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-groceries",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "shop2",
+      "date": "2026-12-17",
+      "amount_cents": 6789,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-groceries",
+      "category_kind": "expense",
+      "account_type": "credit_card"
+    },
+    {
+      "id": "taco",
+      "date": "2026-12-06",
+      "amount_cents": 2350,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-dining",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "tacoback",
+      "date": "2026-12-07",
+      "amount_cents": 350,
+      "direction": "in",
+      "is_transfer": false,
+      "category_id": "cat-dining",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "loan",
+      "date": "2026-12-15",
+      "amount_cents": 25000,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-debt-payoff",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "broker",
+      "date": "2026-12-16",
+      "amount_cents": 60000,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-investing",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "stash",
+      "date": "2026-12-16",
+      "amount_cents": 40000,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": "cat-savings",
+      "category_kind": "expense",
+      "account_type": "checking"
+    },
+    {
+      "id": "odd",
+      "date": "2026-12-18",
+      "amount_cents": 1999,
+      "direction": "out",
+      "is_transfer": false,
+      "category_id": null,
+      "category_kind": null,
+      "account_type": "checking"
+    }
+  ],
+  "pay_rows": [],
+  "jar_cents": 0,
+  "periods": [
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-11",
+      "in_cents": 400000,
+      "out_cents": 203845
+    },
+    {
+      "start": "2026-12-12",
+      "end": "2026-12-31",
+      "in_cents": 400000,
+      "out_cents": 133788
+    }
+  ]
+}

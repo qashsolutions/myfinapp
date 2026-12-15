@@ -36,13 +36,14 @@ export function useFlow(
   categories: Map<string, Category> | undefined,
 ): FlowView | null {
   const flow = totals && categories ? buildFlow(totals, categories) : null;
-  const levels = useMemo(
-    () =>
-      totals && categories
-        ? buildLevels(buildPeriodView({ totals, entries: null, categories }), categories)
-        : null,
-    [totals, categories],
-  );
+  const levels = useMemo(() => {
+    if (!totals || !categories) return null;
+    try {
+      return buildLevels(buildPeriodView({ totals, entries: null, categories }), categories);
+    } catch {
+      return null; // a view the engine can't work out is left off, never thrown
+    }
+  }, [totals, categories]);
   const [shares, setShares] = useState<ReadonlyMap<string, number>>(new Map());
   const [rate, setRate] = useState<number | null>(null);
   const keptCents = totals ? keptOf(totals) : 0;

@@ -1,0 +1,66 @@
+{
+  "view": {
+    "in_cents": 300000,
+    "income_cents": 299000,
+    "unsorted_in_cents": 500,
+    "out_cents": 10000,
+    "left_cents": 289000,
+    "saved_cents": 0,
+    "kept_cents": 290000,
+    "parts": [
+      {
+        "id": "fixed",
+        "cents": 10000,
+        "categories": [
+          {
+            "id": "cat-rent",
+            "cents": 9500,
+            "entry_cents": 9500,
+            "entry_ids": []
+          },
+          {
+            "id": null,
+            "cents": 500,
+            "entry_cents": 400,
+            "entry_ids": []
+          }
+        ]
+      },
+      {
+        "id": "savings",
+        "cents": 700,
+        "categories": []
+      },
+      {
+        "id": "investing",
+        "cents": 0,
+        "categories": []
+      },
+      {
+        "id": "guilt",
+        "cents": 0,
+        "categories": []
+      },
+      {
+        "id": "unsorted",
+        "cents": 0,
+        "categories": [
+          {
+            "id": null,
+            "cents": 0,
+            "entry_cents": 0,
+            "entry_ids": []
+          }
+        ]
+      }
+    ],
+    "periods": [
+      {
+        "start": "2026-12-01",
+        "end": "2026-12-14",
+        "in_cents": 100000,
+        "out_cents": 4000
+      }
+    ]
+  }
+}

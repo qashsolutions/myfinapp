@@ -1,0 +1,144 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "unsorted_in_ids": [],
+  "unsorted_in_cents": 0,
+  "refund_cents": 0,
+  "moved_to_savings_cents": 0,
+  "jar_cents": 0,
+  "periods": [
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-11",
+      "in_cents": 400000,
+      "out_cents": 203845
+    },
+    {
+      "start": "2026-12-12",
+      "end": "2026-12-31",
+      "in_cents": 400000,
+      "out_cents": 133788
+    }
+  ],
+  "mismatches": [],
+  "in_cents": 800000,
+  "income_cents": 800000,
+  "out_cents": 337633,
+  "left_cents": 462367,
+  "saved_cents": 100000,
+  "kept_cents": 562367,
+  "fun_left_cents": 462367,
+  "parts": [
+    {
+      "id": "fixed",
+      "cents": 233634,
+      "share_bps": 2920,
+      "share_tenths": 292,
+      "tone": "good",
+      "categories": [
+        {
+          "id": "cat-rent",
+          "cents": 180000,
+          "entry_cents": 180000,
+          "entry_ids": [
+            "rent"
+          ]
+        },
+        {
+          "id": "cat-debt-payoff",
+          "cents": 25000,
+          "entry_cents": 25000,
+          "entry_ids": [
+            "loan"
+          ]
+        },
+        {
+          "id": "cat-groceries",
+          "cents": 19134,
+          "entry_cents": 19134,
+          "entry_ids": [
+            "shop1",
+            "shop2"
+          ]
+        },
+        {
+          "id": "cat-utilities",
+          "cents": 9500,
+          "entry_cents": 9500,
+          "entry_ids": [
+            "power"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "savings",
+      "cents": 40000,
+      "share_bps": 500,
+      "share_tenths": 50,
+      "tone": "warn",
+      "categories": [
+        {
+          "id": "cat-savings",
+          "cents": 40000,
+          "entry_cents": 40000,
+          "entry_ids": [
+            "stash"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "investing",
+      "cents": 60000,
+      "share_bps": 750,
+      "share_tenths": 75,
+      "tone": "warn",
+      "categories": [
+        {
+          "id": "cat-investing",
+          "cents": 60000,
+          "entry_cents": 60000,
+          "entry_ids": [
+            "broker"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guilt",
+      "cents": 2000,
+      "share_bps": 25,
+      "share_tenths": 3,
+      "tone": "plain",
+      "categories": [
+        {
+          "id": "cat-dining",
+          "cents": 2000,
+          "entry_cents": 2000,
+          "entry_ids": [
+            "taco",
+            "tacoback"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unsorted",
+      "cents": 1999,
+      "share_bps": 25,
+      "share_tenths": 3,
+      "tone": "plain",
+      "categories": [
+        {
+          "id": null,
+          "cents": 1999,
+          "entry_cents": 1999,
+          "entry_ids": [
+            "odd"
+          ]
+        }
+      ]
+    }
+  ]
+}

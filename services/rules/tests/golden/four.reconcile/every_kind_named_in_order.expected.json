@@ -1,0 +1,49 @@
+{
+  "mismatches": [
+    {
+      "what": "In = income + money in to sort",
+      "parent": 300000,
+      "children": 299500
+    },
+    {
+      "what": "In = Out + Left",
+      "parent": 300000,
+      "children": 299000
+    },
+    {
+      "what": "Kept = Left + Saved",
+      "parent": 290000,
+      "children": 289000
+    },
+    {
+      "what": "Saved = Savings + Investing",
+      "parent": 0,
+      "children": 700
+    },
+    {
+      "what": "Out = four parts + Not sorted",
+      "parent": 10000,
+      "children": 10700
+    },
+    {
+      "what": "none = its entries",
+      "parent": 500,
+      "children": 400
+    },
+    {
+      "what": "savings = its categories",
+      "parent": 700,
+      "children": 0
+    },
+    {
+      "what": "month In = its pay periods",
+      "parent": 300000,
+      "children": 100000
+    },
+    {
+      "what": "month Out = its pay periods",
+      "parent": 10000,
+      "children": 4000
+    }
+  ]
+}

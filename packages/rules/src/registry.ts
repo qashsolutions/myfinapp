@@ -13,6 +13,7 @@ import * as dates from "./dates.ts";
 import * as emergency from "./emergency.ts";
 import * as fingerprint from "./fingerprint.ts";
 import * as forecast from "./forecast.ts";
+import * as four from "./four.ts";
 import * as goals from "./goals.ts";
 import * as goalsCustom from "./goals_custom.ts";
 import * as groups from "./groups.ts";
@@ -443,6 +444,30 @@ const BARE: Record<string, Rule> = {
       "entries",
     ]);
     return { ...credit.carried(as_of, statement_date, owed_cents, entries) };
+  },
+  "four.view": (input) => {
+    const { start, end, totals, categories, targets, entries, pay_rows, jar_cents, periods } = args(
+      input,
+      ["start", "end", "totals", "categories", "targets"],
+      ["entries", "pay_rows", "jar_cents", "periods"],
+    );
+    return {
+      ...four.view(
+        start,
+        end,
+        totals,
+        categories,
+        targets,
+        entries ?? null,
+        pay_rows ?? null,
+        jar_cents ?? null,
+        periods ?? null,
+      ),
+    };
+  },
+  "four.reconcile": (input) => {
+    const { view } = args(input, ["view"]);
+    return { mismatches: four.reconcile(view) };
   },
   "orders.by_category": (input) => {
     const { orders: rows } = args(input, ["orders"]);

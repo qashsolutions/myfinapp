@@ -1,0 +1,78 @@
+{
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "unsorted_in_ids": [],
+  "unsorted_in_cents": 0,
+  "refund_cents": 10000,
+  "moved_to_savings_cents": 0,
+  "jar_cents": 0,
+  "periods": null,
+  "mismatches": [],
+  "in_cents": 100000,
+  "income_cents": 100000,
+  "out_cents": -2000,
+  "left_cents": 102000,
+  "saved_cents": 0,
+  "kept_cents": 102000,
+  "fun_left_cents": 102000,
+  "parts": [
+    {
+      "id": "fixed",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "good",
+      "categories": []
+    },
+    {
+      "id": "savings",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "warn",
+      "categories": []
+    },
+    {
+      "id": "investing",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "warn",
+      "categories": []
+    },
+    {
+      "id": "guilt",
+      "cents": -2000,
+      "share_bps": -200,
+      "share_tenths": -20,
+      "tone": "plain",
+      "categories": [
+        {
+          "id": "cat-dining",
+          "cents": 8000,
+          "entry_cents": 8000,
+          "entry_ids": [
+            "dinner"
+          ]
+        },
+        {
+          "id": "cat-shopping",
+          "cents": -10000,
+          "entry_cents": -10000,
+          "entry_ids": [
+            "tv",
+            "tvback"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unsorted",
+      "cents": 0,
+      "share_bps": 0,
+      "share_tenths": 0,
+      "tone": "plain",
+      "categories": []
+    }
+  ]
+}
