@@ -587,7 +587,9 @@ describe("Switch to Qash: YNAB, Monarch and Mint, read on the device", () => {
         dir: "in",
         merchant: "Pine Hardware",
         cat: null,
-        transfer: false,
+        // Money in on a card the card never paid that store: taken as paying the card and asked
+        // about in Check (invariant 143).
+        transfer: true,
       },
     ]);
     expect(card[0]?.tags).toEqual(["Work"]);

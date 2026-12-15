@@ -43,6 +43,7 @@ import {
   ownCardLast4,
   paysOwnCard,
   readTransferKeys,
+  settleCardIn,
 } from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
@@ -908,6 +909,8 @@ export async function syncAll(
   // Rows synced before invariant 105 that paid one of the person's own cards: put right once.
   total.transfers += (await markOwnCardPayments(db)).length;
   total.transfers += (await markCardPaymentsIn(db)).length;
+  // Every other row of money in on a card: a payment, a refund, or asked (invariant 143).
+  total.transfers += (await settleCardIn(db)).length;
   return { report: total, failures };
 }
 

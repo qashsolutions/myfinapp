@@ -103,6 +103,13 @@ export interface Entry {
    * When the person ticked it in New entries (owner, December 5, 2026: a reviewed inbox for rows
    * a statement or the bank brought in). Unindexed, so no Dexie version; it syncs with the row.
    */
+  /**
+   * Money in on a credit card (invariant 143, owner, December 15, 2026: "any money sent to a card
+   * is paying off debt, not income or saving"): how it was settled. "payment" a transfer,
+   * "refund" money back from a store the card paid, "ask" a payment the person is asked to
+   * confirm. Set once; the person's own change afterwards stands. Unindexed, no Dexie version.
+   */
+  card_in?: "payment" | "refund" | "ask";
   reviewed_at?: string;
   /**
    * Waiting for a refund on this charge (owner, December 5, 2026): how much and since when (a

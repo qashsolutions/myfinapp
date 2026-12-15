@@ -156,3 +156,92 @@ export async function markCardPaymentsIn(db: StackdDb): Promise<string[]> {
   });
   return changed;
 }
+
+/** How far back a refund looks for the store's charge on the same card (invariant 143). */
+const REFUND_LOOKBACK_DAYS = 180;
+const OTHER = "cat-other";
+
+/**
+ * Money in on a credit card is never income or saving (invariant 143, owner, December 15, 2026).
+ * Every such row not settled yet becomes a payment to the card (a transfer) when its words say
+ * so, a refund when it is already in a spending category or the card paid that store in the
+ * last 180 days (it then nets against what was
+ * bought: the store's own category), and otherwise a payment the person is asked to confirm in
+ * Check. A row the person sorted or ticked is left alone. The ids it changed.
+ */
+export async function settleCardIn(db: StackdDb): Promise<string[]> {
+  const cards = new Set(
+    (await db.accounts.toArray()).filter((a) => a.type === "credit_card").map((a) => a.id),
+  );
+  if (cards.size === 0) return [];
+  const rows = await db.entries
+    .filter(
+      (e) =>
+        e.direction === "in" &&
+        cards.has(e.account_id) &&
+        !e.card_in &&
+        !e.split_parent_id &&
+        !e.reviewed_at,
+    )
+    .toArray();
+  if (rows.length === 0) return [];
+  const { merchantOf } = await import("../money/check.ts");
+  const { loadCategorizer } = await import("../imports/importFlow.ts");
+  const categorize = await loadCategorizer(db);
+  const bought = await db.entries
+    .filter((e) => e.direction === "out" && cards.has(e.account_id) && !e.is_transfer)
+    .toArray();
+  const expense = new Set(
+    (await db.categories.toArray()).filter((c) => c.kind === "expense").map((c) => c.id),
+  );
+  const decided: Array<{ id: string; change: Partial<Entry> }> = [];
+  for (const e of rows) {
+    if (e.is_transfer) {
+      decided.push({ id: e.id, change: { card_in: "payment" } });
+      continue;
+    }
+    // Money in already in a spending category is money back on it: a refund, as it stands.
+    if (e.category_id && expense.has(e.category_id)) {
+      decided.push({ id: e.id, change: { card_in: "refund" } });
+      continue;
+    }
+    const words =
+      e.transfer_hint ||
+      (await categorize(e.raw_description || bankText(e), "in")).is_transfer_hint;
+    if (words) {
+      decided.push({
+        id: e.id,
+        change: {
+          card_in: "payment",
+          is_transfer: true,
+          category_id: null,
+          transfer_hint: undefined,
+        },
+      });
+      continue;
+    }
+    const from = new Date(`${e.date}T00:00:00Z`);
+    from.setUTCDate(from.getUTCDate() - REFUND_LOOKBACK_DAYS);
+    const since = from.toISOString().slice(0, 10);
+    const store = bought
+      .filter(
+        (b) =>
+          b.account_id === e.account_id &&
+          b.date <= e.date &&
+          b.date >= since &&
+          merchantOf(b) === merchantOf(e),
+      )
+      .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    decided.push({
+      id: e.id,
+      change: store
+        ? { card_in: "refund", is_transfer: false, category_id: store.category_id ?? OTHER }
+        : { card_in: "ask", is_transfer: true, category_id: null, transfer_hint: undefined },
+    });
+  }
+  const stamp = new Date().toISOString();
+  await db.transaction("rw", db.entries, async () => {
+    for (const d of decided) await db.entries.update(d.id, { ...d.change, updated_at: stamp });
+  });
+  return decided.filter((d) => d.change.is_transfer !== undefined).map((d) => d.id);
+}
