@@ -35,3 +35,112 @@
   background: var(--c-success);
   color: var(--c-on-accent);
 }
+
+/* What brings you to Qash? (December 14, 2026): two groups of big tiles, one tap each. */
+.why {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--c-card);
+  border: var(--border-card);
+  box-shadow: var(--shadow-card);
+}
+.why__title {
+  margin: 0;
+  font-size: var(--fs-heading);
+  color: var(--c-ink);
+}
+.why__line {
+  margin: 0;
+  color: var(--c-sub);
+  font-size: var(--fs-body);
+}
+.why__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.why__legend {
+  margin-bottom: 8px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--c-sub);
+}
+/* Three a row at every size: each group is three, so no row is left half empty. */
+.why__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.why__tile {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-height: 104px;
+  align-content: start;
+  padding: 12px;
+  border: 1.5px solid var(--c-line);
+  border-radius: var(--radius-card);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.why__tile svg {
+  fill: none;
+  stroke: var(--c-a1);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.why__tile--on {
+  border-color: var(--c-a1);
+  box-shadow: 0 0 0 1px var(--c-a1) inset;
+}
+.why__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: var(--fs-caption);
+}
+.why__tile--on .why__check {
+  background: var(--c-a1);
+  color: var(--c-on-accent);
+}
+.why__tile:focus-visible {
+  outline: 3px solid var(--c-link);
+  outline-offset: 2px;
+}
+.why__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.why__done {
+  margin: 0 0 16px;
+  color: var(--c-sub);
+  font-size: var(--fs-small);
+}
+.why__change {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

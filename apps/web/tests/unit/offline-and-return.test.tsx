@@ -196,7 +196,7 @@ describe("invariant 36: opening the app with no network", () => {
     api.offline = true;
     renderApp("/");
     expect(
-      await screen.findByRole("heading", { name: "Keep more of what you earn." }),
+      await screen.findByRole("heading", { name: "Welcome to Qash" }),
     ).toBeInTheDocument();
   });
 

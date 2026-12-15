@@ -10,7 +10,7 @@ describe("sign-up: email code, then the mandatory passkey", () => {
     renderApp("/");
 
     expect(
-      await screen.findByRole("heading", { name: "Keep more of what you earn." }),
+      await screen.findByRole("heading", { name: "Welcome to Qash" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
     await user.click(screen.getByRole("link", { name: "Get started" }));
@@ -172,7 +172,7 @@ describe("signed-in screens stay out of reach when signed out", () => {
     const fake = installFakeApi();
     renderApp("/goals");
     expect(
-      await screen.findByRole("heading", { name: "Keep more of what you earn." }),
+      await screen.findByRole("heading", { name: "Welcome to Qash" }),
     ).toBeInTheDocument();
     fake.session = readySession();
     renderApp("/welcome");
