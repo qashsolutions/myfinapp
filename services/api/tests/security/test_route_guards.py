@@ -1,4 +1,4 @@
-"""Every route is guarded the way the conventions say (CLAUDE.md "Security conventions"):
+"""Every route is guarded the way the conventions say (.claude/rules/api.md):
 
 - a request without a session gets 401 everywhere except the public surface;
 - a state-changing request from another origin gets 403 `cross_site` everywhere except the

@@ -24,7 +24,7 @@ Chunk 0.4 (API skeleton): FastAPI app, settings, Postgres via SQLAlchemy + psyco
 | `app/routers/groups.py`, `app/routers/account.py` | Chunk 1.6: the monthly savings challenge (create for a month, look up and join by `STK-XXXX` code, one percentage per member, leave, owner removes members and regenerates the code) and the display name other members see. Membership rows only; a member's target and deposits stay on their device. |
 | `app/services/` | `otp` (hashed codes, attempts, lockout, resend cooldown), `email` (console / smtp / memory), `webauthn` (py_webauthn; challenges stored per device), `sessions` (hashed cookie token, lock window, revoke), `security_alerts` (always-on emails). |
 | `app/security/principal.py`, `csrf.py` | `require_session` / `require_unlocked` / `require_step_up` build the `Caller` from the cookie; `same_site_only` refuses cross-site state changes. |
-| `app/security/` | Chunk 0.5: `authz` (ownership, 404 for other users' rows), `step_up`, `rate_limit`, `audit`, `headers`, `outbound` (runtime allowlist). How routers must use them: `CLAUDE.md` "Security conventions". |
+| `app/security/` | Chunk 0.5: `authz` (ownership, 404 for other users' rows), `step_up`, `rate_limit`, `audit`, `headers`, `outbound` (runtime allowlist). How routers must use them: `.claude/rules/api.md`. |
 | `app/cli.py` | `stackd-api migrate [--check]`, `stackd-api init-storage`. |
 | `migrations/` | Alembic. Revisions are written by hand and checked against the models by a test. |
 | `tests/` | pytest against a real Postgres and a real S3-compatible store (see below). `tests/authz/` and `tests/security/` are the suites `security.yml` runs. |
