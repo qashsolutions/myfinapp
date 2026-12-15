@@ -16,22 +16,29 @@ import {
 } from "../../engine/bridge.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { readableInterval } from "../forecast/intervals.ts";
-import { toRuleEntry } from "../money/ruleEntries.ts";
+import { countsAsSaved, toRuleEntry } from "../money/ruleEntries.ts";
 import { THRESHOLDS } from "./thresholds.ts";
+
+/** Spending running above usual, and saving or investing running above usual (a plus). */
+export interface MoreThanUsual {
+  months_used: number;
+  /** Spending only: what "running higher" and "try spending less" are about. */
+  flagged: UsualFlag[];
+  /** Saving and investing above usual (December 15, 2026: more invested is never a warning). */
+  savedMore: UsualFlag[];
+}
 
 /**
  * Categories running above the same days of the last 3 months (fast-follow 8). Only months the
- * data covers from their 1st count as usual (invariant 51).
+ * data covers from their 1st count as usual (invariant 51). Saving and investing come back apart
+ * in `savedMore`, so no reader ever tells the person to spend less on them.
  */
-export function useMoreThanUsual(asOf: string): {
-  months_used: number;
-  flagged: UsualFlag[];
-} | null {
+export function useMoreThanUsual(asOf: string): MoreThanUsual | null {
   const { db } = useDb();
   const lookups = useLookups();
   const coverage = useCoverageStart();
   const [start, setStart] = useState<string | null>(null);
-  const [result, setResult] = useState<{ months_used: number; flagged: UsualFlag[] } | null>(null);
+  const [result, setResult] = useState<MoreThanUsual | null>(null);
   useEffect(() => {
     let alive = true;
     void (async () => {
@@ -59,7 +66,12 @@ export function useMoreThanUsual(asOf: string): {
         coverage,
       );
       if (!alive) return;
-      setResult(out);
+      const saved = (f: UsualFlag) => countsAsSaved(lookups.categories.get(f.category_id));
+      setResult({
+        months_used: out.months_used,
+        flagged: out.flagged.filter((f) => !saved(f)),
+        savedMore: out.flagged.filter(saved),
+      });
       await db.computed_results.put({
         id: `vs_usual:${asOf}`,
         kind: "vs_usual",

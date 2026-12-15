@@ -193,6 +193,12 @@ export function useWatchOut(today: string, money: YourMoneyView) {
       id: "debt_down",
       line: `Debts down ${formatCents(-(money.debtChangeSince ?? 0))}.`,
     });
+  const invested = usual?.savedMore[0];
+  if (invested && invested.usual_cents > 0)
+    good.push({
+      id: "saved_more",
+      line: `${name(invested.category_id)} up ${formatCents(invested.increase_cents)} on usual.`,
+    });
   if (money.keptStreak >= 2)
     good.push({ id: "kept_streak", line: `Kept money ${money.keptStreak} months in a row.` });
 
