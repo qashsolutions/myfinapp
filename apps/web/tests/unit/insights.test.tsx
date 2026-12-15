@@ -190,6 +190,31 @@ describe("insights (fast-follow 8)", () => {
     noMoneyLeft(api);
   });
 
+  it("investing above usual is a plus, never 'try spending less' (December 15, 2026)", async () => {
+    const db = openDb("u1");
+    await seedDefaults(db);
+    await db.entries.bulkAdd([
+      entry("Invest Oct", "2026-10-03", 160000, "cat-investing"),
+      entry("Invest Sep", "2026-09-03", 25000, "cat-investing"),
+      entry("Invest Aug", "2026-08-03", 25000, "cat-investing"),
+      entry("Dining Oct", "2026-10-03", 9000, "cat-dining"),
+      entry("Dining Sep", "2026-09-05", 2000, "cat-dining"),
+      entry("Dining Aug", "2026-08-01", 2000, "cat-dining"),
+    ]);
+    renderApp("/money");
+    const higher = await screen.findByRole("region", { name: "Running higher than usual" });
+    expect(higher).toHaveTextContent("Dining");
+    expect(higher).not.toHaveTextContent("Investing");
+
+    renderApp("/your-money");
+    const watch = await screen.findByRole("group", { name: "Watch out" }, { timeout: 5000 });
+    expect(watch).not.toHaveTextContent("Investing is above usual");
+    const good = await screen.findByRole("group", { name: "Going well" });
+    // usual = round_div(25000 + 25000, 2) = 25000; up 135000
+    expect(good).toHaveTextContent("Investing up $1,350.00 on usual.");
+    noMoneyLeft(api);
+  });
+
   it("compares moving card balances with paying them as they are, without naming any lender", async () => {
     const db = openDb("u1");
     await seedDefaults(db);
