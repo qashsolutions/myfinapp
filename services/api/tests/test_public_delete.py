@@ -122,7 +122,7 @@ def _answers(email: str) -> list[tuple[int, object, str | None]]:
 
 
 def test_public_routes_answer_the_same_whether_or_not_an_account_exists() -> None:
-    """No account oracle (CLAUDE.md "Public routes answer the same way whether or not an
+    """No account oracle (.claude/rules/api.md "Public routes answer the same way whether or not an
     account exists"): the same status, body and headers for a real and an unknown address,
     through wrong codes, the lockout and a send while locked."""
     real = f"maya+{uuid.uuid4().hex[:6]}@example.com"

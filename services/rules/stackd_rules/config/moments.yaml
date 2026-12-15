@@ -8,7 +8,7 @@
 #   effects:  sound (kaching | chime | none) and confetti (none | small | big). The device
 #             mutes these when the user turns Sounds / Celebrations off or prefers reduced motion.
 #   push:     the fixed lock-screen label for a notification type. Never a placeholder: a push
-#             never carries an amount, a merchant or a name (CLAUDE.md "Alerts leave the device").
+#             never carries an amount, a merchant or a name (.claude/rules/api.md "Alerts leave the device").
 #   settings: the title shown in Me -> Notifications for a push type.
 #   once:     how often an in-app moment may show: always | per_day | per_month (by its key).
 #

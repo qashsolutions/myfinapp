@@ -1,8 +1,8 @@
-# Stackd
+# Qash
 
-A mobile-first PWA that helps people keep more of what they earn: see money in and out, budget, build an emergency fund, and hit savings goals solo or with a group. Everything about money is computed by deterministic rules on the user's own device. No AI, no bank linking at launch, no money movement.
+A mobile-first PWA that helps people keep more of what they earn: see money in and out, budget, build an emergency fund, and hit savings goals solo or with a group. Everything about money is computed by deterministic rules on the user's own device. No AI and no money movement; read-only bank and card linking (Plaid) on the Connected plan.
 
-"Stackd" is a placeholder name.
+Live at [app.qash.solutions](https://app.qash.solutions). Internal names (`finapp`, `@stackd/*`, `stackd_rules`) stay from the working title.
 
 ## Where things are
 
@@ -53,8 +53,8 @@ CI runs the same steps in `.github/workflows/ci.yml` and `guards.yml` on every p
 Six non-negotiables from the spec. A PR that breaks one must fail CI.
 
 1. Deterministic: same inputs and rule version, same output; `as_of` is always passed in.
-2. No AI or LLM API calls, client or server. Enforced by `tools/check_ai_denylist.py`.
-3. No bank linking at launch; never bank passwords, never money movement.
+2. No AI in the code: no LLM or ML calls and no learned models, client or server. Enforced by `tools/check_ai_denylist.py`.
+3. Read-only linking, on the Connected plan only; never bank passwords, never money movement.
 4. PWA first; code never assumes a native shell.
 5. Store-ready from day one: in-app deletion, web deletion page, full export, privacy and terms links.
 6. Plain language; nothing is financial advice.

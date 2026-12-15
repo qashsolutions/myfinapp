@@ -29,7 +29,8 @@ __pycache__/
 apps/web/public/ocr/
 
 # Owner files kept beside the repo, never committed (October 16, 2026 incident)
-.claude/
+.claude/*
+!.claude/rules/
 Loginauth.pdf
 Plaid_Files/
 *credentials*
