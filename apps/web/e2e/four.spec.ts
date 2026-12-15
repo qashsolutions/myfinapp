@@ -80,14 +80,14 @@ test("@phone Your four shows the month's split and takes the person's own ranges
     await page.screenshot({ path: test.info().outputPath(`where-${width}.png`), fullPage: true });
   }
   // Pick the chart and what it's by (December 15, 2026, after Monarch's Reports).
-  await page.getByRole("radio", { name: "Donut" }).check();
-  await page.getByRole("radio", { name: "Category" }).check();
+  await page.locator("label", { hasText: /^Donut$/ }).click();
+  await page.locator("label", { hasText: /^Category$/ }).click();
   await page.screenshot({ path: test.info().outputPath("where-donut.png"), fullPage: true });
-  await page.getByRole("radio", { name: "Bars" }).check();
-  await page.getByRole("radio", { name: "Merchant" }).check();
+  await page.locator("label", { hasText: "Bars" }).click();
+  await page.locator("label", { hasText: /^Merchant$/ }).click();
   await expect(page.getByRole("button", { name: /^RENT OCTOBER/ })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("where-bars.png"), fullPage: true });
-  await page.getByRole("radio", { name: "Flow" }).check();
+  await page.locator("label", { hasText: /^Flow$/ }).click();
   await page.setViewportSize({ width: 390, height: 900 });
   await page.screenshot({ path: test.info().outputPath("where-flow-phone.png"), fullPage: true });
   await page.getByRole("radio", { name: "the last 6 months" }).check();

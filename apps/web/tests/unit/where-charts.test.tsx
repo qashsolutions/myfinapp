@@ -89,6 +89,9 @@ describe("Where it went: one set of slices for every chart (December 15, 2026)",
       expect(within(list).getByRole("button", { name: /^Fixed/ })).toBeInTheDocument();
       await user.click(screen.getByRole("radio", { name: "Donut" }));
       expect(await screen.findByRole("img", { name: /\$2,400\.00 out/ })).toBeInTheDocument();
+      await user.click(screen.getByRole("radio", { name: "Bars" }));
+      await user.click(screen.getByRole("radio", { name: "Category" }));
+      await user.click(screen.getByRole("radio", { name: "Donut" }));
       await user.click(screen.getByRole("radio", { name: "Merchant" }));
       await waitFor(() =>
         expect(within(list).getByRole("button", { name: /^Trader Joe's/ })).toBeInTheDocument(),

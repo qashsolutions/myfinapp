@@ -24,9 +24,10 @@ export interface Slice {
     | null;
 }
 
-/** Slices shown one by one; the rest are one "Everything else". */
-const SHOWN = 7;
-const TONES: FlowTone[] = ["a1", "a3", "a2", "warning", "save", "danger", "sub"];
+/** Slices shown one by one, one colour each; the rest are one "Everything else". */
+const SHOWN = 6;
+// No two greens: Investing and Savings are green elsewhere, so neighbours never share one.
+const TONES: FlowTone[] = ["a1", "a3", "warning", "a2", "danger", "sub"];
 
 const FOUR = [
   { id: "fixed", label: "Fixed", tone: "a1" },
