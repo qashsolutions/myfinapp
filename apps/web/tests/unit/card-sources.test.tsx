@@ -73,7 +73,7 @@ describe("Every Home card says where its numbers come from and when (December 14
       if (id === "setup" || id === "kept") expect(line, id).toBeNull();
       else expect(line, id).toMatch(/\.$/);
     }
-    expect(homeCardSource("where", facts)).toBe("Dec 1 – Dec 14. From Cash and 1 more.");
+    expect(homeCardSource("where", facts)).toBe("Dec 1 – Dec 14. From Cash and Chase ••7560.");
     expect(homeCardSource("recent", facts)).toBe("Newest Dec 12. From Chase ••7560.");
     expect(homeCardSource("next30", facts)).toBe("Balance from Chase ••7560, Dec 12. An estimate.");
     expect(homeCardSource("month_review", facts)).toBe("Nov 1 – Nov 30.");

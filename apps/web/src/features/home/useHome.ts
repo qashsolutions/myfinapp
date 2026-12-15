@@ -19,7 +19,6 @@ import {
   paydayNudge,
   pctOf,
   periodsUntil,
-  ratioBps,
   type SetAside,
   setAside,
 } from "../../engine/bridge.ts";
@@ -35,7 +34,6 @@ import { challengeOpen } from "../goals/challengeWindow.ts";
 import { addGoalEvent, newMoneyIn, useGoals } from "../goals/useGoals.ts";
 import { useGroups } from "../groups/useGroups.ts";
 import { loadCheckRows } from "../money/check.ts";
-import { keptOf, spentOf } from "../money/kept.ts";
 import { type MonthView, useMonthTotals } from "../money/useMonthTotals.ts";
 import { unsortedOf } from "../review/unsorted.ts";
 
@@ -45,10 +43,6 @@ export interface HomeView {
   month: MonthView;
   budget: BudgetView;
   forecast: ForecastView;
-  /** "under" when Kept >= 0, "over" otherwise; null until something came in. */
-  verdict: "under" | "over" | null;
-  /** Spent ÷ Got in basis points; null when nothing came in. */
-  meterBps: number | null;
   setAside: SetAside | null;
   targetCents: number | null;
   /** A month's take-home from Budget, else the pay settings; null when neither is set. */
@@ -72,8 +66,8 @@ export function isEmergencyJar(goal: Goal): boolean {
 }
 
 /**
- * Everything the top of Home needs, from the engine: the month's Got / Spent / Kept with the
- * verdict and spend meter, Set aside against the save target, the paydays, and the next move
+ * Everything the top of Home needs, from the engine: the month's Got / Spent / Kept, Set aside
+ * against the save target, the paydays, and the next move
  * (shortfall first, then the config's order).
  */
 export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<boolean> } {
@@ -114,8 +108,6 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     [db],
   );
   const [computed, setComputed] = useState<{
-    verdict: HomeView["verdict"];
-    meterBps: number | null;
     setAside: SetAside | null;
     targetCents: number | null;
     takeHomeCents: number | null;
@@ -123,8 +115,6 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     behindJar: NextMoveFacts["behind_goal"];
     ready: boolean;
   }>({
-    verdict: null,
-    meterBps: null,
     setAside: null,
     targetCents: null,
     takeHomeCents: null,
@@ -165,12 +155,6 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
     let alive = true;
     void (async () => {
       const share = CONFIG.thresholds.set_aside_share_bps ?? 1000;
-      const meterBps =
-        totals.in_cents > 0
-          ? await ratioBps(spentOf(totals), totals.in_cents).catch(() => null)
-          : null;
-      const verdict: HomeView["verdict"] =
-        totals.in_cents > 0 ? (keptOf(totals) >= 0 ? "under" : "over") : null;
       // The month's save target: the budget's save bucket, else a share of take-home.
       const saveBucket = budgetSummary?.buckets.find((b) => b.bucket === "save") ?? null;
       const takeHome = budget.budget?.take_home_cents ?? pay?.monthly_cents ?? null;
@@ -328,8 +312,6 @@ export function useHome(asOf: string): HomeView & { logSetAside: () => Promise<b
       );
       if (alive)
         setComputed({
-          verdict,
-          meterBps,
           setAside: aside,
           targetCents,
           takeHomeCents: takeHome,

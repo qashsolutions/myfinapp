@@ -70,7 +70,13 @@ export function useFourParts(
     // A calendar month's shares are of take-home; any other stretch's, of the pay that landed in
     // it (a two-week stretch against a month's take-home would read half).
     const payIn = counted(entries)
-      .filter((e) => e.direction === "in" && !e.is_transfer && e.category_id === PAYCHECK)
+      // Pay by its category, or pay the person counted in these dates (December 14, 2026).
+      .filter(
+        (e) =>
+          e.direction === "in" &&
+          !e.is_transfer &&
+          (e.category_id === PAYCHECK || Boolean(e.count_on)),
+      )
       .reduce((sum, e) => sum + e.amount_cents, 0);
     const whole =
       kind === "month" ? (takeHome && takeHome > 0 ? takeHome : null) : payIn > 0 ? payIn : null;

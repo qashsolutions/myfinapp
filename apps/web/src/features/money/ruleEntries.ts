@@ -1,4 +1,4 @@
-import type { Category, Entry } from "../../data/db.ts";
+import { type Category, countDay, type Entry } from "../../data/db.ts";
 import type { RuleEntry } from "../../engine/bridge.ts";
 
 /**
@@ -24,6 +24,6 @@ export function toRuleEntry(e: Entry, categories: Map<string, Category>): RuleEn
     category_kind: kind,
     account_id: e.account_id,
     saved: countsAsSaved(category),
-    ...(e.count_month ? { count_date: `${e.count_month}-01` } : {}),
+    ...(countDay(e) !== e.date ? { count_date: countDay(e) } : {}),
   };
 }

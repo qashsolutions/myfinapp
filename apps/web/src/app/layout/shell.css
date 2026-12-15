@@ -316,16 +316,6 @@
   }
 }
 
-/* A group that spans a whole row on a wide screen; its own items keep the pane's spacing. */
-.pane__full {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-.pane__full:empty {
-  display: none;
-}
 /* Wide screens (owner, December 9, 2026: "a lot of white space" on a laptop). A screen with two
    panes grows with the window and its main pane lays cards in columns: 3 columns in all from
    1280px, 4 from 1680px. Single-column screens keep their width, so lines stay readable. The DOM
@@ -337,14 +327,6 @@
   .two-pane {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
-  .pane--grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  .pane--grid > .pane__full {
-    grid-column: 1 / -1;
-  }
 }
 @media (min-width: 1680px) {
   .shell__main:has(.two-pane) {
@@ -352,14 +334,6 @@
   }
   .two-pane {
     grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  }
-  .pane--grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1280px) {
-  [data-simple="1"] .pane--grid {
-    display: flex;
   }
 }
 

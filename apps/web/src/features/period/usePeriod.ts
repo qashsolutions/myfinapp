@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useDb } from "../../data/DbProvider.tsx";
+import type { PaycheckRow } from "../../engine/bridge.ts";
 import { usePaychecks } from "../paycheck/usePaycheck.ts";
 import {
   PERIOD_KEY,
@@ -15,6 +16,8 @@ export interface PeriodView {
   span: PeriodSpan;
   /** A payday is known from the bank or Budget's pay, so Pay to pay can run. */
   hasPayday: boolean;
+  /** The main paycheck's deposits, to know pay that isn't in the Paycheck category. */
+  payRows: PaycheckRow[];
 }
 
 /** The stretch Home's This month covers; undefined while the setting and paychecks load. */
@@ -31,5 +34,10 @@ export function usePeriod(asOf: string): PeriodView | undefined {
   const main = paychecks[0];
   const paydays = main?.paychecks.map((p) => p.date) ?? [];
   const span = resolvePeriod(choice, asOf, paydays, main?.next_payday ?? null);
-  return { choice, span, hasPayday: paydays.length > 0 || Boolean(main?.next_payday) };
+  return {
+    choice,
+    span,
+    hasPayday: paydays.length > 0 || Boolean(main?.next_payday),
+    payRows: main?.paychecks ?? [],
+  };
 }
