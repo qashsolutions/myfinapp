@@ -1380,3 +1380,13 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
   `money-month.test.tsx`.
 - Where unit tests fake a browser API (passkeys, storage, the camera), a Playwright journey
   walks the real one (invariant 84).
+143. **Money in on a card is never income or saving** (December 15, 2026; owner: "any money sent
+    to a card is paying off debt, not income or saving; we can always confirm with the user").
+    Found on a real account: a card payment whose words the transfer list didn't know counted as
+    money in. `transferRules.settleCardIn` settles every money-in row on a credit card once
+    (`Entry.card_in`): a payment (a transfer) when its words say so; a refund when it is already
+    in a spending category, or when the card paid that store in the last 180 days (it takes the store's category, so it nets against what was
+    bought); otherwise a payment that Check asks about ("Money in on your card": Paid my card /
+    A refund, which puts it in Other). It runs after every import and linked sync and when the
+    app opens; a row the person ticked or sorted, and their later change, stand. Checking-side
+    payments to a card stay transfers (invariant 105). `card-in.test.tsx`.

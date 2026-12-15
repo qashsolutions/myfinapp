@@ -398,8 +398,10 @@ describe("statement import, read on the device", () => {
       direction: "out",
       amount_cents: 1499,
     });
+    // Money in on a card is paying it off, never income (invariant 143).
     expect(entries.find((e) => e.merchant === "PAYMENT - THANK YOU")).toMatchObject({
-      is_transfer: false,
+      is_transfer: true,
+      card_in: "payment",
       direction: "in",
     });
     expect(await db.balance_anchors.toArray()).toMatchObject([

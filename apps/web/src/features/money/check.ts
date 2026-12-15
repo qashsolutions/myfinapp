@@ -41,7 +41,7 @@ const ONE_OFF_DAYS = 180;
 /** And at least $100 over it, so a big grocery shop isn't flagged (owner, November 30, 2026). */
 const ONE_OFF_MIN_OVER_CENTS = 10000;
 
-type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off" | "pay_month";
+type CheckKind = "invest" | "card" | "refund" | "housing" | "one_off" | "pay_month" | "card_in";
 export type CheckChoice =
   | "saved"
   | "spent"
@@ -51,7 +51,9 @@ export type CheckChoice =
   | "rent"
   | "looks_right"
   | "next_month"
-  | "this_month";
+  | "this_month"
+  | "paid_card"
+  | "refund_back";
 
 export interface CheckRow {
   key: string;
@@ -76,6 +78,8 @@ export const CHOICE_LABEL: Record<CheckChoice, string> = {
   looks_right: "Looks right",
   next_month: "Next month",
   this_month: "This month",
+  paid_card: "Paid my card",
+  refund_back: "A refund",
 };
 
 const INVESTING = "cat-investing";
@@ -112,7 +116,9 @@ const EXTRA = "cat-extra-loans";
 export const merchantOf = (e: Entry) => tidyName(ruleText(e)).toUpperCase();
 
 function keyFor(kind: CheckKind, e: Entry): string {
-  return kind === "refund" || kind === "one_off" ? `${kind}:${e.id}` : `${kind}:${merchantOf(e)}`;
+  return kind === "refund" || kind === "one_off" || kind === "card_in"
+    ? `${kind}:${e.id}`
+    : `${kind}:${merchantOf(e)}`;
 }
 
 function median(values: number[]): number {
@@ -145,7 +151,9 @@ export function checkRows(
     const spending = e.direction === "out" && !e.is_transfer;
     let kind: CheckKind | null = null;
     let usualCents: number | undefined;
-    if (
+    // Money in on a card we took as a payment without its words saying so (invariant 143).
+    if (e.direction === "in" && e.card_in === "ask") kind = "card_in";
+    else if (
       e.direction === "in" &&
       !e.is_transfer &&
       e.category_id === PAYCHECK &&
@@ -198,9 +206,11 @@ export function checkRows(
       label:
         kind === "refund"
           ? "Money back from a card"
-          : kind === "pay_month"
-            ? `Pay on ${formatDay(e.date)} · for which month?`
-            : tidyName(e.merchant),
+          : kind === "card_in"
+            ? "Money in on your card"
+            : kind === "pay_month"
+              ? `Pay on ${formatDay(e.date)} · for which month?`
+              : tidyName(e.merchant),
       choices:
         kind === "invest"
           ? ["saved", "spent"]
@@ -212,7 +222,9 @@ export function checkRows(
                 ? ["looks_right"]
                 : kind === "pay_month"
                   ? ["next_month", "this_month"]
-                  : ["income", "not_income"],
+                  : kind === "card_in"
+                    ? ["paid_card", "refund_back"]
+                    : ["income", "not_income"],
       ...(usualCents !== undefined ? { usualCents } : {}),
       ...(kind === "pay_month"
         ? {
@@ -353,6 +365,15 @@ export async function applyCheck(
           updated_at: stamp,
         });
         if (pair) await db.entries.update(pair, { transfer_pair_id: null, updated_at: stamp });
+      }
+      if (row.kind === "card_in") {
+        // Paid the card: a transfer, as it stands. A refund: money back on what was bought.
+        await db.entries.update(
+          row.entry.id,
+          choice === "refund_back"
+            ? { card_in: "refund", is_transfer: false, category_id: OTHER, updated_at: stamp }
+            : { card_in: "payment", updated_at: stamp },
+        );
       }
       if (row.kind === "housing") {
         await db.categories.update(HOUSING, {
