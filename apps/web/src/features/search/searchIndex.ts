@@ -121,7 +121,8 @@ const PLACES: SearchEntry[] = [
     section: "Home",
     line: "Your four and every category",
     path: "/where",
-    words: "where it went spending breakdown sankey flow fixed savings investing guilt free categories half year quarter",
+    words:
+      "where it went spending breakdown sankey flow fixed savings investing guilt free categories half year quarter",
     kind: "place",
   },
   {
