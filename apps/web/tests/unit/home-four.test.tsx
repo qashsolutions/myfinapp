@@ -3,10 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { type Category, type Entry, openDb, seedDefaults } from "../../src/data/db.ts";
 import { DEFAULT_CATEGORIES } from "../../src/data/defaults.ts";
 import { createBudget } from "../../src/features/budget/useBudget.ts";
-import { DEFAULT_TARGETS, partsOf, TARGETS_KEY } from "../../src/features/four/four.ts";
+import { DEFAULT_TARGETS, TARGETS_KEY } from "../../src/features/four/four.ts";
+import { buildPeriodView, reconcile } from "../../src/features/four/periodView.ts";
 import { SavedLine } from "../../src/features/money/SavedLine.tsx";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
+import { viewOf } from "../viewOf.ts";
 
 const TODAY = new Date("2026-10-19T12:00:00");
 
@@ -50,13 +52,14 @@ const savingsAccount = {
   created_at: "2026-10-01T00:00:00Z",
 };
 
-describe("Your four: how the month's money out is grouped (December 14, 2026)", () => {
+describe("Your four: one calculation groups the period's money out (invariant 147)", () => {
   const categories = new Map<string, Category>(DEFAULT_CATEGORIES.map((c) => [c.id, c]));
   const accounts = new Map([[savingsAccount.id, savingsAccount]]);
 
   it("puts needs and Debt payoff in Fixed, wants in Guilt-free, Investing apart, the rest unsorted", () => {
-    const parts = partsOf(
+    const view = viewOf(
       {
+        in_cents: 400000,
         by_category: [
           { category_id: "cat-rent", out_cents: 150000 },
           { category_id: "cat-debt-payoff", out_cents: 10000 },
@@ -67,30 +70,49 @@ describe("Your four: how the month's money out is grouped (December 14, 2026)", 
         ],
       },
       categories,
-      [],
-      accounts,
-      0,
     );
-    expect(parts).toEqual({
-      fixed: 160000,
-      guilt: 30000,
-      investing: 45000,
-      savings: 5000,
-      unsorted: 7000,
-    });
+    expect(view.parts.map((p) => [p.id, p.cents])).toEqual([
+      ["fixed", 160000],
+      ["savings", 5000],
+      ["investing", 45000],
+      ["guilt", 30000],
+      ["unsorted", 7000],
+    ]);
+    expect(reconcile(view)).toEqual([]);
   });
 
-  it("counts a move into a savings account, and jar deposits only past what was moved", () => {
+  it("M1: a refund nets inside its part; moves and jars stay out of the parts; Σ parts = Out", () => {
     const moved = entry("move", 20000, "in", null, {
       account_id: "acct-save",
       is_transfer: true,
     });
-    const run = (jar: number) =>
-      partsOf({ by_category: [] }, categories, [moved], accounts, jar).savings;
-    expect(run(0)).toBe(20000);
-    // The jar deposit is the same money moved: counted once.
-    expect(run(15000)).toBe(20000);
-    expect(run(25000)).toBe(25000);
+    const shop = entry("shop", 9000, "out", "cat-dining");
+    const back = entry("back", 3000, "in", "cat-dining");
+    const save = entry("save", 5000, "out", "cat-savings");
+    const view = buildPeriodView({
+      totals: {
+        start: "2026-10-01",
+        end: "2026-10-31",
+        in_cents: 0,
+        out_cents: 11000,
+        saved_cents: 5000,
+        kept_cents: -6000,
+        by_category: [
+          { category_id: "cat-dining", out_cents: 6000 },
+          { category_id: "cat-savings", out_cents: 5000 },
+        ],
+      },
+      entries: [moved, shop, back, save],
+      categories,
+      accounts,
+      jarCents: 25000,
+    });
+    expect(view.parts.find((p) => p.id === "guilt")?.cents).toBe(6000);
+    expect(view.parts.find((p) => p.id === "savings")?.cents).toBe(5000);
+    expect(view.movedToSavingsCents).toBe(20000);
+    expect(view.jarCents).toBe(25000);
+    expect(view.parts.reduce((s, p) => s + p.cents, 0)).toBe(view.outCents);
+    expect(reconcile(view)).toEqual([]);
   });
 });
 
@@ -103,12 +125,11 @@ describe("Your four on Home's This month", () => {
 
   async function seed(pay = true) {
     const db = openDb("u1");
-    // Take-home is the whole the four are shares of (Budget's, else the pay settings).
-    if (pay) await createBudget(db, "2026-10", "50_30_20", 400000, []);
+    await createBudget(db, "2026-10", "50_30_20", 400000, []);
     await seedDefaults(db);
     await db.accounts.add(savingsAccount);
     await db.entries.bulkAdd([
-      entry("pay", 400000, "in", "cat-paycheck"),
+      ...(pay ? [entry("pay", 400000, "in", "cat-paycheck")] : []),
       entry("rent", 200000, "out", "cat-rent"),
       entry("food", 20000, "out", "cat-groceries"),
       entry("dining", 80000, "out", "cat-dining"),
@@ -119,28 +140,28 @@ describe("Your four on Home's This month", () => {
     return db;
   }
 
-  it("shows each part's share of take-home against our starting ranges", async () => {
+  it("shows each part's share of the period's pay against our starting ranges", async () => {
     await seed();
     installFakeApi({ session: readySession() });
     renderApp("/");
     const card = await screen.findByRole("region", { name: "This month" });
     await waitFor(() =>
-      expect(card).toHaveTextContent("Fixed: $2,200.00, 55% of take-home. Your range 50–60%."),
+      expect(card).toHaveTextContent("Fixed: $2,200.00, 55% of pay. Your range 50–60%."),
     );
-    expect(card).toHaveTextContent("Savings: $200.00, 5% of take-home. Your range 5%.");
-    expect(card).toHaveTextContent("Investing: $600.00, 15% of take-home. Your range 15%.");
-    expect(card).toHaveTextContent("Guilt-free: $800.00, 20% of take-home. Your range 20–30%.");
+    // Savings is the saving categories only: the move into savings is its own line.
+    expect(card).toHaveTextContent("Savings: $100.00, 2.5% of pay. Your range 10%.");
+    expect(card).toHaveTextContent("Investing: $600.00, 15% of pay. Your range 15%.");
+    expect(card).toHaveTextContent("Guilt-free: $800.00, 20% of pay. Your range 20–30%.");
+    expect(card).toHaveTextContent("$100.00 moved to savings");
   });
 
-  it("with no pay set, shows dollars and asks for pay, never a share of a part-month's money in", async () => {
-    // Mid-month, money in so far can be tiny: $4,760 of fixed against $272 read as 1750%.
+  it("with no pay in the dates, shows dollars and says so", async () => {
     await seed(false);
     installFakeApi({ session: readySession() });
     renderApp("/");
     const card = await screen.findByRole("region", { name: "This month" });
-    await waitFor(() => expect(card).toHaveTextContent("Add your pay to see shares"));
+    await waitFor(() => expect(card).toHaveTextContent("No pay in these dates yet"));
     expect(card).toHaveTextContent("Fixed: $2,200.00.");
-    expect(card).not.toHaveTextContent("of money in");
     expect(card).not.toHaveTextContent("55%");
   });
 

@@ -179,8 +179,8 @@ describe("Your four's colours (owner's rule, December 15, 2026)", () => {
   });
 
   it("Savings and Investing: below their low amber, at or above green", () => {
-    expect(partTone("savings", 499, T.savings, 0)).toBe("warn");
-    expect(partTone("savings", 500, T.savings, 0)).toBe("good");
+    expect(partTone("savings", 999, T.savings, 0)).toBe("warn");
+    expect(partTone("savings", 1000, T.savings, 0)).toBe("good");
     expect(partTone("investing", 1499, T.investing, 0)).toBe("warn");
     expect(partTone("investing", 1500, T.investing, 0)).toBe("good");
     expect(partTone("investing", 9000, T.investing, 0)).toBe("good");
@@ -203,7 +203,9 @@ describe("Your four's colours (owner's rule, December 15, 2026)", () => {
         { id: "guilt", label: "Guilt-free", cents: 120000, shareBps: 3000, tone: "bad" },
       ],
       hasPay: true,
-      base: "take-home",
+      unsortedInCents: 0,
+      movedToSavingsCents: 0,
+      jarCents: 0,
       unsortedCents: 0,
       leftCents: -12000,
       targets: T,
@@ -224,7 +226,9 @@ describe("Your four's colours (owner's rule, December 15, 2026)", () => {
     const view: FourView = {
       parts: [{ id: "fixed", label: "Fixed", cents: 224000, shareBps: null, tone: "plain" }],
       hasPay: false,
-      base: "take-home",
+      unsortedInCents: 0,
+      movedToSavingsCents: 0,
+      jarCents: 0,
       unsortedCents: 0,
       leftCents: null,
       targets: T,

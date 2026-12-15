@@ -8,6 +8,7 @@ import { buildFlow, labelSpots, layoutFlow, trimTarget } from "../../src/feature
 import { buildLevels, layoutColumns } from "../../src/features/flow/levels.ts";
 import { installFakeApi, readySession } from "../fakeApi.ts";
 import { renderApp } from "../render.tsx";
+import { viewOf } from "../viewOf.ts";
 
 const TODAY = new Date("2026-10-28T12:00:00");
 
@@ -146,16 +147,19 @@ describe("buildLevels", () => {
   it("groups In into needs, wants, saved and left over, then each category, every column adding up", () => {
     // In 3,000; rent 1,500 (need); dining 300 + fun 100 (wants); savings 400; left over 700.
     const levels = buildLevels(
-      {
-        in_cents: 300000,
-        out_cents: 230000,
-        by_category: [
-          { category_id: "rent", out_cents: 150000 },
-          { category_id: "savings", out_cents: 40000 },
-          { category_id: "dining", out_cents: 30000 },
-          { category_id: "fun", out_cents: 10000 },
-        ],
-      },
+      viewOf(
+        {
+          in_cents: 300000,
+          out_cents: 230000,
+          by_category: [
+            { category_id: "rent", out_cents: 150000 },
+            { category_id: "savings", out_cents: 40000 },
+            { category_id: "dining", out_cents: 30000 },
+            { category_id: "fun", out_cents: 10000 },
+          ],
+        },
+        cats,
+      ),
       cats,
     );
     if (!levels) throw new Error("no levels");
@@ -192,14 +196,17 @@ describe("buildLevels", () => {
     for (const id of ["w1", "w2", "w3", "w4"])
       many.set(id, { id, name: id, kind: "expense", bucket: "want" } as Category);
     const levels = buildLevels(
-      {
-        in_cents: 10000,
-        out_cents: 14000,
-        by_category: [4000, 4000, 3000, 3000].map((c, i) => ({
-          category_id: `w${i + 1}`,
-          out_cents: c,
-        })),
-      },
+      viewOf(
+        {
+          in_cents: 10000,
+          out_cents: 14000,
+          by_category: [4000, 4000, 3000, 3000].map((c, i) => ({
+            category_id: `w${i + 1}`,
+            out_cents: c,
+          })),
+        },
+        many,
+      ),
       many,
     );
     expect(levels?.columns[0].map((n) => [n.label, n.cents])).toEqual([

@@ -1416,3 +1416,15 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
     app open; payments before the card's first row stay Debt payoff (spending Qash never saw),
     and a row the person ticked, and their undo, stand (`transfer.card_payoffs_done`).
     `card-payoff-linked.test.ts`.
+147. **Every parent equals the sum of its children, to the cent, checked on every refresh**
+    (December 15, 2026; the owner's one calculation, G.27). Home's four, Where it went's charts
+    and tables and the money flows each grouped money their own way: refunds dropped, moves into
+    savings and jar deposits mixed into Savings, Debt payoff called Saved, Left over different on
+    a phone and a computer, shares of a calendar month's take-home that went grey with moved pay.
+    Now one view (`four/periodView.ts` `buildPeriodView`) feeds them all: period → money in
+    (income + to sort) → four parts + Not sorted → categories → entries, and `reconcile(view)`
+    names any parent that isn't the sum of its children (In = Out + Left, Out = Σ parts, each part
+    = Σ categories, each category = Σ entries, a month = Σ its pay periods). `usePeriodView` runs
+    it on every refresh and stores it in `computed_results` `reconcile:<today>`. Siblings checked:
+    `useFourParts`, `slices.ts`, `levels.ts`, `flow.ts`, `useFlow`, Where it went, Budget (its own
+    plan reading, same totals). `one-calculation.test.tsx`, `home-four.test.tsx`.

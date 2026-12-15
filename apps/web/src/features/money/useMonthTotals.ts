@@ -39,6 +39,8 @@ export interface MonthView {
   rulesVersion: string | null;
   /** The month's amounts are past what the engine can add (too_large): say so, never "adding up". */
   tooLarge: boolean;
+  /** The entries `totals` was added up from, set with it, so a view never pairs stale ones. */
+  basis: Entry[] | null;
 }
 
 /**
@@ -56,6 +58,7 @@ export function useMonthTotals(
   const [bounds, setBounds] = useState<{ start: string; end: string } | null>(null);
   const [prevBounds, setPrevBounds] = useState<{ start: string; end: string } | null>(null);
   const [totals, setTotals] = useState<MonthTotals | null>(null);
+  const [basis, setBasis] = useState<Entry[] | null>(null);
   const [previous, setPrevious] = useState<MonthTotals | null>(null);
   const [delta, setDelta] = useState<number | null>(null);
   const [through, setThrough] = useState<string | null>(null);
@@ -110,6 +113,7 @@ export function useMonthTotals(
           if (!alive) return;
           setTooLarge(false);
           setTotals(t);
+          setBasis(entries);
         })
         .catch((error: unknown) => {
           if (error instanceof EngineError && error.code === "too_large") {
@@ -151,6 +155,7 @@ export function useMonthTotals(
       if (!alive) return;
       setTooLarge(false);
       setTotals(current);
+      setBasis(entries);
       setPrevious(prior);
       setThrough(through);
       setDelta(change);
@@ -194,5 +199,6 @@ export function useMonthTotals(
     previousThrough: through,
     rulesVersion: engine.rulesVersion,
     tooLarge,
+    basis,
   };
 }

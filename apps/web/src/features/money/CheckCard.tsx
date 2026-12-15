@@ -261,6 +261,7 @@ const CHOICE_TIP: Record<CheckChoice, string> = {
   this_month: "Count this pay in its own month",
   paid_card: "Paying off the card: not income",
   refund_back: "Money back on something bought",
+  refund_in: "Money back: counts against what was bought",
 };
 
 /**

@@ -217,8 +217,6 @@ export async function markCardPaymentsIn(db: StackdDb): Promise<string[]> {
   return changed;
 }
 
-/** How far back a refund looks for the store's charge on the same card (invariant 143). */
-const REFUND_LOOKBACK_DAYS = 180;
 const OTHER = "cat-other";
 
 /**
@@ -245,7 +243,7 @@ export async function settleCardIn(db: StackdDb): Promise<string[]> {
     )
     .toArray();
   if (rows.length === 0) return [];
-  const { merchantOf } = await import("../money/check.ts");
+  const { refundStoreOf } = await import("../money/check.ts");
   const { loadCategorizer } = await import("../imports/importFlow.ts");
   const categorize = await loadCategorizer(db);
   const bought = await db.entries
@@ -280,18 +278,8 @@ export async function settleCardIn(db: StackdDb): Promise<string[]> {
       });
       continue;
     }
-    const from = new Date(`${e.date}T00:00:00Z`);
-    from.setUTCDate(from.getUTCDate() - REFUND_LOOKBACK_DAYS);
-    const since = from.toISOString().slice(0, 10);
-    const store = bought
-      .filter(
-        (b) =>
-          b.account_id === e.account_id &&
-          b.date <= e.date &&
-          b.date >= since &&
-          merchantOf(b) === merchantOf(e),
-      )
-      .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    // The store's charge on this card, one rule with Check's money-in refund (invariant 147).
+    const store = refundStoreOf(e, bought);
     decided.push({
       id: e.id,
       change: store

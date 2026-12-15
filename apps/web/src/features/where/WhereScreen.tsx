@@ -9,7 +9,7 @@ import { useLookups } from "../entries/useEntries.ts";
 import { FlowChart } from "../flow/FlowChart.tsx";
 import { LevelsChart } from "../flow/LevelsChart.tsx";
 import { buildLevels } from "../flow/levels.ts";
-import { partOfCategory } from "../four/four.ts";
+import { usePeriodView } from "../four/usePeriodView.ts";
 import { useExpected } from "../insights/expected.ts";
 import { MoreThanUsual } from "../insights/MoreThanUsual.tsx";
 import { keptOf, spentOf } from "../money/kept.ts";
@@ -22,7 +22,7 @@ import { RANGE_NAME, RANGES, type Range, type RangeBounds, rangeBounds } from ".
 import { useYourMoney } from "../yourmoney/useYourMoney.ts";
 import { WatchOutCards } from "../yourmoney/WatchOutCards.tsx";
 import { Donut } from "./Donut.tsx";
-import { buildSlices, type Slice, type SliceBy, sliceFlow } from "./slices.ts";
+import { buildSlices, partSlices, type Slice, type SliceBy, sliceFlow } from "./slices.ts";
 import "./where.css";
 
 type Pick = "dates" | Range;
@@ -154,7 +154,14 @@ export function WhereScreen() {
         : null;
   const month = useMonthTotals(today, span);
   const money = useYourMoney(today);
-  const totals = span ? month.totals : null;
+  // The one calculation (invariant 147): Home's bars and every chart here read the same view.
+  const view = usePeriodView(
+    month,
+    today,
+    period?.payRows,
+    pick === "dates" ? (period?.span.periods ?? null) : null,
+  );
+  const totals = span && view ? month.totals : null;
 
   const setPick = (p: Pick) => {
     setPickState(p);
@@ -165,13 +172,12 @@ export function WhereScreen() {
 
   const categories = lookups?.categories;
   const slices: Slice[] =
-    totals && categories ? buildSlices(by, totals, categories, month.entries ?? []) : [];
+    view && categories ? buildSlices(by, view, categories, month.basis ?? []) : [];
   const outTotal = slices.reduce((s, x) => s + x.cents, 0);
   const pct = (c: number) => (outTotal > 0 ? Math.round((c * 100) / outTotal) : 0);
   const kept = totals ? keptOf(totals) : 0;
   const from = fromAccounts(month.entries, lookups?.accounts);
-  const levels =
-    by === "four" && totals && categories ? buildLevels(totals, categories, "four") : null;
+  const levels = by === "four" && view && categories ? buildLevels(view, categories, "four") : null;
 
   const openEntries = (s: Slice) => {
     if (!span || !s.open) return;
@@ -187,22 +193,7 @@ export function WhereScreen() {
   };
   // A part of your four opens to its categories, each opening its entries.
   const partCategories = (part: string): Slice[] =>
-    (totals?.by_category ?? [])
-      .filter(
-        (r) =>
-          r.out_cents > 0 &&
-          partOfCategory(r.category_id ? categories?.get(r.category_id) : undefined) === part,
-      )
-      .sort((a, b) => b.out_cents - a.out_cents)
-      .map((r) => ({
-        key: `c:${r.category_id ?? "none"}`,
-        label: r.category_id
-          ? (categories?.get(r.category_id)?.name ?? "Not sorted")
-          : "Not sorted",
-        cents: r.out_cents,
-        tone: "sub",
-        open: { kind: "category", id: r.category_id },
-      }));
+    view && categories ? partSlices(view, part, categories) : [];
 
   return (
     <>
@@ -269,9 +260,9 @@ export function WhereScreen() {
             {chart === "flow" ? (
               levels && W >= SANKEY_MIN ? (
                 <LevelsChart levels={levels} W={W} shares={new Map()} />
-              ) : (
-                <FlowChart flow={sliceFlow(slices, totals.in_cents)} />
-              )
+              ) : view ? (
+                <FlowChart flow={sliceFlow(slices, view)} />
+              ) : null
             ) : chart === "donut" ? (
               <div className="where__donut">
                 <Donut slices={slices} />
