@@ -2,7 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { covers, useCoverageStart } from "../../data/coverage.ts";
 import { useDb } from "../../data/DbProvider.tsx";
-import { counted, type Entry, entriesBetween, ignoreClosed } from "../../data/db.ts";
+import { counted, countedBetween, type Entry, ignoreClosed } from "../../data/db.ts";
 import { addDays, engine, type MonthTotals, netChange, periodTotals } from "../../engine/bridge.ts";
 import { useLookups } from "../entries/useEntries.ts";
 import { toRuleEntry } from "../money/ruleEntries.ts";
@@ -53,11 +53,11 @@ export function useWeekTotals(asOf: string): WeekView {
   }, [asOf]);
 
   const entries = useLiveQuery(
-    () => (range ? entriesBetween(db, range.start, asOf) : Promise.resolve(undefined)),
+    () => (range ? countedBetween(db, range.start, asOf) : Promise.resolve(undefined)),
     [db, range, asOf],
   );
   const prevEntries = useLiveQuery(
-    () => (range ? entriesBetween(db, range.prevStart, range.prevEnd) : Promise.resolve(undefined)),
+    () => (range ? countedBetween(db, range.prevStart, range.prevEnd) : Promise.resolve(undefined)),
     [db, range],
   );
 

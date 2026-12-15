@@ -2,7 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { covers, firstWholeMonth, useCoverageStart } from "../../data/coverage.ts";
 import { useDb } from "../../data/DbProvider.tsx";
-import { counted, entriesBetween, ignoreClosed } from "../../data/db.ts";
+import { counted, countedBetween, ignoreClosed } from "../../data/db.ts";
 import {
   cashSeries,
   engine,
@@ -28,7 +28,7 @@ export function useSeries(
   const [series, setSeries] = useState<Series | null>(null);
   const entries = useLiveQuery(
     () =>
-      start && end && start <= end ? entriesBetween(db, start, end) : Promise.resolve(undefined),
+      start && end && start <= end ? countedBetween(db, start, end) : Promise.resolve(undefined),
     [db, start, end],
   );
   useEffect(() => {
@@ -123,7 +123,7 @@ export function useRangeTotals(range: Range, today: string, back = 0): RangeView
   const prevEntries = useLiveQuery(
     () =>
       bounds?.previous
-        ? entriesBetween(db, bounds.previous.start, bounds.previous.end)
+        ? countedBetween(db, bounds.previous.start, bounds.previous.end)
         : Promise.resolve(null),
     [db, bounds],
   );
