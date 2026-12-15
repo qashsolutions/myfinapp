@@ -499,3 +499,14 @@
     margin-top: 0;
   }
 }
+
+/* Where a card's numbers come from and when: quiet, never in the face (December 14, 2026). */
+.card-source {
+  margin: 6px 4px 0;
+  color: var(--c-sub);
+  font-size: var(--fs-caption);
+}
+/* A card with nothing to show today takes no cell, and its source line goes with it. */
+.home-group__card:has(> .short-card > .short-card__body:empty) {
+  display: none;
+}

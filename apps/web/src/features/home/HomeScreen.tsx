@@ -36,6 +36,7 @@ import { useSetup } from "../onboarding/useSetup.ts";
 import { PaycheckHomeCard } from "../paycheck/PaycheckHomeCard.tsx";
 import { PeriodFoot, periodTitle } from "../period/PeriodFoot.tsx";
 import { PeriodSheet } from "../period/PeriodSheet.tsx";
+import { homeCardSource, type SourceFacts } from "../period/sources.ts";
 import { usePeriod } from "../period/usePeriod.ts";
 import { PrioritiesCard } from "../priorities/PrioritiesCard.tsx";
 import { StorageCard } from "../pwa/StorageCard.tsx";
@@ -471,6 +472,15 @@ export function HomeScreen() {
       (id) => GROUP_OF.get(id) === g.id && (id === "recent" ? recentShown : visible.includes(id)),
     ),
   })).filter((g) => g.ids.length > 0);
+  const sourceFacts: SourceFacts = {
+    today,
+    month: home.month.bounds,
+    monthEntries: home.month.entries,
+    recent,
+    accounts: lookups?.accounts,
+    forecastAccount: home.forecast.account,
+    anchor: home.forecast.anchor,
+  };
   const pick = (id: HomeGroupId) => {
     const next = open.includes(id) ? open.filter((o) => o !== id) : [...open, id];
     setOpen(next);
@@ -501,6 +511,7 @@ export function HomeScreen() {
           <p>Nothing yet. Tap + to add what you spent or earned.</p>
         </Card>
       )}
+      <CardSource text={homeCardSource("recent", sourceFacts)} />
     </section>
   );
 
@@ -511,7 +522,12 @@ export function HomeScreen() {
         <TrialCard />
         <RestoreOffer />
         {layout.ready ? cards.kept : null}
-        {moveShown ? cards.move : null}
+        {moveShown ? (
+          <div className="home-group__card">
+            {cards.move}
+            <CardSource text={homeCardSource("move", sourceFacts)} />
+          </div>
+        ) : null}
         {groups.length > 0 ? (
           <fieldset className="home-parents">
             <legend className="sr-only">See more</legend>
@@ -548,6 +564,7 @@ export function HomeScreen() {
                     >
                       {cards[id]}
                     </ShortCard>
+                    <CardSource text={homeCardSource(id, sourceFacts)} />
                   </div>
                 ),
               )}
@@ -579,4 +596,9 @@ function spentLine(
   const top = [...totals.by_category].sort((x, y) => y.out_cents - x.out_cents)[0];
   const name = top?.category_id ? categories?.get(top.category_id)?.name : null;
   return `${formatCents(totals.out_cents)} so far${name ? ` · most on ${name}` : ""}`;
+}
+
+/** A card's source and date, small and grey under it (owner, December 14, 2026). */
+function CardSource({ text }: { text: string | null }) {
+  return text ? <p className="card-source">{text}</p> : null;
 }
