@@ -27,6 +27,37 @@ export interface PayAsk {
   ask: Entry | null;
   /** Pay from before the dates the person said counts in them. */
   moved: Entry[];
+  /** Pay on the dates' last days, not answered yet: the newest, asked to count from `after`. */
+  askOut: Entry | null;
+  /** Pay from the dates' last days the person said counts from `after`. */
+  movedOut: Entry[];
+  /** The day after the dates. */
+  after: string;
+}
+
+/**
+ * Pay on the last days of the dates (owner, December 15, 2026: "paid Dec 15 for Dec 16–31"): the
+ * mirror of the ask above. Pay dated within PAY_BEFORE_DAYS of the day after the dates is asked
+ * once ("Count it from Dec 16?"); only a yes moves it (count_on = the day after); a no is
+ * remembered in the same list. A calendar month leaves this to Check's "pay for next month".
+ */
+export function payOutOf(
+  inside: readonly Entry[],
+  span: Pick<PeriodSpan, "kind" | "start" | "end">,
+  rows: readonly PaycheckRow[],
+  saidNo: readonly string[],
+): Pick<PayAsk, "askOut" | "movedOut" | "after"> {
+  const after = iso(addDays(parseDate(span.end), 1));
+  const from = iso(addDays(parseDate(after), -PAY_BEFORE_DAYS));
+  const pay = inside.filter(
+    (e) => compareText(e.date, from) >= 0 && compareText(e.date, span.end) <= 0 && isPay(e, rows),
+  );
+  const movedOut = pay.filter((e) => e.count_on === after);
+  if (span.kind === "month") return { askOut: null, movedOut, after };
+  const open = pay
+    .filter((e) => !e.count_on && !e.count_month && !saidNo.includes(e.id))
+    .sort((a, b) => compareText(b.date, a.date));
+  return { askOut: open[0] ?? null, movedOut, after };
 }
 
 /** The pay to ask about for these dates, and the pay already moved into them. */
@@ -35,7 +66,7 @@ export function payAskOf(
   span: Pick<PeriodSpan, "start" | "end">,
   rows: readonly PaycheckRow[],
   saidNo: readonly string[],
-): PayAsk {
+): Pick<PayAsk, "ask" | "moved"> {
   const pay = before.filter((e) => compareText(e.date, span.start) < 0 && isPay(e, rows));
   const moved = pay.filter((e) => e.count_on === span.start);
   const open = pay
@@ -45,26 +76,35 @@ export function payAskOf(
 }
 
 export function usePayAsk(
-  span: Pick<PeriodSpan, "start" | "end"> | null,
+  span: Pick<PeriodSpan, "kind" | "start" | "end"> | null,
   rows: readonly PaycheckRow[],
 ): PayAsk | undefined {
   const { db } = useDb();
   const start = span?.start ?? null;
+  const end = span?.end ?? null;
   const data = useLiveQuery(async () => {
-    if (!start) return null;
+    if (!start || !end) return null;
     const from = iso(addDays(parseDate(start), -PAY_BEFORE_DAYS));
     const before = iso(addDays(parseDate(start), -1));
     const entries = await entriesBetween(db, from, before);
+    const lastDays = await entriesBetween(
+      db,
+      iso(addDays(parseDate(end), 1 - PAY_BEFORE_DAYS)),
+      end,
+    );
     const no = ((await db.settings.get(PAY_NO_KEY))?.value as string[] | undefined) ?? [];
-    return { entries, no };
-  }, [db, start]);
+    return { entries, lastDays, no };
+  }, [db, start, end]);
   if (!span || !data) return undefined;
-  return payAskOf(data.entries, span, rows, data.no);
+  return {
+    ...payAskOf(data.entries, span, rows, data.no),
+    ...payOutOf(data.lastDays, span, rows, data.no),
+  };
 }
 
-/** Yes: the pay counts on the dates' first day. */
-export async function countPayIn(db: StackdDb, e: Entry, start: string): Promise<void> {
-  await db.entries.update(e.id, { count_on: start, updated_at: new Date().toISOString() });
+/** Yes: the pay counts on that day (the dates' first day, or the day after them). */
+export async function countPayIn(db: StackdDb, e: Entry, day: string): Promise<void> {
+  await db.entries.update(e.id, { count_on: day, updated_at: new Date().toISOString() });
 }
 
 /** Undo a yes: back on its own day. */
