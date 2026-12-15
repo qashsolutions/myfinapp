@@ -311,7 +311,9 @@ export async function fullHome(page: Page): Promise<void> {
   await expect(sheet.getByRole("button", { name: "Short Next 30 days" })).toHaveText("Full");
   await sheet.getByRole("button", { name: "Done" }).click();
   await expect(sheet).toBeHidden();
-  // Every parent open too (December 14, 2026), as a person who wants it all would.
+  // Every parent open too (December 14, 2026), as a person who wants it all would; the row is
+  // drawn once Home's layout loads, so wait for it before counting buttons.
+  await expect(page.locator(".home-parents")).toBeVisible();
   for (const name of ["Recent", "Spending", "Your money", "Ahead", "Goals", "To do"]) {
     const button = page.getByRole("button", { name, exact: true });
     if ((await button.count()) > 0) await openHomeParent(page, name);
