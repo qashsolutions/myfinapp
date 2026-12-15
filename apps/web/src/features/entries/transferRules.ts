@@ -11,6 +11,9 @@ import { merchantKeys } from "../../engine/bridge.ts";
  */
 const TRANSFER_SETTING = "transfer.always";
 
+/** The default Debt payoff category (data/defaults.ts). */
+const DEBT_PAYOFF = "cat-debt-payoff";
+
 function keysOf(value: unknown): Set<string> {
   return new Set(Array.isArray(value) ? (value as string[]) : []);
 }
@@ -107,6 +110,63 @@ export async function markOwnCardPayments(db: StackdDb): Promise<string[]> {
         updated_at: stamp,
       });
     await db.settings.put({ key: OWN_CARDS_CHECKED, value: true, updated_at: stamp });
+  });
+  return changed;
+}
+
+/** Payments this device already turned into transfers: the person's undo stands (M8). */
+const CARD_PAYOFFS_DONE = "transfer.card_payoffs_done";
+
+/**
+ * A card linked after its payments (M8, December 15, 2026): a payment from checking to a card
+ * Qash didn't hold counts as Debt payoff, since the card's purchases aren't here. Once the card
+ * is held and its purchases arrive, a payment dated on or after the card's first row would count
+ * the same money twice, so it becomes a transfer. Payments before that first row still pay for
+ * spending Qash never saw and stay Debt payoff. A row the person ticked stands, and so does their
+ * undo (each id is changed once). The ids it changed.
+ */
+export async function settleCardPayoffs(db: StackdDb): Promise<string[]> {
+  const cards = (await db.accounts.toArray()).filter((a) => a.type === "credit_card" && a.last4);
+  if (!cards.length) return [];
+  const firstDay = new Map<string, string>();
+  for (const card of cards) {
+    const first = await db.entries.where("account_id").equals(card.id).sortBy("date");
+    if (first[0]) firstDay.set(card.last4 as string, first[0].date);
+  }
+  if (!firstDay.size) return [];
+  const done = new Set(
+    ((await db.settings.get(CARD_PAYOFFS_DONE))?.value as string[] | undefined) ?? [],
+  );
+  const rows = await db.entries
+    .filter(
+      (e) =>
+        e.direction === "out" &&
+        !e.is_transfer &&
+        e.category_id === DEBT_PAYOFF &&
+        !e.reviewed_at &&
+        !e.split_parent_id &&
+        !done.has(e.id),
+    )
+    .toArray();
+  const changed: string[] = [];
+  for (const e of rows) {
+    const text = e.raw_description || bankText(e);
+    for (const [four, from] of firstDay)
+      if (e.date >= from && paysOwnCard(text, new Set([four]))) {
+        changed.push(e.id);
+        break;
+      }
+  }
+  if (!changed.length) return [];
+  const stamp = new Date().toISOString();
+  await db.transaction("rw", db.entries, db.settings, async () => {
+    for (const id of changed)
+      await db.entries.update(id, { is_transfer: true, category_id: null, updated_at: stamp });
+    await db.settings.put({
+      key: CARD_PAYOFFS_DONE,
+      value: [...done, ...changed],
+      updated_at: stamp,
+    });
   });
   return changed;
 }

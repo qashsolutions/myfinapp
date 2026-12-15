@@ -39,8 +39,12 @@ export function DbProvider({ children }: { children: ReactNode }) {
         // Rows left unsorted before the keyword table grew get sorted, once per table.
         await resortUnsorted(db).catch(() => {});
         // Money in on a card is a payment or a refund, never income (invariant 143).
-        const { settleCardIn } = await import("../features/entries/transferRules.ts");
+        const { settleCardIn, settleCardPayoffs } = await import(
+          "../features/entries/transferRules.ts"
+        );
         await settleCardIn(db).catch(() => {});
+        // A card linked after its payments: those payments count once (M8).
+        await settleCardPayoffs(db).catch(() => {});
         // End-of-month pay the person said is for the next month follows their answer.
         const { applyPayMonths } = await import("../features/money/check.ts");
         await applyPayMonths(db).catch(() => {});

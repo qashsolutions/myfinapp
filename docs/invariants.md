@@ -1397,3 +1397,11 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
     Where it went. Effects depend on the stable values inside (`entries`, `totals`); siblings
     checked (every effect keyed on a month, forecast or view object). `watch-out-loop.test.tsx`
     fails on the old code.
+146. **A card payment counts once, before and after the card is linked** (December 15, 2026;
+    the brief's audit, M8). A payment from checking to a card Qash didn't hold counts as Debt
+    payoff, since the card's purchases aren't here. Once the card is held and its purchases
+    arrive, a payment dated on or after the card's first row would count the same money twice.
+    `transferRules.settleCardPayoffs` turns those into transfers after every sync, import and
+    app open; payments before the card's first row stay Debt payoff (spending Qash never saw),
+    and a row the person ticked, and their undo, stand (`transfer.card_payoffs_done`).
+    `card-payoff-linked.test.ts`.
