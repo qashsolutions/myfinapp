@@ -44,6 +44,7 @@ import {
   paysOwnCard,
   readTransferKeys,
   settleCardIn,
+  settleCardPayoffs,
 } from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
@@ -921,6 +922,8 @@ export async function syncAll(
   total.transfers += (await markCardPaymentsIn(db)).length;
   // Every other row of money in on a card: a payment, a refund, or asked (invariant 143).
   total.transfers += (await settleCardIn(db)).length;
+  // Payments to a card counted as Debt payoff before the card was linked (M8).
+  total.transfers += (await settleCardPayoffs(db)).length;
   return { report: total, failures };
 }
 
