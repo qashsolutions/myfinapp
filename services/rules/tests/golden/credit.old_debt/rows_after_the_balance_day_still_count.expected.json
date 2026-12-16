@@ -1,0 +1,10 @@
+{
+  "start_owed_cents": 80000,
+  "left_cents": 50000,
+  "payments": [
+    {
+      "id": "p1",
+      "cents": 30000
+    }
+  ]
+}

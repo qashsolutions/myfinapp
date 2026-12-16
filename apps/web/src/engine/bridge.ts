@@ -1951,6 +1951,31 @@ export async function cardCarried(
   });
 }
 
+/** How much of each payment into a card paid its old debt (`credit.old_debt`). */
+export interface OldDebtResult {
+  start_owed_cents: number;
+  left_cents: number;
+  payments: Array<{ id: string; cents: number }>;
+}
+
+export async function cardOldDebt(
+  asOf: string,
+  owedCents: number,
+  entries: Array<{
+    id: string;
+    date: string;
+    direction: "in" | "out";
+    amount_cents: number;
+    payment: boolean;
+  }>,
+): Promise<OldDebtResult> {
+  return engine.call<OldDebtResult>("credit.old_debt", {
+    as_of: asOf,
+    owed_cents: owedCents,
+    entries,
+  });
+}
+
 /** One month's interest if a card's statement balance is carried (`credit.month_interest`). */
 export async function monthInterest(
   balanceCents: number | null,

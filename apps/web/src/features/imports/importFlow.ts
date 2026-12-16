@@ -501,9 +501,12 @@ export async function commitImport(db: StackdDb, input: CommitInput): Promise<St
   // Store orders waiting for their charge (December 7, 2026): never undoing the import.
   await matchOrders(db).catch(() => 0);
   // Money in on a card: a payment, a refund, or asked; never income (invariant 143).
-  const { settleCardIn, settleCardPayoffs } = await import("../entries/transferRules.ts");
+  const { settleCardIn, settleCardPayoffs, settleOldCardDebt } = await import(
+    "../entries/transferRules.ts"
+  );
   await settleCardIn(db).catch(() => []);
   await settleCardPayoffs(db).catch(() => []);
+  await settleOldCardDebt(db).catch(() => []);
   return record;
 }
 

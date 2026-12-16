@@ -440,6 +440,10 @@ def _credit_pay_in_full(
     )
 
 
+def _credit_old_debt(as_of: str, owed_cents: int, entries: list) -> dict:
+    return credit.old_debt(as_of, owed_cents, entries)
+
+
 def _credit_card_trend(entries: list, as_of: str, months: int) -> dict:
     return credit.card_trend(entries, as_of, months)
 
@@ -769,6 +773,7 @@ _BARE: dict[str, Rule] = {
     "credit.month_interest": _credit_month_interest,
     "credit.pay_in_full": _credit_pay_in_full,
     "credit.card_trend": _credit_card_trend,
+    "credit.old_debt": _credit_old_debt,
     "credit.habits": _credit_habits,
     "growth.projection": _growth_projection,
     "growth.history": _growth_history,

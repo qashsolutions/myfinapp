@@ -1434,3 +1434,15 @@ Dexie-only, and runs a linked sync page with the engine answering a task later.
     and jars apart, every tone and one-decimal edge, no income, a broken view named); the parts,
     shares, colours and the check are computed there and nowhere in the app, which calls it once
     per view through `bridge.fourView`.
+148. **A card's old debt counts once, as Paying off cards, only above new spending, until $0**
+    (owner, December 15, 2026: "card old debt as Needs until $0"; the split picked by the owner
+    the same day). Once a card is held, its purchases count on the card and payments into it are
+    transfers (146), so what it owed before its first row was never counted anywhere and Fixed
+    read too low. `transferRules.settleOldCardDebt` runs `credit.old_debt` over each card's latest
+    bank balance and posted rows after every sync, import and app open and keeps each payment's
+    share on the card's row (`Entry.old_debt_cents`); `ruleEntries.countedAs` hands that share to
+    every rule as money out in Paying off cards (`cat-card-payoff`, a need, hidden from pickers),
+    so the one calculation (147) and every total read it the same way. A payment that only covers
+    new spending counts nothing, the old debt never grows back once paid, and a row the person
+    changes is worked out again. `old-card-debt.test.ts`, golden cases in
+    `services/rules/tests/golden/credit.old_debt/`.

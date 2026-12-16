@@ -9,7 +9,7 @@ import {
   type PaycheckRow,
 } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
-import { countsAsSaved } from "../money/ruleEntries.ts";
+import { countedAs, countsAsSaved } from "../money/ruleEntries.ts";
 import { DEFAULT_TARGETS, type Targets } from "./four.ts";
 
 /**
@@ -116,20 +116,21 @@ export interface PeriodInput {
 }
 
 function fourEntry(
-  e: Entry,
+  raw: Entry,
   categories: ReadonlyMap<string, Category>,
   accounts: ReadonlyMap<string, Account> | undefined,
 ): FourEntry {
+  const e = countedAs(raw);
   return {
-    id: e.id,
-    date: e.date,
-    ...(e.count_on || e.count_month ? { count_date: countDay(e) } : {}),
+    id: raw.id,
+    date: raw.date,
+    ...(raw.count_on || raw.count_month ? { count_date: countDay(raw) } : {}),
     amount_cents: e.amount_cents,
     direction: e.direction,
     is_transfer: e.is_transfer,
     category_id: e.category_id,
     category_kind: e.category_id ? (categories.get(e.category_id)?.kind ?? null) : null,
-    account_type: accounts?.get(e.account_id)?.type ?? null,
+    account_type: accounts?.get(raw.account_id)?.type ?? null,
   };
 }
 

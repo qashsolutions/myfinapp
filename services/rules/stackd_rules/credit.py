@@ -6,6 +6,8 @@ utilization_bps   statement balance (else current) ÷ limit in bps, half-even; n
 pay_in_full       what is left of the statement balance after a payment made since the
                   statement, split across the paydays from as_of through the due date (the
                   first ones carry the odd cents), else one payment on the due date.
+old_debt          how much of each payment into a card paid down what it owed before its first
+                  row here, counted only above new spending, until that old debt is $0.
 """
 
 from __future__ import annotations
@@ -463,3 +465,43 @@ def _owed_on(history: dict, day) -> tuple[int, bool] | None:
         if day < r["date"] <= when:
             balance -= r["cents"] if r["direction"] == "in" else -r["cents"]
     return max(0, -balance), True
+
+
+def old_debt(as_of: str, owed_cents: object, entries: object) -> dict:
+    """Old card debt (owner, December 15, 2026: "Paying off cards" in Fixed until $0; a payment
+    counts only above new spending). owed_cents is what the card owed at the end of as_of's day
+    (the bank's balance; rows on or before as_of are in it). start = owed_cents − charges on or
+    before as_of + money in on or before as_of: what it owed before its first row. old = max(0,
+    start). Rows are walked by date, charges before money in on a day, then by id; owed moves
+    with each, and old = min(old, max(0, owed)), so old never grows again. A payment (`payment`
+    true) is credited with what old fell by on it; money in that isn't a payment (a refund) can
+    lower old but is credited to nobody. left = old at the end."""
+    anchored = parse_date(as_of)
+    owed = _int(owed_cents, "invalid_amount")
+    if not isinstance(entries, list):
+        raise RuleError("invalid_entries")
+    rows = []
+    for raw in entries:
+        row = _card_entry(raw)
+        entry_id = raw.get("id")
+        if not isinstance(entry_id, str) or not entry_id:
+            raise RuleError("invalid_entry")
+        payment = raw.get("payment", False)
+        if not isinstance(payment, bool):
+            raise RuleError("invalid_entry")
+        rows.append({**row, "id": entry_id, "payment": payment})
+    rows.sort(key=lambda r: (r["date"], r["direction"] != "out", r["id"]))
+    start = owed
+    for r in rows:
+        if r["date"] <= anchored:
+            start += -r["cents"] if r["direction"] == "out" else r["cents"]
+    old = max(0, start)
+    running = start
+    paid = []
+    for r in rows:
+        running += r["cents"] if r["direction"] == "out" else -r["cents"]
+        lower = min(old, max(0, running))
+        if r["payment"] and lower < old:
+            paid.append({"id": r["id"], "cents": old - lower})
+        old = lower
+    return {"start_owed_cents": start, "left_cents": old, "payments": paid}

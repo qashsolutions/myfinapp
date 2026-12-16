@@ -2,6 +2,7 @@ import type { Entry, StackdDb } from "../../data/db.ts";
 import { countDay } from "../../data/db.ts";
 import { parseAmount } from "../../engine/bridge.ts";
 import { compareText } from "../../lib/order.ts";
+import { countedAs } from "../money/ruleEntries.ts";
 
 /**
  * Search over the person's own data (owner decision, November 16, 2026): merchants, entries,
@@ -91,7 +92,8 @@ export function entryMatches(e: Entry, spec: MatchSpec): boolean {
       return false;
   }
   if (spec.merchant !== undefined) return merchantKey(e) === spec.merchant;
-  if (spec.category !== undefined) return e.category_id === spec.category;
+  // As the totals count it: a card payment's old debt is in Paying off cards (invariant 148).
+  if (spec.category !== undefined) return countedAs(e).category_id === spec.category;
   if (spec.tag !== undefined) {
     const tag = spec.tag.toLowerCase();
     return (e.tags ?? []).some((t) => t.toLowerCase() === tag);

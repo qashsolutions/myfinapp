@@ -564,6 +564,10 @@ const BARE: Record<string, Rule> = {
       ),
     };
   },
+  "credit.old_debt": (input) => {
+    const { as_of, owed_cents, entries } = args(input, ["as_of", "owed_cents", "entries"]);
+    return { ...credit.oldDebt(as_of, owed_cents, entries) };
+  },
   "credit.card_trend": (input) => {
     const { entries, as_of, months } = args(input, ["entries", "as_of", "months"]);
     return { ...credit.cardTrend(entries, as_of, months) };
