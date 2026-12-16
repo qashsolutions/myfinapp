@@ -1,6 +1,7 @@
 import type { Entry, StackdDb } from "../../data/db.ts";
 import { bankText } from "../../data/db.ts";
-import { merchantKeys } from "../../engine/bridge.ts";
+import { cardOldDebt, merchantKeys } from "../../engine/bridge.ts";
+import { compareText } from "../../lib/order.ts";
 
 /**
  * "Always a transfer" (owner decision, November 29, 2026): money the person moves to their own
@@ -169,6 +170,53 @@ export async function settleCardPayoffs(db: StackdDb): Promise<string[]> {
     });
   });
   return changed;
+}
+
+/**
+ * Old card debt (owner, December 15, 2026; invariant 148): a card held here owed money before its
+ * first row, and its purchases since count on the card. A payment into it counts as Paying off
+ * cards (Fixed) only for the part above new spending, until that old debt is $0
+ * (`credit.old_debt`, from the card's latest bank balance and its posted rows); the rest of the
+ * payment stays a transfer. Worked out again each time, so a later balance or a row the person
+ * changed moves it. The ids it changed.
+ */
+export async function settleOldCardDebt(db: StackdDb): Promise<string[]> {
+  const cards = (await db.accounts.toArray()).filter((a) => a.type === "credit_card");
+  if (!cards.length) return [];
+  const anchors = await db.balance_anchors.toArray();
+  const want = new Map<string, number>();
+  const rows: Entry[] = [];
+  for (const card of cards) {
+    const own = await db.entries.where("account_id").equals(card.id).toArray();
+    rows.push(...own);
+    const latest = anchors
+      .filter((a) => a.account_id === card.id)
+      .sort((a, b) => compareText(b.as_of, a.as_of) || compareText(b.created_at, a.created_at))[0];
+    if (!latest) continue;
+    const posted = own.filter((e) => !e.pending);
+    if (!posted.length) continue;
+    // A card's balance is negative when it owes.
+    const r = await cardOldDebt(
+      latest.as_of,
+      -latest.balance_cents,
+      posted.map((e) => ({
+        id: e.id,
+        date: e.date,
+        direction: e.direction,
+        amount_cents: e.amount_cents,
+        payment: e.direction === "in" && e.is_transfer,
+      })),
+    );
+    for (const p of r.payments) want.set(p.id, p.cents);
+  }
+  const changed = rows.filter((e) => (e.old_debt_cents ?? 0) !== (want.get(e.id) ?? 0));
+  if (!changed.length) return [];
+  const stamp = new Date().toISOString();
+  await db.transaction("rw", db.entries, async () => {
+    for (const e of changed)
+      await db.entries.update(e.id, { old_debt_cents: want.get(e.id), updated_at: stamp });
+  });
+  return changed.map((e) => e.id);
 }
 
 /** Set once the payments into cards synced before invariant 107 were put right on this device. */

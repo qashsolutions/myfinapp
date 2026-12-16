@@ -488,3 +488,49 @@ function owedOn(history: History, day: Day): { owed: number; estimated: boolean 
       balance -= r.direction === "in" ? r.cents : -r.cents;
   return { owed: Math.max(0, -balance), estimated: true };
 }
+
+export interface OldDebt {
+  start_owed_cents: number;
+  left_cents: number;
+  payments: Array<{ id: string; cents: number }>;
+}
+
+/**
+ * Old card debt (owner, December 15, 2026: "Paying off cards" in Fixed until $0; a payment
+ * counts only above new spending). start = owed at the end of as_of's day − charges on or
+ * before as_of + money in on or before as_of; old = max(0, start). Rows walked by date, charges
+ * before money in on a day, then by id; old = min(old, max(0, owed)), so it never grows again.
+ * A payment is credited with what old fell by on it; a refund is credited to nobody.
+ */
+export function oldDebt(asOf: unknown, owedCents: unknown, rawEntries: unknown): OldDebt {
+  const anchored = iso(parseDate(asOf));
+  const owed = assertInt(owedCents, "invalid_amount");
+  if (!Array.isArray(rawEntries)) throw new RuleError("invalid_entries");
+  const rows = rawEntries.map((raw) => {
+    const row = cardEntry(raw);
+    const r = raw as Record<string, unknown>;
+    if (typeof r.id !== "string" || !r.id) throw new RuleError("invalid_entry");
+    const payment = r.payment ?? false;
+    if (typeof payment !== "boolean") throw new RuleError("invalid_entry");
+    return { ...row, day: iso(row.date), id: r.id, payment };
+  });
+  rows.sort(
+    (a, b) =>
+      compareText(a.day, b.day) ||
+      Number(a.direction !== "out") - Number(b.direction !== "out") ||
+      compareText(a.id, b.id),
+  );
+  let start = owed;
+  for (const r of rows)
+    if (compareText(r.day, anchored) <= 0) start += r.direction === "out" ? -r.cents : r.cents;
+  let old = Math.max(0, start);
+  let running = start;
+  const payments: OldDebt["payments"] = [];
+  for (const r of rows) {
+    running += r.direction === "out" ? r.cents : -r.cents;
+    const lower = Math.min(old, Math.max(0, running));
+    if (r.payment && lower < old) payments.push({ id: r.id, cents: old - lower });
+    old = lower;
+  }
+  return { start_owed_cents: start, left_cents: old, payments };
+}

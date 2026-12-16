@@ -110,6 +110,13 @@ export interface Entry {
    * confirm. Set once; the person's own change afterwards stands. Unindexed, no Dexie version.
    */
   card_in?: "payment" | "refund" | "ask";
+  /**
+   * Old card debt (owner, December 15, 2026): on a payment into a card, how much of it paid down
+   * what the card owed before its first row here, counted only above new spending, until that
+   * debt is $0 (`credit.old_debt`). Counted as Paying off cards in Fixed; the rest stays a
+   * transfer. Worked out again after every sync (`settleOldCardDebt`); unindexed, no Dexie version.
+   */
+  old_debt_cents?: number;
   reviewed_at?: string;
   /**
    * Waiting for a refund on this charge (owner, December 5, 2026): how much and since when (a

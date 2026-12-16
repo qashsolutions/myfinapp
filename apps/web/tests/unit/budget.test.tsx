@@ -231,7 +231,7 @@ describe("Budget", () => {
     await waitFor(() => expect(left).toHaveTextContent("$5,200.00"));
     const planned = screen.getByRole("region", { name: "Planned by category" });
     // The table waits for its saved order before drawing (no flash), so wait for it too.
-    await waitFor(() => expect(within(planned).getAllByRole("textbox")).toHaveLength(17));
+    await waitFor(() => expect(within(planned).getAllByRole("textbox")).toHaveLength(18));
     // A table since December 8, 2026: the Spent column says it.
     const rentRow = within(planned)
       .getByRole("button", { name: "Move money to or from Rent / mortgage" })
@@ -250,7 +250,7 @@ describe("Budget", () => {
     expect(left).toHaveTextContent("$6,450.00");
     const lines = await db.budget_lines.toArray();
     expect(lines.find((l) => l.category_id === "cat-rent")?.planned_cents).toBe(165000);
-    expect(lines).toHaveLength(17);
+    expect(lines).toHaveLength(18);
   });
 
   it("zero-based, complete: start from last month, cover an over line, move money, assign what's left (October 23, 2026)", async () => {

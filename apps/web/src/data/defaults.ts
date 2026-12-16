@@ -85,6 +85,17 @@ export const DEFAULT_CATEGORIES: Category[] = [
     is_default: true,
     sort: 110,
   },
+  // Old card debt (owner, December 15, 2026): the part of a payment into a card that paid what
+  // it owed before Qash held it, set by `settleOldCardDebt`, never picked, so hidden.
+  {
+    id: "cat-card-payoff",
+    name: "Paying off cards",
+    kind: "expense",
+    bucket: "need",
+    is_default: true,
+    sort: 112,
+    hidden: true,
+  },
   { id: "cat-other", name: "Other", kind: "expense", bucket: "want", is_default: true, sort: 120 },
   // Their own categories (owner decision, November 30, 2026): Zelle to people (named for the
   // app; the person can rename it), cash from an ATM, and a card's interest and fees.

@@ -45,6 +45,7 @@ import {
   readTransferKeys,
   settleCardIn,
   settleCardPayoffs,
+  settleOldCardDebt,
 } from "../entries/transferRules.ts";
 import { isTransferCandidate, releasePartners, splitParents } from "../entries/transfers.ts";
 import { loadCategorizer } from "../imports/importFlow.ts";
@@ -924,6 +925,8 @@ export async function syncAll(
   total.transfers += (await settleCardIn(db)).length;
   // Payments to a card counted as Debt payoff before the card was linked (M8).
   total.transfers += (await settleCardPayoffs(db)).length;
+  // What a card owed before Qash held it: Paying off cards until $0 (invariant 148).
+  await settleOldCardDebt(db).catch(() => []);
   return { report: total, failures };
 }
 

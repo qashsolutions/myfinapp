@@ -1,0 +1,32 @@
+{
+  "as_of": "2026-12-01",
+  "owed_cents": 300000,
+  "entries": [
+    {
+      "id": "c1",
+      "date": "2026-10-05",
+      "direction": "out",
+      "amount_cents": 50000
+    },
+    {
+      "id": "p1",
+      "date": "2026-10-20",
+      "direction": "in",
+      "amount_cents": 150000,
+      "payment": true
+    },
+    {
+      "id": "c2",
+      "date": "2026-11-05",
+      "direction": "out",
+      "amount_cents": 50000
+    },
+    {
+      "id": "p2",
+      "date": "2026-11-20",
+      "direction": "in",
+      "amount_cents": 150000,
+      "payment": true
+    }
+  ]
+}

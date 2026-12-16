@@ -41,7 +41,7 @@ The one calculation is `features/four/periodView.ts` (`buildPeriodView`, `reconc
 
 Money rules that are easy to get wrong:
 - **Transfers** between own accounts are never spending or income.
-- **Card spending counts once.** A purchase counts on the card; paying the card from checking is a transfer (invariants 105, 143, 146). A payment to a card Qash doesn't hold is Debt payoff, and so is one dated before the card's first row.
+- **Card spending counts once.** A purchase counts on the card; paying the card from checking is a transfer (invariants 105, 143, 146). A payment to a card Qash doesn't hold is Debt payoff, and so is one dated before the card's first row. What a held card owed before its first row counts as Paying off cards (Fixed), only the part of a payment above new spending, until $0 (invariant 148).
 - **Refunds** net against their category, never income. Uncategorized money in that isn't pay is asked about.
 - **Investing above usual is a plus**, never "spend less".
 - **Kept** = In − Spent; Spent = Out − Saved.
